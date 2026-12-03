@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Банер Leanback: 320×180 px на xhdpi = 160×90 dp. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="160dp"
+    android:height="90dp"
+    android:viewportWidth="320"
+    android:viewportHeight="180">
+    <path
+        android:fillColor="@color/cream"
+        android:pathData="M0,0h320v180h-320z" />
+    <path
+        android:fillColor="@color/olive_dark"
+        android:pathData="M120,50h80a10,10 0 0,1 10,10v48a10,10 0 0,1 -10,10h-80a10,10 0 0,1 -10,-10v-48a10,10 0 0,1 10,-10zM140,126h40v6h-40z" />
+    <path
+        android:fillColor="@color/sage"
+        android:pathData="M130,66h60v36h-60z" />
+</vector>

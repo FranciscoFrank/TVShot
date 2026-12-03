@@ -15,7 +15,7 @@
 ### LN-1 · Каркас проєкту
 - [x] **LN-1.1** Gradle-проєкт: Kotlin, Compose BOM, `minSdk 23`, `abiFilters armeabi-v7a`,
   desugaring, `libs.versions.toml`, debug/release, R8 у release.
-- [ ] **LN-1.2** Маніфест: `HOME`/`DEFAULT`/`LAUNCHER`/`LEANBACK_LAUNCHER`, `singleTask`,
+- [x] **LN-1.2** Маніфест: `HOME`/`DEFAULT`/`LAUNCHER`/`LEANBACK_LAUNCHER`, `singleTask`,
   `<queries>`, `uses-feature touchscreen required=false`, `leanback required=false`, банер застосунку.
 - [ ] **LN-1.3** Шрифти Fixel і IBM Plex Mono в `res/font`, `Typography` з обрізанням
   міжрядкових відступів (CLAUDE.md §4).
