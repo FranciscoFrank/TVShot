@@ -22,7 +22,7 @@
 - [ ] **LN-1.4** Токени: кольори, форми, відступи, `TvShotTheme` без Material.
 - [ ] **LN-1.5** Базові компоненти фокуса: `FocusTile` (scale через `graphicsLayer` + кільце),
   `TvButton`, `IconButton`, `Chip`, `Toggle`, `Segmented`, `SettingRow`, `Divider`. Режими анімацій.
-- [ ] **LN-1.6** Скрипти `scripts/deploy.sh`, `mem.sh`, `start-time.sh` (через `TV_HOST`).
+- [x] **LN-1.6** Скрипти `scripts/deploy.sh`, `mem.sh`, `start-time.sh` (через `TV_HOST`).
 - [ ] **LN-1.7** GitHub Actions: `lint`, `testDebugUnitTest`, `assembleDebug` на PR і push у `main`.
 
 ### LN-2 · Головний екран (F2, F3)
