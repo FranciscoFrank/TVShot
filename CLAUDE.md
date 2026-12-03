@@ -225,14 +225,28 @@ docs(tasks): split LN-9.2 into indexing and thumbnails
 
 `TV_HOST` за замовчуванням дорівнює `192.168.0.111:5555`.
 
+Збірка потребує JDK 17+; на Windows підходить JBR з Android Studio
+(`JAVA_HOME="/c/Program Files/Android/Android Studio/jbr"`). Debug має `applicationId`
+`com.tvshot.launcher.debug`, release — `com.tvshot.launcher`. Бюджет (§6) міряється **лише
+на release**: debug без R8 і з інструментами Compose важчий у рази.
+
 ```bash
 adb connect $TV_HOST
-./gradlew assembleDebug
-adb -s $TV_HOST install -r app/build/outputs/apk/debug/app-debug.apk
-adb -s $TV_HOST shell am start -W -n com.tvshot.launcher/.MainActivity
-adb -s $TV_HOST logcat --pid=$(adb -s $TV_HOST shell pidof -s com.tvshot.launcher)
+./gradlew assembleRelease
+adb -s $TV_HOST install -r app/build/outputs/apk/release/app-release.apk
+adb -s $TV_HOST shell am start -W -n com.tvshot.launcher/com.tvshot.launcher.MainActivity
+adb -s $TV_HOST logcat | grep -F "$(adb -s $TV_HOST shell ps | grep 'com.tvshot.launcher$' | awk '{print $2}')"
 adb -s $TV_HOST shell dumpsys meminfo com.tvshot.launcher
 ```
+
+Особливості Android 6 на приставці:
+
+- `pidof` у toybox зламаний (повертає всі PID), а `logcat --pid` ще не існує. PID беремо з `ps`.
+- Після `am force-stop` лаунчера система одразу перезапускає його процес як HOME, тож старт
+  уже не холодний. Для холодного старту спершу відкрий інший екран
+  (`am start -W -a android.settings.SETTINGS`), потім `force-stop`, потім запуск.
+- `TotalTime` з `am start -W` у домашньому стеку буває завищеним (рахується від давнішого
+  запуску). Якщо `TotalTime` ≫ `WaitTime`, правильне значення — `WaitTime`.
 
 Скрипти для цього живуть у `scripts/` (LN-1.6): `deploy.sh`, `mem.sh`, `start-time.sh`.
 
