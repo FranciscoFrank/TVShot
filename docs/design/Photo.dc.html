@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>MXQ Launcher — перегляд фото</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+@font-face{font-family:'Fixel';src:url(/_blob/5474781a440d081b1a704940c22aea80) format('woff2');font-weight:400}
+@font-face{font-family:'Fixel';src:url(/_blob/9d8ebc13f29f1cd4d9fc427ce5a707f4) format('woff2');font-weight:500}
+@font-face{font-family:'Fixel';src:url(/_blob/fb52d359011390c18e92dbc24574b508) format('woff2');font-weight:600}
+@font-face{font-family:'Fixel Display';src:url(/_blob/1eb41d57c43b309b6c1b25f488c876be) format('woff2');font-weight:300}
+@font-face{font-family:'Fixel Display';src:url(/_blob/e7e2f09e97f012d7de538f787098b373) format('woff2');font-weight:600}
+body{margin:0}
+body *{text-box:trim-both cap alphabetic}
+svg{display:block;flex-shrink:0}
+button{font-family:inherit;cursor:pointer}
+a{color:#455230}a:hover{color:#2E3820}
+</style>
+</helmet>
+<div style="width:1920px;height:1080px;position:relative;overflow:hidden;color:#455230;font-family:'Fixel',system-ui,sans-serif"><svg aria-hidden="true" width="1920" height="1080" viewBox="0 0 1920 1080" style="position:absolute;left:0;top:0"><rect width="1920" height="1080" fill="#C9CDB6"/><circle cx="560" cy="300" r="110" fill="#E9E4C9"/><path d="M0 640l380-300 280 200 360-380 420 400 300-180 180 140v560H0z" fill="#7D8B66"/><path d="M0 820l500-200 420 160 520-260 480 240v320H0z" fill="#5C6B48"/><circle cx="240" cy="760" r="38" fill="#6B7A52"/><circle cx="330" cy="742" r="30" fill="#6B7A52"/><circle cx="1180" cy="700" r="42" fill="#6B7A52"/><circle cx="1270" cy="690" r="34" fill="#6B7A52"/><circle cx="1500" cy="720" r="36" fill="#6B7A52"/><circle cx="1610" cy="736" r="28" fill="#6B7A52"/><path d="M0 960l700-120 620 90 600-110v260H0z" fill="#435034"/><rect width="1920" height="1080" fill="#000" opacity="0"/></svg><div style="position:absolute;left:72px;top:56px;display:flex;align-items:center;gap:18px;height:60px;box-sizing:border-box;padding:0 24px;border-radius:30px;background:#F3F3E6"><span style="font-size:20px;font-weight:500">Фото Карпати</span><span style="font-family:'IBM Plex Mono',monospace;font-size:15px;color:#55663A">12 / 48 · 4032×3024</span></div><div style="position:absolute;left:72px;right:72px;bottom:56px;box-sizing:border-box;padding:24px 30px;border-radius:30px;background:#F3F3E6;display:flex;align-items:center;justify-content:space-between"><div style="display:flex;gap:14px;align-items:center"><span style="width:132px;height:84px;border-radius:12px;background:#637545;opacity:.85"></span><span style="width:132px;height:84px;border-radius:12px;background:#9BA685;opacity:.85"></span><span style="width:132px;height:84px;border-radius:12px;background:#455230;opacity:.85"></span><span style="width:150px;height:96px;border-radius:14px;background:#DCE0C6;outline:3px solid #9BA685;outline-offset:4px;border:3px solid #455230;box-sizing:border-box;transform:scale(1.08)"></span><span style="width:132px;height:84px;border-radius:12px;background:#637545;opacity:.85"></span><span style="width:132px;height:84px;border-radius:12px;background:#D2D5BC;opacity:.85"></span><span style="width:132px;height:84px;border-radius:12px;background:#9BA685;opacity:.85"></span></div><div style="display:flex;align-items:center;gap:12px"><button style="display:flex;align-items:center;gap:12px;height:60px;box-sizing:border-box;padding:0 24px;border-radius:30px;border:0;background:#455230;color:#EBEBD8;font-size:19px;font-weight:500;outline:3px solid #9BA685;outline-offset:4px"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>Слайдшоу<span style="font-family:'IBM Plex Mono',monospace;font-size:14px;color:#C9D0B5">5 с</span></button><button aria-label="Повернути" style="display:flex;align-items:center;justify-content:center;width:60px;height:60px;border-radius:30px;border:0;background:#DCE0C6;color:#455230;padding:0"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button><button aria-label="Інформація" style="display:flex;align-items:center;justify-content:center;width:60px;height:60px;border-radius:30px;border:0;background:#DCE0C6;color:#455230;padding:0"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></button></div></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

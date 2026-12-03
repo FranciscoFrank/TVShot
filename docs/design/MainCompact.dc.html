@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>MXQ Launcher — головний екран, компактні плитки</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+@font-face{font-family:'Fixel';src:url(/_blob/5474781a440d081b1a704940c22aea80) format('woff2');font-weight:400}
+@font-face{font-family:'Fixel';src:url(/_blob/9d8ebc13f29f1cd4d9fc427ce5a707f4) format('woff2');font-weight:500}
+@font-face{font-family:'Fixel';src:url(/_blob/fb52d359011390c18e92dbc24574b508) format('woff2');font-weight:600}
+@font-face{font-family:'Fixel Display';src:url(/_blob/1eb41d57c43b309b6c1b25f488c876be) format('woff2');font-weight:300}
+@font-face{font-family:'Fixel Display';src:url(/_blob/e7e2f09e97f012d7de538f787098b373) format('woff2');font-weight:600}
+body{margin:0}
+body *{text-box:trim-both cap alphabetic}
+svg{display:block;flex-shrink:0}
+button{font-family:inherit;cursor:pointer}
+a{color:#455230}a:hover{color:#2E3820}
+</style>
+</helmet>
+<div style="width:1920px;height:1080px;box-sizing:border-box;padding:56px 72px;background:#EBEBD8;color:#455230;font-family:'Fixel',system-ui,sans-serif;display:flex;flex-direction:column;gap:40px;overflow:hidden;position:relative">
+
+<svg aria-hidden="true" width="1920" height="1080" viewBox="0 0 1920 1080" fill="none" style="position:absolute;left:0;top:0;pointer-events:none;opacity:.55;filter:blur(1.5px)">
+<defs><pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="2.2" fill="#CFD4B7"/></pattern></defs>
+<circle cx="1830" cy="60" r="250" stroke="#DADDC4" stroke-width="2"/>
+<circle cx="1830" cy="60" r="185" stroke="#D2D6BB" stroke-width="2" stroke-dasharray="3 12" stroke-linecap="round"/>
+<circle cx="90" cy="1070" r="230" fill="#E2E4CD"/>
+<circle cx="90" cy="1070" r="150" stroke="#D2D6BB" stroke-width="2"/>
+<rect x="1580" y="790" width="264" height="132" fill="url(#dots)"/>
+<path d="M330 862c22-26 44-26 66 0s44 26 66 0 44-26 66 0 44 26 66 0 44-26 66 0" stroke="#9BA685" stroke-width="3" stroke-linecap="round" opacity=".55"/>
+<path d="M990 820h22M1001 809v22M1450 196h18M1459 187v18M640 120h18M649 111v18M1320 905h18M1329 896v18" stroke="#B4BC9C" stroke-width="2.5" stroke-linecap="round"/>
+<circle cx="1180" cy="840" r="9" fill="#9BA685" opacity=".5"/>
+<rect x="760" y="880" width="120" height="26" rx="13" stroke="#C9CFB0" stroke-width="2" transform="rotate(-8 820 893)"/>
+<path d="M28 360a60 60 0 0 1 60-60" stroke="#D2D6BB" stroke-width="2" stroke-linecap="round"/>
+</svg>
+
+<header style="display:flex;align-items:center;justify-content:space-between;height:88px;position:relative">
+<div style="display:flex;align-items:center;gap:12px;width:520px">
+<div style="display:flex;align-items:center;gap:12px;height:56px;padding:0 22px 0 16px;border-radius:28px;background:#455230;color:#EBEBD8">
+<svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="9" width="16" height="11" rx="2"/><path d="M8 20v-3M12 20v-3M16 20v-3M9 9V5h6v4"/></svg>
+<span style="font-size:19px;font-weight:500">Ethernet</span>
+</div>
+<div style="display:flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:28px;border:2px solid #D2D5BC;color:#55663A" role="img" aria-label="Wi-Fi вимкнено">
+<svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><path d="M3 3l18 18"/></svg>
+</div>
+</div>
+
+<div style="display:flex;flex-direction:column;align-items:center;gap:2px">
+<span style="font-family:'Fixel Display',sans-serif;font-weight:300;font-size:64px;line-height:1;letter-spacing:-1px">09:52</span>
+<span style="font-family:'IBM Plex Mono',monospace;font-size:16px;color:#55663A;letter-spacing:.5px">ЧЕТВЕР · 3 ГРУДНЯ</span>
+</div>
+
+<div style="display:flex;align-items:center;justify-content:flex-end;gap:12px;width:520px">
+<div style="display:flex;align-items:center;gap:10px;height:56px;padding:0 22px 0 16px;border-radius:28px;background:#DCE0C6;color:#2E3820">
+<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6v6H9z"/><path d="M7 9h10v8a4 4 0 0 1-4 4h-2a4 4 0 0 1-4-4z"/></svg>
+<span style="font-size:18px;font-weight:500">USB</span>
+<span style="font-family:'IBM Plex Mono',monospace;font-size:15px">32 ГБ</span>
+</div>
+<button aria-label="Налаштування" style="display:flex;align-items:center;justify-content:center;width:64px;height:64px;border-radius:32px;border:2px solid #D2D5BC;background:#F3F3E6;color:#455230;padding:0">
+<svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+</button>
+</div>
+</header>
+
+<section style="display:flex;flex-direction:column;gap:18px;position:relative">
+<h2 style="margin:0;font-family:'IBM Plex Mono',monospace;font-size:16px;font-weight:500;letter-spacing:1.5px;color:#55663A">ГОЛОВНЕ</h2>
+<div style="display:flex;gap:24px;padding:10px 0">
+
+<button style="flex:1;height:220px;box-sizing:border-box;border-radius:24px;background:#455230;border:2px solid #455230;color:#EBEBD8;padding:22px;display:flex;flex-direction:column;justify-content:space-between;text-align:left;transform:scale(1.06);transform-origin:center left;box-shadow:0 22px 44px rgba(46,56,32,.30);outline:3px solid #9BA685;outline-offset:6px">
+<span style="display:flex;justify-content:space-between;align-items:flex-start;width:100%">
+<span style="display:flex;align-items:center;justify-content:center;width:54px;height:54px;border-radius:16px;background:#637545">
+<svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="4"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg>
+</span>
+<span style="font-family:'IBM Plex Mono',monospace;font-size:14px;padding:6px 12px;border-radius:14px;border:1.5px solid #9BA685;color:#C9D0B5">OK · відкрити</span>
+</span>
+<span style="display:flex;flex-direction:column;gap:10px">
+<span style="font-family:'Fixel Display',sans-serif;font-size:28px;font-weight:600">YouTube</span>
+<span style="font-family:'IBM Plex Mono',monospace;font-size:15px;color:#C9D0B5">SmartTube · без реклами</span>
+</span>
+</button>
+
+<button style="flex:1;height:220px;box-sizing:border-box;border-radius:24px;background:#F3F3E6;border:2px solid #D9DBC4;color:#455230;padding:22px;display:flex;flex-direction:column;justify-content:space-between;text-align:left">
+<span style="display:flex;align-items:center;justify-content:center;width:54px;height:54px;border-radius:16px;background:#DCE0C6">
+<svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8V6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6"/><path d="M3 12a8 8 0 0 1 8 8M3 16a4 4 0 0 1 4 4"/><circle cx="3.5" cy="20" r=".6" fill="currentColor"/></svg>
+</span>
+<span style="display:flex;flex-direction:column;gap:10px">
+<span style="font-family:'Fixel Display',sans-serif;font-size:26px;font-weight:600">Трансляція</span>
+<span style="font-family:'IBM Plex Mono',monospace;font-size:15px;color:#55663A">AirPlay · Cast · Miracast</span>
+</span>
+</button>
+
+<button style="flex:1;height:220px;box-sizing:border-box;border-radius:24px;background:#F3F3E6;border:2px solid #D9DBC4;color:#455230;padding:22px;display:flex;flex-direction:column;justify-content:space-between;text-align:left">
+<span style="display:flex;justify-content:space-between;align-items:flex-start;width:100%">
+<span style="display:flex;align-items:center;justify-content:center;width:54px;height:54px;border-radius:16px;background:#DCE0C6">
+<svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M10 10.5v5l4.2-2.5z" fill="currentColor"/></svg>
+</span>
+<span style="display:flex;align-items:center;gap:8px;font-family:'IBM Plex Mono',monospace;font-size:14px;padding:6px 12px;border-radius:14px;background:#455230;color:#EBEBD8"><span style="width:8px;height:8px;border-radius:4px;background:#9BA685"></span>USB</span>
+</span>
+<span style="display:flex;flex-direction:column;gap:10px">
+<span style="font-family:'Fixel Display',sans-serif;font-size:26px;font-weight:600">Медіа</span>
+<span style="font-family:'IBM Plex Mono',monospace;font-size:15px;color:#55663A">USB · SD · DLNA</span>
+</span>
+</button>
+
+<button style="flex:1;height:220px;box-sizing:border-box;border-radius:24px;background:#F3F3E6;border:2px solid #D9DBC4;color:#455230;padding:22px;display:flex;flex-direction:column;justify-content:space-between;text-align:left">
+<span style="display:flex;align-items:center;justify-content:center;width:54px;height:54px;border-radius:16px;background:#DCE0C6">
+<svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+</span>
+<span style="display:flex;flex-direction:column;gap:10px">
+<span style="font-family:'Fixel Display',sans-serif;font-size:26px;font-weight:600">sweet.tv</span>
+<span style="font-family:'IBM Plex Mono',monospace;font-size:15px;color:#55663A">Телеканали</span>
+</span>
+</button>
+
+<button style="flex:1;height:220px;box-sizing:border-box;border-radius:24px;background:#F3F3E6;border:2px solid #D9DBC4;color:#455230;padding:22px;display:flex;flex-direction:column;justify-content:space-between;text-align:left">
+<span style="display:flex;align-items:center;justify-content:center;width:54px;height:54px;border-radius:16px;background:#DCE0C6">
+<svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/></svg>
+</span>
+<span style="display:flex;flex-direction:column;gap:10px">
+<span style="font-family:'Fixel Display',sans-serif;font-size:26px;font-weight:600">Netflix</span>
+<span style="font-family:'IBM Plex Mono',monospace;font-size:15px;color:#55663A">Фільми та серіали</span>
+</span>
+</button>
+</div>
+</section>
+
+<section style="display:flex;flex-direction:column;gap:18px;position:relative">
+<h2 style="margin:0;font-family:'IBM Plex Mono',monospace;font-size:16px;font-weight:500;letter-spacing:1.5px;color:#55663A">УСІ ЗАСТОСУНКИ</h2>
+<div style="display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:16px">
+<sc-for list="{{apps}}" as="app" hint-placeholder-count="10">
+<button style="height:120px;box-sizing:border-box;border-radius:18px;background:#F3F3E6;border:2px solid #D9DBC4;color:#455230;padding:16px;display:flex;flex-direction:column;justify-content:space-between;text-align:left">
+<span style="display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:12px;background:#DCE0C6;font-family:'IBM Plex Mono',monospace;font-size:17px;font-weight:600">{{app.mono}}</span>
+<span style="font-size:18px;font-weight:500">{{app.name}}</span>
+</button>
+</sc-for>
+</div>
+</section>
+
+<div style="flex:1"></div>
+
+<div style="display:flex;justify-content:center;position:relative"><footer style="display:flex;align-items:center;height:76px;box-sizing:border-box;padding:0 36px;border-radius:24px;background:#F3F3E6;border:2px solid #D9DBC4;font-family:'IBM Plex Mono',monospace"><div style="display:flex;align-items:center;gap:14px"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="1.5"/><rect x="9.5" y="9.5" width="5" height="5"/><path d="M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3"/></svg><span style="font-size:15px;color:#55663A">CPU</span><span style="display:flex;align-items:baseline;gap:6px"><span style="font-size:22px;font-weight:600">23%</span></span><span style="display:flex;align-items:flex-end;gap:4px;height:24px"><span style="width:7px;height:8px;border-radius:2px;background:#637545"></span><span style="width:7px;height:20px;border-radius:2px;background:#637545"></span><span style="width:7px;height:6px;border-radius:2px;background:#9BA685"></span><span style="width:7px;height:12px;border-radius:2px;background:#637545"></span></span></div><span style="width:2px;height:32px;border-radius:1px;background:#D9DBC4;margin:0 34px"></span><div style="display:flex;align-items:center;gap:14px"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="10" rx="1.5"/><path d="M7 17v3M11 17v3M15 17v3M7 10v4M11 10v4M15 10v4"/></svg><span style="font-size:15px;color:#55663A">RAM</span><span style="display:flex;align-items:baseline;gap:6px"><span style="font-size:22px;font-weight:600">528</span><span style="font-size:15px;color:#55663A">/ 818 МБ</span></span><span style="width:150px;height:8px;border-radius:4px;background:#D9DBC4;display:flex"><span style="width:65%;border-radius:4px;background:#637545"></span></span></div><span style="width:2px;height:32px;border-radius:1px;background:#D9DBC4;margin:0 34px"></span><div style="display:flex;align-items:center;gap:14px"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg><span style="font-size:15px;color:#55663A">ВІЛЬНО</span><span style="display:flex;align-items:baseline;gap:6px"><span style="font-size:22px;font-weight:600">2,4</span><span style="font-size:15px;color:#55663A">/ 4,6 ГБ</span></span><span style="width:150px;height:8px;border-radius:4px;background:#D9DBC4;display:flex"><span style="width:50%;border-radius:4px;background:#637545"></span></span></div><span style="width:2px;height:32px;border-radius:1px;background:#D9DBC4;margin:0 34px"></span><div style="display:flex;align-items:center;gap:14px"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14V5a2 2 0 0 1 4 0v9a4 4 0 1 1-4 0z"/></svg><span style="display:flex;align-items:baseline;gap:6px"><span style="font-size:22px;font-weight:600">54</span><span style="font-size:15px;color:#55663A">°C</span></span></div></footer></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      apps: [
+        { mono: 'Ch', name: 'Chrome' },
+        { mono: 'Gp', name: 'Google Play' },
+        { mono: 'Fl', name: 'Файли' },
+        { mono: 'Dl', name: 'Медіацентр' },
+        { mono: 'Mc', name: 'Miracast' },
+        { mono: 'As', name: 'AirScreen' },
+        { mono: 'Mu', name: 'Музика' },
+        { mono: 'Ph', name: 'Фото' },
+        { mono: 'An', name: 'Android' },
+        { mono: '+', name: 'Закріпити' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>
