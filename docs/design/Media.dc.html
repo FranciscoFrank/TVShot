@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>MXQ Launcher — медіа з USB і SD</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+@font-face{font-family:'Fixel';src:url(/_blob/5474781a440d081b1a704940c22aea80) format('woff2');font-weight:400}
+@font-face{font-family:'Fixel';src:url(/_blob/9d8ebc13f29f1cd4d9fc427ce5a707f4) format('woff2');font-weight:500}
+@font-face{font-family:'Fixel';src:url(/_blob/fb52d359011390c18e92dbc24574b508) format('woff2');font-weight:600}
+@font-face{font-family:'Fixel Display';src:url(/_blob/1eb41d57c43b309b6c1b25f488c876be) format('woff2');font-weight:300}
+@font-face{font-family:'Fixel Display';src:url(/_blob/e7e2f09e97f012d7de538f787098b373) format('woff2');font-weight:600}
+body{margin:0}
+body *{text-box:trim-both cap alphabetic}
+svg{display:block;flex-shrink:0}
+button{font-family:inherit;cursor:pointer}
+a{color:#455230}a:hover{color:#2E3820}
+</style>
+</helmet>
+<div style="width:1920px;height:1080px;box-sizing:border-box;padding:56px 72px;background:#EBEBD8;color:#455230;font-family:'Fixel',system-ui,sans-serif;display:flex;flex-direction:column;gap:40px;overflow:hidden">
+
+<header style="display:flex;align-items:center;justify-content:space-between;height:72px">
+<div style="display:flex;align-items:center;gap:20px">
+<button aria-label="Назад" style="display:flex;align-items:center;justify-content:center;width:64px;height:64px;border-radius:32px;border:2px solid #D2D5BC;background:#F3F3E6;color:#455230;padding:0">
+<svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+</button>
+<h1 style="margin:0;font-family:'Fixel Display',sans-serif;font-weight:600;font-size:44px">Медіа</h1>
+</div>
+<div style="display:flex;padding:5px;border-radius:22px;background:#DCE0C6;gap:4px;font-size:19px">
+<button style="padding:12px 24px;border-radius:18px;border:0;background:transparent;color:#2E3820;font-size:19px">Усе</button>
+<button style="padding:12px 24px;border-radius:18px;border:0;background:#455230;color:#EBEBD8;font-size:19px;font-weight:500">Відео</button>
+<button style="padding:12px 24px;border-radius:18px;border:0;background:transparent;color:#2E3820;font-size:19px">Музика</button>
+<button style="padding:12px 24px;border-radius:18px;border:0;background:transparent;color:#2E3820;font-size:19px">Фото</button>
+</div>
+</header>
+
+<div style="display:flex;gap:40px;flex:1;min-height:0">
+
+<nav style="width:400px;display:flex;flex-direction:column;gap:14px">
+<span style="font-family:'IBM Plex Mono',monospace;font-size:15px;font-weight:500;letter-spacing:1.5px;color:#55663A;padding:0 4px 6px">НАКОПИЧУВАЧІ</span>
+<button style="display:flex;align-items:center;gap:18px;box-sizing:border-box;padding:20px 22px;border-radius:22px;border:2px solid #455230;background:#455230;color:#EBEBD8;text-align:left">
+<span style="display:flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:16px;background:#637545;flex-shrink:0">
+<svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6v6H9z"/><path d="M7 9h10v8a4 4 0 0 1-4 4h-2a4 4 0 0 1-4-4z"/></svg>
+</span>
+<span style="display:flex;flex-direction:column;gap:10px;flex:1">
+<span style="font-size:22px;font-weight:500">USB-накопичувач</span>
+<span style="font-family:'IBM Plex Mono',monospace;font-size:15px;color:#C9D0B5">32 ГБ · 18,7 ГБ вільно</span>
+<span style="height:6px;border-radius:3px;background:#637545;display:flex"><span style="width:42%;border-radius:3px;background:#9BA685"></span></span>
+</span>
+</button>
+<sc-for list="{{sources}}" as="s" hint-placeholder-count="2">
+<button style="display:flex;align-items:center;gap:18px;box-sizing:border-box;padding:20px 22px;border-radius:22px;border:2px solid #D9DBC4;background:#F3F3E6;color:#455230;text-align:left">
+<span style="display:flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:16px;background:#DCE0C6;flex-shrink:0;font-family:'IBM Plex Mono',monospace;font-size:16px;font-weight:600">{{s.mono}}</span>
+<span style="display:flex;flex-direction:column;gap:10px">
+<span style="font-size:22px;font-weight:500">{{s.name}}</span>
+<span style="font-family:'IBM Plex Mono',monospace;font-size:15px;color:#55663A">{{s.meta}}</span>
+</span>
+</button>
+</sc-for>
+
+<div style="flex:1"></div>
+
+<div style="display:flex;flex-direction:column;gap:10px;padding:22px;border-radius:24px;background:#E2E4CD">
+<span style="display:flex;align-items:center;justify-content:space-between;padding:0 4px 8px">
+<span style="font-family:'IBM Plex Mono',monospace;font-size:15px;font-weight:500;letter-spacing:1.5px;color:#455230">МЕРЕЖА</span>
+<span style="font-family:'IBM Plex Mono',monospace;font-size:14px;color:#55663A">DLNA · SMB</span>
+</span>
+<sc-for list="{{network}}" as="n" hint-placeholder-count="2">
+<button style="display:flex;align-items:center;justify-content:space-between;height:56px;box-sizing:border-box;padding:0 16px;border-radius:14px;border:0;background:#F3F3E6;color:#455230;font-size:19px;text-align:left">
+<span>{{n.name}}</span>
+<span style="font-family:'IBM Plex Mono',monospace;font-size:14px;color:#55663A">{{n.meta}}</span>
+</button>
+</sc-for>
+<button style="display:flex;align-items:center;justify-content:center;gap:10px;height:56px;box-sizing:border-box;border-radius:14px;border:2px solid #9BA685;background:transparent;color:#455230;font-size:18px;font-weight:500">
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+<span>Додати мережеву папку</span>
+</button>
+</div>
+</nav>
+
+<span aria-hidden="true" style="width:2px;border-radius:1px;background:#D9DBC4"></span>
+
+<main style="flex:1;display:flex;flex-direction:column;gap:24px;min-width:0">
+<div style="display:flex;align-items:center;justify-content:space-between;height:40px">
+<span style="font-family:'IBM Plex Mono',monospace;font-size:18px;color:#55663A">USB <span style="color:#9BA685">›</span> <span style="color:#455230;font-weight:500">Відео</span></span>
+<span style="font-family:'IBM Plex Mono',monospace;font-size:15px;color:#55663A">8 елементів · за датою ↓</span>
+</div>
+<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px">
+<sc-for list="{{files}}" as="f" hint-placeholder-count="8">
+<sc-if value="{{f.focused}}" hint-placeholder-val="{{false}}">
+<button style="height:236px;box-sizing:border-box;border-radius:22px;border:2px solid #455230;background:#455230;color:#EBEBD8;padding:0;display:flex;flex-direction:column;text-align:left;overflow:hidden;transform:scale(1.05);box-shadow:0 18px 38px rgba(46,56,32,.30);outline:3px solid #9BA685;outline-offset:5px">
+<span style="height:140px;width:100%;background:#637545;display:flex;align-items:center;justify-content:center;position:relative">
+<svg aria-hidden="true" width="44" height="44" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>
+<span style="position:absolute;left:0;bottom:0;height:5px;width:47%;background:#EBEBD8"></span>
+</span>
+<span style="display:flex;flex-direction:column;gap:10px;padding:18px 18px">
+<span style="font-size:20px;font-weight:500">{{f.name}}</span>
+<span style="font-family:'IBM Plex Mono',monospace;font-size:14px;color:#C9D0B5">{{f.meta}}</span>
+</span>
+</button>
+</sc-if>
+<sc-if value="{{f.plain}}" hint-placeholder-val="{{true}}">
+<button style="height:236px;box-sizing:border-box;border-radius:22px;border:2px solid #D9DBC4;background:#F3F3E6;color:#455230;padding:0;display:flex;flex-direction:column;text-align:left;overflow:hidden">
+<span style="height:140px;width:100%;background:{{f.tint}};display:flex;align-items:center;justify-content:center;color:#455230">
+<sc-if value="{{f.folder}}" hint-placeholder-val="{{false}}"><svg aria-hidden="true" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></sc-if>
+<sc-if value="{{f.video}}" hint-placeholder-val="{{true}}"><svg aria-hidden="true" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M8 5.5v13l11-6.5z"/></svg></sc-if>
+</span>
+<span style="display:flex;flex-direction:column;gap:10px;padding:18px 18px">
+<span style="font-size:20px;font-weight:500">{{f.name}}</span>
+<span style="font-family:'IBM Plex Mono',monospace;font-size:14px;color:#55663A">{{f.meta}}</span>
+</span>
+</button>
+</sc-if>
+</sc-for>
+</div>
+<div style="flex:1"></div>
+<div style="display:flex;align-items:center;gap:22px;height:88px;box-sizing:border-box;padding:0 28px 0 18px;border-radius:24px;background:#F3F3E6;border:2px solid #D9DBC4">
+<span style="display:flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:16px;background:#9BA685;color:#2E3820">
+<svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>
+</span>
+<span style="display:flex;flex-direction:column;gap:10px;width:300px">
+<span style="font-size:20px;font-weight:500">Трек 04</span>
+<span style="font-family:'IBM Plex Mono',monospace;font-size:14px;color:#55663A">USB › Музика · FLAC</span>
+</span>
+<span style="font-family:'IBM Plex Mono',monospace;font-size:15px">01:42</span>
+<span style="flex:1;height:6px;border-radius:3px;background:#D9DBC4;display:flex"><span style="width:42%;border-radius:3px;background:#637545"></span></span>
+<span style="font-family:'IBM Plex Mono',monospace;font-size:15px;color:#55663A">04:05</span>
+<button aria-label="Пауза" style="display:flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:26px;border:0;background:#455230;color:#EBEBD8;padding:0">
+<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+</button>
+<button aria-label="Наступний трек" style="display:flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:26px;border:2px solid #D2D5BC;background:transparent;color:#455230;padding:0">
+<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 5l9 7-9 7z"/><path d="M18 5v14"/></svg>
+</button>
+</div>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const f = (name, meta, kind, tint, focused) => ({
+      name, meta, tint,
+      focused: !!focused, plain: !focused,
+      folder: kind === 'folder', video: kind === 'video'
+    });
+    return {
+      sources: [
+        { mono: 'SD', name: 'SD-картка', meta: 'не вставлено' },
+        { mono: 'Вн', name: 'Внутрішня пам\u02bcять', meta: '2,4 ГБ вільно' }
+      ],
+      network: [
+        { name: 'Медіасервер ПК', meta: 'DLNA' },
+        { name: 'NAS · Фільми', meta: 'SMB' }
+      ],
+      files: [
+        f('Відпустка 2025.mkv', '1080p · HEVC · 1:12:40', 'video', '#637545', true),
+        f('Фільми', '14 файлів', 'folder', '#DCE0C6'),
+        f('Серіали', '3 папки', 'folder', '#DCE0C6'),
+        f('Концерт.mp4', '1080p · H.264 · 58:03', 'video', '#C9D0B5'),
+        f('Таймлапс.mp4', '4K → 1080p · 03:20', 'video', '#C9D0B5'),
+        f('Інтервʼю.avi', '720p · MPEG-4 · 24:10', 'video', '#C9D0B5'),
+        f('Мультфільми', '22 файли', 'folder', '#DCE0C6'),
+        f('Запис екрана.ts', '1080p · H.264 · 12:47', 'video', '#C9D0B5')
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>
