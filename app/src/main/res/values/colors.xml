@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Лише для ресурсів вікна й банера. У Compose кольори беруться з core/design. -->
+    <color name="cream">#EBEBD8</color>
+    <color name="olive_dark">#455230</color>
+    <color name="sage">#9BA685</color>
+</resources>

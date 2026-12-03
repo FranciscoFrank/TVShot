@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<lint>
+    <!-- Ціль — лише 32-бітна приставка MXQ Pro (CLAUDE.md §1); ChromeOS не підтримуємо. -->
+    <issue id="ChromeOsAbiSupport" severity="ignore" />
+    <!-- Compose BOM 2026.11.01+ (Compose 1.13) вимагає minSdk 24; лишаємося на 2026.09.00. -->
+    <issue id="GradleDependency">
+        <ignore regexp="compose-bom" />
+    </issue>
+    <issue id="NewerVersionAvailable">
+        <ignore regexp="compose-bom" />
+    </issue>
+</lint>

@@ -13,7 +13,7 @@
 ## Фаза 1
 
 ### LN-1 · Каркас проєкту
-- [ ] **LN-1.1** Gradle-проєкт: Kotlin, Compose BOM, `minSdk 23`, `abiFilters armeabi-v7a`,
+- [x] **LN-1.1** Gradle-проєкт: Kotlin, Compose BOM, `minSdk 23`, `abiFilters armeabi-v7a`,
   desugaring, `libs.versions.toml`, debug/release, R8 у release.
 - [ ] **LN-1.2** Маніфест: `HOME`/`DEFAULT`/`LAUNCHER`/`LEANBACK_LAUNCHER`, `singleTask`,
   `<queries>`, `uses-feature touchscreen required=false`, `leanback required=false`, банер застосунку.
