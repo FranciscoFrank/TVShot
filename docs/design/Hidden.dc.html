@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>MXQ Launcher — приховані застосунки</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+@font-face{font-family:'Fixel';src:url(/_blob/5474781a440d081b1a704940c22aea80) format('woff2');font-weight:400}
+@font-face{font-family:'Fixel';src:url(/_blob/9d8ebc13f29f1cd4d9fc427ce5a707f4) format('woff2');font-weight:500}
+@font-face{font-family:'Fixel';src:url(/_blob/fb52d359011390c18e92dbc24574b508) format('woff2');font-weight:600}
+@font-face{font-family:'Fixel Display';src:url(/_blob/1eb41d57c43b309b6c1b25f488c876be) format('woff2');font-weight:300}
+@font-face{font-family:'Fixel Display';src:url(/_blob/e7e2f09e97f012d7de538f787098b373) format('woff2');font-weight:600}
+body{margin:0}
+body *{text-box:trim-both cap alphabetic}
+svg{display:block;flex-shrink:0}
+button{font-family:inherit;cursor:pointer}
+a{color:#455230}a:hover{color:#2E3820}
+</style>
+</helmet>
+<div style="width:1920px;height:1080px;box-sizing:border-box;padding:56px 72px;background:#EBEBD8;color:#455230;font-family:'Fixel',system-ui,sans-serif;display:flex;flex-direction:column;gap:40px;overflow:hidden">
+
+<header style="display:flex;align-items:center;justify-content:space-between;height:72px">
+<div style="display:flex;align-items:center;gap:22px">
+<button aria-label="Назад" style="display:flex;align-items:center;justify-content:center;width:64px;height:64px;border-radius:32px;border:2px solid #D2D5BC;background:#F3F3E6;color:#455230;padding:0">
+<svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+</button>
+<h1 style="margin:0;font-family:'Fixel Display',sans-serif;font-weight:600;font-size:44px">Налаштування</h1>
+</div>
+<span style="font-family:'Fixel Display',sans-serif;font-weight:300;font-size:40px">09:52</span>
+</header>
+
+<div style="display:flex;gap:40px;flex:1;min-height:0">
+
+<nav style="width:400px;display:flex;flex-direction:column;gap:6px">
+<span style="font-family:'IBM Plex Mono',monospace;font-size:15px;font-weight:500;letter-spacing:1.5px;color:#55663A;padding:0 20px 14px">ЛАУНЧЕР</span>
+<button style="display:flex;align-items:center;height:60px;box-sizing:border-box;padding:0 20px;border-radius:18px;border:0;background:transparent;color:#455230;font-size:22px;text-align:left">Вигляд і анімації</button><button style="display:flex;align-items:center;justify-content:space-between;height:60px;box-sizing:border-box;padding:0 20px;border-radius:18px;border:0;background:#455230;color:#EBEBD8;font-size:22px;font-weight:500;text-align:left"><span>Головний екран</span><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button><button style="display:flex;align-items:center;height:60px;box-sizing:border-box;padding:0 20px;border-radius:18px;border:0;background:transparent;color:#455230;font-size:22px;text-align:left">Годинник і заставка</button><button style="display:flex;align-items:center;height:60px;box-sizing:border-box;padding:0 20px;border-radius:18px;border:0;background:transparent;color:#455230;font-size:22px;text-align:left">Медіа і плеєр</button><button style="display:flex;align-items:center;height:60px;box-sizing:border-box;padding:0 20px;border-radius:18px;border:0;background:transparent;color:#455230;font-size:22px;text-align:left">Батьківський контроль</button><button style="display:flex;align-items:center;height:60px;box-sizing:border-box;padding:0 20px;border-radius:18px;border:0;background:transparent;color:#455230;font-size:22px;text-align:left">Резервна копія</button>
+
+<div style="flex:1"></div>
+
+<div style="display:flex;flex-direction:column;gap:14px;padding:22px;border-radius:24px;background:#E2E4CD">
+<span style="display:flex;align-items:center;justify-content:space-between;padding:0 4px 4px">
+<span style="font-family:'IBM Plex Mono',monospace;font-size:15px;font-weight:500;letter-spacing:1.5px;color:#455230">ANDROID</span>
+<span style="font-family:'IBM Plex Mono',monospace;font-size:14px;color:#55663A">системні</span>
+</span>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
+<sc-for list="{{android}}" as="it" hint-placeholder-count="10">
+<button style="display:flex;align-items:center;gap:10px;height:46px;box-sizing:border-box;padding:0 14px;border-radius:14px;border:0;background:#F3F3E6;color:#455230;font-size:18px;text-align:left">{{it.name}}</button>
+</sc-for>
+</div>
+<button style="display:flex;align-items:center;justify-content:center;gap:10px;height:46px;box-sizing:border-box;border-radius:14px;border:2px solid #9BA685;background:transparent;color:#455230;font-size:18px;font-weight:500">
+<span>Усі налаштування Android</span>
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg>
+</button>
+</div>
+</nav>
+
+<span aria-hidden="true" style="width:2px;border-radius:1px;background:#D9DBC4"></span>
+
+<main style="flex:1;display:flex;flex-direction:column;gap:12px;min-width:0"><div style="display:flex;flex-direction:column;gap:14px;padding:4px 4px 18px"><span style="font-family:'IBM Plex Mono',monospace;font-size:15px;color:#55663A">Головний екран ›</span><h2 style="margin:0;font-family:'Fixel Display',sans-serif;font-weight:600;font-size:34px">Приховані застосунки</h2><p style="margin:0;font-size:18px;color:#55663A">Вимкнені тут не показуються на головному екрані, але працюють як звичайно.</p></div><div style="display:flex;align-items:center;justify-content:space-between;gap:18px;min-height:76px;box-sizing:border-box;padding:0 26px;border-radius:22px;background:#F3F3E6;border:2px solid #455230;outline:3px solid #9BA685;outline-offset:4px"><span style="display:flex;align-items:center;gap:18px"><span style="display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:13px;background:#DCE0C6;font-family:'IBM Plex Mono',monospace;font-size:15px;font-weight:600">Mc</span><span style="font-size:21px;font-weight:500">Miracast</span></span><span style="display:flex;align-items:center;gap:20px"><span style="font-family:'IBM Plex Mono',monospace;font-size:15px;color:#55663A">приховано</span><span role="img" aria-label="Вимкнено" style="width:64px;height:36px;border-radius:18px;background:#DCE0C6;display:flex;align-items:center;justify-content:flex-start;padding:4px;box-sizing:border-box;border:2px solid #D2D5BC"><span style="width:24px;height:24px;border-radius:12px;background:#55663A"></span></span></span></div><div style="display:flex;align-items:center;justify-content:space-between;gap:18px;min-height:76px;box-sizing:border-box;padding:0 26px;border-radius:22px;background:#F3F3E6;border:2px solid #D9DBC4"><span style="display:flex;align-items:center;gap:18px"><span style="display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:13px;background:#DCE0C6;font-family:'IBM Plex Mono',monospace;font-size:15px;font-weight:600">Dl</span><span style="font-size:21px;font-weight:500">Медіацентр DLNA</span></span><span style="display:flex;align-items:center;gap:20px"><span style="font-family:'IBM Plex Mono',monospace;font-size:15px;color:#55663A">приховано</span><span role="img" aria-label="Вимкнено" style="width:64px;height:36px;border-radius:18px;background:#DCE0C6;display:flex;align-items:center;justify-content:flex-start;padding:4px;box-sizing:border-box;border:2px solid #D2D5BC"><span style="width:24px;height:24px;border-radius:12px;background:#55663A"></span></span></span></div><div style="display:flex;align-items:center;justify-content:space-between;gap:18px;min-height:76px;box-sizing:border-box;padding:0 26px;border-radius:22px;background:#F3F3E6;border:2px solid #D9DBC4"><span style="display:flex;align-items:center;gap:18px"><span style="display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:13px;background:#DCE0C6;font-family:'IBM Plex Mono',monospace;font-size:15px;font-weight:600">An</span><span style="font-size:21px;font-weight:500">Налаштування Android</span></span><span style="display:flex;align-items:center;gap:20px"><span style="font-family:'IBM Plex Mono',monospace;font-size:15px;color:#55663A">приховано</span><span role="img" aria-label="Вимкнено" style="width:64px;height:36px;border-radius:18px;background:#DCE0C6;display:flex;align-items:center;justify-content:flex-start;padding:4px;box-sizing:border-box;border:2px solid #D2D5BC"><span style="width:24px;height:24px;border-radius:12px;background:#55663A"></span></span></span></div><div style="display:flex;align-items:center;justify-content:space-between;gap:18px;min-height:76px;box-sizing:border-box;padding:0 26px;border-radius:22px;background:#F3F3E6;border:2px solid #D9DBC4"><span style="display:flex;align-items:center;gap:18px"><span style="display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:13px;background:#DCE0C6;font-family:'IBM Plex Mono',monospace;font-size:15px;font-weight:600">Gp</span><span style="font-size:21px;font-weight:500">Google Play</span></span><span style="display:flex;align-items:center;gap:20px"><span style="font-family:'IBM Plex Mono',monospace;font-size:15px;color:#55663A">видно</span><span role="img" aria-label="Увімкнено" style="width:64px;height:36px;border-radius:18px;background:#637545;display:flex;align-items:center;justify-content:flex-end;padding:4px;box-sizing:border-box"><span style="width:28px;height:28px;border-radius:14px;background:#F3F3E6"></span></span></span></div><div style="display:flex;align-items:center;justify-content:space-between;gap:18px;min-height:76px;box-sizing:border-box;padding:0 26px;border-radius:22px;background:#F3F3E6;border:2px solid #D9DBC4"><span style="display:flex;align-items:center;gap:18px"><span style="display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:13px;background:#DCE0C6;font-family:'IBM Plex Mono',monospace;font-size:15px;font-weight:600">Ch</span><span style="font-size:21px;font-weight:500">Chrome</span></span><span style="display:flex;align-items:center;gap:20px"><span style="font-family:'IBM Plex Mono',monospace;font-size:15px;color:#55663A">видно</span><span role="img" aria-label="Увімкнено" style="width:64px;height:36px;border-radius:18px;background:#637545;display:flex;align-items:center;justify-content:flex-end;padding:4px;box-sizing:border-box"><span style="width:28px;height:28px;border-radius:14px;background:#F3F3E6"></span></span></span></div><div style="display:flex;align-items:center;justify-content:space-between;gap:18px;min-height:76px;box-sizing:border-box;padding:0 26px;border-radius:22px;background:#F3F3E6;border:2px solid #D9DBC4"><span style="display:flex;align-items:center;gap:18px"><span style="display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:13px;background:#DCE0C6;font-family:'IBM Plex Mono',monospace;font-size:15px;font-weight:600">Fl</span><span style="font-size:21px;font-weight:500">Файли</span></span><span style="display:flex;align-items:center;gap:20px"><span style="font-family:'IBM Plex Mono',monospace;font-size:15px;color:#55663A">видно</span><span role="img" aria-label="Увімкнено" style="width:64px;height:36px;border-radius:18px;background:#637545;display:flex;align-items:center;justify-content:flex-end;padding:4px;box-sizing:border-box"><span style="width:28px;height:28px;border-radius:14px;background:#F3F3E6"></span></span></span></div><div style="display:flex;align-items:center;justify-content:space-between;gap:18px;min-height:76px;box-sizing:border-box;padding:0 26px;border-radius:22px;background:#F3F3E6;border:2px solid #D9DBC4"><span style="display:flex;align-items:center;gap:18px"><span style="display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:13px;background:#DCE0C6;font-family:'IBM Plex Mono',monospace;font-size:15px;font-weight:600">Ph</span><span style="font-size:21px;font-weight:500">Фото</span></span><span style="display:flex;align-items:center;gap:20px"><span style="font-family:'IBM Plex Mono',monospace;font-size:15px;color:#55663A">видно</span><span role="img" aria-label="Увімкнено" style="width:64px;height:36px;border-radius:18px;background:#637545;display:flex;align-items:center;justify-content:flex-end;padding:4px;box-sizing:border-box"><span style="width:28px;height:28px;border-radius:14px;background:#F3F3E6"></span></span></span></div><div style="display:flex;align-items:center;justify-content:space-between;gap:18px;min-height:76px;box-sizing:border-box;padding:0 26px;border-radius:22px;background:#F3F3E6;border:2px solid #D9DBC4"><span style="display:flex;align-items:center;gap:18px"><span style="display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:13px;background:#DCE0C6;font-family:'IBM Plex Mono',monospace;font-size:15px;font-weight:600">Mu</span><span style="font-size:21px;font-weight:500">Музика</span></span><span style="display:flex;align-items:center;gap:20px"><span style="font-family:'IBM Plex Mono',monospace;font-size:15px;color:#55663A">видно</span><span role="img" aria-label="Увімкнено" style="width:64px;height:36px;border-radius:18px;background:#637545;display:flex;align-items:center;justify-content:flex-end;padding:4px;box-sizing:border-box"><span style="width:28px;height:28px;border-radius:14px;background:#F3F3E6"></span></span></span></div></main><aside style="width:400px;display:flex;flex-direction:column;gap:20px"><div style="display:flex;flex-direction:column;gap:18px;padding:28px;border-radius:26px;background:#455230;color:#EBEBD8"><span style="font-family:'IBM Plex Mono',monospace;font-size:15px;letter-spacing:1.5px;color:#C9D0B5">ПІДКАЗКА</span><span style="font-family:'Fixel Display',sans-serif;font-weight:600;font-size:28px">Нічого не видаляється</span><span style="font-size:18px;line-height:1.5;color:#C9D0B5">Приховування лише прибирає плитку.</span><span style="font-size:18px;line-height:1.5;color:#C9D0B5">Повернути застосунок можна тут у будь-який момент.</span></div><div style="display:flex;flex-direction:column;gap:14px;padding:24px 28px;border-radius:22px;background:#F3F3E6;border:2px solid #D9DBC4"><span style="font-family:'IBM Plex Mono',monospace;font-size:15px;color:#55663A">ПРИХОВАНО</span><span style="font-family:'Fixel Display',sans-serif;font-size:44px;font-weight:300">3</span><span style="font-size:17px;color:#55663A">з 13 застосунків</span></div></aside>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      android: [
+        { name: 'Мережа' }, { name: 'Bluetooth' },
+        { name: 'Екран' }, { name: 'Звук' },
+        { name: 'Застосунки' }, { name: 'Сховище' },
+        { name: 'Трансляція' }, { name: 'Дата і мова' },
+        { name: 'Безпека' }, { name: 'Скидання' }
+      ],
+      specs: [
+        { k: 'Процесор', v: 'S905X · 4×A53' },
+        { k: 'Частота', v: '1,5 ГГц' },
+        { k: 'Памʼять', v: '1 ГБ (818 МБ)' },
+        { k: 'Сховище', v: '8 ГБ NAND' },
+        { k: 'Android', v: '6.0.1 · 32-біт' },
+        { k: 'Патч безпеки', v: '2016-08-01' },
+        { k: 'Wi-Fi', v: 'SSV6051 · 2,4 ГГц' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

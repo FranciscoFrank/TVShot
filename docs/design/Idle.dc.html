@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>MXQ Launcher — екран бездіяльності</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+@font-face{font-family:'Fixel';src:url(/_blob/5474781a440d081b1a704940c22aea80) format('woff2');font-weight:400}
+@font-face{font-family:'Fixel';src:url(/_blob/9d8ebc13f29f1cd4d9fc427ce5a707f4) format('woff2');font-weight:500}
+@font-face{font-family:'Fixel Display';src:url(/_blob/1eb41d57c43b309b6c1b25f488c876be) format('woff2');font-weight:300}
+body{margin:0}
+body *{text-box:trim-both cap alphabetic}
+svg{display:block;flex-shrink:0}
+</style>
+</helmet>
+<div style="width:1920px;height:1080px;box-sizing:border-box;padding:56px 72px;background:#2E3820;color:#EBEBD8;font-family:'Fixel',system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden;position:relative">
+
+<svg aria-hidden="true" width="1920" height="1080" viewBox="0 0 1920 1080" fill="none" style="position:absolute;left:0;top:0;pointer-events:none;opacity:.6;filter:blur(1.5px)">
+<defs><pattern id="idots" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="2.2" fill="#3F4C2C"/></pattern></defs>
+<circle cx="1700" cy="900" r="420" stroke="#3A4629" stroke-width="2"/>
+<circle cx="1700" cy="900" r="320" stroke="#3A4629" stroke-width="2" stroke-dasharray="3 14" stroke-linecap="round"/>
+<circle cx="1700" cy="900" r="220" fill="#34402A"/>
+<rect x="120" y="96" width="288" height="144" fill="url(#idots)"/>
+<path d="M150 960c24-28 48-28 72 0s48 28 72 0 48-28 72 0 48 28 72 0" stroke="#55663A" stroke-width="3" stroke-linecap="round"/>
+<path d="M1150 170h20M1160 160v20M760 860h18M769 851v18" stroke="#4A5835" stroke-width="2.5" stroke-linecap="round"/>
+</svg>
+
+<div style="flex:1"></div>
+
+<div style="display:flex;flex-direction:column;gap:40px;margin-left:120px;position:relative">
+<span style="font-family:'Fixel Display',sans-serif;font-weight:300;font-size:240px;line-height:1;letter-spacing:-6px">09:52</span>
+<div style="display:flex;align-items:center;gap:28px">
+<span style="font-family:'IBM Plex Mono',monospace;font-size:24px;letter-spacing:2px;color:#9BA685">ЧЕТВЕР · 3 ГРУДНЯ</span>
+<span aria-hidden="true" style="width:2px;height:28px;border-radius:1px;background:#455230"></span>
+<span style="display:flex;align-items:center;gap:14px;color:#C9D0B5">
+<svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18h10a4 4 0 0 0 .5-7.97A6 6 0 0 0 6.1 11.1 3.5 3.5 0 0 0 7 18z"/></svg>
+<span style="font-family:'Fixel Display',sans-serif;font-weight:300;font-size:34px">+2 °C</span>
+<span style="font-size:22px;color:#9BA685">хмарно</span>
+</span>
+</div>
+</div>
+
+<div style="flex:1"></div>
+
+<div style="display:flex;align-items:center;justify-content:space-between;position:relative">
+<div style="display:flex;align-items:center;gap:18px;height:72px;box-sizing:border-box;padding:0 28px 0 14px;border-radius:36px;background:#3A4629">
+<span style="display:flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:23px;background:#9BA685;color:#2E3820">
+<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>
+</span>
+<span style="font-size:20px;font-weight:500">Трек 04</span>
+<span style="font-family:'IBM Plex Mono',monospace;font-size:15px;color:#B4BC9C">USB › Музика · 01:42 / 04:05</span>
+</div>
+<span style="font-family:'IBM Plex Mono',monospace;font-size:16px;color:#9BA685">будь-яка кнопка — повернутися</span>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
