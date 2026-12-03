@@ -27,7 +27,7 @@
 - [x] **LN-1.7** GitHub Actions: `lint`, `testDebugUnitTest`, `assembleDebug` на PR і push у `main`.
 
 ### LN-2 · Головний екран (F2, F3)
-- [ ] **LN-2.1** `AppRepository`: запуск LAUNCHER + LEANBACK, дедуплікація, банер/іконка,
+- [x] **LN-2.1** `AppRepository`: запуск LAUNCHER + LEANBACK, дедуплікація, банер/іконка,
   оновлення через broadcast пакетів.
 - [ ] **LN-2.2** Завантажувач зображень: декодування під розмір плитки, `RGB_565`, `LruCache`.
 - [ ] **LN-2.3** Верхня панель: чип мережі (Ethernet/Wi-Fi/немає), чип USB (лише коли
