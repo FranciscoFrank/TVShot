@@ -19,7 +19,7 @@
   `<queries>`, `uses-feature touchscreen required=false`, `leanback required=false`, банер застосунку.
 - [x] **LN-1.3** Шрифти Fixel і IBM Plex Mono в `res/font`, `Typography` з обрізанням
   міжрядкових відступів (CLAUDE.md §4).
-- [ ] **LN-1.4** Токени: дві теми (світла/темна) × три акценти (Олива/Мох/Хакі) за CLAUDE.md §4,
+- [x] **LN-1.4** Токени: дві теми (світла/темна) × три акценти (Олива/Мох/Хакі) за CLAUDE.md §4,
   форми, відступи, `TvShotTheme` без Material, перемикання теми без перезапуску.
 - [ ] **LN-1.5** Базові компоненти фокуса: `FocusTile` (scale через `graphicsLayer` + кільце),
   `TvButton`, `IconButton`, `Chip`, `Toggle`, `Segmented`, `SettingRow`, `Divider`. Режими анімацій.
