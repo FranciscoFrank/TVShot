@@ -17,7 +17,7 @@
   desugaring, `libs.versions.toml`, debug/release, R8 у release.
 - [x] **LN-1.2** Маніфест: `HOME`/`DEFAULT`/`LAUNCHER`/`LEANBACK_LAUNCHER`, `singleTask`,
   `<queries>`, `uses-feature touchscreen required=false`, `leanback required=false`, банер застосунку.
-- [ ] **LN-1.3** Шрифти Fixel і IBM Plex Mono в `res/font`, `Typography` з обрізанням
+- [x] **LN-1.3** Шрифти Fixel і IBM Plex Mono в `res/font`, `Typography` з обрізанням
   міжрядкових відступів (CLAUDE.md §4).
 - [ ] **LN-1.4** Токени: дві теми (світла/темна) × три акценти (Олива/Мох/Хакі) за CLAUDE.md §4,
   форми, відступи, `TvShotTheme` без Material, перемикання теми без перезапуску.
