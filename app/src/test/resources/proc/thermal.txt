@@ -1,0 +1,1 @@
+thermal_zone0 soc_thermal 59000
