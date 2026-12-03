@@ -51,6 +51,7 @@ internal fun designDensity(screenWidthPx: Int, screenHeightPx: Int, fontScale: F
 fun TvShotTheme(
     mode: ThemeMode = ThemeMode.Light,
     accent: Accent = Accent.Olive,
+    animationMode: AnimationMode = AnimationMode.Light,
     content: @Composable () -> Unit,
 ) {
     val colors = remember(mode, accent) { tvShotColors(mode, accent) }
@@ -65,6 +66,7 @@ fun TvShotTheme(
     CompositionLocalProvider(
         LocalDensity provides density,
         LocalTvShotColors provides colors,
+        LocalAnimationMode provides animationMode,
         LocalTvShotTypography provides typography,
         LocalTvShotShapes provides shapes,
         LocalTvShotSpacing provides spacing,

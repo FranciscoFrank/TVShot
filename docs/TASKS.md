@@ -21,7 +21,7 @@
   міжрядкових відступів (CLAUDE.md §4).
 - [x] **LN-1.4** Токени: дві теми (світла/темна) × три акценти (Олива/Мох/Хакі) за CLAUDE.md §4,
   форми, відступи, `TvShotTheme` без Material, перемикання теми без перезапуску.
-- [ ] **LN-1.5** Базові компоненти фокуса: `FocusTile` (scale через `graphicsLayer` + кільце),
+- [x] **LN-1.5** Базові компоненти фокуса: `FocusTile` (scale через `graphicsLayer` + кільце),
   `TvButton`, `IconButton`, `Chip`, `Toggle`, `Segmented`, `SettingRow`, `Divider`. Режими анімацій.
 - [x] **LN-1.6** Скрипти `scripts/deploy.sh`, `mem.sh`, `start-time.sh` (через `TV_HOST`).
 - [x] **LN-1.7** GitHub Actions: `lint`, `testDebugUnitTest`, `assembleDebug` на PR і push у `main`.
