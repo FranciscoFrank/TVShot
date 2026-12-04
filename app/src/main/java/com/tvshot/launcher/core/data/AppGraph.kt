@@ -6,6 +6,10 @@ import com.tvshot.launcher.core.data.apps.AppRepository
 import com.tvshot.launcher.core.data.apps.HiddenAppsStore
 import com.tvshot.launcher.core.data.image.AppImageLoader
 import com.tvshot.launcher.core.data.pins.PinnedStore
+import com.tvshot.launcher.core.data.weather.DataStoreWeatherStorage
+import com.tvshot.launcher.core.data.weather.UrlConnectionFetcher
+import com.tvshot.launcher.core.data.weather.WeatherRepository
+import com.tvshot.launcher.core.system.net.TlsConfig
 import com.tvshot.launcher.core.system.ClockMonitor
 import com.tvshot.launcher.core.system.InputActivity
 import com.tvshot.launcher.core.system.NetworkMonitor
@@ -24,6 +28,13 @@ class AppGraph(context: Context) {
     val imageLoader = AppImageLoader(appContext)
     val pinnedStore = PinnedStore(appContext.settingsDataStore)
     val hiddenAppsStore = HiddenAppsStore(appContext.settingsDataStore)
+    // TLS-фабрика (парсинг PEM) створюється лише при першому запиті до мережі.
+    val weatherRepository by lazy {
+        WeatherRepository(
+            fetcher = UrlConnectionFetcher(TlsConfig.socketFactory(appContext)),
+            storage = DataStoreWeatherStorage(appContext.settingsDataStore),
+        )
+    }
     val networkMonitor = NetworkMonitor(appContext)
     val usbMonitor = UsbMonitor(appContext)
     val clockMonitor = ClockMonitor(appContext)
