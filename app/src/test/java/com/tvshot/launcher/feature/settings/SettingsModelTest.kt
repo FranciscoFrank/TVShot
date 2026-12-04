@@ -13,7 +13,7 @@ class SettingsModelTest {
         assertEquals(
             listOf(
                 "Вигляд і анімації", "Головний екран", "Годинник і заставка",
-                "Медіа і плеєр", "Батьківський контроль", "Резервна копія",
+                "Медіа і плеєр", "Батьківський контроль", "Резервна копія", "FTP-сервер",
             ),
             SettingsSections.launcher.map { it.title },
         )
@@ -34,10 +34,10 @@ class SettingsModelTest {
 
     @Test
     fun addingSection_isOneEntry() {
-        val extra = SettingsSection("ftp", "FTP", "Доступ до файлів")
+        val extra = SettingsSection("extra", "FTP", "Доступ до файлів")
         val all = SettingsSections.launcher + extra
-        assertEquals("ftp", SettingsSections.find("ftp", all).id)
-        assertEquals(all.size - 1, SettingsSections.indexOf("ftp", all))
+        assertEquals("extra", SettingsSections.find("extra", all).id)
+        assertEquals(all.size - 1, SettingsSections.indexOf("extra", all))
     }
 
     @Test

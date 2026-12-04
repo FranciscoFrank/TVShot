@@ -24,6 +24,7 @@ object SettingsSections {
     const val MEDIA = "media"
     const val PARENTAL = "parental"
     const val BACKUP = "backup"
+    const val FTP = "ftp"
 
     /** Порядок і назви взято з макета Settings. */
     val launcher: List<SettingsSection> = listOf(
@@ -41,6 +42,7 @@ object SettingsSections {
         SettingsSection(MEDIA, "Медіа і плеєр", "Папки, підписи й поведінка плеєра."),
         SettingsSection(PARENTAL, "Батьківський контроль", "Режими та PIN-код."),
         SettingsSection(BACKUP, "Резервна копія", "Збереження й відновлення налаштувань."),
+        SettingsSection(FTP, "FTP-сервер", "Файли приставки з компʼютера в домашній мережі — у «Розширеному» режимі."),
     )
 
     fun find(id: String, sections: List<SettingsSection> = launcher): SettingsSection =
