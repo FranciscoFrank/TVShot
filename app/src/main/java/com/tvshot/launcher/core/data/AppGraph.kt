@@ -6,7 +6,9 @@ import com.tvshot.launcher.core.data.apps.AppRepository
 import com.tvshot.launcher.core.data.image.AppImageLoader
 import com.tvshot.launcher.core.data.pins.PinnedStore
 import com.tvshot.launcher.core.system.ClockMonitor
+import com.tvshot.launcher.core.system.InputActivity
 import com.tvshot.launcher.core.system.NetworkMonitor
+import com.tvshot.launcher.core.system.SystemMonitor
 import com.tvshot.launcher.core.system.UsbMonitor
 
 private val Context.settingsDataStore by preferencesDataStore(name = "settings")
@@ -23,4 +25,7 @@ class AppGraph(context: Context) {
     val networkMonitor = NetworkMonitor(appContext)
     val usbMonitor = UsbMonitor(appContext)
     val clockMonitor = ClockMonitor(appContext)
+    // Холодний потік: опитує /proc, лише поки його збирають (рядок стану на STARTED).
+    val systemMonitor = SystemMonitor()
+    val inputActivity = InputActivity()
 }

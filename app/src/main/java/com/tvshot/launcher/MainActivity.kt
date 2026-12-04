@@ -11,14 +11,19 @@ import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.tvshot.launcher.core.design.TvShotTheme
+import com.tvshot.launcher.feature.home.HomeBackground
 import com.tvshot.launcher.feature.home.HomeActions
 import com.tvshot.launcher.feature.home.HomeScreen
 import com.tvshot.launcher.feature.home.HomeViewModel
+import com.tvshot.launcher.feature.home.StatusBar
+import com.tvshot.launcher.feature.home.rememberSystemSnapshot
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.launch
 
@@ -59,7 +64,19 @@ class MainActivity : ComponentActivity() {
                 )
             }
             TvShotTheme {
-                HomeScreen(state, topBar, graph.imageLoader, actions)
+                HomeScreen(
+                    state = state,
+                    topBar = topBar,
+                    loader = graph.imageLoader,
+                    actions = actions,
+                    // Кожна кнопка пульта відкладає фонові оновлення UI (InputActivity).
+                    modifier = Modifier.onPreviewKeyEvent { graph.inputActivity.onInput(); false },
+                    background = { HomeBackground(enabled = true) },
+                    statusRow = {
+                        val snapshot by rememberSystemSnapshot(graph.systemMonitor, graph.inputActivity)
+                        StatusBar(snapshot)
+                    },
+                )
             }
         }
     }
