@@ -21,7 +21,10 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import com.tvshot.launcher.core.data.settings.LauncherSettingsState
+import com.tvshot.launcher.core.data.settings.resolve
 import com.tvshot.launcher.core.design.TvShotTheme
+import java.time.LocalTime
 import com.tvshot.launcher.feature.home.HomeBackground
 import com.tvshot.launcher.feature.home.HomeActions
 import com.tvshot.launcher.feature.home.HomeScreen
@@ -56,6 +59,11 @@ class MainActivity : ComponentActivity() {
             BackHandler(enabled = true) { /* HOME: нікуди повертатися */ }
             val state by vm.state.collectAsStateWithLifecycle()
             val topBar by vm.topBar.collectAsStateWithLifecycle()
+            val settings by graph.launcherSettings.settings
+                .collectAsStateWithLifecycle(initialValue = LauncherSettingsState())
+            // Хвилинний тик годинника перераховує автотему (світла/темна за часом доби).
+            val clockTick by graph.clockMonitor.text.collectAsStateWithLifecycle()
+            val themeMode = remember(settings.theme, clockTick) { settings.theme.resolve(LocalTime.now()) }
             // Тимчасово (до LN-7) шестерня відкриває «Приховані застосунки»; Back повертає на шестерню.
             var showHidden by remember { mutableStateOf(false) }
             var focusGear by remember { mutableStateOf(false) }
@@ -76,7 +84,7 @@ class MainActivity : ComponentActivity() {
                     onFocusKey = { vm.focusedKey = it },
                 )
             }
-            TvShotTheme {
+            TvShotTheme(mode = themeMode, accent = settings.accent, animationMode = settings.animationMode) {
                 if (showHidden) {
                     HiddenAppsScreen(
                         hidden = state.hiddenApps,
@@ -93,7 +101,7 @@ class MainActivity : ComponentActivity() {
                     focusSettingsFirst = focusGear,
                     // Кожна кнопка пульта відкладає фонові оновлення UI (InputActivity).
                     modifier = Modifier.onPreviewKeyEvent { graph.inputActivity.onInput(); false },
-                    background = { HomeBackground(enabled = true) },
+                    background = { HomeBackground(enabled = settings.backgroundPattern) },
                     statusRow = {
                         val snapshot by rememberSystemSnapshot(graph.systemMonitor, graph.inputActivity)
                         StatusBar(snapshot)
