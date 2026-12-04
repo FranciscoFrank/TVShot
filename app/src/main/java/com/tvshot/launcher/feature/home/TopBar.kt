@@ -1,0 +1,165 @@
+package com.tvshot.launcher.feature.home
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.focusRestorer
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.unit.dp
+import com.tvshot.launcher.core.design.IconButton
+import com.tvshot.launcher.core.design.PillRadius
+import com.tvshot.launcher.core.design.TvFocusSurface
+import com.tvshot.launcher.core.design.TvIcon
+import com.tvshot.launcher.core.design.TvIcons
+import com.tvshot.launcher.core.design.TvShotTheme
+import com.tvshot.launcher.core.design.TvText
+import com.tvshot.launcher.core.system.NetworkKind
+
+/** Ключі фокуса верхньої панелі. */
+internal object TopBarKeys {
+    const val NETWORK = "top:network"
+    const val USB = "top:usb"
+    const val SETTINGS = "top:settings"
+}
+
+/**
+ * Верхня панель (макет Main): ліворуч мережа, по центру годинник і дата, праворуч USB (лише коли
+ * накопичувач підключений) і налаштування. Порядок фокуса: мережа, USB, налаштування. Годинник не
+ * фокусується.
+ */
+@Composable
+internal fun TopBar(
+    state: TopBarState,
+    networkRequester: FocusRequester,
+    onFocusKey: (String) -> Unit,
+    onNetwork: () -> Unit,
+    onUsb: () -> Unit,
+    onSettings: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val c = TvShotTheme.colors
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(88.dp)
+            .focusRestorer(networkRequester),
+    ) {
+        Row(
+            modifier = Modifier
+                .align(Alignment.CenterStart)
+                .width(520.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            val connected = state.network != NetworkKind.None
+            StatusChip(
+                icon = when (state.network) {
+                    NetworkKind.Ethernet -> TvIcons.Ethernet
+                    NetworkKind.WiFi -> TvIcons.WiFi
+                    NetworkKind.Other -> TvIcons.WiFi
+                    NetworkKind.None -> TvIcons.WiFiOff
+                },
+                text = networkLabel(state.network),
+                filled = connected,
+                onClick = onNetwork,
+                contentDescription = "Мережа: ${networkLabel(state.network)}",
+                modifier = Modifier
+                    .focusRequester(networkRequester)
+                    .onFocusChanged { if (it.hasFocus) onFocusKey(TopBarKeys.NETWORK) },
+            )
+        }
+        Column(
+            modifier = Modifier.align(Alignment.Center),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            TvText(state.clock.time, style = TvShotTheme.typography.clock)
+            TvText(
+                state.clock.date,
+                style = TvShotTheme.typography.meta,
+                color = c.textMuted,
+            )
+        }
+        Row(
+            modifier = Modifier
+                .align(Alignment.CenterEnd)
+                .width(520.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.End),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (state.usb != null) {
+                StatusChip(
+                    icon = TvIcons.Usb,
+                    text = "USB",
+                    secondary = state.usb.sizeLabel,
+                    filled = false,
+                    onClick = onUsb,
+                    contentDescription = "USB-накопичувач",
+                    modifier = Modifier.onFocusChanged { if (it.hasFocus) onFocusKey(TopBarKeys.USB) },
+                )
+            }
+            IconButton(
+                icon = TvIcons.Gear,
+                contentDescription = "Налаштування",
+                onClick = onSettings,
+                modifier = Modifier.onFocusChanged { if (it.hasFocus) onFocusKey(TopBarKeys.SETTINGS) },
+            )
+        }
+    }
+}
+
+internal fun networkLabel(kind: NetworkKind): String = when (kind) {
+    NetworkKind.Ethernet -> "Ethernet"
+    NetworkKind.WiFi -> "Wi-Fi"
+    NetworkKind.Other -> "Мережа"
+    NetworkKind.None -> "Немає мережі"
+}
+
+/**
+ * Чип-пілюля 56 dp (макет): [filled] = strong з onStrong, інакше surfaceMuted. Фокусується,
+ * OK відкриває відповідний екран налаштувань Android.
+ */
+@Composable
+private fun StatusChip(
+    icon: ImageVector,
+    text: String,
+    filled: Boolean,
+    onClick: () -> Unit,
+    contentDescription: String,
+    modifier: Modifier = Modifier,
+    secondary: String? = null,
+) {
+    val c = TvShotTheme.colors
+    TvFocusSurface(
+        onClick = onClick,
+        contentDescription = contentDescription,
+        modifier = modifier.height(56.dp),
+        radius = PillRadius,
+        restColor = if (filled) c.strong else c.surfaceMuted,
+        restBorder = null,
+        contentAlignment = Alignment.Center,
+    ) { focused ->
+        val fg = if (filled || focused) c.onStrong else c.text
+        Row(
+            modifier = Modifier.padding(start = 16.dp, end = 22.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            TvIcon(icon, fg, size = 26.dp)
+            TvText(text, style = TvShotTheme.typography.title, color = fg, maxLines = 1)
+            if (secondary != null) {
+                TvText(secondary, style = TvShotTheme.typography.meta, color = fg, maxLines = 1)
+            }
+        }
+    }
+}
