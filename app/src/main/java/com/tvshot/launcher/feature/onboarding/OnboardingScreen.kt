@@ -97,6 +97,7 @@ fun OnboardingScreen(state: OnboardingUiState, actions: OnboardingActions, modif
 private fun Intro(step: OnboardingStep, modifier: Modifier = Modifier) {
     val c = TvShotTheme.colors
     val t = TvShotTheme.typography
+    // 68 sp: заголовок вітання, єдиний у застосунку.
     val h1 = remember(t) { t.titleL.copy(fontSize = 68.sp, lineHeight = 75.sp) }
     val paragraph = remember(t) { t.bodyL }
     val stepLabel = remember(t) { t.label.copy(letterSpacing = 2.sp) }

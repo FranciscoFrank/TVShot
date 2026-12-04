@@ -277,6 +277,7 @@ private fun IdlePreviewPanel(state: IdleUiState) {
                 if (caption.isNotEmpty()) {
                     TvText(
                         caption,
+                        // 11 sp: мініатюрна мітка в мініатюрі заставки (масштабована копія макета).
                         style = TvShotTheme.typography.meta.copy(fontSize = 11.sp, letterSpacing = 1.sp),
                         color = idleAccent.soft,
                     )

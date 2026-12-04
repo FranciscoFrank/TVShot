@@ -45,6 +45,7 @@ fun IdlePhotoScreen(
 ) {
     val p = rememberIdlePalette()
     val t = TvShotTheme.typography
+    // Розміри заставки з фото унікальні для цього екрана (див. IdleScreen): не токени.
     val timeStyle = remember(t) { t.clock.copy(fontSize = 120.sp, lineHeight = 120.sp, letterSpacing = (-3).sp) }
     val dateStyle = remember(t) { t.label.copy(fontSize = 20.sp, lineHeight = 26.sp, letterSpacing = 2.sp) }
     val tempStyle = remember(t) { t.bodyL }

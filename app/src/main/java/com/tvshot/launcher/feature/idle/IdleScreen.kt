@@ -36,9 +36,10 @@ private const val DESCRIPTION = "Заставка з годинником. На�
 fun IdleScreen(state: IdleUiState, actions: IdleActions, modifier: Modifier = Modifier) {
     val p = rememberIdlePalette()
     val t = TvShotTheme.typography
+    // Розміри заставки (годинник 240/120 sp, дата 20-24 sp) унікальні для цього екрана: не токени.
     val timeStyle = remember(t) { t.clock.copy(fontSize = 240.sp, lineHeight = 240.sp, letterSpacing = (-6).sp) }
     val dateStyle = remember(t) { t.label.copy(fontSize = 24.sp, lineHeight = 30.sp, letterSpacing = 2.sp) }
-    val tempStyle = remember(t) { t.clock.copy(fontSize = 34.sp, lineHeight = 40.sp, letterSpacing = 0.sp) }
+    val tempStyle = t.clockS
 
     IdleSurface(actions.onDismiss, DESCRIPTION, modifier) {
         IdleBackground(p)

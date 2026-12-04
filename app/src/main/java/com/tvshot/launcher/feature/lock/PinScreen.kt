@@ -218,7 +218,7 @@ private sealed interface PadKey {
 private fun PinKey(key: PadKey, actions: PinActions, modifier: Modifier, focusRequester: FocusRequester?) {
     val c = TvShotTheme.colors
     val t = TvShotTheme.typography
-    val keyStyle = remember(t) { t.clock.copy(fontSize = 40.sp, lineHeight = 48.sp, letterSpacing = 0.sp) }
+    val keyStyle = t.clockM
     val (description, onClick) = when (key) {
         is PadKey.Digit -> key.value.toString() to { actions.onDigit(key.value) }
         PadKey.Backspace -> "Стерти" to actions.onBackspace

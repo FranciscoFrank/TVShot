@@ -105,6 +105,7 @@ data class HomeLayoutSpec(
     }
 }
 
+/** Розмір задає [HomeLayoutSpec] (Normal/Compact), тому не токен. */
 @Composable
 private fun pinnedTitleStyle(spec: HomeLayoutSpec): TextStyle {
     val base = TvShotTheme.typography.titleL

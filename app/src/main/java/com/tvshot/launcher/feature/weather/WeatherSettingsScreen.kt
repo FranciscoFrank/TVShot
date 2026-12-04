@@ -225,6 +225,7 @@ private fun NowCard(now: WeatherNow?, fahrenheit: Boolean) {
                 TvIcon(WeatherIcons.vector(now.condition.icon), c.text, size = 40.dp)
                 TvText(
                     WeatherFormat.temperature(now.tempC, fahrenheit),
+                    // 52 sp: єдина велика температура в картці «Зараз».
                     style = t.clock.copy(fontSize = 52.sp, lineHeight = 60.sp, letterSpacing = 0.sp),
                     maxLines = 1,
                 )
