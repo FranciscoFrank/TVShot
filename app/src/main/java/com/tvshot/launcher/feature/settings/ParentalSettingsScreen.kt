@@ -21,6 +21,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.tvshot.launcher.core.design.Radii
 import com.tvshot.launcher.core.design.HintCard
 import com.tvshot.launcher.core.design.TvIcons
 import com.tvshot.launcher.core.design.SettingRow
@@ -173,7 +174,7 @@ private fun DayChip(day: Weekday, selected: Boolean, onClick: () -> Unit) {
         onClick = onClick,
         contentDescription = "${day.short}${if (selected) ", дозволено" else ", заборонено"}",
         modifier = Modifier.size(52.dp, 44.dp),
-        radius = 14.dp,
+        radius = Radii.chip,
         scale = 1f,
         restColor = if (selected) c.strong else c.surfaceMuted,
         restBorder = null,

@@ -2,7 +2,6 @@ package com.tvshot.launcher.feature.settings
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -21,6 +20,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.tvshot.launcher.core.design.ProgressTrack
+import com.tvshot.launcher.core.design.Radii
 import com.tvshot.launcher.core.design.HintCard
 import com.tvshot.launcher.core.design.SectionLabel
 import com.tvshot.launcher.core.design.TvIcons
@@ -149,7 +150,7 @@ private fun AddressCard(state: FtpUiState, onNewPassword: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(c.strong, RoundedCornerShape(24.dp))
+            .background(c.strong, RoundedCornerShape(Radii.panel))
             .padding(horizontal = 28.dp, vertical = 26.dp),
         verticalArrangement = Arrangement.spacedBy(20.dp),
     ) {
@@ -190,7 +191,7 @@ private fun NewPasswordButton(onClick: () -> Unit) {
         onClick = onClick,
         contentDescription = "Новий пароль",
         modifier = Modifier.height(48.dp),
-        radius = 16.dp,
+        radius = Radii.plate,
         scale = 1f,
         restColor = Color.Transparent,
         restBorder = c.onStrongMuted,
@@ -251,17 +252,7 @@ private fun ConnectionsCard(connections: List<FtpConnection>, freeSpace: String,
 }
 
 @Composable
-private fun ProgressBar(progress: Float) {
-    val c = TvShotTheme.colors
-    Box(Modifier.fillMaxWidth().height(8.dp).background(c.outline, RoundedCornerShape(4.dp))) {
-        Box(
-            Modifier
-                .fillMaxWidth(progress.coerceIn(0f, 1f))
-                .height(8.dp)
-                .background(c.mid, RoundedCornerShape(4.dp)),
-        )
-    }
-}
+private fun ProgressBar(progress: Float) = ProgressTrack(progress, height = 8.dp)
 
 fun fakeFtpState() = FtpUiState(
     header = SettingsHeaderState("09:52"),

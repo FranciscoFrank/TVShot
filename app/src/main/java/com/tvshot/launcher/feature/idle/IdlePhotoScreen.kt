@@ -22,6 +22,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.tvshot.launcher.core.design.Radii
 import com.tvshot.launcher.core.design.TvIcons
 import com.tvshot.launcher.core.design.ThemeMode
 import com.tvshot.launcher.core.design.TvIcon
@@ -55,7 +56,7 @@ fun IdlePhotoScreen(
                 .align(Alignment.BottomStart)
                 .padding(start = 112.dp, bottom = 96.dp)
                 .burnInShift(state.shift)
-                .background(p.bg, RoundedCornerShape(32.dp))
+                .background(p.bg, RoundedCornerShape(Radii.circleButton))
                 .padding(horizontal = 40.dp, vertical = 34.dp),
             verticalArrangement = Arrangement.spacedBy(22.dp),
         ) {
@@ -77,7 +78,7 @@ fun IdlePhotoScreen(
                 .align(Alignment.BottomEnd)
                 .padding(end = 72.dp, bottom = 72.dp)
                 .burnInShift(state.shift)
-                .background(p.bg, RoundedCornerShape(16.dp))
+                .background(p.bg, RoundedCornerShape(Radii.plate))
                 .padding(horizontal = 18.dp, vertical = 12.dp),
             style = t.meta,
             color = p.secondary,

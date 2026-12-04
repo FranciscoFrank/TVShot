@@ -1,20 +1,7 @@
 package com.tvshot.launcher.feature.home
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import com.tvshot.launcher.core.design.IconButton
-import com.tvshot.launcher.core.design.TvIcons
-import com.tvshot.launcher.core.design.TvShotTheme
 import com.tvshot.launcher.core.design.svgIcon
-import com.tvshot.launcher.core.design.TvText
 
 /** Значки екранів Cast / Weather / Quick, шляхи з макетів (docs/design). */
 internal object ShellIcons {
@@ -34,28 +21,4 @@ internal object ShellIcons {
     }
 }
 
-/** Шапка екрана макета: кругла «Назад» 64, заголовок 44 sp, праворуч довільний вміст. */
-@Composable
-internal fun ScreenHeader(
-    title: String,
-    onBack: () -> Unit,
-    modifier: Modifier = Modifier,
-    trailing: @Composable () -> Unit = {},
-) {
-    Row(
-        modifier = modifier.fillMaxWidth().height(72.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween,
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(22.dp)) {
-            IconButton(TvIcons.Back, "Назад", onBack)
-            TvText(
-                title,
-                style = TvShotTheme.typography.display,
-                maxLines = 1,
-            )
-        }
-        trailing()
-    }
-}
 

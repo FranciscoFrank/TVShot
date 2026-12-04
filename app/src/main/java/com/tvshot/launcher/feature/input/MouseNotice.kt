@@ -27,6 +27,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.tvshot.launcher.core.design.Radii
 import com.tvshot.launcher.core.design.AnimationMode
 import com.tvshot.launcher.core.design.LocalAnimationMode
 import com.tvshot.launcher.core.design.TvIcon
@@ -73,7 +74,7 @@ fun MouseConnectedNotice(visible: Boolean, modifier: Modifier = Modifier) {
             .graphicsLayer {
                 this.alpha = alpha
                 shadowElevation = 14.dp.toPx()
-                shape = RoundedCornerShape(28.dp)
+                shape = RoundedCornerShape(Radii.tileLarge)
                 clip = false
             }
             .semantics {
@@ -81,7 +82,7 @@ fun MouseConnectedNotice(visible: Boolean, modifier: Modifier = Modifier) {
                 contentDescription = "$MOUSE_NOTICE_TITLE, $MOUSE_NOTICE_HINT"
             }
             .height(56.dp)
-            .background(c.strong, RoundedCornerShape(28.dp))
+            .background(c.strong, RoundedCornerShape(Radii.tileLarge))
             .padding(start = 16.dp, end = 24.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp),

@@ -26,13 +26,13 @@ import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.tvshot.launcher.core.design.ScreenHeader
+import com.tvshot.launcher.core.design.Radii
 import com.tvshot.launcher.core.design.SectionLabel
 import com.tvshot.launcher.core.design.RequestInitialFocus
 import com.tvshot.launcher.core.design.EdgeFocusScroll
-import com.tvshot.launcher.core.design.IconButton
 import com.tvshot.launcher.core.design.Segmented
 import com.tvshot.launcher.core.design.ThemeMode
-import com.tvshot.launcher.core.design.TvIcons
 import com.tvshot.launcher.core.design.TvShotTheme
 import com.tvshot.launcher.core.design.TvText
 import com.tvshot.launcher.core.design.VerticalDivider
@@ -61,7 +61,6 @@ fun MediaScreen(
     val sp = TvShotTheme.spacing
     val firstItem = remember { FocusRequester() }
     val selectedSource = remember { FocusRequester() }
-    val titleStyle = t.display
 
     BackHandler(onBack = actions.onBack)
     RequestInitialFocus(if (state.items.isNotEmpty()) firstItem else selectedSource)
@@ -73,15 +72,7 @@ fun MediaScreen(
             .padding(horizontal = sp.safeHorizontal, vertical = sp.safeVertical),
         verticalArrangement = Arrangement.spacedBy(sp.xxl),
     ) {
-        Row(
-            Modifier.fillMaxWidth().height(72.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-                IconButton(TvIcons.Back, "Назад", actions.onBack)
-                TvText("Медіа", style = titleStyle)
-            }
+        ScreenHeader(title = "Медіа", onBack = actions.onBack) {
             Segmented(
                 options = FilterLabels,
                 selectedIndex = state.filter.ordinal,
@@ -144,7 +135,7 @@ private fun Sidebar(state: MediaUiState, actions: MediaActions, selectedSource: 
         Column(
             Modifier
                 .fillMaxWidth()
-                .background(c.panel, RoundedCornerShape(24.dp))
+                .background(c.panel, RoundedCornerShape(Radii.panel))
                 .padding(22.dp),
             verticalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.stackGap),
         ) {

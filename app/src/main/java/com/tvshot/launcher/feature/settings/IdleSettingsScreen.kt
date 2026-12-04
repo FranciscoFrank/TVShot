@@ -30,6 +30,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.tvshot.launcher.core.design.Radii
 import com.tvshot.launcher.core.design.HintCard
 import com.tvshot.launcher.core.design.Accent
 import com.tvshot.launcher.core.design.ThemeMode
@@ -106,7 +107,7 @@ private fun PhotoSourceCard(
     onSelect: (IdlePhotoSource) -> Unit,
 ) {
     val c = TvShotTheme.colors
-    val shape = RoundedCornerShape(22.dp)
+    val shape = RoundedCornerShape(Radii.tileSmall)
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -154,7 +155,7 @@ private fun PhotoOption(
         onClick = onClick,
         contentDescription = "${source.label}${if (selected) ", вибрано" else ""}",
         modifier = modifier,
-        radius = 16.dp,
+        radius = Radii.plate,
         scale = 1f,
         restColor = if (selected) c.surfaceMuted else Color.Transparent,
         restBorder = if (selected) c.strong else null,
@@ -254,7 +255,7 @@ private fun IdlePreviewPanel(state: IdleUiState) {
         Modifier
             .fillMaxWidth()
             .height(198.dp)
-            .clip(RoundedCornerShape(16.dp))
+            .clip(RoundedCornerShape(Radii.plate))
             .background(c.idleBg),
     ) {
         if (showPhoto) {

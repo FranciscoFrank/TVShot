@@ -226,7 +226,7 @@ internal fun PinTile(onClick: () -> Unit, modifier: Modifier = Modifier) {
             Box(
                 modifier = Modifier
                     .size(TileSpec.smallPlate)
-                    .background(if (focused) c.mid else c.surfaceMuted, RoundedCornerShape(14.dp)),
+                    .background(if (focused) c.mid else c.surfaceMuted, RoundedCornerShape(Radii.chip)),
                 contentAlignment = Alignment.Center,
             ) {
                 TvIcon(TvIcons.Plus, if (focused) c.onStrong else c.text, size = 28.dp)

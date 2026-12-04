@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import com.tvshot.launcher.core.data.image.AppImageLoader
 import com.tvshot.launcher.core.data.pins.BuiltinId
 import com.tvshot.launcher.core.data.image.rememberAppImage
+import com.tvshot.launcher.core.design.Radii
 import com.tvshot.launcher.core.design.KeyHint
 import com.tvshot.launcher.core.design.KeyHintsBar
 import com.tvshot.launcher.core.design.FocusPolicy
@@ -167,7 +168,7 @@ private fun MenuHeader(target: MenuTarget, isPinned: Boolean, loader: AppImageLo
         horizontalArrangement = Arrangement.spacedBy(MenuSpec.rowGap),
     ) {
         Box(
-            modifier = Modifier.size(MenuSpec.plate).background(c.surfaceMuted, RoundedCornerShape(16.dp)),
+            modifier = Modifier.size(MenuSpec.plate).background(c.surfaceMuted, RoundedCornerShape(Radii.plate)),
             contentAlignment = Alignment.Center,
         ) {
             when (tile) {

@@ -11,6 +11,14 @@ object Radii {
     val tileSmall: Dp = 22.dp
     val settingRow: Dp = 22.dp
     val chip: Dp = 14.dp
+    /** Підкладки значків і малі картки. */
+    val plate: Dp = 16.dp
+    /** Плашки підказок і панелі. */
+    val panel: Dp = 24.dp
+    /** Картки-підказки. */
+    val card: Dp = 26.dp
+    /** Великі картки (екрани налаштувань, PIN). */
+    val cardLarge: Dp = 30.dp
     val circleButton: Dp = 32.dp
 }
 

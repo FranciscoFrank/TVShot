@@ -23,7 +23,6 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.key.KeyEventType
@@ -114,28 +113,6 @@ internal fun PillControl(
             TvText(value, style = t.meta, color = if (focused) c.onStrongMuted else c.textMuted, maxLines = 1)
         }
     }
-}
-
-/** Нефокусована смужка прогресу (міні-плеєр, картки): трек + заповнення, без анімацій. */
-@Composable
-internal fun ProgressTrack(
-    fraction: Float,
-    trackColor: Color,
-    fillColor: Color,
-    modifier: Modifier = Modifier,
-    height: Dp = 6.dp,
-) {
-    Box(
-        modifier
-            .fillMaxWidth()
-            .height(height)
-            .drawBehind {
-                val r = CornerRadius(size.height / 2f)
-                drawRoundRect(trackColor, cornerRadius = r)
-                val w = size.width * fraction.coerceIn(0f, 1f)
-                if (w > 0f) drawRoundRect(fillColor, size = Size(w, size.height), cornerRadius = r)
-            },
-    )
 }
 
 /**

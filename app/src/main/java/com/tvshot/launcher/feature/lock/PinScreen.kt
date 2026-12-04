@@ -38,9 +38,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.tvshot.launcher.core.design.ScreenHeader
+import com.tvshot.launcher.core.design.Radii
 import com.tvshot.launcher.core.design.requestInitialFocus
 import com.tvshot.launcher.core.design.AnimationMode
-import com.tvshot.launcher.core.design.IconButton
 import com.tvshot.launcher.core.design.LocalAnimationMode
 import com.tvshot.launcher.core.design.ThemeMode
 import com.tvshot.launcher.core.design.TvFocusSurface
@@ -62,7 +63,6 @@ fun PinScreen(state: PinUiState, actions: PinActions, modifier: Modifier = Modif
     val c = TvShotTheme.colors
     val sp = TvShotTheme.spacing
     val t = TvShotTheme.typography
-    val headerStyle = t.display
 
     Column(
         modifier = modifier
@@ -81,14 +81,7 @@ fun PinScreen(state: PinUiState, actions: PinActions, modifier: Modifier = Modif
             .padding(horizontal = sp.safeHorizontal, vertical = sp.safeVertical),
         verticalArrangement = Arrangement.spacedBy(sp.xxl),
     ) {
-        Row(
-            Modifier.height(72.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(22.dp),
-        ) {
-            IconButton(TvIcons.Back, "Назад", actions.onBack)
-            TvText("Режим лаунчера", style = headerStyle, maxLines = 1)
-        }
+        ScreenHeader(title = "Режим лаунчера", onBack = actions.onBack)
         Row(
             Modifier.weight(1f).fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
@@ -130,7 +123,7 @@ private fun ModeCard(
     val nameStyle = t.heading
     val descStyle = t.bodyM
     val badgeStyle = t.metaS
-    val shape = RoundedCornerShape(26.dp)
+    val shape = RoundedCornerShape(Radii.card)
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -151,7 +144,7 @@ private fun ModeCard(
                 val fg = if (current) c.onStrong else c.text
                 Row(
                     modifier = Modifier
-                        .background(if (current) c.strong else c.surfaceMuted, RoundedCornerShape(14.dp))
+                        .background(if (current) c.strong else c.surfaceMuted, RoundedCornerShape(Radii.chip))
                         .padding(horizontal = 14.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -235,7 +228,7 @@ private fun PinKey(key: PadKey, actions: PinActions, modifier: Modifier, focusRe
         onClick = onClick,
         contentDescription = description,
         modifier = modifier.height(96.dp),
-        radius = 24.dp,
+        radius = Radii.panel,
         ringGap = 4.dp,
         restColor = if (key == PadKey.Confirm) c.surfaceMuted else c.surface,
         focusRequester = focusRequester,

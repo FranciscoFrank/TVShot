@@ -40,6 +40,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.tvshot.launcher.core.design.Radii
 import com.tvshot.launcher.core.design.RequestInitialFocus
 import com.tvshot.launcher.core.design.EdgeFocusScroll
 import com.tvshot.launcher.core.design.IconButton
@@ -212,7 +213,7 @@ private fun QueueRow(
         onClick = onClick,
         contentDescription = "${track.title}, ${formatTrackLength(track.durationMs)}" + if (current) ", зараз грає" else "",
         modifier = Modifier.fillMaxWidth().height(QueueRowHeight),
-        radius = 16.dp,
+        radius = Radii.plate,
         scale = 1f,
         restColor = if (current) c.surfaceMuted else Color.Transparent,
         restBorder = null,

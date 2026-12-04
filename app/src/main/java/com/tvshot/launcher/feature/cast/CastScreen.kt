@@ -26,6 +26,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.tvshot.launcher.core.design.ScreenHeader
+import com.tvshot.launcher.core.design.Radii
 import com.tvshot.launcher.core.design.SectionLabel
 import com.tvshot.launcher.core.design.requestInitialFocus
 import com.tvshot.launcher.core.design.PillRadius
@@ -35,7 +37,7 @@ import com.tvshot.launcher.core.design.TvIcon
 import com.tvshot.launcher.core.design.TvIcons
 import com.tvshot.launcher.core.design.TvShotTheme
 import com.tvshot.launcher.core.design.TvText
-import com.tvshot.launcher.feature.home.ScreenHeader
+import com.tvshot.launcher.core.design.ScreenHeader
 import com.tvshot.launcher.feature.home.ShellIcons
 
 /** Один спосіб трансляції: картка з трьома кроками (макет Cast). */
@@ -118,7 +120,7 @@ private fun DeviceBanner(deviceName: String, onOpenAirScreen: () -> Unit, reques
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .background(c.strong, RoundedCornerShape(30.dp))
+            .background(c.strong, RoundedCornerShape(Radii.cardLarge))
             .padding(horizontal = 40.dp, vertical = 34.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -162,7 +164,7 @@ private fun DeviceBanner(deviceName: String, onOpenAirScreen: () -> Unit, reques
 private fun PlatformCard(platform: CastPlatform, modifier: Modifier = Modifier) {
     val c = TvShotTheme.colors
     val t = TvShotTheme.typography
-    val shape = RoundedCornerShape(26.dp)
+    val shape = RoundedCornerShape(Radii.card)
     Column(
         modifier = modifier
             .background(c.surface, shape)
@@ -172,7 +174,7 @@ private fun PlatformCard(platform: CastPlatform, modifier: Modifier = Modifier) 
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             Box(
-                Modifier.size(56.dp).background(c.surfaceMuted, RoundedCornerShape(16.dp)),
+                Modifier.size(56.dp).background(c.surfaceMuted, RoundedCornerShape(Radii.plate)),
                 contentAlignment = Alignment.Center,
             ) { TvIcon(platform.icon, c.text, size = 28.dp) }
             Column(verticalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.stackGap)) {

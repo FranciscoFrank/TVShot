@@ -23,6 +23,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.tvshot.launcher.core.design.ProgressTrack
 import com.tvshot.launcher.core.design.Focus
 import com.tvshot.launcher.core.design.Radii
 import com.tvshot.launcher.core.design.TvFocusSurface
@@ -30,7 +31,7 @@ import com.tvshot.launcher.core.design.TvIcon
 import com.tvshot.launcher.core.design.TvIcons
 import com.tvshot.launcher.core.design.TvShotTheme
 import com.tvshot.launcher.core.design.TvText
-import com.tvshot.launcher.feature.player.ProgressTrack
+import com.tvshot.launcher.core.design.ProgressTrack
 
 /**
  * Картка накопичувача (макет Media, сайдбар): значок 52/r16, назва, `meta`, смужка заповнення.
@@ -64,7 +65,7 @@ internal fun SourceCard(
             horizontalArrangement = Arrangement.spacedBy(18.dp),
         ) {
             Box(
-                Modifier.size(52.dp).background(if (on) c.mid else c.surfaceMuted, RoundedCornerShape(16.dp)),
+                Modifier.size(52.dp).background(if (on) c.mid else c.surfaceMuted, RoundedCornerShape(Radii.plate)),
                 contentAlignment = Alignment.Center,
             ) {
                 if (source.usb) TvIcon(TvIcons.Usb, if (on) c.onStrong else c.text, size = 26.dp)

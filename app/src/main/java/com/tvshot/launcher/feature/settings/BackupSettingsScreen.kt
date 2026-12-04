@@ -23,6 +23,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.tvshot.launcher.core.design.Radii
 import com.tvshot.launcher.core.design.HintCard
 import com.tvshot.launcher.core.design.SectionLabel
 import com.tvshot.launcher.core.design.TvIcons
@@ -120,7 +121,7 @@ private fun ExportCard(
         onClick = onExport,
         contentDescription = "Зберегти на USB: ${state.exportPath}",
         modifier = Modifier.fillMaxWidth(),
-        radius = 26.dp,
+        radius = Radii.card,
         scale = 1f,
         focusedColor = c.surface,
         focusedBorder = c.strong,
@@ -138,7 +139,7 @@ private fun ExportCard(
             TvText(
                 state.exportPath,
                 modifier = Modifier
-                    .background(c.surfaceMuted, RoundedCornerShape(14.dp))
+                    .background(c.surfaceMuted, RoundedCornerShape(Radii.chip))
                     .padding(horizontal = TvShotTheme.spacing.l, vertical = TvShotTheme.spacing.m),
                 style = TvShotTheme.typography.meta,
                 maxLines = 1,
@@ -185,7 +186,7 @@ private fun ChangesCard(changes: List<BackupChange>) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(c.panel, RoundedCornerShape(22.dp))
+            .background(c.panel, RoundedCornerShape(Radii.tileSmall))
             .padding(horizontal = 26.dp, vertical = TvShotTheme.spacing.xl),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {

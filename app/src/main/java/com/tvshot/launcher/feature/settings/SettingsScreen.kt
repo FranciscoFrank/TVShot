@@ -99,7 +99,7 @@ internal fun DeviceCard(info: DeviceInfoUiState, modifier: Modifier = Modifier) 
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .background(c.strong, RoundedCornerShape(26.dp))
+            .background(c.strong, RoundedCornerShape(Radii.card))
             .padding(28.dp),
         verticalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.l),
     ) {

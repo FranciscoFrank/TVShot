@@ -43,6 +43,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.tvshot.launcher.core.design.ScreenHeader
 import com.tvshot.launcher.core.design.HintCard
 import com.tvshot.launcher.core.design.SectionLabel
 import com.tvshot.launcher.core.design.requestInitialFocus
@@ -54,7 +55,7 @@ import com.tvshot.launcher.core.design.ThemeMode
 import com.tvshot.launcher.core.design.TvIcon
 import com.tvshot.launcher.core.design.TvShotTheme
 import com.tvshot.launcher.core.design.TvText
-import com.tvshot.launcher.feature.home.ScreenHeader
+import com.tvshot.launcher.core.design.ScreenHeader
 import com.tvshot.launcher.feature.home.ShellIcons
 
 /**
@@ -207,7 +208,7 @@ private fun CitySearchField(query: String, onQueryChange: (String) -> Unit, requ
 private fun NowCard(now: WeatherNow?, fahrenheit: Boolean) {
     val c = TvShotTheme.colors
     val t = TvShotTheme.typography
-    val shape = RoundedCornerShape(26.dp)
+    val shape = RoundedCornerShape(Radii.card)
     Column(
         modifier = Modifier
             .fillMaxWidth()

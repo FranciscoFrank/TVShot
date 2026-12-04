@@ -26,7 +26,6 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.key.KeyEventType
@@ -35,6 +34,7 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.tvshot.launcher.core.design.ProgressTrack
 import com.tvshot.launcher.core.design.KeyHint
 import com.tvshot.launcher.core.design.KeyHintsBar
 import com.tvshot.launcher.core.design.requestInitialFocus
@@ -156,18 +156,7 @@ private fun MemoryCard(state: QuickMenuState) {
                 maxLines = 1,
             )
         }
-        Box(Modifier.fillMaxWidth().height(10.dp).background(c.outline, RoundedCornerShape(5.dp))) {
-            Box(
-                Modifier
-                    .fillMaxWidth()
-                    .height(10.dp)
-                    .graphicsLayer {
-                        scaleX = QuickMenuLogic.memoryFraction(used, state.memTotalMb)
-                        transformOrigin = TransformOrigin(0f, 0.5f)
-                    }
-                    .background(c.mid, RoundedCornerShape(5.dp)),
-            )
-        }
+        ProgressTrack(fraction = { QuickMenuLogic.memoryFraction(used, state.memTotalMb) }, height = 10.dp)
         TvText(
             QuickMenuLogic.backgroundText(state.backgroundApps),
             style = t.bodyXS,

@@ -45,11 +45,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.tvshot.launcher.core.design.ScreenHeader
 import com.tvshot.launcher.core.design.SectionLabel
 import com.tvshot.launcher.core.design.label
 import com.tvshot.launcher.core.design.Accent
 import com.tvshot.launcher.core.design.Focus
-import com.tvshot.launcher.core.design.IconButton
 import com.tvshot.launcher.core.design.Radii
 import com.tvshot.launcher.core.design.Segmented
 import com.tvshot.launcher.core.design.ToggleSwitch
@@ -102,7 +102,9 @@ internal fun SettingsScaffold(
             .padding(horizontal = sp.safeHorizontal, vertical = sp.safeVertical),
         verticalArrangement = Arrangement.spacedBy(ColumnGap),
     ) {
-        SettingsHeader(header.clockText, nav.onBack)
+        ScreenHeader(title = "Налаштування", onBack = nav.onBack, backIcon = SettingsIcons.ChevronLeft) {
+            TvText(header.clockText, style = TvShotTheme.typography.clockM, maxLines = 1)
+        }
         Row(
             modifier = Modifier.fillMaxWidth().weight(1f),
             horizontalArrangement = Arrangement.spacedBy(ColumnGap),
@@ -132,22 +134,6 @@ internal fun SettingsScaffold(
                 content = aside,
             )
         }
-    }
-}
-
-@Composable
-private fun SettingsHeader(clockText: String, onBack: () -> Unit) {
-    val t = TvShotTheme.typography
-    Row(
-        modifier = Modifier.fillMaxWidth().height(72.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween,
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(22.dp)) {
-            IconButton(SettingsIcons.ChevronLeft, "Назад", onBack)
-            TvText("Налаштування", style = t.display, maxLines = 1)
-        }
-        TvText(clockText, style = t.clockM, maxLines = 1)
     }
 }
 
@@ -249,7 +235,7 @@ private fun AndroidBlock(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(c.panel, RoundedCornerShape(24.dp))
+            .background(c.panel, RoundedCornerShape(Radii.panel))
             .padding(22.dp),
         verticalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.m),
     ) {
@@ -431,7 +417,7 @@ private fun AccentChip(accent: Accent, selected: Boolean, onClick: () -> Unit) {
         onClick = onClick,
         contentDescription = "${accent.label()}${if (selected) ", вибрано" else ""}",
         modifier = Modifier.height(48.dp),
-        radius = 24.dp,
+        radius = Radii.panel,
         scale = 1f,
         restColor = if (selected) c.surfaceMuted else Color.Transparent,
         restBorder = if (selected) c.strong else null,
@@ -497,7 +483,7 @@ internal fun CompactToggleCard(
 @Composable
 internal fun PreviewCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     val c = TvShotTheme.colors
-    val shape = RoundedCornerShape(26.dp)
+    val shape = RoundedCornerShape(Radii.card)
     Column(
         modifier = modifier
             .fillMaxWidth()

@@ -20,6 +20,8 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.tvshot.launcher.core.design.ProgressTrack
+import com.tvshot.launcher.core.design.Radii
 import com.tvshot.launcher.core.design.TvIcon
 import com.tvshot.launcher.core.design.TvShotTheme
 import com.tvshot.launcher.core.design.TvText
@@ -39,7 +41,7 @@ fun MiniPlayer(
     val t = TvShotTheme.typography
     val title = t.bodyStrong
     val playRequester = remember { FocusRequester() }
-    val shape = RoundedCornerShape(24.dp)
+    val shape = RoundedCornerShape(Radii.panel)
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -52,7 +54,7 @@ fun MiniPlayer(
         horizontalArrangement = Arrangement.spacedBy(22.dp),
     ) {
         Box(
-            Modifier.size(56.dp).background(c.soft, RoundedCornerShape(16.dp)),
+            Modifier.size(56.dp).background(c.soft, RoundedCornerShape(Radii.plate)),
             contentAlignment = Alignment.Center,
         ) {
             TvIcon(PlayerIcons.Music, c.text, size = 26.dp)

@@ -36,6 +36,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.tvshot.launcher.core.design.Radii
 import com.tvshot.launcher.core.design.RequestInitialFocus
 import com.tvshot.launcher.core.design.TvIcons
 import com.tvshot.launcher.core.design.EdgeFocusScroll
@@ -115,7 +116,7 @@ private fun InfoChip(state: PhotoViewerUiState, modifier: Modifier = Modifier) {
     Row(
         modifier = modifier
             .height(60.dp)
-            .background(c.surface, RoundedCornerShape(30.dp))
+            .background(c.surface, RoundedCornerShape(Radii.cardLarge))
             .padding(horizontal = 24.dp)
             .semantics(mergeDescendants = true) { contentDescription = "${state.albumTitle}, $meta" },
         verticalAlignment = Alignment.CenterVertically,
@@ -138,7 +139,7 @@ private fun BottomBar(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .background(c.surface, RoundedCornerShape(30.dp))
+            .background(c.surface, RoundedCornerShape(Radii.cardLarge))
             .padding(horizontal = 30.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(24.dp),

@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -31,7 +30,6 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
@@ -40,6 +38,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.tvshot.launcher.core.design.ProgressTrack
 import com.tvshot.launcher.core.design.requestInitialFocus
 import com.tvshot.launcher.core.design.Radii
 import com.tvshot.launcher.core.design.ThemeMode
@@ -93,7 +92,7 @@ fun NoticeLayer(
 fun NoConnectionBanner(notice: Notice, modifier: Modifier = Modifier) {
     val c = TvShotTheme.colors
     val t = TvShotTheme.typography
-    val shape = RoundedCornerShape(24.dp)
+    val shape = RoundedCornerShape(Radii.panel)
     Row(
         modifier = modifier
             .width(880.dp)
@@ -109,7 +108,7 @@ fun NoConnectionBanner(notice: Notice, modifier: Modifier = Modifier) {
         horizontalArrangement = Arrangement.spacedBy(18.dp),
     ) {
         Box(
-            Modifier.size(52.dp).background(c.surfaceMuted, RoundedCornerShape(16.dp)),
+            Modifier.size(52.dp).background(c.surfaceMuted, RoundedCornerShape(Radii.plate)),
             contentAlignment = Alignment.Center,
         ) { TvIcon(TvIcons.WiFiOff, c.text, size = 26.dp) }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.stackGap)) {
@@ -120,7 +119,7 @@ fun NoConnectionBanner(notice: Notice, modifier: Modifier = Modifier) {
         Row(
             modifier = Modifier
                 .height(52.dp)
-                .border(2.dp, c.soft, RoundedCornerShape(16.dp))
+                .border(2.dp, c.soft, RoundedCornerShape(Radii.plate))
                 .padding(horizontal = 22.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -209,18 +208,7 @@ fun UsbFoundToast(
                 )
             }
         }
-        Box(Modifier.fillMaxWidth().height(4.dp).background(c.outline, RoundedCornerShape(2.dp))) {
-            Box(
-                Modifier
-                    .fillMaxWidth()
-                    .height(4.dp)
-                    .graphicsLayer {
-                        scaleX = fraction()
-                        transformOrigin = TransformOrigin(0f, 0.5f)
-                    }
-                    .background(c.soft, RoundedCornerShape(2.dp)),
-            )
-        }
+        ProgressTrack(fraction = fraction, fillColor = c.soft, height = 4.dp)
     }
 }
 
