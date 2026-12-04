@@ -21,6 +21,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.tvshot.launcher.core.design.HintCard
 import com.tvshot.launcher.core.design.TvIcons
 import com.tvshot.launcher.core.design.SettingRow
 import com.tvshot.launcher.core.design.SettingValueRow
@@ -96,11 +97,11 @@ fun ParentalSettingsScreen(
                 item(key = "pin") {
                     SettingValueRow("PIN-код", "змінити", actions.onChangePin)
                 }
-                item(key = "apps-label") { SectionLabel("Застосунки під PIN") }
+                item(key = "apps-label") { SettingsSectionLabel("Застосунки під PIN") }
                 items(state.apps, key = { it.id }) { app ->
                     AppLockRow(app) { actions.onToggleApp(app.id) }
                 }
-                item(key = "time-label") { SectionLabel("Дозволений час") }
+                item(key = "time-label") { SettingsSectionLabel("Дозволений час") }
                 item(key = "days") {
                     DaysRow(state.schedule, actions.onToggleDay)
                 }

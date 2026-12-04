@@ -23,6 +23,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.tvshot.launcher.core.design.HintCard
+import com.tvshot.launcher.core.design.SectionLabel
 import com.tvshot.launcher.core.design.TvIcons
 import com.tvshot.launcher.core.design.ThemeMode
 import com.tvshot.launcher.core.design.TvButton
@@ -187,7 +189,7 @@ private fun ChangesCard(changes: List<BackupChange>) {
             .padding(horizontal = 26.dp, vertical = TvShotTheme.spacing.xl),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        TvText("Що зміниться", style = t.label, color = c.textMuted, uppercase = true)
+        SectionLabel("Що зміниться", color = c.textMuted)
         for (change in changes) {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 TvText(change.title, style = t.bodyS)

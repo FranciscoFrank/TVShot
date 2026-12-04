@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import com.tvshot.launcher.core.data.apps.AppEntry
 import com.tvshot.launcher.core.data.image.AppImageLoader
 import com.tvshot.launcher.core.data.image.rememberAppImage
+import com.tvshot.launcher.core.design.HintCard
 import com.tvshot.launcher.core.design.tryFocus
 import com.tvshot.launcher.core.design.EdgeFocusScroll
 import com.tvshot.launcher.core.design.IconButton
@@ -181,7 +182,13 @@ internal fun HiddenAppsScreen(
                     }
                 }
                 Column(modifier = Modifier.width(400.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
-                    HintCard()
+                    HintCard(
+                        title = "Нічого не видаляється",
+                        paragraphs = listOf(
+                            "Приховування лише прибирає плитку.",
+                            "Повернути застосунок можна тут у будь-який момент.",
+                        ),
+                    )
                     CounterCard(hidden.size, totalApps)
                 }
             }
@@ -289,23 +296,6 @@ private fun EmptyState() {
     }
 }
 
-@Composable
-private fun HintCard() {
-    val c = TvShotTheme.colors
-    val t = TvShotTheme.typography
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(c.strong, RoundedCornerShape(26.dp))
-            .padding(28.dp),
-        verticalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.l),
-    ) {
-        TvText("Підказка", style = t.label, color = c.onStrongMuted, uppercase = true)
-        TvText("Нічого не видаляється", style = t.titleL, color = c.onStrong)
-        TvText("Приховування лише прибирає плитку.", style = t.body, color = c.onStrongMuted)
-        TvText("Повернути застосунок можна тут у будь-який момент.", style = t.body, color = c.onStrongMuted)
-    }
-}
 
 @Composable
 private fun CounterCard(hidden: Int, total: Int) {

@@ -26,6 +26,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.tvshot.launcher.core.design.SectionLabel
 import com.tvshot.launcher.core.design.requestInitialFocus
 import com.tvshot.launcher.core.design.PillRadius
 import com.tvshot.launcher.core.design.ThemeMode
@@ -36,7 +37,6 @@ import com.tvshot.launcher.core.design.TvShotTheme
 import com.tvshot.launcher.core.design.TvText
 import com.tvshot.launcher.feature.home.ScreenHeader
 import com.tvshot.launcher.feature.home.ShellIcons
-import com.tvshot.launcher.core.design.requestInitialFocus
 
 /** Один спосіб трансляції: картка з трьома кроками (макет Cast). */
 @Immutable
@@ -124,7 +124,7 @@ private fun DeviceBanner(deviceName: String, onOpenAirScreen: () -> Unit, reques
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(16.dp), modifier = Modifier.weight(1f)) {
-            TvText("Назва приставки в мережі", style = t.label, color = c.onStrongMuted, uppercase = true)
+            SectionLabel("Назва приставки в мережі", color = c.onStrongMuted)
             TvText(
                 deviceName,
                 style = t.displayL,

@@ -45,6 +45,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.tvshot.launcher.core.design.SectionLabel
+import com.tvshot.launcher.core.design.label
 import com.tvshot.launcher.core.design.Accent
 import com.tvshot.launcher.core.design.Focus
 import com.tvshot.launcher.core.design.IconButton
@@ -256,7 +258,7 @@ private fun AndroidBlock(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            TvText("Android", style = t.label, uppercase = true)
+            SectionLabel("Android", color = c.text)
             TvText("системні", style = t.metaS, color = c.textMuted)
         }
         Column(verticalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.s)) {
@@ -504,34 +506,8 @@ internal fun PreviewCard(modifier: Modifier = Modifier, content: @Composable Col
             .padding(TvShotTheme.spacing.xl),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        TvText("Перегляд", style = TvShotTheme.typography.metaS, color = c.textMuted, uppercase = true)
+        SectionLabel("Перегляд", color = c.textMuted)
         content()
-    }
-}
-
-/** Картка-підказка на `strong` (макет: «ПІДКАЗКА»). [footer] для фокусованих посилань. */
-@Composable
-internal fun HintCard(
-    title: String,
-    paragraphs: List<String>,
-    modifier: Modifier = Modifier,
-    footer: (@Composable ColumnScope.() -> Unit)? = null,
-) {
-    val c = TvShotTheme.colors
-    val t = TvShotTheme.typography
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .background(c.strong, RoundedCornerShape(26.dp))
-            .padding(28.dp),
-        verticalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.l),
-    ) {
-        TvText("Підказка", style = t.label, color = c.onStrongMuted, uppercase = true)
-        TvText(title, style = t.heading, color = c.onStrong)
-        for (p in paragraphs) {
-            TvText(p, style = t.bodyS.copy(lineHeight = 27.sp), color = c.onStrongMuted)
-        }
-        footer?.invoke(this)
     }
 }
 

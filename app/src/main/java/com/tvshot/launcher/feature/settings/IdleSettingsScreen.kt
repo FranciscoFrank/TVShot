@@ -30,6 +30,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.tvshot.launcher.core.design.HintCard
 import com.tvshot.launcher.core.design.Accent
 import com.tvshot.launcher.core.design.ThemeMode
 import com.tvshot.launcher.core.design.TvFocusSurface

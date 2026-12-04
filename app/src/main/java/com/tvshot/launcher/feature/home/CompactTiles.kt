@@ -38,6 +38,7 @@ import com.tvshot.launcher.core.data.image.AppImageLoader
 import com.tvshot.launcher.core.data.image.ImageKind
 import com.tvshot.launcher.core.data.image.rememberAppImage
 import com.tvshot.launcher.core.data.pins.BuiltinId
+import com.tvshot.launcher.core.design.SectionLabel
 import com.tvshot.launcher.core.design.ThemeMode
 import com.tvshot.launcher.core.design.TvFocusSurface
 import com.tvshot.launcher.core.design.TvIcon
@@ -376,7 +377,7 @@ internal fun FakeHomeBody(
     val noop = remember { {} }
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.xxl)) {
         Column(verticalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.l)) {
-            TvText("Головне", style = t.label, color = c.textMuted, uppercase = true)
+            SectionLabel("Головне", color = c.textMuted)
             Row(
                 modifier = Modifier.padding(vertical = 10.dp),
                 horizontalArrangement = Arrangement.spacedBy(spec.pinnedGap.dp),
@@ -391,7 +392,7 @@ internal fun FakeHomeBody(
             }
         }
         Column(verticalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.l)) {
-            TvText("Усі застосунки", style = t.label, color = c.textMuted, uppercase = true)
+            SectionLabel("Усі застосунки", color = c.textMuted)
             Column(verticalArrangement = Arrangement.spacedBy(spec.gridGap.dp)) {
                 val tileWidth = spec.gridTileWidth(PREVIEW_CONTENT_WIDTH).dp
                 FakeApps.chunked(spec.gridColumns).forEach { row ->

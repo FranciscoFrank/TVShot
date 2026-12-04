@@ -43,6 +43,8 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.tvshot.launcher.core.design.HintCard
+import com.tvshot.launcher.core.design.SectionLabel
 import com.tvshot.launcher.core.design.requestInitialFocus
 import com.tvshot.launcher.core.design.Chip
 import com.tvshot.launcher.core.design.Radii
@@ -54,7 +56,6 @@ import com.tvshot.launcher.core.design.TvShotTheme
 import com.tvshot.launcher.core.design.TvText
 import com.tvshot.launcher.feature.home.ScreenHeader
 import com.tvshot.launcher.feature.home.ShellIcons
-import com.tvshot.launcher.core.design.requestInitialFocus
 
 /**
  * Налаштування погоди (LN-6.2, макет Weather): пошук міста, результати, популярні, одиниці й
@@ -114,7 +115,7 @@ fun WeatherSettingsScreen(
                     )
                 }
                 Box(Modifier.padding(start = 4.dp, top = sp.m)) {
-                    TvText("Популярні", style = t.label, color = c.textMuted, uppercase = true)
+                    SectionLabel("Популярні", color = c.textMuted)
                 }
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -147,7 +148,10 @@ fun WeatherSettingsScreen(
             }
             Column(Modifier.width(400.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
                 NowCard(state.now, state.fahrenheit)
-                TipCard()
+                HintCard(
+                    title = "Пульт і пошук",
+                    paragraphs = listOf("Друкувати пультом довго, тому зверху популярні міста.", "Достатньо 2–3 літер."),
+                )
             }
         }
     }
@@ -233,27 +237,6 @@ private fun NowCard(now: WeatherNow?, fahrenheit: Boolean) {
     }
 }
 
-@Composable
-private fun TipCard() {
-    val c = TvShotTheme.colors
-    val t = TvShotTheme.typography
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(c.strong, RoundedCornerShape(26.dp))
-            .padding(28.dp),
-        verticalArrangement = Arrangement.spacedBy(18.dp),
-    ) {
-        TvText("Підказка", style = t.label, color = c.onStrongMuted, uppercase = true)
-        TvText("Пульт і пошук", style = t.heading, color = c.onStrong)
-        TvText(
-            "Друкувати пультом довго, тому зверху популярні міста.",
-            style = t.bodyS,
-            color = c.onStrongMuted,
-        )
-        TvText("Достатньо 2–3 літер.", style = t.bodyS, color = c.onStrongMuted)
-    }
-}
 
 @Preview(name = "WeatherSettings light", widthDp = 1920, heightDp = 1080)
 @Composable

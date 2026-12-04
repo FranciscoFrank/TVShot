@@ -21,6 +21,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.tvshot.launcher.core.design.HintCard
+import com.tvshot.launcher.core.design.SectionLabel
 import com.tvshot.launcher.core.design.TvIcons
 import com.tvshot.launcher.core.design.SettingRow
 import com.tvshot.launcher.core.design.SettingToggleRow
@@ -151,7 +153,7 @@ private fun AddressCard(state: FtpUiState, onNewPassword: () -> Unit) {
             .padding(horizontal = 28.dp, vertical = 26.dp),
         verticalArrangement = Arrangement.spacedBy(20.dp),
     ) {
-        TvText("Адреса для компʼютера", style = t.label, color = c.onStrongMuted, uppercase = true)
+        SectionLabel("Адреса для компʼютера", color = c.onStrongMuted)
         TvText(state.address, style = t.headline, color = c.onStrong, maxLines = 1)
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -219,7 +221,7 @@ private fun ConnectionsCard(connections: List<FtpConnection>, freeSpace: String,
             modifier = Modifier.padding(horizontal = 26.dp, vertical = 24.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            TvText("Підключено зараз", style = t.label, color = c.textMuted, uppercase = true)
+            SectionLabel("Підключено зараз", color = c.textMuted)
             if (!enabled || connections.isEmpty()) {
                 TvText(
                     if (enabled) "Немає підключень" else "Сервер вимкнено",

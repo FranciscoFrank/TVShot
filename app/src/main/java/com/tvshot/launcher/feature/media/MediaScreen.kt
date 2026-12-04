@@ -26,6 +26,7 @@ import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.tvshot.launcher.core.design.SectionLabel
 import com.tvshot.launcher.core.design.RequestInitialFocus
 import com.tvshot.launcher.core.design.EdgeFocusScroll
 import com.tvshot.launcher.core.design.IconButton
@@ -36,7 +37,6 @@ import com.tvshot.launcher.core.design.TvShotTheme
 import com.tvshot.launcher.core.design.TvText
 import com.tvshot.launcher.core.design.VerticalDivider
 import com.tvshot.launcher.feature.player.MiniPlayer
-import com.tvshot.launcher.core.design.RequestInitialFocus
 
 private val FilterLabels: List<String> = MediaFilter.entries.map { it.label }
 
@@ -153,7 +153,7 @@ private fun Sidebar(state: MediaUiState, actions: MediaActions, selectedSource: 
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                TvText("Мережа", style = t.label, color = c.text, uppercase = true)
+                SectionLabel("Мережа", color = c.text)
                 TvText("DLNA · SMB", style = t.meta, color = c.textMuted)
             }
             state.network.forEach { n ->

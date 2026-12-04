@@ -21,6 +21,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import com.tvshot.launcher.core.design.SectionLabel
 import com.tvshot.launcher.core.design.Radii
 import com.tvshot.launcher.core.design.TvFocusSurface
 import com.tvshot.launcher.core.design.TvIcon
@@ -44,15 +45,12 @@ internal fun SectionList(
     )
 }
 
-/** Мітка секції: Plex Mono, верхній регістр (макет: «ЗАСТОСУНКИ ПІД PIN»). */
+/** Мітка секції зі відступами списку налаштувань (над нею більший проміжок). */
 @Composable
-internal fun SectionLabel(text: String, modifier: Modifier = Modifier) {
-    TvText(
+internal fun SettingsSectionLabel(text: String, modifier: Modifier = Modifier) {
+    SectionLabel(
         text,
         modifier = modifier.padding(start = 4.dp, end = 4.dp, top = TvShotTheme.spacing.m, bottom = 2.dp),
-        style = TvShotTheme.typography.label,
-        color = TvShotTheme.colors.textMuted,
-        uppercase = true,
     )
 }
 

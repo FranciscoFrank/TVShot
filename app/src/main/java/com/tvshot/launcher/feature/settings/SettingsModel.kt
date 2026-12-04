@@ -1,7 +1,6 @@
 package com.tvshot.launcher.feature.settings
 
 import androidx.compose.runtime.Immutable
-import com.tvshot.launcher.core.design.Accent
 import com.tvshot.launcher.core.design.AnimationMode
 
 /**
@@ -88,19 +87,6 @@ object AndroidSettingsLinks {
      */
     fun resolve(action: String, canHandle: (String) -> Boolean): String =
         if (canHandle(action)) action else FALLBACK_ACTION
-}
-
-/** Підписи для вибору з ядра дизайну (чисті, без UI). */
-fun Accent.label(): String = when (this) {
-    Accent.Olive -> "Олива"
-    Accent.Moss -> "Мох"
-    Accent.Khaki -> "Хакі"
-}
-
-fun AnimationMode.label(): String = when (this) {
-    AnimationMode.Full -> "Повні"
-    AnimationMode.Light -> "Легкі"
-    AnimationMode.Off -> "Вимкнені"
 }
 
 fun AnimationMode.hint(): String = when (this) {

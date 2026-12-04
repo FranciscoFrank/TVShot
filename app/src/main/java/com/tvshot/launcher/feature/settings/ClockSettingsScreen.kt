@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.tvshot.launcher.core.design.HintCard
 import com.tvshot.launcher.core.design.TvIcons
 import com.tvshot.launcher.core.design.Segmented
 import com.tvshot.launcher.core.design.SettingToggleRow

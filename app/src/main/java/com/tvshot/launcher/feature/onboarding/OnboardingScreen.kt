@@ -38,6 +38,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.tvshot.launcher.core.design.SectionLabel
+import com.tvshot.launcher.core.design.label
 import com.tvshot.launcher.core.design.KeyHintRow
 import com.tvshot.launcher.core.design.KeyHint
 import com.tvshot.launcher.core.design.requestInitialFocus
@@ -58,14 +60,6 @@ import com.tvshot.launcher.core.design.tvShotColors
 
 private val StepLabels = listOf("Тема й акцент", "Місто для погоди", "Зробити головним екраном")
 private val Accents = Accent.values().toList()
-
-private fun accentName(a: Accent) = when (a) {
-    Accent.Olive -> "Олива"
-    Accent.Moss -> "Мох"
-    Accent.Khaki -> "Хакі"
-}
-
-private fun themeName(m: ThemeMode) = if (m == ThemeMode.Light) "Світла" else "Темна"
 
 /**
  * Майстер першого запуску (Onboarding.dc.html, LN-20.1): тема й акцент → місто → «Home → Завжди».
@@ -226,7 +220,7 @@ private fun ThemeCard(
 ) {
     val c = TvShotTheme.colors
     val t = TvShotTheme.typography
-    val name = themeName(mode)
+    val name = mode.label()
     TvFocusSurface(
         onClick = onClick,
         contentDescription = "Тема: $name" + if (selected) ", вибрано" else "",
@@ -309,7 +303,7 @@ private fun AccentChip(
     val c = TvShotTheme.colors
     val t = TvShotTheme.typography
     val swatch = remember(theme, accent) { accentColors(theme, accent).strong }
-    val name = accentName(accent)
+    val name =  accent.label()
     TvFocusSurface(
         onClick = onClick,
         contentDescription = "Акцент: $name" + if (selected) ", вибрано" else "",
@@ -471,7 +465,7 @@ private fun SystemDialogMock() {
             .padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        TvText("Завершити дію за допомогою", style = t.label, color = c.textMuted, uppercase = true, maxLines = 1)
+        SectionLabel("Завершити дію за допомогою", color = c.textMuted)
         MockOption("TV-Shot", selected = true)
         MockOption("Стандартний екран", selected = false)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp, Alignment.End)) {

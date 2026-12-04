@@ -15,6 +15,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.tvshot.launcher.core.design.SectionLabel
+import com.tvshot.launcher.core.design.label
 import com.tvshot.launcher.core.design.AnimationMode
 import com.tvshot.launcher.core.design.Radii
 import com.tvshot.launcher.core.design.SettingToggleRow
@@ -101,7 +103,7 @@ internal fun DeviceCard(info: DeviceInfoUiState, modifier: Modifier = Modifier) 
             .padding(28.dp),
         verticalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.l),
     ) {
-        TvText("Про пристрій", style = t.label, color = c.onStrongMuted, uppercase = true)
+        SectionLabel("Про пристрій", color = c.onStrongMuted)
         TvText(
             info.model,
             modifier = Modifier.padding(bottom = 4.dp),

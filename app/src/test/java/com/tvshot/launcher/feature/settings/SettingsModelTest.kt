@@ -1,5 +1,6 @@
 package com.tvshot.launcher.feature.settings
 
+import com.tvshot.launcher.core.design.label
 import com.tvshot.launcher.core.design.Accent
 import com.tvshot.launcher.core.design.AnimationMode
 import org.junit.Assert.assertEquals

@@ -17,6 +17,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
@@ -220,5 +221,21 @@ fun VerticalDivider(modifier: Modifier = Modifier) {
             .fillMaxHeight()
             .width(TvShotTheme.spacing.divider)
             .background(TvShotTheme.colors.outline),
+    )
+}
+
+/** Мітка секції: Plex Mono, верхній регістр, за замовчуванням `textMuted` (макет: «ЗАСТОСУНКИ ПІД PIN»). Відступи задає викликач. */
+@Composable
+fun SectionLabel(
+    text: String,
+    modifier: Modifier = Modifier,
+    color: Color = TvShotTheme.colors.textMuted,
+) {
+    TvText(
+        text,
+        modifier = modifier,
+        style = TvShotTheme.typography.label,
+        color = color,
+        uppercase = true,
     )
 }

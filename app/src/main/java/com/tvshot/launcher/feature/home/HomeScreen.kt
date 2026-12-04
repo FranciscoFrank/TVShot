@@ -44,11 +44,11 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.unit.dp
 import com.tvshot.launcher.core.data.apps.AppEntry
 import com.tvshot.launcher.core.data.image.AppImageLoader
+import com.tvshot.launcher.core.design.SectionLabel
 import com.tvshot.launcher.core.design.KeyHint
 import com.tvshot.launcher.core.design.KeyHintsBar
 import com.tvshot.launcher.core.design.EdgeFocusScroll
 import com.tvshot.launcher.core.design.TvShotTheme
-import com.tvshot.launcher.core.design.TvText
 import com.tvshot.launcher.core.design.isOkKeyCode
 import kotlinx.coroutines.launch
 
@@ -264,11 +264,11 @@ internal fun HomeScreen(
                     )
                 }
                 Spacer(Modifier.height(12.dp))
-                SectionLabel("Головне")
+                SectionLabel("Головне", Modifier.padding(horizontal = SidePadding))
                 Spacer(Modifier.height(18.dp))
                 PinnedRow(state.pinned, loader, requesters, pinnedState, actions, openMenu, onPinnedFocused)
                 Spacer(Modifier.height(12.dp))
-                SectionLabel("Усі застосунки")
+                SectionLabel("Усі застосунки", Modifier.padding(horizontal = SidePadding))
                 AppGrid(state.apps, loader, requesters, gridState, actions, openMenu, Modifier.weight(1f))
                 Spacer(Modifier.height(sp.m))
                 Box(
@@ -327,17 +327,6 @@ private fun handleMoveKey(
         }
         else -> false
     }
-}
-
-@Composable
-private fun SectionLabel(text: String) {
-    TvText(
-        text,
-        modifier = Modifier.padding(horizontal = SidePadding),
-        style = TvShotTheme.typography.label,
-        color = TvShotTheme.colors.textMuted,
-        uppercase = true,
-    )
 }
 
 @Composable
