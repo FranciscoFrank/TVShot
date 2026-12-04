@@ -26,6 +26,17 @@ class ContrastTest {
     }
 
     @Test
+    fun errorPassesAaOnBgSurfaceAndErrorSoft() {
+        for (mode in ThemeMode.entries) {
+            val c = tvShotColors(mode, Accent.Olive)
+            for ((name, bg) in listOf("bg" to c.bg, "surface" to c.surface, "errorSoft" to c.errorSoft)) {
+                val r = contrastRatio(c.error, bg)
+                assertTrue("$mode error/$name = $r", r >= 4.5)
+            }
+        }
+    }
+
+    @Test
     fun onStrongOnStrongPassesAa() {
         for ((mode, accent) in combos) {
             val c = tvShotColors(mode, accent)
