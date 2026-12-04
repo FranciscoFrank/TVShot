@@ -21,6 +21,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.tvshot.launcher.core.design.TvIcons
 import com.tvshot.launcher.core.design.SettingRow
 import com.tvshot.launcher.core.design.SettingValueRow
 import com.tvshot.launcher.core.design.ThemeMode
@@ -146,7 +147,7 @@ private fun AppLockRow(app: AppLockItem, onClick: () -> Unit) {
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.stackGap)) {
             val tint = if (app.locked) c.text else c.textMuted
-            TvIcon(if (app.locked) SectionIcons.Lock else SectionIcons.LockOpen, tint, size = 18.dp)
+            TvIcon(if (app.locked) TvIcons.Lock else SectionIcons.LockOpen, tint, size = 18.dp)
             TvText(state, style = t.meta.size(15), color = tint)
         }
     }

@@ -20,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.tvshot.launcher.core.design.TvIcons
 import com.tvshot.launcher.core.design.ThemeMode
 import com.tvshot.launcher.core.design.TvIcon
 import com.tvshot.launcher.core.design.TvShotTheme
@@ -55,7 +56,7 @@ fun IdleScreen(state: IdleUiState, actions: IdleActions, modifier: Modifier = Mo
                     if (state.weather != null) {
                         Box(Modifier.width(2.dp).height(28.dp).background(p.separator, RoundedCornerShape(1.dp)))
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                            TvIcon(IdleIcons.Cloud, p.secondary, size = 34.dp)
+                            TvIcon(TvIcons.Cloud, p.secondary, size = 34.dp)
                             TvText(state.weather.temperature, style = tempStyle, color = p.secondary, maxLines = 1)
                             TvText(state.weather.condition, style = t.body.copy(fontSize = 22.sp), color = p.accent, maxLines = 1)
                         }

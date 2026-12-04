@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import com.tvshot.launcher.core.data.apps.AppEntry
 import com.tvshot.launcher.core.data.image.AppImageLoader
 import com.tvshot.launcher.core.data.image.rememberAppImage
+import com.tvshot.launcher.core.design.tryFocus
 import com.tvshot.launcher.core.design.EdgeFocusScroll
 import com.tvshot.launcher.core.design.IconButton
 import com.tvshot.launcher.core.design.PillRadius
@@ -324,4 +325,3 @@ private fun CounterCard(hidden: Int, total: Int) {
     }
 }
 
-private fun FocusRequester.tryFocus(): Boolean = runCatching { requestFocus() }.getOrDefault(false)

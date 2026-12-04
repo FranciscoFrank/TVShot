@@ -27,6 +27,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.tvshot.launcher.core.design.requestInitialFocus
 import com.tvshot.launcher.core.design.PillRadius
 import com.tvshot.launcher.core.design.ThemeMode
 import com.tvshot.launcher.core.design.TvFocusSurface
@@ -36,7 +37,7 @@ import com.tvshot.launcher.core.design.TvShotTheme
 import com.tvshot.launcher.core.design.TvText
 import com.tvshot.launcher.feature.home.ScreenHeader
 import com.tvshot.launcher.feature.home.ShellIcons
-import com.tvshot.launcher.feature.home.requestFocusSoon
+import com.tvshot.launcher.core.design.requestInitialFocus
 
 /** Один спосіб трансляції: картка з трьома кроками (макет Cast). */
 @Immutable
@@ -74,7 +75,7 @@ fun CastScreen(
     val t = TvShotTheme.typography
     val sp = TvShotTheme.spacing
     val start = remember { FocusRequester() }
-    LaunchedEffect(Unit) { start.requestFocusSoon() }
+    LaunchedEffect(Unit) { start.requestInitialFocus() }
     BackHandler(onBack = onBack)
 
     Column(
@@ -213,7 +214,7 @@ fun fakeCastState(deviceName: String = "MXQ Pro · вітальня"): CastUiSta
                 listOf("Відкрийте шторку швидких налаштувань", "Натисніть «Трансляція» або Smart View", pick),
             ),
             CastPlatform(
-                "Ноутбук", "Windows · Chrome", ShellIcons.Laptop,
+                "Ноутбук", "Windows · Chrome", TvIcons.Laptop,
                 listOf("Windows: натисніть Win + K", "Chrome: меню ⋮ → «Транслювати»", pick),
             ),
         ),

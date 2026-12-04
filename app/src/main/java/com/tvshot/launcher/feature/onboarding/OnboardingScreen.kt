@@ -38,6 +38,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.tvshot.launcher.core.design.requestInitialFocus
 import com.tvshot.launcher.core.design.Accent
 import com.tvshot.launcher.core.design.Focus
 import com.tvshot.launcher.core.design.LocalAnimationMode
@@ -147,7 +148,7 @@ private fun StepRow(number: Int, label: String, current: Int) {
             contentAlignment = Alignment.Center,
         ) {
             if (done) {
-                TvIcon(OnboardingIcons.Check, c.text, size = 20.dp)
+                TvIcon(TvIcons.Check, c.text, size = 20.dp)
             } else {
                 TvText(
                     number.toString(),
@@ -245,7 +246,7 @@ private fun ThemeCard(
                 TvText(name, style = t.title, color = fg, maxLines = 1)
                 if (selected) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        TvIcon(OnboardingIcons.Check, fg, size = 18.dp)
+                        TvIcon(TvIcons.Check, fg, size = 18.dp)
                         TvText("вибрано", style = t.meta.copy(fontSize = 14.sp, lineHeight = 18.sp), color = fg, maxLines = 1)
                     }
                 }
@@ -407,7 +408,7 @@ private fun CityTile(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             if (city == null) TvIcon(TvIcons.Plus, fg, size = 24.dp)
-            if (selected) TvIcon(OnboardingIcons.Check, fg, size = 22.dp)
+            if (selected) TvIcon(TvIcons.Check, fg, size = 22.dp)
             TvText(label, style = t.title, color = fg, maxLines = 1)
         }
     }
@@ -568,13 +569,6 @@ private fun KeyHint(hint: KeyHintItem) {
             TvText(hint.key, style = meta.copy(fontWeight = FontWeight.SemiBold), maxLines = 1)
         }
         TvText(hint.label, style = meta, color = c.textMuted, maxLines = 1)
-    }
-}
-
-internal suspend fun FocusRequester.requestInitialFocus() {
-    repeat(5) {
-        if (runCatching { requestFocus() }.getOrDefault(false)) return
-        kotlinx.coroutines.delay(50)
     }
 }
 

@@ -37,6 +37,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.tvshot.launcher.core.design.RequestInitialFocus
+import com.tvshot.launcher.core.design.TvIcons
 import com.tvshot.launcher.core.design.EdgeFocusScroll
 import com.tvshot.launcher.core.design.PillRadius
 import com.tvshot.launcher.core.design.ThemeMode
@@ -173,7 +175,7 @@ private fun BottomBar(
                 }
             }
             RoundControl(PlayerIcons.Rotate, "Повернути", actions.onRotate)
-            RoundControl(PlayerIcons.Info, "Інформація", actions.onInfo)
+            RoundControl(TvIcons.Info, "Інформація", actions.onInfo)
         }
     }
 }

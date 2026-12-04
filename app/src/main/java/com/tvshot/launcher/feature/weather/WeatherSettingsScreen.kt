@@ -43,6 +43,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.tvshot.launcher.core.design.requestInitialFocus
 import com.tvshot.launcher.core.design.Chip
 import com.tvshot.launcher.core.design.Radii
 import com.tvshot.launcher.core.design.Segmented
@@ -53,7 +54,7 @@ import com.tvshot.launcher.core.design.TvShotTheme
 import com.tvshot.launcher.core.design.TvText
 import com.tvshot.launcher.feature.home.ScreenHeader
 import com.tvshot.launcher.feature.home.ShellIcons
-import com.tvshot.launcher.feature.home.requestFocusSoon
+import com.tvshot.launcher.core.design.requestInitialFocus
 
 /**
  * Налаштування погоди (LN-6.2, макет Weather): пошук міста, результати, популярні, одиниці й
@@ -76,7 +77,7 @@ fun WeatherSettingsScreen(
     val t = TvShotTheme.typography
     val sp = TvShotTheme.spacing
     val search = remember { FocusRequester() }
-    LaunchedEffect(Unit) { search.requestFocusSoon() }
+    LaunchedEffect(Unit) { search.requestInitialFocus() }
     BackHandler(onBack = onBack)
 
     Column(

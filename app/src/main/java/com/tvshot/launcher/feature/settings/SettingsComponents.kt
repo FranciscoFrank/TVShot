@@ -290,7 +290,7 @@ private fun AndroidBlock(
                 horizontalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.stackGap),
             ) {
                 TvText("Усі налаштування Android", style = t.title.sized(18), color = fg, maxLines = 1)
-                TvIcon(SettingsIcons.ArrowUpRight, fg, size = 18.dp)
+                TvIcon(TvIcons.ArrowUpRight, fg, size = 18.dp)
             }
         }
     }

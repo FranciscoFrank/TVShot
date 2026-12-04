@@ -1,27 +1,13 @@
 package com.tvshot.launcher.feature.home
 
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.PathBuilder
-import androidx.compose.ui.graphics.vector.path
-import androidx.compose.ui.unit.dp
+import com.tvshot.launcher.core.design.pathIcon
 
 /** Значки рядка стану з макета Main (`<footer>`): 24×24, stroke 1,75, круглі кінці й стики. */
 internal object StatusIcons {
 
-    private fun icon(name: String, block: PathBuilder.() -> Unit) =
-        ImageVector.Builder(name, 24.dp, 24.dp, 24f, 24f).apply {
-            path(
-                stroke = SolidColor(Color.Black),
-                strokeLineWidth = 1.75f,
-                strokeLineCap = StrokeCap.Round,
-                strokeLineJoin = StrokeJoin.Round,
-                pathBuilder = block,
-            )
-        }.build()
+    private fun icon(name: String, block: PathBuilder.() -> Unit) = pathIcon(name, block = block)
 
     /** Аналог `<rect rx>` з SVG. */
     private fun PathBuilder.roundRect(x: Float, y: Float, w: Float, h: Float, r: Float) {

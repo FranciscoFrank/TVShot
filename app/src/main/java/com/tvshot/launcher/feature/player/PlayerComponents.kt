@@ -50,20 +50,6 @@ import com.tvshot.launcher.core.design.TvText
 /** Масштаб фокуса круглих кнопок плеєра (макет Video / Music: 1.08). */
 private const val ControlFocusScale = 1.08f
 
-/**
- * Стартовий фокус екрана: кілька спроб, бо вузол може з'явитися на наступному кадрі
- * (так само, як на головному екрані).
- */
-@Composable
-internal fun RequestInitialFocus(requester: FocusRequester) {
-    LaunchedEffect(requester) {
-        repeat(5) {
-            if (runCatching { requester.requestFocus() }.getOrDefault(false)) return@LaunchedEffect
-            withFrameNanos { }
-        }
-    }
-}
-
 /** Plex Mono 600 для поточного часу (макет: 16–17 px, жирніше за meta). */
 @Composable
 internal fun monoStrongStyle(): TextStyle {

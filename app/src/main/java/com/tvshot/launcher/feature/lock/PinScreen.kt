@@ -38,6 +38,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.tvshot.launcher.core.design.requestInitialFocus
 import com.tvshot.launcher.core.design.AnimationMode
 import com.tvshot.launcher.core.design.IconButton
 import com.tvshot.launcher.core.design.LocalAnimationMode
@@ -95,7 +96,7 @@ fun PinScreen(state: PinUiState, actions: PinActions, modifier: Modifier = Modif
         ) {
             Column(Modifier.weight(1f).widthIn(max = 720.dp), verticalArrangement = Arrangement.spacedBy(24.dp)) {
                 ModeCard(
-                    icon = LockIcons.Home,
+                    icon = TvIcons.Home,
                     name = "Простий",
                     description = "Тільки застосунки, медіа й трансляція. Нічого не можна випадково зламати — для всієї родини.",
                     current = state.mode == LauncherModeUi.Simple,
@@ -155,7 +156,7 @@ private fun ModeCard(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    TvIcon(if (current) LockIcons.Check else LockIcons.Lock, fg, size = 16.dp)
+                    TvIcon(if (current) TvIcons.Check else TvIcons.Lock, fg, size = 16.dp)
                     TvText(if (current) "зараз" else "PIN", style = badgeStyle, color = fg, maxLines = 1)
                 }
             }
@@ -244,7 +245,7 @@ private fun PinKey(key: PadKey, actions: PinActions, modifier: Modifier, focusRe
         when (key) {
             is PadKey.Digit -> TvText(key.value.toString(), style = keyStyle, color = fg, maxLines = 1)
             PadKey.Backspace -> TvIcon(LockIcons.Backspace, fg, size = 30.dp)
-            PadKey.Confirm -> TvIcon(LockIcons.Check, fg, size = 30.dp)
+            PadKey.Confirm -> TvIcon(TvIcons.Check, fg, size = 30.dp)
         }
     }
 }
@@ -314,13 +315,6 @@ private fun PinMessage(entry: PinEntryState) {
                 TvText(text, style = t.body.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Medium), color = c.error, maxLines = 1)
             }
         }
-    }
-}
-
-internal suspend fun FocusRequester.requestInitialFocus() {
-    repeat(5) {
-        if (runCatching { requestFocus() }.getOrDefault(false)) return
-        kotlinx.coroutines.delay(50)
     }
 }
 

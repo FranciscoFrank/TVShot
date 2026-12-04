@@ -41,6 +41,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.tvshot.launcher.core.design.requestInitialFocus
 import com.tvshot.launcher.core.design.Radii
 import com.tvshot.launcher.core.design.ThemeMode
 import com.tvshot.launcher.core.design.TvFocusSurface
@@ -126,7 +127,7 @@ fun NoConnectionBanner(notice: Notice, modifier: Modifier = Modifier) {
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             TvText("Мережа", style = t.title.copy(fontSize = 17.sp), maxLines = 1)
-            TvIcon(ShellIcons.ArrowUpRight, c.text, size = 18.dp)
+            TvIcon(TvIcons.ArrowUpRight, c.text, size = 18.dp)
         }
     }
 }
@@ -152,7 +153,7 @@ fun UsbFoundToast(
     val shape = RoundedCornerShape(Radii.tileLarge)
     val first = remember { FocusRequester() }
     val fraction = if (previewFraction != null) ({ previewFraction }) else rememberNoticeCountdown(notice, onExpired)
-    LaunchedEffect(notice.id) { first.requestFocusSoon() }
+    LaunchedEffect(notice.id) { first.requestInitialFocus() }
     BackHandler(onBack = onLater)
 
     Column(

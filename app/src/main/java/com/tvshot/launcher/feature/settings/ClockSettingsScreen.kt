@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.tvshot.launcher.core.design.TvIcons
 import com.tvshot.launcher.core.design.Segmented
 import com.tvshot.launcher.core.design.SettingToggleRow
 import com.tvshot.launcher.core.design.ThemeMode
@@ -135,7 +136,7 @@ private fun ClockPreviewPanel(state: ClockUiState) {
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
-                        TvIcon(SettingsIcons.Cloud, c.text, size = 20.dp)
+                        TvIcon(TvIcons.Cloud, c.text, size = 20.dp)
                         TvText(state.sampleTemperature, style = t.body.copy(fontSize = 17.sp))
                     }
                 }

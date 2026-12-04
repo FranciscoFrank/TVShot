@@ -36,6 +36,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.tvshot.launcher.core.design.requestInitialFocus
 import com.tvshot.launcher.core.design.FocusPolicy
 import com.tvshot.launcher.core.design.LocalAnimationMode
 import com.tvshot.launcher.core.design.Radii
@@ -72,7 +73,7 @@ fun QuickMenu(
     val spec = remember(mode) { FocusPolicy.animationSpec(mode) }
     val enter = remember { Animatable(if (spec == null) 1f else 0f) }
     LaunchedEffect(Unit) { spec?.let { enter.animateTo(1f, it) } }
-    LaunchedEffect(Unit) { first.requestFocusSoon() }
+    LaunchedEffect(Unit) { first.requestInitialFocus() }
     BackHandler(onBack = onDismiss)
 
     Box(
@@ -123,7 +124,7 @@ fun QuickMenu(
                 ) { onAction(QuickAction.Restart) }
                 QuickRow(TvIcons.Gear, "Налаштування", null, "Налаштування", null) { onAction(QuickAction.Settings) }
                 QuickRow(
-                    ShellIcons.Home, QuickMenuLogic.modeLabel(state.advancedMode), "PIN",
+                    TvIcons.Home, QuickMenuLogic.modeLabel(state.advancedMode), "PIN",
                     "${QuickMenuLogic.modeLabel(state.advancedMode)}, змінити режим, потрібен PIN", null,
                 ) { onAction(QuickAction.ToggleMode) }
             }

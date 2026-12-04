@@ -14,6 +14,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.tvshot.launcher.core.design.requestInitialFocus
 import com.tvshot.launcher.core.design.ThemeMode
 import com.tvshot.launcher.core.design.TvShotTheme
 import com.tvshot.launcher.feature.home.FakeHomeBody
@@ -36,7 +37,7 @@ internal fun MouseModeDemo(
     val c = TvShotTheme.colors
     val requester = remember { FocusRequester() }
     // Прев'ю в Studio (інтерактивне) і на пристрої: імітуємо наведення на першу плитку.
-    LaunchedEffect(Unit) { runCatching { requester.requestFocus() } }
+    LaunchedEffect(Unit) { requester.requestInitialFocus() }
     val cursor = remember(cursorPosition) { { cursorPosition } }
     Box(modifier.fillMaxSize().background(c.bg)) {
         HomeBackground(enabled = true)

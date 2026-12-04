@@ -23,6 +23,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.tvshot.launcher.core.design.TvIcons
 import com.tvshot.launcher.core.design.ThemeMode
 import com.tvshot.launcher.core.design.TvButton
 import com.tvshot.launcher.core.design.TvFocusSurface
@@ -97,7 +98,7 @@ fun BackupSettingsScreen(
                 item(key = "changes") { ChangesCard(state.changes) }
                 item(key = "buttons") {
                     Row(horizontalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.m)) {
-                        TvButton("Застосувати", actions.onApply, primary = true, leadingIcon = SectionIcons.Check)
+                        TvButton("Застосувати", actions.onApply, primary = true, leadingIcon = TvIcons.Check)
                         TvButton("Скасувати", actions.onCancel)
                     }
                 }
@@ -143,7 +144,7 @@ private fun ExportCard(
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 for (row in state.included.chunked(3)) {
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        for (item in row) StaticChip(item, icon = SectionIcons.Check)
+                        for (item in row) StaticChip(item, icon = TvIcons.Check)
                     }
                 }
             }

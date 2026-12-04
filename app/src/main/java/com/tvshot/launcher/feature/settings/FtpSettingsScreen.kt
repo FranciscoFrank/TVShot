@@ -21,6 +21,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.tvshot.launcher.core.design.TvIcons
 import com.tvshot.launcher.core.design.SettingRow
 import com.tvshot.launcher.core.design.SettingToggleRow
 import com.tvshot.launcher.core.design.ThemeMode
@@ -228,7 +229,7 @@ private fun ConnectionsCard(connections: List<FtpConnection>, freeSpace: String,
             }
             if (enabled) for (conn in connections) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                    TvIcon(SectionIcons.Computer, c.text, size = 26.dp)
+                    TvIcon(TvIcons.Laptop, c.text, size = 26.dp)
                     Column(verticalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.stackGap)) {
                         TvText(conn.ip, style = t.title.size(17).copy(fontWeight = FontWeight.SemiBold), maxLines = 1)
                         TvText("${conn.client} · ${conn.duration}", style = t.body.size(16), color = c.textMuted, maxLines = 1)

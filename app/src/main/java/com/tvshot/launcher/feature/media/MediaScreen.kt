@@ -27,6 +27,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.tvshot.launcher.core.design.RequestInitialFocus
 import com.tvshot.launcher.core.design.EdgeFocusScroll
 import com.tvshot.launcher.core.design.IconButton
 import com.tvshot.launcher.core.design.Segmented
@@ -36,7 +37,7 @@ import com.tvshot.launcher.core.design.TvShotTheme
 import com.tvshot.launcher.core.design.TvText
 import com.tvshot.launcher.core.design.VerticalDivider
 import com.tvshot.launcher.feature.player.MiniPlayer
-import com.tvshot.launcher.feature.player.RequestInitialFocus
+import com.tvshot.launcher.core.design.RequestInitialFocus
 
 private val FilterLabels: List<String> = MediaFilter.entries.map { it.label }
 

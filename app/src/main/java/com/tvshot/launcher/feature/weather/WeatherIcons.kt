@@ -1,7 +1,7 @@
 package com.tvshot.launcher.feature.weather
 
 import androidx.compose.ui.graphics.vector.ImageVector
-import com.tvshot.launcher.feature.home.svgIcon
+import com.tvshot.launcher.core.design.svgIcon
 
 /**
  * Значки погоди 24×24, штрих 1,75. Хмара взята з макета (Weather/ClockSettings); решта намальована
