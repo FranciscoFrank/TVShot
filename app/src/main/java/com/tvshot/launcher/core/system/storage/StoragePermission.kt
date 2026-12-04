@@ -1,0 +1,47 @@
+package com.tvshot.launcher.core.system.storage
+
+import android.Manifest
+import android.app.Activity
+import android.content.pm.PackageManager
+import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
+
+/** Стан дозволу на читання сховища для екрана Медіа. */
+enum class StoragePermissionState {
+    Granted,
+    /** Ще не просили: показати пояснення, потім запит. */
+    NotAsked,
+    /** Користувач відмовив, але система ще дозволяє запит: пояснити й спитати знову. */
+    DeniedCanAsk,
+    /** «Більше не питати»: лише через налаштування застосунку. */
+    DeniedPermanently,
+}
+
+/** Чиста логіка: `shouldShowRationale` = true лише після першої відмови без «більше не питати». */
+fun decideStoragePermission(granted: Boolean, askedBefore: Boolean, shouldShowRationale: Boolean): StoragePermissionState =
+    when {
+        granted -> StoragePermissionState.Granted
+        !askedBefore -> StoragePermissionState.NotAsked
+        shouldShowRationale -> StoragePermissionState.DeniedCanAsk
+        else -> StoragePermissionState.DeniedPermanently
+    }
+
+/** Обгортка над API дозволів. [askedBefore] зберігає викликач (наприклад, DataStore). */
+object StoragePermission {
+    const val PERMISSION = Manifest.permission.READ_EXTERNAL_STORAGE
+    const val REQUEST_CODE = 4101
+
+    fun isGranted(activity: Activity): Boolean =
+        ContextCompat.checkSelfPermission(activity, PERMISSION) == PackageManager.PERMISSION_GRANTED
+
+    fun state(activity: Activity, askedBefore: Boolean): StoragePermissionState = decideStoragePermission(
+        granted = isGranted(activity),
+        askedBefore = askedBefore,
+        shouldShowRationale = ActivityCompat.shouldShowRequestPermissionRationale(activity, PERMISSION),
+    )
+
+    /** Результат прийде в `onRequestPermissionsResult` з [REQUEST_CODE]. */
+    fun request(activity: Activity) {
+        ActivityCompat.requestPermissions(activity, arrayOf(PERMISSION), REQUEST_CODE)
+    }
+}

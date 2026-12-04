@@ -4,6 +4,9 @@
     <!-- Тип мережі для чипа у верхній панелі (registerNetworkCallback). -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
+    <!-- Читання медіа з USB/SD (рантайм-запит з поясненням, LN-8.4). -->
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
+
     <uses-feature
         android:name="android.hardware.touchscreen"
         android:required="false" />
