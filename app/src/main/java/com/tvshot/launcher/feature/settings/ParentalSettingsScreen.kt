@@ -204,13 +204,13 @@ fun fakeParentalState() = ParentalUiState(
 )
 
 @Composable
-internal fun ParentalSettingsDemo() {
+internal fun ParentalSettingsDemo(nav: SettingsNavActions = demoNav(), onChangePin: () -> Unit = {}) {
     var s by remember { mutableStateOf(fakeParentalState()) }
     val actions = remember {
         ParentalActions(
-            nav = demoNav(),
+            nav = nav,
             onEnabled = { s = s.copy(enabled = it) },
-            onChangePin = {},
+            onChangePin = onChangePin,
             onToggleApp = { id ->
                 s = s.copy(apps = s.apps.map { if (it.id == id) it.copy(locked = !it.locked) else it })
             },

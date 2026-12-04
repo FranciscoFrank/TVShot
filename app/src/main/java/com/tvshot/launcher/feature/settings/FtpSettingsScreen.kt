@@ -277,11 +277,11 @@ fun fakeFtpState() = FtpUiState(
 )
 
 @Composable
-internal fun FtpSettingsDemo() {
+internal fun FtpSettingsDemo(nav: SettingsNavActions = demoNav()) {
     var s by remember { mutableStateOf(fakeFtpState()) }
     val actions = remember {
         FtpActions(
-            nav = demoNav(),
+            nav = nav,
             onEnabled = { s = s.copy(enabled = it) },
             onNewPassword = { s = s.copy(password = FtpPassword.generate()) },
             onRoot = { s = s.copy(root = it) },

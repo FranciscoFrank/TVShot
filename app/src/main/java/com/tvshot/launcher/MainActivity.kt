@@ -2,33 +2,26 @@ package com.tvshot.launcher
 
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.content.pm.ApplicationInfo
 import androidx.core.net.toUri
 import android.os.Bundle
 import android.provider.Settings
 import android.util.Log
 import android.widget.Toast
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.tvshot.launcher.core.design.TvShotTheme
-import com.tvshot.launcher.feature.home.HomeBackground
+import com.tvshot.launcher.core.data.pins.BuiltinId
+import com.tvshot.launcher.core.nav.NavViewModel
+import com.tvshot.launcher.core.nav.Screen
+import com.tvshot.launcher.feature.home.HomeTile
 import com.tvshot.launcher.feature.home.HomeActions
-import com.tvshot.launcher.feature.home.HomeScreen
 import com.tvshot.launcher.feature.home.HomeViewModel
-import com.tvshot.launcher.feature.home.StatusBar
-import com.tvshot.launcher.feature.home.rememberSystemSnapshot
-import com.tvshot.launcher.feature.settings.HiddenAppsScreen
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.launch
 
@@ -38,6 +31,7 @@ import kotlinx.coroutines.launch
 class MainActivity : ComponentActivity() {
     private val graph get() = (application as TvShotApp).graph
     private val vm: HomeViewModel by viewModels { HomeViewModel.factory(graph) }
+    private val navVm: NavViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -52,16 +46,12 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+        openDebugScreen(intent)
         setContent {
-            BackHandler(enabled = true) { /* HOME: нікуди повертатися */ }
-            val state by vm.state.collectAsStateWithLifecycle()
-            val topBar by vm.topBar.collectAsStateWithLifecycle()
-            // Тимчасово (до LN-7) шестерня відкриває «Приховані застосунки»; Back повертає на шестерню.
-            var showHidden by remember { mutableStateOf(false) }
-            var focusGear by remember { mutableStateOf(false) }
+            val navigator = navVm.navigator
             val actions = remember {
                 HomeActions(
-                    onTile = { tile -> vm.intentFor(tile)?.let(::launch) },
+                    onTile = ::openTile,
                     onApp = { entry -> launch(com.tvshot.launcher.core.data.apps.launchIntent(entry)) },
                     onPinHint = ::showPinHint,
                     onPin = vm::pin,
@@ -72,35 +62,42 @@ class MainActivity : ComponentActivity() {
                     onUninstall = ::uninstall,
                     onNetwork = { openSettings(Settings.ACTION_WIFI_SETTINGS) },
                     onUsb = { openSettings(Settings.ACTION_INTERNAL_STORAGE_SETTINGS) },
-                    onSettings = { showHidden = true },
+                    onSettings = { navigator.push(Screen.Settings()) },
                     onFocusKey = { vm.focusedKey = it },
                 )
             }
-            TvShotTheme {
-                if (showHidden) {
-                    HiddenAppsScreen(
-                        hidden = state.hiddenApps,
-                        totalApps = state.totalApps,
-                        loader = graph.imageLoader,
-                        onShow = vm::unhide,
-                        onBack = { showHidden = false; focusGear = true },
-                    )
-                } else HomeScreen(
-                    state = state,
-                    topBar = topBar,
-                    loader = graph.imageLoader,
-                    actions = actions,
-                    focusSettingsFirst = focusGear,
-                    // Кожна кнопка пульта відкладає фонові оновлення UI (InputActivity).
-                    modifier = Modifier.onPreviewKeyEvent { graph.inputActivity.onInput(); false },
-                    background = { HomeBackground(enabled = true) },
-                    statusRow = {
-                        val snapshot by rememberSystemSnapshot(graph.systemMonitor, graph.inputActivity)
-                        StatusBar(snapshot)
-                    },
+            val platform = remember {
+                PlatformActions(
+                    openAirScreen = { vm.intentFor(HomeTile.Builtin(BuiltinId.Cast))?.let(::launch) },
+                    openAndroidSetting = ::openSettings,
+                    openHomePicker = { openSettings(Settings.ACTION_HOME_SETTINGS) },
                 )
             }
+            TvShotTheme { AppNavHost(navigator, vm, graph, actions, platform) }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        openDebugScreen(intent)
+    }
+
+    /** Плитки «Медіа» й «Трансляція» відкривають власні екрани, решта запускає застосунок. */
+    private fun openTile(tile: HomeTile) {
+        when ((tile as? HomeTile.Builtin)?.id) {
+            BuiltinId.Media -> navVm.navigator.push(Screen.Media)
+            BuiltinId.Cast -> navVm.navigator.push(Screen.Cast)
+            null -> vm.intentFor(tile)?.let(::launch)
+        }
+    }
+
+    /**
+     * Лише debug-збірка: `adb shell am start -n <pkg>/.MainActivity --es screen idle|pin|onboarding|weather|…`
+     * відкриває екран без пункту меню (заставка, PIN, майстер, погода).
+     */
+    private fun openDebugScreen(intent: Intent?) {
+        if (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE == 0) return
+        Screen.forDebugName(intent?.getStringExtra("screen"))?.let(navVm.navigator::push)
     }
 
     private fun launch(intent: Intent) {

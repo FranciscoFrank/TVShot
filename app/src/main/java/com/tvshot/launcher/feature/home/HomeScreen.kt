@@ -112,6 +112,10 @@ internal fun HomeScreen(
     modifier: Modifier = Modifier,
     /** `true` після повернення з екрана, відкритого кнопкою налаштувань: фокус на шестерні. */
     focusSettingsFirst: Boolean = false,
+    /** Ключ елемента, на який повернути фокус після закритого екрана чи меню (див. [TopBarKeys]). */
+    restoreFocusKey: String? = null,
+    /** Кожна зміна повторно повертає фокус на [restoreFocusKey] (закриття швидкого меню). */
+    restoreFocusTick: Int = 0,
     /** Точка монтування LN-2.8 (HomeBackground): повноекранний шар під усім вмістом. */
     background: @Composable BoxScope.() -> Unit = {},
     /** Точка монтування LN-2.9 (StatusBar): рядок стану 76 dp, по центру, не фокусується. */
@@ -124,7 +128,7 @@ internal fun HomeScreen(
     val requesters = remember { TileRequesters(FocusRequester(), FocusRequester()) }
     requesters.firstPinnedKey = state.pinned.firstOrNull()?.key
     requesters.firstGridKey = state.apps.firstOrNull()?.let { gridKey(it.packageName) }
-    var initialDone by rememberSaveable { mutableStateOf(false) }
+    var doneTick by remember { mutableStateOf(-1) }
 
     // Стартовий фокус: шестерня після повернення з її екрана; інакше перша закріплена плитка,
     // інакше перший застосунок сітки (CLAUDE.md §5).
@@ -135,12 +139,21 @@ internal fun HomeScreen(
         else -> null
     }
     val ready = state.loaded && state.pinsReady
-    LaunchedEffect(ready, target != null) {
-        if (ready && !initialDone && target != null) {
+    LaunchedEffect(ready, target != null, restoreFocusTick) {
+        if (ready && doneTick != restoreFocusTick && target != null) {
+            val restore = when (restoreFocusKey) {
+                null -> null
+                TopBarKeys.SETTINGS -> settingsRequester
+                TopBarKeys.NETWORK -> networkRequester
+                TopBarKeys.USB -> null
+                else -> requesters.forKey(restoreFocusKey)
+            }
             repeat(5) {
-                if (runCatching { target.requestFocus() }.getOrDefault(false)) {
-                    initialDone = true
-                    return@LaunchedEffect
+                for (r in listOfNotNull(restore, target)) {
+                    if (runCatching { r.requestFocus() }.getOrDefault(false)) {
+                        doneTick = restoreFocusTick
+                        return@LaunchedEffect
+                    }
                 }
                 withFrameNanos { }
             }

@@ -1,0 +1,291 @@
+package com.tvshot.launcher
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.tvshot.launcher.core.data.AppGraph
+import com.tvshot.launcher.core.nav.Navigator
+import com.tvshot.launcher.core.nav.Screen
+import com.tvshot.launcher.core.nav.ScreenHost
+import com.tvshot.launcher.core.nav.SettingsPage
+import com.tvshot.launcher.feature.cast.CastScreen
+import com.tvshot.launcher.feature.cast.fakeCastState
+import com.tvshot.launcher.feature.home.HomeActions
+import com.tvshot.launcher.feature.home.HomeBackground
+import com.tvshot.launcher.feature.home.HomeScreen
+import com.tvshot.launcher.feature.home.HomeViewModel
+import com.tvshot.launcher.feature.home.QuickAction
+import com.tvshot.launcher.feature.home.QuickMenu
+import com.tvshot.launcher.feature.home.QuickMenuState
+import com.tvshot.launcher.feature.home.StatusBar
+import com.tvshot.launcher.feature.home.fakeQuickMenuState
+import com.tvshot.launcher.feature.home.rememberSystemSnapshot
+import com.tvshot.launcher.feature.idle.IdleActions
+import com.tvshot.launcher.feature.idle.IdleScreen
+import com.tvshot.launcher.feature.lock.PinActions
+import com.tvshot.launcher.feature.lock.PinEntryLogic
+import com.tvshot.launcher.feature.lock.PinEntryState
+import com.tvshot.launcher.feature.lock.PinEvent
+import com.tvshot.launcher.feature.lock.PinPhase
+import com.tvshot.launcher.feature.lock.PinScreen
+import com.tvshot.launcher.feature.lock.PinUiState
+import com.tvshot.launcher.feature.media.MediaActions
+import com.tvshot.launcher.feature.media.MediaFilter
+import com.tvshot.launcher.feature.media.MediaKind
+import com.tvshot.launcher.feature.media.MediaScreen
+import com.tvshot.launcher.feature.media.fakeMediaState
+import com.tvshot.launcher.feature.onboarding.OnboardingActions
+import com.tvshot.launcher.feature.onboarding.OnboardingScreen
+import com.tvshot.launcher.feature.onboarding.OnboardingUiState
+import com.tvshot.launcher.feature.onboarding.fakeOnboardingState
+import com.tvshot.launcher.feature.player.MusicPlayerActions
+import com.tvshot.launcher.feature.player.MusicPlayerScreen
+import com.tvshot.launcher.feature.player.PhotoViewerActions
+import com.tvshot.launcher.feature.player.PhotoViewerScreen
+import com.tvshot.launcher.feature.player.VideoPlayerActions
+import com.tvshot.launcher.feature.player.VideoPlayerScreen
+import com.tvshot.launcher.feature.player.fakeMusicPlayerState
+import com.tvshot.launcher.feature.player.fakePhotoViewerState
+import com.tvshot.launcher.feature.player.fakeVideoPlayerState
+import com.tvshot.launcher.feature.settings.AndroidSettingItem
+import com.tvshot.launcher.feature.settings.BackupSettingsDemo
+import com.tvshot.launcher.feature.settings.ClockSettingsDemo
+import com.tvshot.launcher.feature.settings.FtpSettingsDemo
+import com.tvshot.launcher.feature.settings.HiddenAppsScreen
+import com.tvshot.launcher.feature.settings.IdleSettingsDemo
+import com.tvshot.launcher.feature.settings.ParentalSettingsDemo
+import com.tvshot.launcher.feature.settings.SettingsDemo
+import com.tvshot.launcher.feature.settings.SettingsNavActions
+import com.tvshot.launcher.feature.weather.WeatherSettingsScreen
+import com.tvshot.launcher.feature.weather.fakeWeatherSettings
+import com.tvshot.launcher.feature.idle.fakeIdleState as fakeIdleScreenState
+
+/** Дії платформи (Intent-и), які навігація не знає: їх надає Activity. */
+internal class PlatformActions(
+    val openAirScreen: () -> Unit,
+    val openAndroidSetting: (action: String) -> Unit,
+    val openHomePicker: () -> Unit,
+)
+
+/**
+ * Відображає верхній екран стека [navigator]; інші не компонуються. Тут зібрано всі точки входу
+ * (шестерня, плитки «Медіа» й «Трансляція», розділи налаштувань, елементи медіа, клавіша Menu).
+ * Екрани працюють на демо-стані (`fake*`), доки не підключені справжні дані.
+ */
+@Composable
+internal fun AppNavHost(
+    navigator: Navigator,
+    vm: HomeViewModel,
+    graph: AppGraph,
+    homeActions: HomeActions,
+    platform: PlatformActions,
+) {
+    val pop = remember(navigator) { { navigator.pop(); Unit } }
+    val nav = remember(navigator, platform) {
+        SettingsNavActions(
+            onBack = pop,
+            onSelectSection = { id -> Screen.forSection(id)?.let(navigator::replace) },
+            onAndroidItem = { item: AndroidSettingItem -> platform.openAndroidSetting(item.action) },
+            onAllAndroid = { platform.openAndroidSetting(android.provider.Settings.ACTION_SETTINGS) },
+        )
+    }
+    ScreenHost(navigator) { screen ->
+        when (screen) {
+            Screen.Home -> HomeEntry(navigator, vm, graph, homeActions)
+            is Screen.Settings -> when (screen.page) {
+                SettingsPage.Appearance -> SettingsDemo(nav) { platform.openAndroidSetting(ADB_ACTION) }
+                SettingsPage.Clock -> ClockSettingsDemo(nav) {
+                    navigator.replace(Screen.Settings(SettingsPage.IdleTab))
+                }
+                SettingsPage.IdleTab -> IdleSettingsDemo(
+                    nav,
+                    onOpenHomeTab = { navigator.replace(Screen.Settings(SettingsPage.Clock)) },
+                    onSystemScreensaver = { platform.openAndroidSetting(DREAM_ACTION) },
+                )
+                SettingsPage.Parental -> ParentalSettingsDemo(nav) { navigator.push(Screen.Pin) }
+                SettingsPage.Backup -> BackupSettingsDemo(nav)
+                SettingsPage.Ftp -> FtpSettingsDemo(nav)
+            }
+            Screen.HiddenApps -> {
+                val state by vm.state.collectAsStateWithLifecycle()
+                HiddenAppsScreen(
+                    hidden = state.hiddenApps,
+                    totalApps = state.totalApps,
+                    loader = graph.imageLoader,
+                    onShow = vm::unhide,
+                    onBack = pop,
+                )
+            }
+            Screen.WeatherSettings -> WeatherEntry(pop, vm)
+            Screen.Media -> MediaEntry(navigator, pop)
+            Screen.Cast -> CastScreen(remember { fakeCastState() }, onBack = pop, onOpenAirScreen = platform.openAirScreen)
+            is Screen.VideoPlayer -> VideoPlayerScreen(
+                remember { fakeVideoPlayerState() },
+                remember { VideoPlayerActions(onBack = pop) },
+            )
+            is Screen.MusicPlayer -> MusicPlayerScreen(
+                remember { fakeMusicPlayerState() },
+                remember { MusicPlayerActions(onBack = pop) },
+            )
+            is Screen.PhotoViewer -> PhotoEntry(pop)
+            Screen.Idle -> IdleScreen(remember { fakeIdleScreenState() }, remember { IdleActions(onDismiss = pop) })
+            Screen.Pin -> PinEntry(pop)
+            Screen.Onboarding -> OnboardingEntry(pop, platform)
+        }
+    }
+}
+
+private const val ADB_ACTION = "android.settings.APPLICATION_DEVELOPMENT_SETTINGS"
+private const val DREAM_ACTION = "android.settings.DREAM_SETTINGS"
+
+@Composable
+private fun HomeEntry(navigator: Navigator, vm: HomeViewModel, graph: AppGraph, actions: HomeActions) {
+    val state by vm.state.collectAsStateWithLifecycle()
+    val topBar by vm.topBar.collectAsStateWithLifecycle()
+    var quick by remember { mutableStateOf<QuickMenuState?>(null) }
+    var restoreTick by remember { mutableStateOf(0) }
+    // Фокус повертається на елемент, що мав його перед відкриттям екрана чи меню.
+    val restoreKey = remember(restoreTick) { vm.focusedKey }
+    Box {
+        HomeScreen(
+            state = state,
+            topBar = topBar,
+            loader = graph.imageLoader,
+            actions = actions,
+            restoreFocusKey = restoreKey,
+            restoreFocusTick = restoreTick,
+            // Кожна кнопка пульта відкладає фонові оновлення UI (InputActivity); Menu відкриває швидке меню.
+            modifier = Modifier.onPreviewKeyEvent {
+                graph.inputActivity.onInput()
+                if (it.type == KeyEventType.KeyDown && it.key == Key.Menu && quick == null) {
+                    quick = fakeQuickMenuState()
+                    true
+                } else false
+            },
+            background = { HomeBackground(enabled = true) },
+            statusRow = {
+                val snapshot by rememberSystemSnapshot(graph.systemMonitor, graph.inputActivity)
+                StatusBar(snapshot)
+            },
+        )
+        quick?.let { menu ->
+            QuickMenu(
+                state = menu,
+                onAction = { action ->
+                    if (action == QuickAction.FreeMemory) {
+                        quick = menu.copy(freedMb = menu.estimatedFreeMb)
+                    } else {
+                        quick = null
+                        when (action) {
+                            QuickAction.Settings -> navigator.push(Screen.Settings())
+                            QuickAction.Sleep -> navigator.push(Screen.Idle)
+                            else -> restoreTick++ // «Перезавантажити» і режим: дії LN-14.
+                        }
+                    }
+                },
+                onDismiss = { quick = null; restoreTick++ },
+            )
+        }
+    }
+}
+
+@Composable
+private fun WeatherEntry(onBack: () -> Unit, vm: HomeViewModel) {
+    var s by remember { mutableStateOf(fakeWeatherSettings()) }
+    val topBar by vm.topBar.collectAsStateWithLifecycle()
+    WeatherSettingsScreen(
+        state = s,
+        clockText = topBar.clock.time,
+        onQueryChange = { s = s.copy(query = it) },
+        onPickCity = {},
+        onPickPopular = {},
+        onUnitsChange = { s = s.copy(fahrenheit = it) },
+        onBack = onBack,
+    )
+}
+
+@Composable
+private fun MediaEntry(navigator: Navigator, pop: () -> Unit) {
+    var filter by remember { mutableStateOf(MediaFilter.Video) }
+    val state = remember(filter) { fakeMediaState(filter) }
+    val actions = remember(state) {
+        MediaActions(
+            onBack = pop,
+            onFilter = { filter = it },
+            onItem = { id ->
+                when (state.items.firstOrNull { it.id == id }?.kind) {
+                    MediaKind.Video -> navigator.push(Screen.VideoPlayer(id))
+                    MediaKind.Audio -> navigator.push(Screen.MusicPlayer(id))
+                    MediaKind.Photo -> navigator.push(Screen.PhotoViewer(id))
+                    else -> Unit // Папки відкриватиме браузер файлів (LN-9).
+                }
+            },
+        )
+    }
+    MediaScreen(state, actions)
+}
+
+@Composable
+private fun PhotoEntry(pop: () -> Unit) {
+    var s by remember { mutableStateOf(fakePhotoViewerState()) }
+    val actions = remember {
+        PhotoViewerActions(
+            onBack = pop,
+            onSelect = { s = s.copy(index = it) },
+            onSlideshow = { s = s.copy(slideshowRunning = !s.slideshowRunning) },
+        )
+    }
+    PhotoViewerScreen(s, actions)
+}
+
+/** Оболонка PIN: до справжньої перевірки (LN-3) приймає «1234». */
+@Composable
+private fun PinEntry(pop: () -> Unit) {
+    var entry by remember { mutableStateOf(PinEntryState()) }
+    fun reduce(event: PinEvent) {
+        val t = PinEntryLogic.reduce(entry, event, autoSubmit = true)
+        entry = t.state
+        if (t.submit != null) {
+            val ok = t.submit == "1234"
+            entry = PinEntryLogic.reduce(entry, PinEvent.Verified(ok)).state
+            if (ok && entry.phase == PinPhase.Accepted) pop()
+        }
+    }
+    val actions = remember {
+        PinActions(
+            onDigit = { reduce(PinEvent.Digit(it)) },
+            onBackspace = { reduce(PinEvent.Backspace) },
+            onConfirm = { reduce(PinEvent.Confirm) },
+            onBack = pop,
+        )
+    }
+    PinScreen(PinUiState(entry = entry), actions)
+}
+
+@Composable
+private fun OnboardingEntry(pop: () -> Unit, platform: PlatformActions) {
+    var s by remember { mutableStateOf(OnboardingUiState(cities = fakeOnboardingState().cities)) }
+    val actions = remember {
+        OnboardingActions(
+            onSelectTheme = { s = s.copy(theme = it) },
+            onSelectAccent = { s = s.copy(accent = it) },
+            onSelectCity = { s = s.copy(selectedCity = it) },
+            onOtherCity = {},
+            onNext = { s.step.next()?.let { n -> s = s.copy(step = n) } },
+            onBack = { s.step.previous()?.let { p -> s = s.copy(step = p) } ?: pop() },
+            onOpenHomePicker = platform.openHomePicker,
+            onFinish = pop,
+        )
+    }
+    OnboardingScreen(s, actions)
+}

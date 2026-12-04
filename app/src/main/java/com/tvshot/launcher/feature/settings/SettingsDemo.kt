@@ -18,11 +18,11 @@ internal fun demoNav() = SettingsNavActions(
 )
 
 @Composable
-internal fun SettingsDemo() {
+internal fun SettingsDemo(nav: SettingsNavActions = demoNav(), onAdb: () -> Unit = {}) {
     var s by remember { mutableStateOf(fakeSettingsState()) }
     val actions = remember {
         SettingsActions(
-            nav = demoNav(),
+            nav = nav,
             onAnimation = { s = s.copy(animation = it) },
             onAccent = { s = s.copy(accent = it) },
             onTheme = { s = s.copy(theme = it) },
@@ -30,19 +30,19 @@ internal fun SettingsDemo() {
             onClock24 = { s = s.copy(clock24 = it) },
             onPatterns = { s = s.copy(patterns = it) },
             onStatusBar = { s = s.copy(statusBar = it) },
-            onAdb = {},
+            onAdb = onAdb,
         )
     }
     SettingsScreen(s, actions)
 }
 
 @Composable
-internal fun ClockSettingsDemo() {
+internal fun ClockSettingsDemo(nav: SettingsNavActions = demoNav(), onOpenIdleTab: () -> Unit = {}) {
     var s by remember { mutableStateOf(fakeClockState()) }
     val actions = remember {
         ClockSettingsActions(
-            nav = demoNav(),
-            onOpenIdleTab = {},
+            nav = nav,
+            onOpenIdleTab = onOpenIdleTab,
             onContent = { s = s.copy(content = it) },
             onHour24 = { s = s.copy(hour24 = it) },
             onSeconds = { s = s.copy(seconds = it) },
@@ -54,12 +54,16 @@ internal fun ClockSettingsDemo() {
 }
 
 @Composable
-internal fun IdleSettingsDemo() {
+internal fun IdleSettingsDemo(
+    nav: SettingsNavActions = demoNav(),
+    onOpenHomeTab: () -> Unit = {},
+    onSystemScreensaver: () -> Unit = {},
+) {
     var s by remember { mutableStateOf(fakeIdleState()) }
     val actions = remember {
         IdleSettingsActions(
-            nav = demoNav(),
-            onOpenHomeTab = {},
+            nav = nav,
+            onOpenHomeTab = onOpenHomeTab,
             onMode = { s = s.copy(mode = it) },
             onPhotoSource = { s = s.copy(photoSource = it) },
             onClockContent = { s = s.copy(clockContent = it) },
@@ -67,7 +71,7 @@ internal fun IdleSettingsDemo() {
             onWeather = { s = s.copy(weather = it) },
             onMusic = { s = s.copy(music = it) },
             onTint = { s = s.copy(tint = it) },
-            onSystemScreensaver = {},
+            onSystemScreensaver = onSystemScreensaver,
         )
     }
     IdleSettingsScreen(s, actions)
