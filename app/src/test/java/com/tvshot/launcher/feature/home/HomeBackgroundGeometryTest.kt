@@ -48,4 +48,25 @@ class HomeBackgroundGeometryTest {
             points,
         )
     }
+
+    @Test
+    fun layerBoundsExpandToWholePixels() {
+        assertEquals(PixelRect(10, 20, 31, 11), layerBounds(10.5f, 20.2f, 40.1f, 30.9f, 1f, 1920, 1080))
+    }
+
+    @Test
+    fun layerBoundsAreClippedToCanvas() {
+        // Кільце у правому верхньому куті виходить за краї екрана.
+        assertEquals(PixelRect(1578, 0, 342, 312), layerBounds(1578f, -192f, 2082f, 312f, 1f, 1920, 1080))
+    }
+
+    @Test
+    fun layerBoundsScaleWithCanvas() {
+        assertEquals(PixelRect(0, 558, 215, 162), layerBounds(0f, 838f, 322f, 1080f, 2f / 3f, 1280, 720))
+    }
+
+    @Test
+    fun layerOutsideCanvasIsSkipped() {
+        assertEquals(null, layerBounds(1930f, 0f, 1990f, 50f, 1f, 1920, 1080))
+    }
 }

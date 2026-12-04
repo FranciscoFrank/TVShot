@@ -46,3 +46,28 @@ internal fun dotGridPoints(
     }
     return points
 }
+
+/** Прямокутник у пікселях канви: лівий верхній кут і розмір. */
+internal data class PixelRect(val x: Int, val y: Int, val width: Int, val height: Int)
+
+/**
+ * Межі шару фігури в пікселях канви: прямокутник макета ([left]..[right], [top]..[bottom])
+ * у масштабі [scale], розширений до цілих пікселів і обрізаний краями канви.
+ * `null`, якщо фігура повністю поза канвою.
+ */
+internal fun layerBounds(
+    left: Float,
+    top: Float,
+    right: Float,
+    bottom: Float,
+    scale: Float,
+    canvasWidth: Int,
+    canvasHeight: Int,
+): PixelRect? {
+    val x0 = floor(left * scale).toInt().coerceAtLeast(0)
+    val y0 = floor(top * scale).toInt().coerceAtLeast(0)
+    val x1 = ceil(right * scale).toInt().coerceAtMost(canvasWidth)
+    val y1 = ceil(bottom * scale).toInt().coerceAtMost(canvasHeight)
+    if (x1 <= x0 || y1 <= y0) return null
+    return PixelRect(x0, y0, x1 - x0, y1 - y0)
+}
