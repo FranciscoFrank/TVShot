@@ -23,6 +23,8 @@ data class SystemSnapshot(
     val storageFreeBytes: Long? = null,
     val storageTotalBytes: Long? = null,
     val cpuTempC: Float? = null,
+    /** Кількість фізичних ядер (`/sys/devices/system/cpu/present`); `null`, якщо файл не прочитано. */
+    val cpuCoreCount: Int? = null,
 )
 
 /**
@@ -37,6 +39,7 @@ class SystemMonitor(
     private val statPath: String = "/proc/stat",
     private val meminfoPath: String = "/proc/meminfo",
     private val thermalRoot: String = "/sys/class/thermal",
+    private val cpuPresentPath: String = "/sys/devices/system/cpu/present",
     private val readStorage: () -> StorageStats? = { StorageReader.read(Environment.getDataDirectory()) },
     private val intervalMs: Long = 2_000L,
 ) {
@@ -75,6 +78,7 @@ class SystemMonitor(
             storageFreeBytes = storage?.freeBytes,
             storageTotalBytes = storage?.totalBytes,
             cpuTempC = readCpuTempC(),
+            cpuCoreCount = readText(cpuPresentPath)?.let(CpuPresentParser::coreCount),
         )
         return Sample(snapshot, cur)
     }
