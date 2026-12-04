@@ -3,6 +3,7 @@ package com.tvshot.launcher.core.data
 import android.content.Context
 import androidx.datastore.preferences.preferencesDataStore
 import com.tvshot.launcher.core.data.apps.AppRepository
+import com.tvshot.launcher.core.data.apps.HiddenAppsStore
 import com.tvshot.launcher.core.data.image.AppImageLoader
 import com.tvshot.launcher.core.data.pins.PinnedStore
 import com.tvshot.launcher.core.system.ClockMonitor
@@ -22,6 +23,7 @@ class AppGraph(context: Context) {
     val appRepository = AppRepository(appContext)
     val imageLoader = AppImageLoader(appContext)
     val pinnedStore = PinnedStore(appContext.settingsDataStore)
+    val hiddenAppsStore = HiddenAppsStore(appContext.settingsDataStore)
     val networkMonitor = NetworkMonitor(appContext)
     val usbMonitor = UsbMonitor(appContext)
     val clockMonitor = ClockMonitor(appContext)

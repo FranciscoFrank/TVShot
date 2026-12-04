@@ -15,4 +15,6 @@ data class AppEntry(
     val isLeanback: Boolean,
     /** `true`, якщо в активності чи застосунку є `android:banner`. */
     val hasBanner: Boolean,
+    /** `true` для системного застосунку (`FLAG_SYSTEM`): його не можна видалити. */
+    val isSystem: Boolean = false,
 )

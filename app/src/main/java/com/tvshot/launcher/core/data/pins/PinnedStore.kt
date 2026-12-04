@@ -17,10 +17,11 @@ class PinnedStore(private val dataStore: DataStore<Preferences>) {
         dataStore.edit { it[key] = PinCodec.encode(pins) }
     }
 
-    suspend fun add(pin: PinRef) {
+    /** Атомарно змінює збережений список (послідовні зміни не губляться). */
+    suspend fun update(transform: (List<PinRef>) -> List<PinRef>) {
         dataStore.edit { prefs ->
             val current = prefs[key]?.let(PinCodec::decode).orEmpty()
-            if (pin !in current) prefs[key] = PinCodec.encode(current + pin)
+            prefs[key] = PinCodec.encode(transform(current))
         }
     }
 }

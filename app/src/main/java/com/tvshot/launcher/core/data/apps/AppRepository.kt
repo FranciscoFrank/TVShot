@@ -5,6 +5,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.content.pm.ResolveInfo
 import androidx.core.content.ContextCompat
@@ -126,6 +127,7 @@ class AppRepository(
             label = loadLabel(pm)?.toString()?.takeIf { it.isNotBlank() } ?: ai.packageName,
             isLeanback = leanback,
             hasBanner = ai.banner != 0 || ai.applicationInfo?.banner.let { it != null && it != 0 },
+            isSystem = ((ai.applicationInfo?.flags ?: 0) and ApplicationInfo.FLAG_SYSTEM) != 0,
         )
     }
 }
