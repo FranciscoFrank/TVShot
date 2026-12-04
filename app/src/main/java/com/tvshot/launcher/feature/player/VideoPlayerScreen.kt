@@ -1,0 +1,214 @@
+package com.tvshot.launcher.feature.player
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
+import androidx.compose.foundation.focusable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import com.tvshot.launcher.core.design.ThemeMode
+import com.tvshot.launcher.core.design.TvIcon
+import com.tvshot.launcher.core.design.TvShotTheme
+import com.tvshot.launcher.core.design.TvText
+
+private val PanelShape = RoundedCornerShape(30.dp)
+
+/**
+ * Накладка відеоплеєра (макет Video). Стартовий фокус: Пауза/Відтворити. ↑ веде на смужку
+ * перемотування (◀/▶ зсувають позицію), ↓ повертає до кнопок. Поки накладка схована
+ * ([VideoPlayerUiState.controlsVisible] = false), будь-яка клавіша її показує.
+ * [background] — шар відео під накладкою (за замовчуванням заглушка кадру).
+ */
+@Composable
+fun VideoPlayerScreen(
+    state: VideoPlayerUiState,
+    actions: VideoPlayerActions,
+    modifier: Modifier = Modifier,
+    background: @Composable BoxScope.() -> Unit = { VideoScenePlaceholder() },
+) {
+    val c = TvShotTheme.colors
+    val sp = TvShotTheme.spacing
+    BackHandler(onBack = actions.onBack)
+    Box(modifier.fillMaxSize().background(c.idleBg)) {
+        background()
+        if (state.controlsVisible) {
+            val playRequester = remember { FocusRequester() }
+            RequestInitialFocus(playRequester)
+            if (state.resumeFromMs != null) {
+                ResumeChip(
+                    resumeFromMs = state.resumeFromMs,
+                    modifier = Modifier
+                        .align(Alignment.TopStart)
+                        .padding(start = sp.safeHorizontal, top = sp.safeVertical),
+                )
+            }
+            ControlPanel(
+                state = state,
+                actions = actions,
+                playRequester = playRequester,
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(start = sp.safeHorizontal, end = sp.safeHorizontal, bottom = sp.safeVertical),
+            )
+        } else {
+            val catcher = remember { FocusRequester() }
+            RequestInitialFocus(catcher)
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .focusRequester(catcher)
+                    .onPreviewKeyEvent { e ->
+                        if (e.type == KeyEventType.KeyDown) actions.onShowControls()
+                        true
+                    }
+                    .focusable()
+                    .semantics { contentDescription = "Відео. Натисніть будь-яку кнопку, щоб показати керування" },
+            )
+        }
+    }
+}
+
+@Composable
+private fun ResumeChip(resumeFromMs: Long, modifier: Modifier = Modifier) {
+    val c = TvShotTheme.colors
+    val t = TvShotTheme.typography
+    val strong = monoStrongStyle()
+    Row(
+        modifier = modifier
+            .height(60.dp)
+            .background(c.surface, RoundedCornerShape(30.dp))
+            .padding(start = 18.dp, end = 24.dp)
+            .semantics(mergeDescendants = true) {
+                contentDescription = "Продовжено з ${formatClock(resumeFromMs)}. Перемотайте назад, щоб почати спочатку"
+            },
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        TvIcon(PlayerIcons.Back10, c.text, size = 24.dp)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            TvText("Продовжено з", style = t.body, color = c.text)
+            TvText(formatClock(resumeFromMs), style = strong, color = c.text)
+        }
+        TvText("◀◀ — спочатку", style = t.meta, color = c.textMuted)
+    }
+}
+
+@Composable
+private fun ControlPanel(
+    state: VideoPlayerUiState,
+    actions: VideoPlayerActions,
+    playRequester: FocusRequester,
+    modifier: Modifier = Modifier,
+) {
+    val c = TvShotTheme.colors
+    val t = TvShotTheme.typography
+    val strong = monoStrongStyle()
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .background(c.surface, PanelShape)
+            .padding(horizontal = 36.dp, vertical = 30.dp),
+        verticalArrangement = Arrangement.spacedBy(26.dp),
+    ) {
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.Bottom,
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                TvText(state.title, style = t.titleL, maxLines = 1)
+                TvText(state.meta, style = t.meta, color = c.textMuted, maxLines = 1)
+            }
+            if (state.endsAtLabel != null) {
+                TvText(state.endsAtLabel, style = t.meta, color = c.textMuted, maxLines = 1)
+            }
+        }
+        Row(
+            Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(22.dp),
+        ) {
+            TvText(formatClock(state.positionMs), style = strong, color = c.text)
+            SeekBar(
+                positionMs = state.positionMs,
+                durationMs = state.durationMs,
+                onSeekTo = actions.onSeekTo,
+                contentDescription = "Перемотування",
+                modifier = Modifier.weight(1f),
+            )
+            TvText(formatClock(state.durationMs), style = t.meta, color = c.textMuted)
+        }
+        Row(
+            Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                RoundControl(PlayerIcons.Previous, "Попередній", actions.onPrevious)
+                RoundControl(PlayerIcons.Back10, "Назад 10 с", actions.onSkipBack)
+                RoundControl(
+                    icon = if (state.playing) PlayerIcons.Pause else PlayerIcons.Play,
+                    contentDescription = if (state.playing) "Пауза" else "Відтворити",
+                    onClick = actions.onPlayPause,
+                    primary = true,
+                    size = 76.dp,
+                    iconSize = 34.dp,
+                    focusRequester = playRequester,
+                )
+                RoundControl(PlayerIcons.Forward10, "Вперед 10 с", actions.onSkipForward)
+                RoundControl(PlayerIcons.Next, "Наступний", actions.onNext)
+            }
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                PillControl(PlayerIcons.Volume, "Звук", state.audioValue, actions.onAudio)
+                PillControl(PlayerIcons.Subtitles, "Субтитри", state.subtitlesValue, actions.onSubtitles)
+                PillControl(PlayerIcons.Speed, "Швидкість", state.speedValue, actions.onSpeed)
+            }
+        }
+    }
+}
+
+/** Демо-обгортка для прев'ю: стан у `remember`, щоб ◀/▶ справді зсували позицію. */
+@Composable
+private fun VideoPlayerDemo(mode: ThemeMode) {
+    TvShotTheme(mode = mode) {
+        var s by remember { mutableStateOf(fakeVideoPlayerState()) }
+        val actions = remember {
+            VideoPlayerActions(
+                onPlayPause = { s = s.copy(playing = !s.playing) },
+                onSeekTo = { s = s.copy(positionMs = it) },
+            )
+        }
+        VideoPlayerScreen(s, actions)
+    }
+}
+
+@Preview(name = "Video light", widthDp = 1920, heightDp = 1080)
+@Composable
+private fun VideoPlayerLightPreview() = VideoPlayerDemo(ThemeMode.Light)
+
+@Preview(name = "Video dark", widthDp = 1920, heightDp = 1080)
+@Composable
+private fun VideoPlayerDarkPreview() = VideoPlayerDemo(ThemeMode.Dark)
