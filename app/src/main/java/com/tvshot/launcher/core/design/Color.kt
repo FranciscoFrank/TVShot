@@ -22,6 +22,10 @@ class NeutralColors(
     val scrim: Color,
     /** Екран бездіяльності. */
     val idleBg: Color,
+    /** Помилка: текст, іконки, рамки (невірний PIN, збій). Приглушена цегла, а не чистий червоний. */
+    val error: Color,
+    /** Тло банера чи поля з помилкою; на ньому текст `error`. */
+    val errorSoft: Color,
 )
 
 /** Колір акценту для пари (тема, акцент). */
@@ -72,6 +76,8 @@ class TvShotColors(
     val textMuted: Color,
     val scrim: Color,
     val idleBg: Color,
+    val error: Color,
+    val errorSoft: Color,
     val strong: Color,
     val mid: Color,
     val soft: Color,
@@ -90,6 +96,8 @@ val LightNeutral = NeutralColors(
     textMuted = Color(0xFF55663A),
     scrim = Color(0xFF2E3820).copy(alpha = 0.42f),
     idleBg = Color(0xFF2E3820),
+    error = Color(0xFF9C4A2E),
+    errorSoft = Color(0xFFF1DED2),
 )
 
 val DarkNeutral = NeutralColors(
@@ -102,6 +110,8 @@ val DarkNeutral = NeutralColors(
     textMuted = Color(0xFFA8B293),
     scrim = Color(0xFF000000).copy(alpha = 0.62f),
     idleBg = Color(0xFF12160F),
+    error = Color(0xFFE0A088),
+    errorSoft = Color(0xFF3A2A22),
 )
 
 val LightPattern = PatternColors(
@@ -167,7 +177,7 @@ fun tvShotColors(mode: ThemeMode, accent: Accent): TvShotColors {
         mode = mode, accent = accent,
         bg = n.bg, surface = n.surface, surfaceMuted = n.surfaceMuted, panel = n.panel,
         outline = n.outline, text = n.text, textMuted = n.textMuted, scrim = n.scrim,
-        idleBg = n.idleBg,
+        idleBg = n.idleBg, error = n.error, errorSoft = n.errorSoft,
         strong = a.strong, mid = a.mid, soft = a.soft,
         onStrong = a.onStrong, onStrongMuted = a.onStrongMuted,
         pattern = patternColors(mode),
