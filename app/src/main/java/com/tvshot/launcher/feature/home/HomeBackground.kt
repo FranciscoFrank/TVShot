@@ -9,6 +9,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.PointMode
@@ -36,8 +37,10 @@ import com.tvshot.launcher.core.design.TvShotTheme
  * - хвиляста лінія → `soft` з альфою 0,55;
  * - маленька крапка → `soft` з альфою 0,5.
  *
- * Не відтворено: `filter: blur(1.5px)` і загальна прозорість SVG 0,55 (на приставці немає
- * blur, а кольори токенів уже задані як видимі значення).
+ * Загальна прозорість SVG 0,55 застосовується множенням альфи кожного кольору ([PATTERN_ALPHA]),
+ * а не шаром `graphicsLayer(alpha)`: повноекранний offscreen-шар дорогий для Mali-450.
+ * Не відтворено `filter: blur(1.5px)` (на API 23 немає
+ * blur, CLAUDE.md §7).
  *
  * @param enabled `false` — нічого не малювати (перемикач у налаштуваннях).
  */
@@ -90,7 +93,7 @@ fun HomeBackground(enabled: Boolean, modifier: Modifier = Modifier) {
                     relativeCubicTo(22f * s, 26f * s, 44f * s, 26f * s, 66f * s, 0f)
                 }
                 val waveStroke = Stroke(width = 3f * s, cap = StrokeCap.Round)
-                val waveColor = soft.copy(alpha = 0.55f)
+                val waveColor = soft.faded(0.55f)
 
                 // Хрестики: центр (cx, cy) і півдовжина плеча; перший 22 px, решта 18 px.
                 val crosses = Path().apply {
@@ -104,7 +107,7 @@ fun HomeBackground(enabled: Boolean, modifier: Modifier = Modifier) {
                 // Маленька крапка (1180,840) r9, soft α 0,5.
                 val accentDotCenter = at(1180f, 840f)
                 val accentDotRadius = 9f * s
-                val accentDotColor = soft.copy(alpha = 0.5f)
+                val accentDotColor = soft.faded(0.5f)
 
                 // «Пілюля» 760,880 120×26 rx13, повернута на -8° навколо (820,893).
                 val pillPivot = at(820f, 893f)
@@ -129,12 +132,12 @@ fun HomeBackground(enabled: Boolean, modifier: Modifier = Modifier) {
                 }
                 val arcStroke = Stroke(width = 2f * s, cap = StrokeCap.Round)
 
-                val patternRing = pattern.ring
-                val patternRingOuter = pattern.ringOuter
-                val patternBlob = pattern.blob
-                val patternDot = pattern.dot
-                val patternCross = pattern.cross
-                val patternPill = pattern.pill
+                val patternRing = pattern.ring.faded()
+                val patternRingOuter = pattern.ringOuter.faded()
+                val patternBlob = pattern.blob.faded()
+                val patternDot = pattern.dot.faded()
+                val patternCross = pattern.cross.faded()
+                val patternPill = pattern.pill.faded()
 
                 onDrawBehind {
                     drawCircle(
@@ -212,3 +215,9 @@ private fun HomeBackgroundDarkPreview() {
         HomeBackground(enabled = true, modifier = Modifier)
     }
 }
+
+/** Загальна прозорість візерунка з макета (`opacity:.55` на корені SVG). */
+internal const val PATTERN_ALPHA = 0.55f
+
+/** Колір з альфою елемента [own], помноженою на загальну прозорість візерунка. */
+private fun Color.faded(own: Float = 1f): Color = copy(alpha = alpha * own * PATTERN_ALPHA)
