@@ -1,0 +1,565 @@
+package com.tvshot.launcher.feature.settings
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRestorer
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.tvshot.launcher.core.design.Accent
+import com.tvshot.launcher.core.design.Focus
+import com.tvshot.launcher.core.design.IconButton
+import com.tvshot.launcher.core.design.Radii
+import com.tvshot.launcher.core.design.Segmented
+import com.tvshot.launcher.core.design.ToggleSwitch
+import com.tvshot.launcher.core.design.TvFocusSurface
+import com.tvshot.launcher.core.design.TvIcon
+import com.tvshot.launcher.core.design.TvIcons
+import com.tvshot.launcher.core.design.TvShotTheme
+import com.tvshot.launcher.core.design.TvText
+import com.tvshot.launcher.core.design.VerticalDivider
+import com.tvshot.launcher.core.design.accentColors
+
+private fun TextStyle.sized(size: Int): TextStyle = copy(fontSize = size.sp)
+
+private val NavWidth = 400.dp
+private val ColumnGap = 40.dp
+
+/**
+ * Каркас екрана налаштувань (макет Settings): шапка («Назад», заголовок, годинник),
+ * сайдбар (розділи лаунчера + блок Android), вертикальний роздільник, вміст і права колонка.
+ *
+ * Фокус: стартовий фокус отримує [FocusRequester], який вміст передає першому елементу;
+ * сайдбар і вміст мають `focusRestorer`, тож перехід ←/→ повертає на останній елемент групи.
+ */
+@Composable
+internal fun SettingsScaffold(
+    header: SettingsHeaderState,
+    selectedSectionId: String,
+    nav: SettingsNavActions,
+    modifier: Modifier = Modifier,
+    sections: List<SettingsSection> = SettingsSections.launcher,
+    androidItems: List<AndroidSettingItem> = AndroidSettingsLinks.items,
+    aside: @Composable ColumnScope.() -> Unit,
+    content: @Composable ColumnScope.(first: FocusRequester) -> Unit,
+) {
+    val c = TvShotTheme.colors
+    val sp = TvShotTheme.spacing
+    val first = remember { FocusRequester() }
+    val selectedItem = remember { FocusRequester() }
+    val section = SettingsSections.find(selectedSectionId, sections)
+
+    LaunchedEffect(Unit) {
+        repeat(5) {
+            if (runCatching { first.requestFocus() }.getOrDefault(false)) return@LaunchedEffect
+            withFrameNanos { }
+        }
+    }
+
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .background(c.bg)
+            .padding(horizontal = sp.safeHorizontal, vertical = sp.safeVertical),
+        verticalArrangement = Arrangement.spacedBy(ColumnGap),
+    ) {
+        SettingsHeader(header.clockText, nav.onBack)
+        Row(
+            modifier = Modifier.fillMaxWidth().weight(1f),
+            horizontalArrangement = Arrangement.spacedBy(ColumnGap),
+        ) {
+            SettingsSidebar(
+                sections = sections,
+                selectedId = section.id,
+                androidItems = androidItems,
+                selectedItem = selectedItem,
+                nav = nav,
+                modifier = Modifier.width(NavWidth).fillMaxHeight(),
+            )
+            VerticalDivider()
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+                    .focusRestorer(first),
+                verticalArrangement = Arrangement.spacedBy(sp.m),
+            ) {
+                SectionHeader(section)
+                content(first)
+            }
+            Column(
+                modifier = Modifier.width(NavWidth).fillMaxHeight(),
+                verticalArrangement = Arrangement.spacedBy(20.dp),
+                content = aside,
+            )
+        }
+    }
+}
+
+@Composable
+private fun SettingsHeader(clockText: String, onBack: () -> Unit) {
+    val t = TvShotTheme.typography
+    Row(
+        modifier = Modifier.fillMaxWidth().height(72.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(22.dp)) {
+            IconButton(SettingsIcons.ChevronLeft, "Назад", onBack)
+            TvText("Налаштування", style = t.titleL.sized(44), maxLines = 1)
+        }
+        TvText(clockText, style = t.clock.sized(40), maxLines = 1)
+    }
+}
+
+@Composable
+private fun SectionHeader(section: SettingsSection) {
+    Column(
+        modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = 4.dp, bottom = TvShotTheme.spacing.l),
+        verticalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.m),
+    ) {
+        TvText(section.title, style = TvShotTheme.typography.titleL.sized(34))
+        TvText(section.subtitle, style = TvShotTheme.typography.body.sized(18), color = TvShotTheme.colors.textMuted)
+    }
+}
+
+@Composable
+private fun SettingsSidebar(
+    sections: List<SettingsSection>,
+    selectedId: String,
+    androidItems: List<AndroidSettingItem>,
+    selectedItem: FocusRequester,
+    nav: SettingsNavActions,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Column(
+            modifier = Modifier.focusRestorer(selectedItem),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            TvText(
+                "Лаунчер",
+                modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = TvShotTheme.spacing.m),
+                style = TvShotTheme.typography.label,
+                color = TvShotTheme.colors.textMuted,
+                uppercase = true,
+            )
+            for (s in sections) {
+                val selected = s.id == selectedId
+                SidebarItem(
+                    title = s.title,
+                    selected = selected,
+                    onClick = { nav.onSelectSection(s.id) },
+                    focusRequester = if (selected) selectedItem else null,
+                )
+            }
+        }
+        Spacer(Modifier.weight(1f))
+        AndroidBlock(androidItems, nav.onAndroidItem, nav.onAllAndroid)
+    }
+}
+
+@Composable
+private fun SidebarItem(
+    title: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    focusRequester: FocusRequester?,
+) {
+    val c = TvShotTheme.colors
+    TvFocusSurface(
+        onClick = onClick,
+        contentDescription = if (selected) "$title, вибрано" else title,
+        modifier = Modifier.fillMaxWidth().height(60.dp),
+        radius = 18.dp,
+        scale = 1f,
+        restColor = if (selected) c.strong else Color.Transparent,
+        restBorder = null,
+        ringGap = 2.dp,
+        shadowElevation = 0.dp,
+        role = Role.Tab,
+        focusRequester = focusRequester,
+        contentAlignment = Alignment.CenterStart,
+    ) { focused ->
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            TvText(
+                title,
+                style = if (selected) TvShotTheme.typography.title else TvShotTheme.typography.body.sized(22),
+                color = if (focused || selected) c.onStrong else c.text,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            if (selected) TvIcon(TvIcons.Chevron, c.onStrong, size = 22.dp)
+        }
+    }
+}
+
+/** Блок Android: сітка 2 × N системних розділів і кнопка «Усі налаштування Android». */
+@Composable
+private fun AndroidBlock(
+    items: List<AndroidSettingItem>,
+    onItem: (AndroidSettingItem) -> Unit,
+    onAll: () -> Unit,
+) {
+    val c = TvShotTheme.colors
+    val t = TvShotTheme.typography
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(c.panel, RoundedCornerShape(24.dp))
+            .padding(22.dp),
+        verticalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.m),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, bottom = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            TvText("Android", style = t.label, uppercase = true)
+            TvText("системні", style = t.meta.sized(14), color = c.textMuted)
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.s)) {
+            for (pair in items.chunked(2)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.s)) {
+                    for (item in pair) {
+                        AndroidChip(item.title, { onItem(item) }, Modifier.weight(1f))
+                    }
+                    if (pair.size == 1) Spacer(Modifier.weight(1f))
+                }
+            }
+        }
+        TvFocusSurface(
+            onClick = onAll,
+            contentDescription = "Усі налаштування Android",
+            modifier = Modifier.fillMaxWidth().height(46.dp),
+            radius = Radii.chip,
+            scale = 1f,
+            restColor = Color.Transparent,
+            restBorder = c.soft,
+            ringGap = 2.dp,
+            shadowElevation = 0.dp,
+            contentAlignment = Alignment.Center,
+        ) { focused ->
+            val fg = if (focused) c.onStrong else c.text
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.stackGap),
+            ) {
+                TvText("Усі налаштування Android", style = t.title.sized(18), color = fg, maxLines = 1)
+                TvIcon(SettingsIcons.ArrowUpRight, fg, size = 18.dp)
+            }
+        }
+    }
+}
+
+@Composable
+private fun AndroidChip(title: String, onClick: () -> Unit, modifier: Modifier) {
+    val c = TvShotTheme.colors
+    TvFocusSurface(
+        onClick = onClick,
+        contentDescription = "$title, налаштування Android",
+        modifier = modifier.height(46.dp),
+        radius = Radii.chip,
+        scale = 1f,
+        restBorder = null,
+        ringGap = 2.dp,
+        shadowElevation = 0.dp,
+        contentAlignment = Alignment.CenterStart,
+    ) { focused ->
+        TvText(
+            title,
+            modifier = Modifier.padding(horizontal = TvShotTheme.spacing.m),
+            style = TvShotTheme.typography.body.sized(18),
+            color = if (focused) c.onStrong else c.text,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+/**
+ * Рядок налаштувань із вкладеними фокусованими елементами (сегменти, чипи): рамка strong 2 dp
+ * і кільце на всьому рядку, коли фокус усередині (як на макеті). Лише малювання, без layout.
+ */
+@Composable
+internal fun FocusWithinRow(
+    modifier: Modifier = Modifier,
+    minHeight: Dp = 88.dp,
+    content: @Composable RowScope.() -> Unit,
+) {
+    val c = TvShotTheme.colors
+    var within by remember { mutableStateOf(false) }
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .heightIn(min = minHeight)
+            .onFocusChanged { within = it.hasFocus }
+            .drawBehind {
+                val r = Radii.settingRow.toPx()
+                val w = 2.dp.toPx()
+                drawRoundRect(c.surface, cornerRadius = CornerRadius(r))
+                drawRoundRect(
+                    color = if (within) c.strong else c.outline,
+                    topLeft = Offset(w / 2, w / 2),
+                    size = Size(size.width - w, size.height - w),
+                    cornerRadius = CornerRadius(r - w / 2),
+                    style = Stroke(w),
+                )
+                if (within) {
+                    val rw = Focus.ringWidth.toPx()
+                    val out = 4.dp.toPx() + rw / 2
+                    drawRoundRect(
+                        color = c.soft,
+                        topLeft = Offset(-out, -out),
+                        size = Size(size.width + 2 * out, size.height + 2 * out),
+                        cornerRadius = CornerRadius(r + out),
+                        style = Stroke(rw),
+                    )
+                }
+            }
+            .padding(horizontal = 28.dp, vertical = TvShotTheme.spacing.s),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+        content = content,
+    )
+}
+
+@Composable
+private fun RowTitle(title: String, subtitle: String?, modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.stackGap),
+    ) {
+        TvText(title, style = TvShotTheme.typography.title)
+        if (subtitle != null) {
+            TvText(subtitle, style = TvShotTheme.typography.meta, color = TvShotTheme.colors.textMuted)
+        }
+    }
+}
+
+/** Рядок «назва + сегментований перемикач» (Анімації, Тема, Формат часу…). */
+@Composable
+internal fun SegmentedSettingRow(
+    title: String,
+    options: List<String>,
+    selectedIndex: Int,
+    onSelect: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+    subtitle: String? = null,
+    focusRequester: FocusRequester? = null,
+) {
+    FocusWithinRow(modifier) {
+        RowTitle(title, subtitle, Modifier.weight(1f, fill = false).padding(end = TvShotTheme.spacing.l))
+        Segmented(
+            options = options,
+            selectedIndex = selectedIndex,
+            onSelect = onSelect,
+            contentDescription = title,
+            focusRequester = focusRequester,
+        )
+    }
+}
+
+/** Рядок вибору акцентного кольору: три чипи з точкою кольору. */
+@Composable
+internal fun AccentSettingRow(
+    title: String,
+    selected: Accent,
+    onSelect: (Accent) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    FocusWithinRow(modifier) {
+        TvText(title, style = TvShotTheme.typography.title)
+        Row(horizontalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.stackGap)) {
+            for (accent in ACCENTS) {
+                AccentChip(accent, accent == selected, { onSelect(accent) })
+            }
+        }
+    }
+}
+
+private val ACCENTS = Accent.entries
+
+@Composable
+private fun AccentChip(accent: Accent, selected: Boolean, onClick: () -> Unit) {
+    val c = TvShotTheme.colors
+    val swatch = accentColors(c.mode, accent).strong
+    TvFocusSurface(
+        onClick = onClick,
+        contentDescription = "${accent.label()}${if (selected) ", вибрано" else ""}",
+        modifier = Modifier.height(48.dp),
+        radius = 24.dp,
+        scale = 1f,
+        restColor = if (selected) c.surfaceMuted else Color.Transparent,
+        restBorder = if (selected) c.strong else null,
+        focusedColor = c.surfaceMuted,
+        focusedBorder = if (selected) c.strong else null,
+        ringGap = 2.dp,
+        shadowElevation = 0.dp,
+        role = Role.RadioButton,
+        contentAlignment = Alignment.CenterStart,
+    ) { _ ->
+        Row(
+            modifier = Modifier.padding(start = TvShotTheme.spacing.stackGap, end = TvShotTheme.spacing.l),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.stackGap),
+        ) {
+            Box(Modifier.size(28.dp).background(swatch, CircleShape))
+            TvText(
+                accent.label(),
+                style = TvShotTheme.typography.body.sized(18).copy(
+                    fontWeight = if (selected) FontWeight.Medium else FontWeight.Normal,
+                ),
+                maxLines = 1,
+            )
+        }
+    }
+}
+
+/** Компактна картка з перемикачем (4 в ряд на екрані заставки): 86 dp, відступ 18. */
+@Composable
+internal fun CompactToggleCard(
+    title: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val c = TvShotTheme.colors
+    TvFocusSurface(
+        onClick = { onCheckedChange(!checked) },
+        contentDescription = title,
+        modifier = modifier
+            .height(86.dp)
+            .semantics { stateDescription = if (checked) "Увімкнено" else "Вимкнено" },
+        radius = Radii.settingRow,
+        scale = 1f,
+        focusedColor = c.surface,
+        focusedBorder = c.strong,
+        shadowElevation = 0.dp,
+        role = Role.Switch,
+        contentAlignment = Alignment.CenterStart,
+    ) { _ ->
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = TvShotTheme.spacing.l),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            TvText(title, style = TvShotTheme.typography.title.sized(19), maxLines = 1)
+            ToggleSwitch(checked)
+        }
+    }
+}
+
+/** Картка правої колонки на surface з рамкою (перегляд). */
+@Composable
+internal fun PreviewCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    val c = TvShotTheme.colors
+    val shape = RoundedCornerShape(26.dp)
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .background(c.surface, shape)
+            .border(2.dp, c.outline, shape)
+            .padding(TvShotTheme.spacing.xl),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        TvText("Перегляд", style = TvShotTheme.typography.meta.sized(15), color = c.textMuted, uppercase = true)
+        content()
+    }
+}
+
+/** Картка-підказка на `strong` (макет: «ПІДКАЗКА»). [footer] для фокусованих посилань. */
+@Composable
+internal fun HintCard(
+    title: String,
+    paragraphs: List<String>,
+    modifier: Modifier = Modifier,
+    footer: (@Composable ColumnScope.() -> Unit)? = null,
+) {
+    val c = TvShotTheme.colors
+    val t = TvShotTheme.typography
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .background(c.strong, RoundedCornerShape(26.dp))
+            .padding(28.dp),
+        verticalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.l),
+    ) {
+        TvText("Підказка", style = t.label, color = c.onStrongMuted, uppercase = true)
+        TvText(title, style = t.titleL.sized(28), color = c.onStrong)
+        for (p in paragraphs) {
+            TvText(p, style = t.body.sized(18).copy(lineHeight = 27.sp), color = c.onStrongMuted)
+        }
+        footer?.invoke(this)
+    }
+}
+
+/** Фокусований рядок-посилання всередині [HintCard]. */
+@Composable
+internal fun HintLink(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val c = TvShotTheme.colors
+    TvFocusSurface(
+        onClick = onClick,
+        contentDescription = text,
+        modifier = modifier.fillMaxWidth(),
+        radius = Radii.chip,
+        scale = 1f,
+        restColor = Color.Transparent,
+        restBorder = null,
+        focusedColor = c.onStrong,
+        ringGap = 2.dp,
+        shadowElevation = 0.dp,
+        contentAlignment = Alignment.CenterStart,
+    ) { focused ->
+        TvText(
+            text,
+            modifier = Modifier.padding(horizontal = TvShotTheme.spacing.s, vertical = TvShotTheme.spacing.s),
+            style = TvShotTheme.typography.body.sized(18).copy(lineHeight = 27.sp),
+            color = if (focused) c.strong else c.onStrong,
+        )
+    }
+}
