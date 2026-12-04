@@ -279,10 +279,10 @@ private fun PinDots(length: Int, filled: Int, wrong: Boolean, shakeKey: Int) {
                 for (i in 0 until length) {
                     val center = Offset(d / 2 + i * 2 * d, d / 2)
                     if (i < filled) {
-                        drawCircle(c.strong, d / 2, center)
+                        drawCircle(if (wrong) c.error else c.strong, d / 2, center)
                     } else {
                         drawCircle(
-                            color = if (wrong) c.strong else c.textMuted,
+                            color = if (wrong) c.error else c.textMuted,
                             radius = d / 2 - outlineWidth / 2,
                             center = center,
                             style = Stroke(outlineWidth),
@@ -310,8 +310,8 @@ private fun PinMessage(entry: PinEntryState) {
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                TvIcon(LockIcons.Alert, c.text, size = 24.dp)
-                TvText(text, style = t.body.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Medium), maxLines = 1)
+                TvIcon(LockIcons.Alert, c.error, size = 24.dp)
+                TvText(text, style = t.body.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Medium), color = c.error, maxLines = 1)
             }
         }
     }
