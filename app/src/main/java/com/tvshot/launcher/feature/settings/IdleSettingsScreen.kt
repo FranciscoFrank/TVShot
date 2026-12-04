@@ -119,10 +119,10 @@ private fun PhotoSourceCard(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            TvText("Фото", style = TvShotTheme.typography.title.copy(fontSize = 21.sp))
+            TvText("Фото", style = TvShotTheme.typography.titleM)
             TvText(
                 "змінювати кожну $interval",
-                style = TvShotTheme.typography.meta.copy(fontSize = 15.sp),
+                style = TvShotTheme.typography.metaS,
                 color = c.textMuted,
             )
         }
@@ -179,7 +179,7 @@ private fun PhotoOption(
                 if (selected) TvIcon(TvIcons.Check, c.text, size = 16.dp)
                 TvText(
                     source.label,
-                    style = TvShotTheme.typography.body.copy(fontSize = 16.sp),
+                    style = TvShotTheme.typography.bodyXS,
                     maxLines = 1,
                 )
             }
@@ -271,7 +271,7 @@ private fun IdlePreviewPanel(state: IdleUiState) {
                     .padding(horizontal = 14.dp, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.s),
             ) {
-                TvText(time, style = TvShotTheme.typography.clock.copy(fontSize = 34.sp, lineHeight = 34.sp), color = light.bg)
+                TvText(time, style = TvShotTheme.typography.clockS, color = light.bg)
                 if (caption.isNotEmpty()) {
                     TvText(
                         caption,

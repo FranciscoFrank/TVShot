@@ -46,7 +46,7 @@ internal fun SourceCard(
 ) {
     val c = TvShotTheme.colors
     val t = TvShotTheme.typography
-    val monoStyle = remember(t) { t.meta.copy(fontWeight = FontWeight.SemiBold) }
+    val monoStyle = t.metaStrong
     TvFocusSurface(
         onClick = onClick,
         contentDescription = "${source.name}, ${source.meta}" + if (selected) ", відкрито" else "",
@@ -122,7 +122,7 @@ internal fun NetworkRow(
 internal fun AddNetworkButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
     val c = TvShotTheme.colors
     val t = TvShotTheme.typography
-    val label = remember(t) { t.body.copy(fontWeight = FontWeight.Medium) }
+    val label = t.bodyStrong
     TvFocusSurface(
         onClick = onClick,
         contentDescription = "Додати мережеву папку",
@@ -155,7 +155,7 @@ internal fun MediaCard(
 ) {
     val c = TvShotTheme.colors
     val t = TvShotTheme.typography
-    val nameStyle = remember(t) { t.body.copy(fontWeight = FontWeight.Medium) }
+    val nameStyle = t.bodyStrong
     val placeholder = remember(c) { c.soft.copy(alpha = 0.55f) }
     val kindLabel = when (item.kind) {
         MediaKind.Folder -> "Папка"
@@ -223,7 +223,7 @@ internal fun MediaCard(
 internal fun Breadcrumbs(segments: List<String>, modifier: Modifier = Modifier) {
     val c = TvShotTheme.colors
     val t = TvShotTheme.typography
-    val base = remember(t) { t.meta.copy(fontSize = t.meta.fontSize * 18f / 16f) }
+    val base = t.metaL
     val last = remember(base) { base.copy(fontWeight = FontWeight.Medium) }
     Row(
         modifier,

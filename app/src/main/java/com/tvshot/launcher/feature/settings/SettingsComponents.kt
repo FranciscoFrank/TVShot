@@ -40,7 +40,6 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -59,8 +58,6 @@ import com.tvshot.launcher.core.design.TvShotTheme
 import com.tvshot.launcher.core.design.TvText
 import com.tvshot.launcher.core.design.VerticalDivider
 import com.tvshot.launcher.core.design.accentColors
-
-private fun TextStyle.sized(size: Int): TextStyle = copy(fontSize = size.sp)
 
 private val NavWidth = 400.dp
 private val ColumnGap = 40.dp
@@ -146,9 +143,9 @@ private fun SettingsHeader(clockText: String, onBack: () -> Unit) {
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(22.dp)) {
             IconButton(SettingsIcons.ChevronLeft, "Назад", onBack)
-            TvText("Налаштування", style = t.titleL.sized(44), maxLines = 1)
+            TvText("Налаштування", style = t.display, maxLines = 1)
         }
-        TvText(clockText, style = t.clock.sized(40), maxLines = 1)
+        TvText(clockText, style = t.clockM, maxLines = 1)
     }
 }
 
@@ -158,8 +155,8 @@ private fun SectionHeader(section: SettingsSection) {
         modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = 4.dp, bottom = TvShotTheme.spacing.l),
         verticalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.m),
     ) {
-        TvText(section.title, style = TvShotTheme.typography.titleL.sized(34))
-        TvText(section.subtitle, style = TvShotTheme.typography.body.sized(18), color = TvShotTheme.colors.textMuted)
+        TvText(section.title, style = TvShotTheme.typography.headline)
+        TvText(section.subtitle, style = TvShotTheme.typography.bodyS, color = TvShotTheme.colors.textMuted)
     }
 }
 
@@ -228,7 +225,7 @@ private fun SidebarItem(
         ) {
             TvText(
                 title,
-                style = if (selected) TvShotTheme.typography.title else TvShotTheme.typography.body.sized(22),
+                style = if (selected) TvShotTheme.typography.title else TvShotTheme.typography.bodyL,
                 color = if (focused || selected) c.onStrong else c.text,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -260,7 +257,7 @@ private fun AndroidBlock(
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             TvText("Android", style = t.label, uppercase = true)
-            TvText("системні", style = t.meta.sized(14), color = c.textMuted)
+            TvText("системні", style = t.metaS, color = c.textMuted)
         }
         Column(verticalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.s)) {
             for (pair in items.chunked(2)) {
@@ -289,7 +286,7 @@ private fun AndroidBlock(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.stackGap),
             ) {
-                TvText("Усі налаштування Android", style = t.title.sized(18), color = fg, maxLines = 1)
+                TvText("Усі налаштування Android", style = t.titleS, color = fg, maxLines = 1)
                 TvIcon(TvIcons.ArrowUpRight, fg, size = 18.dp)
             }
         }
@@ -313,7 +310,7 @@ private fun AndroidChip(title: String, onClick: () -> Unit, modifier: Modifier) 
         TvText(
             title,
             modifier = Modifier.padding(horizontal = TvShotTheme.spacing.m),
-            style = TvShotTheme.typography.body.sized(18),
+            style = TvShotTheme.typography.bodyS,
             color = if (focused) c.onStrong else c.text,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -451,7 +448,7 @@ private fun AccentChip(accent: Accent, selected: Boolean, onClick: () -> Unit) {
             Box(Modifier.size(28.dp).background(swatch, CircleShape))
             TvText(
                 accent.label(),
-                style = TvShotTheme.typography.body.sized(18).copy(
+                style = TvShotTheme.typography.bodyS.copy(
                     fontWeight = if (selected) FontWeight.Medium else FontWeight.Normal,
                 ),
                 maxLines = 1,
@@ -488,7 +485,7 @@ internal fun CompactToggleCard(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            TvText(title, style = TvShotTheme.typography.title.sized(19), maxLines = 1)
+            TvText(title, style = TvShotTheme.typography.titleM, maxLines = 1)
             ToggleSwitch(checked)
         }
     }
@@ -507,7 +504,7 @@ internal fun PreviewCard(modifier: Modifier = Modifier, content: @Composable Col
             .padding(TvShotTheme.spacing.xl),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        TvText("Перегляд", style = TvShotTheme.typography.meta.sized(15), color = c.textMuted, uppercase = true)
+        TvText("Перегляд", style = TvShotTheme.typography.metaS, color = c.textMuted, uppercase = true)
         content()
     }
 }
@@ -530,9 +527,9 @@ internal fun HintCard(
         verticalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.l),
     ) {
         TvText("Підказка", style = t.label, color = c.onStrongMuted, uppercase = true)
-        TvText(title, style = t.titleL.sized(28), color = c.onStrong)
+        TvText(title, style = t.heading, color = c.onStrong)
         for (p in paragraphs) {
-            TvText(p, style = t.body.sized(18).copy(lineHeight = 27.sp), color = c.onStrongMuted)
+            TvText(p, style = t.bodyS.copy(lineHeight = 27.sp), color = c.onStrongMuted)
         }
         footer?.invoke(this)
     }
@@ -558,7 +555,7 @@ internal fun HintLink(text: String, onClick: () -> Unit, modifier: Modifier = Mo
         TvText(
             text,
             modifier = Modifier.padding(horizontal = TvShotTheme.spacing.s, vertical = TvShotTheme.spacing.s),
-            style = TvShotTheme.typography.body.sized(18).copy(lineHeight = 27.sp),
+            style = TvShotTheme.typography.bodyS.copy(lineHeight = 27.sp),
             color = if (focused) c.strong else c.onStrong,
         )
     }

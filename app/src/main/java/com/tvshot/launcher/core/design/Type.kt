@@ -80,4 +80,41 @@ class TvShotTypography(
     val label: TextStyle = tvStyle(PlexMono, FontWeight.Medium, 16.sp, 20.sp, 1.5.sp),
     /** Plex Mono 600, 22 sp. */
     val metric: TextStyle = tvStyle(PlexMono, FontWeight.SemiBold, 22.sp, 28.sp),
+
+    // Похідні розміри: усе, що в макеті повторюється, названо тут, щоб фічі не писали `copy(fontSize = ...)`.
+
+    /** Fixel Display 300, 40 sp: годинник у шапках, клавіші PIN. */
+    val clockM: TextStyle = tvStyle(FixelDisplay, FontWeight.Light, 40.sp, 48.sp),
+    /** Fixel Display 300, 34 sp: температура, час у мініатюрах. */
+    val clockS: TextStyle = tvStyle(FixelDisplay, FontWeight.Light, 34.sp, 40.sp),
+    /** Fixel Display 600, 56 sp: великі заголовки (назва треку, статус трансляції). */
+    val displayL: TextStyle = tvStyle(FixelDisplay, FontWeight.SemiBold, 56.sp, 64.sp),
+    /** Fixel Display 600, 44 sp: заголовки екранів (Налаштування, Медіа, PIN). */
+    val display: TextStyle = tvStyle(FixelDisplay, FontWeight.SemiBold, 44.sp, 52.sp),
+    /** Fixel Display 600, 34 sp: заголовки секцій і діалогів (макет: 34). */
+    val headline: TextStyle = tvStyle(FixelDisplay, FontWeight.SemiBold, 34.sp, 42.sp),
+    /** Fixel Display 600, 28 sp: заголовки карток. */
+    val heading: TextStyle = tvStyle(FixelDisplay, FontWeight.SemiBold, 28.sp, 36.sp),
+    /** Fixel Text 500, 20 sp: назви в рядках і кнопках. */
+    val titleM: TextStyle = tvStyle(Fixel, FontWeight.Medium, 20.sp, 26.sp),
+    /** Fixel Text 500, 18 sp: дрібні назви. */
+    val titleS: TextStyle = tvStyle(Fixel, FontWeight.Medium, 18.sp, 24.sp),
+    /** Fixel Text 400, 22 sp: абзаци майстра, великі підписи. */
+    val bodyL: TextStyle = tvStyle(Fixel, FontWeight.Normal, 22.sp, 30.sp),
+    /** Fixel Text 400, 19 sp. */
+    val bodyM: TextStyle = tvStyle(Fixel, FontWeight.Normal, 19.sp, 28.sp),
+    /** Fixel Text 400, 18 sp: вторинні тексти карток. */
+    val bodyS: TextStyle = tvStyle(Fixel, FontWeight.Normal, 18.sp, 26.sp),
+    /** Fixel Text 400, 16 sp: найдрібніший текст. */
+    val bodyXS: TextStyle = tvStyle(Fixel, FontWeight.Normal, 16.sp, 22.sp),
+    /** Plex Mono 400, 18 sp. */
+    val metaL: TextStyle = tvStyle(PlexMono, FontWeight.Normal, 18.sp, 24.sp),
+    /** Plex Mono 400, 15 sp: підписи й мітки в картках. */
+    val metaS: TextStyle = tvStyle(PlexMono, FontWeight.Normal, 15.sp, 20.sp),
+    /** Plex Mono 600, 16 sp: номери кроків. */
+    val metricS: TextStyle = tvStyle(PlexMono, FontWeight.SemiBold, 16.sp, 20.sp),
+    /** Fixel Text 500, 20 sp: виділений рядок (назви в списках, поточний трек). */
+    val bodyStrong: TextStyle = tvStyle(Fixel, FontWeight.Medium, 20.sp, 28.sp),
+    /** Plex Mono 600, 16 sp: поточний час, ініціали, номери. */
+    val metaStrong: TextStyle = tvStyle(PlexMono, FontWeight.SemiBold, 16.sp, 22.sp),
 )

@@ -34,7 +34,6 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.tvshot.launcher.core.design.RequestInitialFocus
@@ -111,7 +110,7 @@ fun PhotoViewerScreen(
 private fun InfoChip(state: PhotoViewerUiState, modifier: Modifier = Modifier) {
     val c = TvShotTheme.colors
     val t = TvShotTheme.typography
-    val title = remember(t) { t.body.copy(fontWeight = FontWeight.Medium) }
+    val title = t.bodyStrong
     val meta = "${formatPhotoCounter(state.index, state.thumbs.size)} · ${formatResolution(state.width, state.height)}"
     Row(
         modifier = modifier
@@ -167,7 +166,7 @@ private fun BottomBar(
                     TvIcon(if (state.slideshowRunning) PlayerIcons.Pause else PlayerIcons.Play, c.onStrong, size = 22.dp)
                     TvText(
                         if (state.slideshowRunning) "Зупинити" else "Слайдшоу",
-                        style = t.body.copy(fontWeight = FontWeight.Medium),
+                        style = t.bodyStrong,
                         color = c.onStrong,
                         maxLines = 1,
                     )

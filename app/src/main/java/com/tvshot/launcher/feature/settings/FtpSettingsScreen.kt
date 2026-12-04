@@ -151,8 +151,8 @@ private fun AddressCard(state: FtpUiState, onNewPassword: () -> Unit) {
             .padding(horizontal = 28.dp, vertical = 26.dp),
         verticalArrangement = Arrangement.spacedBy(20.dp),
     ) {
-        TvText("Адреса для компʼютера", style = t.label.size(15), color = c.onStrongMuted, uppercase = true)
-        TvText(state.address, style = t.titleL.size(36), color = c.onStrong, maxLines = 1)
+        TvText("Адреса для компʼютера", style = t.label, color = c.onStrongMuted, uppercase = true)
+        TvText(state.address, style = t.headline, color = c.onStrong, maxLines = 1)
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
@@ -171,10 +171,10 @@ private fun AddressCard(state: FtpUiState, onNewPassword: () -> Unit) {
 private fun Credential(label: String, value: String) {
     val c = TvShotTheme.colors
     Row(horizontalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.stackGap)) {
-        TvText(label, style = TvShotTheme.typography.body.size(19), color = c.onStrongMuted)
+        TvText(label, style = TvShotTheme.typography.bodyM, color = c.onStrongMuted)
         TvText(
             value,
-            style = TvShotTheme.typography.body.size(19).copy(fontWeight = FontWeight.SemiBold),
+            style = TvShotTheme.typography.bodyM.copy(fontWeight = FontWeight.SemiBold),
             color = c.onStrong,
             maxLines = 1,
         )
@@ -204,7 +204,7 @@ private fun NewPasswordButton(onClick: () -> Unit) {
         ) {
             val fg = if (focused) c.strong else c.onStrong
             TvIcon(SectionIcons.Key, fg, size = 20.dp)
-            TvText("Новий пароль", style = TvShotTheme.typography.body.size(17), color = fg, maxLines = 1)
+            TvText("Новий пароль", style = TvShotTheme.typography.bodyS, color = fg, maxLines = 1)
         }
     }
 }
@@ -219,11 +219,11 @@ private fun ConnectionsCard(connections: List<FtpConnection>, freeSpace: String,
             modifier = Modifier.padding(horizontal = 26.dp, vertical = 24.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            TvText("Підключено зараз", style = t.label.size(15), color = c.textMuted, uppercase = true)
+            TvText("Підключено зараз", style = t.label, color = c.textMuted, uppercase = true)
             if (!enabled || connections.isEmpty()) {
                 TvText(
                     if (enabled) "Немає підключень" else "Сервер вимкнено",
-                    style = t.body.size(17),
+                    style = t.bodyS,
                     color = c.textMuted,
                 )
             }
@@ -231,19 +231,19 @@ private fun ConnectionsCard(connections: List<FtpConnection>, freeSpace: String,
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                     TvIcon(TvIcons.Laptop, c.text, size = 26.dp)
                     Column(verticalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.stackGap)) {
-                        TvText(conn.ip, style = t.title.size(17).copy(fontWeight = FontWeight.SemiBold), maxLines = 1)
-                        TvText("${conn.client} · ${conn.duration}", style = t.body.size(16), color = c.textMuted, maxLines = 1)
+                        TvText(conn.ip, style = t.titleS.copy(fontWeight = FontWeight.SemiBold), maxLines = 1)
+                        TvText("${conn.client} · ${conn.duration}", style = t.bodyXS, color = c.textMuted, maxLines = 1)
                     }
                 }
                 if (conn.transferName != null && conn.progress != null) {
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        TvText("↑ ${conn.transferName}", style = t.body.size(17), maxLines = 1, modifier = Modifier.weight(1f))
-                        TvText("${(conn.progress * 100).toInt()}%", style = t.meta.size(17))
+                        TvText("↑ ${conn.transferName}", style = t.bodyS, maxLines = 1, modifier = Modifier.weight(1f))
+                        TvText("${(conn.progress * 100).toInt()}%", style = t.metaL)
                     }
                     ProgressBar(conn.progress)
                 }
             }
-            TvText("вільно на приставці: $freeSpace", style = t.body.size(15), color = c.textMuted)
+            TvText("вільно на приставці: $freeSpace", style = t.bodyXS, color = c.textMuted)
         }
     }
 }

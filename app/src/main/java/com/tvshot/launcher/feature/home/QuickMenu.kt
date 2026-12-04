@@ -35,7 +35,8 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import com.tvshot.launcher.core.design.KeyHint
+import com.tvshot.launcher.core.design.KeyHintsBar
 import com.tvshot.launcher.core.design.requestInitialFocus
 import com.tvshot.launcher.core.design.FocusPolicy
 import com.tvshot.launcher.core.design.LocalAnimationMode
@@ -103,7 +104,7 @@ fun QuickMenu(
                 .focusGroup(),
             verticalArrangement = Arrangement.spacedBy(30.dp),
         ) {
-            TvText("Швидке меню", style = TvShotTheme.typography.titleL.copy(fontSize = 36.sp, lineHeight = 44.sp))
+            TvText("Швидке меню", style = TvShotTheme.typography.headline)
             MemoryCard(state)
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 val done = QuickMenuLogic.freeMemoryDone(state)
@@ -130,7 +131,7 @@ fun QuickMenu(
             }
             Box(Modifier.weight(1f))
             // Підказка: LN-4 замінить її загальним компонентом.
-            KeyHints(hints = listOf("☰" to "закрити", "OK" to "вибрати"))
+            KeyHintsBar(listOf(KeyHint("☰", "закрити"), KeyHint("OK", "вибрати")))
         }
     }
 }
@@ -148,10 +149,10 @@ private fun MemoryCard(state: QuickMenuState) {
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            TvText("Памʼять", style = t.meta.copy(fontSize = 15.sp), color = c.textMuted, uppercase = true)
+            TvText("Памʼять", style = t.metaS, color = c.textMuted, uppercase = true)
             TvText(
                 QuickMenuLogic.memoryText(used, state.memTotalMb),
-                style = t.meta.copy(fontSize = 15.sp),
+                style = t.metaS,
                 maxLines = 1,
             )
         }
@@ -169,7 +170,7 @@ private fun MemoryCard(state: QuickMenuState) {
         }
         TvText(
             QuickMenuLogic.backgroundText(state.backgroundApps),
-            style = t.body.copy(fontSize = 16.sp),
+            style = t.bodyXS,
             color = c.textMuted,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
@@ -210,7 +211,7 @@ private fun QuickRow(
             TvText(
                 label,
                 modifier = Modifier.weight(1f),
-                style = TvShotTheme.typography.title.copy(fontSize = 21.sp),
+                style = TvShotTheme.typography.titleM,
                 color = fg,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -218,7 +219,7 @@ private fun QuickRow(
             if (hint != null) {
                 TvText(
                     hint,
-                    style = TvShotTheme.typography.meta.copy(fontSize = 14.sp),
+                    style = TvShotTheme.typography.metaS,
                     color = if (focused) c.onStrongMuted else c.textMuted,
                     maxLines = 1,
                 )

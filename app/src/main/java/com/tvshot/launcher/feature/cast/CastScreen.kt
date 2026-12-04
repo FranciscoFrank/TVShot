@@ -22,7 +22,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -92,7 +91,7 @@ fun CastScreen(
         Row(horizontalArrangement = Arrangement.spacedBy(28.dp), modifier = Modifier.fillMaxWidth()) {
             state.platforms.forEach { PlatformCard(it, Modifier.weight(1f)) }
         }
-        TvText(state.footnote, style = t.body.copy(fontSize = 18.sp), color = c.textMuted)
+        TvText(state.footnote, style = t.bodyS, color = c.textMuted)
     }
 }
 
@@ -108,7 +107,7 @@ private fun StatusPill(text: String) {
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Box(Modifier.size(12.dp).background(c.mid, CircleShape))
-        TvText(text, style = TvShotTheme.typography.body.copy(fontSize = 18.sp), maxLines = 1)
+        TvText(text, style = TvShotTheme.typography.bodyS, maxLines = 1)
     }
 }
 
@@ -128,7 +127,7 @@ private fun DeviceBanner(deviceName: String, onOpenAirScreen: () -> Unit, reques
             TvText("Назва приставки в мережі", style = t.label, color = c.onStrongMuted, uppercase = true)
             TvText(
                 deviceName,
-                style = t.titleL.copy(fontSize = 56.sp, lineHeight = 64.sp),
+                style = t.displayL,
                 color = c.onStrong,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -153,7 +152,7 @@ private fun DeviceBanner(deviceName: String, onOpenAirScreen: () -> Unit, reques
                 horizontalArrangement = Arrangement.spacedBy(14.dp),
             ) {
                 TvIcon(TvIcons.Cast, c.strong, size = 26.dp)
-                TvText("Відкрити AirScreen", style = t.title.copy(fontSize = 21.sp), color = c.strong, maxLines = 1)
+                TvText("Відкрити AirScreen", style = t.titleM, color = c.strong, maxLines = 1)
             }
         }
     }
@@ -177,7 +176,7 @@ private fun PlatformCard(platform: CastPlatform, modifier: Modifier = Modifier) 
                 contentAlignment = Alignment.Center,
             ) { TvIcon(platform.icon, c.text, size = 28.dp) }
             Column(verticalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.stackGap)) {
-                TvText(platform.title, style = t.titleL.copy(fontSize = 26.sp, lineHeight = 32.sp), maxLines = 1)
+                TvText(platform.title, style = t.heading, maxLines = 1)
                 TvText(platform.protocol, style = t.meta, color = c.textMuted, maxLines = 1)
             }
         }
@@ -187,11 +186,11 @@ private fun PlatformCard(platform: CastPlatform, modifier: Modifier = Modifier) 
                     Box(
                         Modifier.size(34.dp).background(c.surfaceMuted, CircleShape),
                         contentAlignment = Alignment.Center,
-                    ) { TvText("${i + 1}", style = t.meta.copy(fontWeight = FontWeight.SemiBold)) }
+                    ) { TvText("${i + 1}", style = t.metaStrong) }
                     TvText(
                         step,
                         modifier = Modifier.weight(1f).padding(top = 3.dp),
-                        style = t.body.copy(fontSize = 19.sp, lineHeight = 28.sp),
+                        style = t.bodyM,
                     )
                 }
             }

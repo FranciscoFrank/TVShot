@@ -23,7 +23,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRestorer
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -62,7 +61,7 @@ fun MediaScreen(
     val sp = TvShotTheme.spacing
     val firstItem = remember { FocusRequester() }
     val selectedSource = remember { FocusRequester() }
-    val titleStyle = remember(t) { t.titleL.copy(fontSize = 44.sp, lineHeight = 52.sp) }
+    val titleStyle = t.display
 
     BackHandler(onBack = actions.onBack)
     RequestInitialFocus(if (state.items.isNotEmpty()) firstItem else selectedSource)

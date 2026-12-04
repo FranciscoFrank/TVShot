@@ -40,7 +40,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.tvshot.launcher.core.design.requestInitialFocus
 import com.tvshot.launcher.core.design.Radii
 import com.tvshot.launcher.core.design.ThemeMode
@@ -114,8 +113,8 @@ fun NoConnectionBanner(notice: Notice, modifier: Modifier = Modifier) {
             contentAlignment = Alignment.Center,
         ) { TvIcon(TvIcons.WiFiOff, c.text, size = 26.dp) }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.stackGap)) {
-            TvText(notice.title, style = t.title.copy(fontSize = 21.sp), maxLines = 1)
-            TvText(notice.message, style = t.body.copy(fontSize = 17.sp, lineHeight = 24.sp), color = c.textMuted)
+            TvText(notice.title, style = t.titleM, maxLines = 1)
+            TvText(notice.message, style = t.bodyS, color = c.textMuted)
         }
         // Підказка-вказівник на чип мережі; сама не інтерактивна, тому не фокусується.
         Row(
@@ -126,7 +125,7 @@ fun NoConnectionBanner(notice: Notice, modifier: Modifier = Modifier) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            TvText("Мережа", style = t.title.copy(fontSize = 17.sp), maxLines = 1)
+            TvText("Мережа", style = t.titleS, maxLines = 1)
             TvIcon(TvIcons.ArrowUpRight, c.text, size = 18.dp)
         }
     }
@@ -173,8 +172,8 @@ fun UsbFoundToast(
                 contentAlignment = Alignment.Center,
             ) { TvIcon(TvIcons.Usb, c.onStrong, size = 30.dp) }
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                TvText(notice.title, style = t.titleL.copy(fontSize = 28.sp, lineHeight = 36.sp), maxLines = 1)
-                TvText(notice.message, style = t.meta.copy(fontSize = 15.sp), color = c.textMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                TvText(notice.title, style = t.heading, maxLines = 1)
+                TvText(notice.message, style = t.metaS, color = c.textMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -189,7 +188,7 @@ fun UsbFoundToast(
                 shadowElevation = 0.dp,
                 focusRequester = first,
                 contentAlignment = Alignment.Center,
-            ) { _ -> TvText("Відкрити Медіа", style = t.title.copy(fontSize = 20.sp), color = c.onStrong, maxLines = 1) }
+            ) { _ -> TvText("Відкрити Медіа", style = t.titleM, color = c.onStrong, maxLines = 1) }
             TvFocusSurface(
                 onClick = onLater,
                 contentDescription = "Пізніше",
@@ -204,7 +203,7 @@ fun UsbFoundToast(
                 TvText(
                     "Пізніше",
                     modifier = Modifier.padding(horizontal = 28.dp),
-                    style = t.body.copy(fontSize = 20.sp),
+                    style = t.body,
                     color = if (focused) c.onStrong else c.text,
                     maxLines = 1,
                 )

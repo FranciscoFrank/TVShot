@@ -44,6 +44,8 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.unit.dp
 import com.tvshot.launcher.core.data.apps.AppEntry
 import com.tvshot.launcher.core.data.image.AppImageLoader
+import com.tvshot.launcher.core.design.KeyHint
+import com.tvshot.launcher.core.design.KeyHintsBar
 import com.tvshot.launcher.core.design.EdgeFocusScroll
 import com.tvshot.launcher.core.design.TvShotTheme
 import com.tvshot.launcher.core.design.TvText
@@ -279,8 +281,8 @@ internal fun HomeScreen(
                 Spacer(Modifier.height(sp.safeVertical))
             }
             if (movingKey != null) {
-                KeyHints(
-                    hints = listOf("◀ ▶" to "перемістити", "OK" to "готово"),
+                KeyHintsBar(
+                    hints = listOf(KeyHint("◀ ▶", "перемістити"), KeyHint("OK", "готово")),
                     modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 40.dp),
                 )
             }

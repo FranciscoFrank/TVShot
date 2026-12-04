@@ -88,7 +88,7 @@ fun BackupSettingsScreen(
                     horizontalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.m + 2.dp),
                 ) {
                     TvIcon(SectionIcons.Download, TvShotTheme.colors.text, size = 28.dp)
-                    TvText("Відновити з USB", style = TvShotTheme.typography.titleL.size(26))
+                    TvText("Відновити з USB", style = TvShotTheme.typography.heading)
                 }
             }
             items(state.files, key = { it.id }) { file ->
@@ -131,7 +131,7 @@ private fun ExportCard(
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 TvIcon(SectionIcons.Upload, c.text, size = 28.dp)
-                TvText("Зберегти на USB", style = TvShotTheme.typography.titleL.size(26))
+                TvText("Зберегти на USB", style = TvShotTheme.typography.heading)
             }
             TvText(
                 state.exportPath,
@@ -148,7 +148,7 @@ private fun ExportCard(
                     }
                 }
             }
-            TvText(state.pinNote, style = TvShotTheme.typography.body.size(16), color = c.textMuted)
+            TvText(state.pinNote, style = TvShotTheme.typography.bodyXS, color = c.textMuted)
         }
     }
 }
@@ -167,11 +167,11 @@ private fun BackupFileRow(file: BackupFile, onClick: () -> Unit) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             TvIcon(SectionIcons.File, c.text, size = 24.dp)
             Column(verticalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.stackGap)) {
-                TvText(file.name, style = t.title.size(16), maxLines = 1)
-                TvText(file.dateLabel, style = t.body.size(16), color = c.textMuted)
+                TvText(file.name, style = t.titleS, maxLines = 1)
+                TvText(file.dateLabel, style = t.bodyXS, color = c.textMuted)
             }
         }
-        if (file.selected) TvText("вибрано", style = t.meta.size(15), color = c.textMuted)
+        if (file.selected) TvText("вибрано", style = t.metaS, color = c.textMuted)
     }
 }
 
@@ -187,10 +187,10 @@ private fun ChangesCard(changes: List<BackupChange>) {
             .padding(horizontal = 26.dp, vertical = TvShotTheme.spacing.xl),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        TvText("Що зміниться", style = t.label.size(15), color = c.textMuted, uppercase = true)
+        TvText("Що зміниться", style = t.label, color = c.textMuted, uppercase = true)
         for (change in changes) {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                TvText(change.title, style = t.body.size(18))
+                TvText(change.title, style = t.bodyS)
                 Spacer(Modifier.padding(start = TvShotTheme.spacing.l))
                 TvText(change.value, style = t.meta)
             }

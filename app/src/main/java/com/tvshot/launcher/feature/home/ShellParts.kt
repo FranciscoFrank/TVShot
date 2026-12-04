@@ -51,10 +51,7 @@ internal fun ScreenHeader(
             IconButton(TvIcons.Back, "Назад", onBack)
             TvText(
                 title,
-                style = TvShotTheme.typography.titleL.copy(
-                    fontSize = 44.sp,
-                    lineHeight = 52.sp,
-                ),
+                style = TvShotTheme.typography.display,
                 maxLines = 1,
             )
         }

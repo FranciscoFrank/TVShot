@@ -38,6 +38,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.tvshot.launcher.core.design.KeyHintRow
+import com.tvshot.launcher.core.design.KeyHint
 import com.tvshot.launcher.core.design.requestInitialFocus
 import com.tvshot.launcher.core.design.Accent
 import com.tvshot.launcher.core.design.Focus
@@ -102,7 +104,7 @@ private fun Intro(step: OnboardingStep, modifier: Modifier = Modifier) {
     val c = TvShotTheme.colors
     val t = TvShotTheme.typography
     val h1 = remember(t) { t.titleL.copy(fontSize = 68.sp, lineHeight = 75.sp) }
-    val paragraph = remember(t) { t.body.copy(fontSize = 22.sp, lineHeight = 33.sp) }
+    val paragraph = remember(t) { t.bodyL }
     val stepLabel = remember(t) { t.label.copy(letterSpacing = 2.sp) }
     val (title, text) = when (step) {
         OnboardingStep.Theme -> "Вітаємо в TV-Shot" to
@@ -152,14 +154,14 @@ private fun StepRow(number: Int, label: String, current: Int) {
             } else {
                 TvText(
                     number.toString(),
-                    style = t.metric.copy(fontSize = 16.sp, lineHeight = 20.sp),
+                    style = t.metricS,
                     color = if (active) c.onStrong else c.textMuted,
                 )
             }
         }
         TvText(
             label,
-            style = if (active) t.title.copy(fontSize = 20.sp) else t.body,
+            style = if (active) t.titleM else t.body,
             color = if (active) c.text else c.textMuted,
             maxLines = 1,
         )
@@ -247,7 +249,7 @@ private fun ThemeCard(
                 if (selected) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         TvIcon(TvIcons.Check, fg, size = 18.dp)
-                        TvText("вибрано", style = t.meta.copy(fontSize = 14.sp, lineHeight = 18.sp), color = fg, maxLines = 1)
+                        TvText("вибрано", style = t.metaS, color = fg, maxLines = 1)
                     }
                 }
             }
@@ -329,7 +331,7 @@ private fun AccentChip(
             Box(if (focused) dot.border(2.dp, c.onStrong, CircleShape).background(swatch, CircleShape) else dot.background(swatch, CircleShape))
             TvText(
                 name,
-                style = t.body.copy(fontSize = 19.sp, fontWeight = if (selected) FontWeight.Medium else FontWeight.Normal),
+                style = t.bodyM.copy(fontWeight = if (selected) FontWeight.Medium else FontWeight.Normal),
                 color = if (focused) c.onStrong else c.text,
                 maxLines = 1,
             )
@@ -446,9 +448,9 @@ private fun InstructionRow(number: Int, text: String) {
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Box(Modifier.size(40.dp).background(c.strong, CircleShape), contentAlignment = Alignment.Center) {
-            TvText(number.toString(), style = t.metric.copy(fontSize = 16.sp, lineHeight = 20.sp), color = c.onStrong)
+            TvText(number.toString(), style = t.metricS, color = c.onStrong)
         }
-        TvText(text, style = t.body.copy(fontSize = 22.sp), maxLines = 2)
+        TvText(text, style = t.bodyL, maxLines = 2)
     }
 }
 
@@ -522,53 +524,25 @@ private fun SectionTitle(text: String) {
     TvText(text, style = TvShotTheme.typography.titleL, maxLines = 1)
 }
 
-private class KeyHintItem(val key: String, val label: String)
-
-private val ThemeHints = listOf(KeyHintItem("◀ ▶", "вибрати"), KeyHintItem("OK", "обрати"))
-private val CityHints = listOf(KeyHintItem("▲ ▼ ◀ ▶", "вибрати"), KeyHintItem("OK", "обрати"), KeyHintItem("BACK", "назад"))
-private val HomeHints = listOf(KeyHintItem("HOME", "відкрити вибір"), KeyHintItem("BACK", "назад"))
+private val ThemeHints = listOf(KeyHint("◀ ▶", "вибрати"), KeyHint("OK", "обрати"))
+private val CityHints = listOf(KeyHint("▲ ▼ ◀ ▶", "вибрати"), KeyHint("OK", "обрати"), KeyHint("BACK", "назад"))
+private val HomeHints = listOf(KeyHint("HOME", "відкрити вибір"), KeyHint("BACK", "назад"))
 
 /** Підказки кнопок ліворуч і кнопки кроку праворуч (макет: «◀ ▶ вибрати», «Далі»). */
 @Composable
-private fun WizardFooter(hints: List<KeyHintItem>, buttons: @Composable RowScope.() -> Unit) {
+private fun WizardFooter(hints: List<KeyHint>, buttons: @Composable RowScope.() -> Unit) {
     Row(
         Modifier.fillMaxWidth().padding(top = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(28.dp)) {
-            for (h in hints) KeyHint(h)
-        }
+        KeyHintRow(hints)
         Row(
             Modifier.focusGroup(),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(14.dp),
             content = buttons,
         )
-    }
-}
-
-@Composable
-private fun KeyHint(hint: KeyHintItem) {
-    val c = TvShotTheme.colors
-    val t = TvShotTheme.typography
-    val meta = remember(t) { t.meta.copy(fontSize = 15.sp, lineHeight = 20.sp) }
-    Row(
-        modifier = Modifier.semantics(mergeDescendants = true) { contentDescription = "${hint.key}: ${hint.label}" },
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        Box(
-            Modifier
-                .height(30.dp)
-                .width(34.dp)
-                .border(2.dp, c.outline, RoundedCornerShape(8.dp))
-                .padding(horizontal = 8.dp),
-            contentAlignment = Alignment.Center,
-        ) {
-            TvText(hint.key, style = meta.copy(fontWeight = FontWeight.SemiBold), maxLines = 1)
-        }
-        TvText(hint.label, style = meta, color = c.textMuted, maxLines = 1)
     }
 }
 

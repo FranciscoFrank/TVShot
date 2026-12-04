@@ -141,14 +141,14 @@ private fun AppLockRow(app: AppLockItem, onClick: () -> Unit) {
                 Modifier.size(44.dp).background(c.surfaceMuted, RoundedCornerShape(13.dp)),
                 contentAlignment = Alignment.Center,
             ) {
-                TvText(app.initials, style = t.meta.copy(fontWeight = FontWeight.SemiBold).size(15))
+                TvText(app.initials, style = t.metaS.copy(fontWeight = FontWeight.SemiBold))
             }
-            TvText(app.name, style = t.title.size(21), maxLines = 1)
+            TvText(app.name, style = t.titleM, maxLines = 1)
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.stackGap)) {
             val tint = if (app.locked) c.text else c.textMuted
             TvIcon(if (app.locked) TvIcons.Lock else SectionIcons.LockOpen, tint, size = 18.dp)
-            TvText(state, style = t.meta.size(15), color = tint)
+            TvText(state, style = t.metaS, color = tint)
         }
     }
 }
@@ -184,7 +184,7 @@ private fun DayChip(day: Weekday, selected: Boolean, onClick: () -> Unit) {
     ) { _ ->
         TvText(
             day.short,
-            style = TvShotTheme.typography.body.size(17),
+            style = TvShotTheme.typography.bodyS,
             color = if (selected) c.onStrong else c.text,
             maxLines = 1,
         )

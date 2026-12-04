@@ -126,7 +126,7 @@ private fun ClockPreviewPanel(state: ClockUiState) {
                 horizontalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.m),
             ) {
                 if (showDate) {
-                    TvText(caption, style = t.meta.copy(fontSize = 15.sp, letterSpacing = 0.5.sp), color = c.textMuted)
+                    TvText(caption, style = t.metaS.copy(letterSpacing = 0.5.sp), color = c.textMuted)
                 }
                 if (showDate && state.weather) {
                     Box(Modifier.width(2.dp).height(16.dp).background(c.outline))
@@ -137,7 +137,7 @@ private fun ClockPreviewPanel(state: ClockUiState) {
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
                         TvIcon(TvIcons.Cloud, c.text, size = 20.dp)
-                        TvText(state.sampleTemperature, style = t.body.copy(fontSize = 17.sp))
+                        TvText(state.sampleTemperature, style = t.bodyS)
                     }
                 }
             }

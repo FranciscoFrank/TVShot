@@ -96,7 +96,7 @@ fun VideoPlayerScreen(
 private fun ResumeChip(resumeFromMs: Long, modifier: Modifier = Modifier) {
     val c = TvShotTheme.colors
     val t = TvShotTheme.typography
-    val strong = monoStrongStyle()
+    val strong = TvShotTheme.typography.metaStrong
     Row(
         modifier = modifier
             .height(60.dp)
@@ -126,7 +126,7 @@ private fun ControlPanel(
 ) {
     val c = TvShotTheme.colors
     val t = TvShotTheme.typography
-    val strong = monoStrongStyle()
+    val strong = TvShotTheme.typography.metaStrong
     Column(
         modifier = modifier
             .fillMaxWidth()

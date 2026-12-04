@@ -15,7 +15,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.tvshot.launcher.core.design.AnimationMode
 import com.tvshot.launcher.core.design.Radii
 import com.tvshot.launcher.core.design.SettingToggleRow
@@ -106,7 +105,7 @@ internal fun DeviceCard(info: DeviceInfoUiState, modifier: Modifier = Modifier) 
         TvText(
             info.model,
             modifier = Modifier.padding(bottom = 4.dp),
-            style = t.titleL.copy(fontSize = 30.sp),
+            style = t.heading,
             color = c.onStrong,
         )
         for (row in info.specs) {
@@ -120,7 +119,7 @@ internal fun DeviceCard(info: DeviceInfoUiState, modifier: Modifier = Modifier) 
                 ) {
                     TvText(
                         row.key,
-                        style = t.body.copy(fontSize = 18.sp),
+                        style = t.bodyS,
                         color = c.onStrongMuted,
                         maxLines = 1,
                     )
@@ -165,10 +164,10 @@ internal fun AdbCard(info: DeviceInfoUiState, onOpen: () -> Unit, modifier: Modi
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
-                TvText("Мережевий ADB", style = t.title.copy(fontSize = 20.sp))
+                TvText("Мережевий ADB", style = t.titleM)
                 ToggleSwitch(info.adbEnabled)
             }
-            TvText(info.adbHint, style = t.meta.copy(fontSize = 15.sp), color = c.textMuted)
+            TvText(info.adbHint, style = t.metaS, color = c.textMuted)
         }
     }
 }

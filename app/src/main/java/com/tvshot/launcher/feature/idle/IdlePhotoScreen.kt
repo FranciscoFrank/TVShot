@@ -46,7 +46,7 @@ fun IdlePhotoScreen(
     val t = TvShotTheme.typography
     val timeStyle = remember(t) { t.clock.copy(fontSize = 120.sp, lineHeight = 120.sp, letterSpacing = (-3).sp) }
     val dateStyle = remember(t) { t.label.copy(fontSize = 20.sp, lineHeight = 26.sp, letterSpacing = 2.sp) }
-    val tempStyle = remember(t) { t.body.copy(fontSize = 24.sp, lineHeight = 30.sp) }
+    val tempStyle = remember(t) { t.bodyL }
 
     IdleSurface(actions.onDismiss, DESCRIPTION, modifier) {
         photo()

@@ -27,7 +27,6 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.tvshot.launcher.core.design.AnimationMode
 import com.tvshot.launcher.core.design.LocalAnimationMode
 import com.tvshot.launcher.core.design.TvIcon
@@ -66,8 +65,8 @@ fun MouseConnectedNotice(visible: Boolean, modifier: Modifier = Modifier) {
         animationSpec = tween(if (animated) 150 else 0, easing = FastOutSlowInEasing),
         label = "mouse-notice",
     )
-    val titleStyle = remember(t) { t.body.copy(fontSize = 19.sp, fontWeight = FontWeight.Medium) }
-    val hintStyle = remember(t) { t.meta.copy(fontSize = 14.sp) }
+    val titleStyle = remember(t) { t.bodyM.copy(fontWeight = FontWeight.Medium) }
+    val hintStyle = t.metaS
     if (alpha == 0f && !visible) return
     Row(
         modifier = modifier

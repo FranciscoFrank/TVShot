@@ -73,9 +73,9 @@ fun MusicPlayerScreen(
     val playRequester = remember { FocusRequester() }
     BackHandler(onBack = actions.onBack)
     RequestInitialFocus(playRequester)
-    val titleStyle = remember(t) { t.titleL.copy(fontSize = 56.sp, lineHeight = 64.sp) }
-    val artistStyle = remember(t) { t.body.copy(fontSize = 24.sp, lineHeight = 32.sp) }
-    val strong = monoStrongStyle()
+    val titleStyle = t.displayL
+    val artistStyle = remember(t) { t.bodyL }
+    val strong = TvShotTheme.typography.metaStrong
 
     Column(
         modifier = modifier
@@ -90,7 +90,7 @@ fun MusicPlayerScreen(
             horizontalArrangement = Arrangement.spacedBy(22.dp),
         ) {
             IconButton(TvIcons.Back, "Назад", actions.onBack)
-            TvText(state.pathLabel, style = t.meta.copy(fontSize = 18.sp), color = c.textMuted, maxLines = 1)
+            TvText(state.pathLabel, style = t.metaL, color = c.textMuted, maxLines = 1)
         }
         Row(
             Modifier.weight(1f).fillMaxWidth(),
@@ -206,7 +206,7 @@ private fun QueueRow(
     val c = TvShotTheme.colors
     val t = TvShotTheme.typography
     val title = remember(t, current) {
-        if (current) t.body.copy(fontSize = 19.sp, fontWeight = FontWeight.Medium) else t.body.copy(fontSize = 19.sp)
+        if (current) t.bodyM.copy(fontWeight = FontWeight.Medium) else t.bodyM
     }
     TvFocusSurface(
         onClick = onClick,

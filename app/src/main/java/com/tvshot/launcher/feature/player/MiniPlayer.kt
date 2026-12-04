@@ -18,7 +18,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRestorer
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.tvshot.launcher.core.design.TvIcon
@@ -38,7 +37,7 @@ fun MiniPlayer(
 ) {
     val c = TvShotTheme.colors
     val t = TvShotTheme.typography
-    val title = remember(t) { t.body.copy(fontWeight = FontWeight.Medium) }
+    val title = t.bodyStrong
     val playRequester = remember { FocusRequester() }
     val shape = RoundedCornerShape(24.dp)
     Row(

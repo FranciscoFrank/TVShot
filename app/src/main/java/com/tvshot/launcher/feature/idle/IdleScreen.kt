@@ -58,7 +58,7 @@ fun IdleScreen(state: IdleUiState, actions: IdleActions, modifier: Modifier = Mo
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                             TvIcon(TvIcons.Cloud, p.secondary, size = 34.dp)
                             TvText(state.weather.temperature, style = tempStyle, color = p.secondary, maxLines = 1)
-                            TvText(state.weather.condition, style = t.body.copy(fontSize = 22.sp), color = p.accent, maxLines = 1)
+                            TvText(state.weather.condition, style = t.bodyL, color = p.accent, maxLines = 1)
                         }
                     }
                 }
@@ -79,7 +79,7 @@ fun IdleScreen(state: IdleUiState, actions: IdleActions, modifier: Modifier = Mo
 @Composable
 private fun NowPlayingPill(playing: IdleNowPlaying, p: IdlePalette) {
     val t = TvShotTheme.typography
-    val meta = remember(t) { t.meta.copy(fontSize = 15.sp) }
+    val meta = t.metaS
     Row(
         modifier = Modifier
             .height(72.dp)
@@ -91,7 +91,7 @@ private fun NowPlayingPill(playing: IdleNowPlaying, p: IdlePalette) {
         Box(Modifier.size(46.dp).background(p.accent, RoundedCornerShape(23.dp)), contentAlignment = Alignment.Center) {
             TvIcon(IdleIcons.Music, p.bg, size = 22.dp)
         }
-        TvText(playing.title, style = t.title.copy(fontSize = 20.sp), color = p.primary, maxLines = 1)
+        TvText(playing.title, style = t.titleM, color = p.primary, maxLines = 1)
         TvText(playing.details, style = meta, color = p.secondary, maxLines = 1)
     }
 }

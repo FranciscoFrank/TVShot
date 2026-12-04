@@ -18,19 +18,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.tvshot.launcher.core.design.Radii
 import com.tvshot.launcher.core.design.TvFocusSurface
 import com.tvshot.launcher.core.design.TvIcon
 import com.tvshot.launcher.core.design.TvShotTheme
 import com.tvshot.launcher.core.design.TvText
-
-internal fun TextStyle.size(value: Int): TextStyle = copy(fontSize = value.sp)
 
 /**
  * Прокручуваний вміст розділу. Відступи 8 dp залишають місце для кільця фокуса, яке
@@ -55,7 +50,7 @@ internal fun SectionLabel(text: String, modifier: Modifier = Modifier) {
     TvText(
         text,
         modifier = modifier.padding(start = 4.dp, end = 4.dp, top = TvShotTheme.spacing.m, bottom = 2.dp),
-        style = TvShotTheme.typography.label.size(15),
+        style = TvShotTheme.typography.label,
         color = TvShotTheme.colors.textMuted,
         uppercase = true,
     )
@@ -74,7 +69,7 @@ internal fun StaticChip(text: String, modifier: Modifier = Modifier, icon: Image
         horizontalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.s),
     ) {
         if (icon != null) TvIcon(icon, c.text, size = 16.dp)
-        TvText(text, style = TvShotTheme.typography.body.size(16), maxLines = 1)
+        TvText(text, style = TvShotTheme.typography.bodyXS, maxLines = 1)
     }
 }
 

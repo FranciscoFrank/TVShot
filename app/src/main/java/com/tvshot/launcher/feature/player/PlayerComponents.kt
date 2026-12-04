@@ -9,13 +9,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -37,8 +35,6 @@ import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.tvshot.launcher.core.design.PillRadius
@@ -49,13 +45,6 @@ import com.tvshot.launcher.core.design.TvText
 
 /** Масштаб фокуса круглих кнопок плеєра (макет Video / Music: 1.08). */
 private const val ControlFocusScale = 1.08f
-
-/** Plex Mono 600 для поточного часу (макет: 16–17 px, жирніше за meta). */
-@Composable
-internal fun monoStrongStyle(): TextStyle {
-    val meta = TvShotTheme.typography.meta
-    return remember(meta) { meta.copy(fontWeight = FontWeight.SemiBold) }
-}
 
 /**
  * Кругла кнопка плеєра: 60 dp (головна 76 dp), підкладка `surfaceMuted`, головна й сфокусована = `strong`.

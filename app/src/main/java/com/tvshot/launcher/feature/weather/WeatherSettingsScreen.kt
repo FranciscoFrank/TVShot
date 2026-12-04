@@ -88,7 +88,7 @@ fun WeatherSettingsScreen(
         verticalArrangement = Arrangement.spacedBy(sp.xxl),
     ) {
         ScreenHeader(title = "Налаштування", onBack = onBack) {
-            TvText(clockText, style = t.clock.copy(fontSize = 40.sp, lineHeight = 48.sp))
+            TvText(clockText, style = t.clockM)
         }
         Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(sp.xxl)) {
             Column(
@@ -97,10 +97,10 @@ fun WeatherSettingsScreen(
             ) {
                 Column(Modifier.padding(start = 4.dp, end = 4.dp, bottom = sp.l), verticalArrangement = Arrangement.spacedBy(sp.m)) {
                     TvText("Головний екран ›", style = t.meta, color = c.textMuted)
-                    TvText("Погода", style = t.titleL.copy(fontSize = 34.sp, lineHeight = 42.sp))
+                    TvText("Погода", style = t.headline)
                     TvText(
                         "Місто для віджета біля годинника. Дані: Open-Meteo, без реєстрації.",
-                        style = t.body.copy(fontSize = 18.sp),
+                        style = t.bodyS,
                         color = c.textMuted,
                     )
                 }
@@ -226,7 +226,7 @@ private fun NowCard(now: WeatherNow?, fahrenheit: Boolean) {
             }
             TvText(
                 "${now.city}, ${now.condition.label} · ${WeatherFormat.updated(now.updatedHour, now.updatedMinute)}",
-                style = t.body.copy(fontSize = 19.sp),
+                style = t.bodyM,
                 color = c.textMuted,
             )
         }
@@ -245,13 +245,13 @@ private fun TipCard() {
         verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {
         TvText("Підказка", style = t.label, color = c.onStrongMuted, uppercase = true)
-        TvText("Пульт і пошук", style = t.titleL.copy(fontSize = 28.sp, lineHeight = 36.sp), color = c.onStrong)
+        TvText("Пульт і пошук", style = t.heading, color = c.onStrong)
         TvText(
             "Друкувати пультом довго, тому зверху популярні міста.",
-            style = t.body.copy(fontSize = 18.sp, lineHeight = 27.sp),
+            style = t.bodyS,
             color = c.onStrongMuted,
         )
-        TvText("Достатньо 2–3 літер.", style = t.body.copy(fontSize = 18.sp, lineHeight = 27.sp), color = c.onStrongMuted)
+        TvText("Достатньо 2–3 літер.", style = t.bodyS, color = c.onStrongMuted)
     }
 }
 

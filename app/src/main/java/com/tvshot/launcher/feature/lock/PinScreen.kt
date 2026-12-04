@@ -62,7 +62,7 @@ fun PinScreen(state: PinUiState, actions: PinActions, modifier: Modifier = Modif
     val c = TvShotTheme.colors
     val sp = TvShotTheme.spacing
     val t = TvShotTheme.typography
-    val headerStyle = remember(t) { t.titleL.copy(fontSize = 44.sp, lineHeight = 52.sp) }
+    val headerStyle = t.display
 
     Column(
         modifier = modifier
@@ -127,9 +127,9 @@ private fun ModeCard(
 ) {
     val c = TvShotTheme.colors
     val t = TvShotTheme.typography
-    val nameStyle = remember(t) { t.titleL.copy(fontSize = 30.sp, lineHeight = 38.sp) }
-    val descStyle = remember(t) { t.body.copy(fontSize = 19.sp, lineHeight = 29.sp) }
-    val badgeStyle = remember(t) { t.meta.copy(fontSize = 14.sp, lineHeight = 18.sp) }
+    val nameStyle = t.heading
+    val descStyle = t.bodyM
+    val badgeStyle = t.metaS
     val shape = RoundedCornerShape(26.dp)
     Column(
         modifier = Modifier
@@ -169,8 +169,8 @@ private fun ModeCard(
 private fun PinPad(state: PinUiState, actions: PinActions, modifier: Modifier = Modifier) {
     val c = TvShotTheme.colors
     val t = TvShotTheme.typography
-    val titleStyle = remember(t) { t.titleL.copy(fontSize = 34.sp, lineHeight = 42.sp) }
-    val subStyle = remember(t) { t.body.copy(fontSize = 19.sp) }
+    val titleStyle = t.headline
+    val subStyle = t.bodyM
     val entry = state.entry
     val five = remember { FocusRequester() }
     LaunchedEffect(Unit) { five.requestInitialFocus() }
@@ -211,7 +211,7 @@ private fun PinPad(state: PinUiState, actions: PinActions, modifier: Modifier = 
                 }
             }
         }
-        TvText("можна набирати й цифрами пульта", style = t.meta.copy(fontSize = 15.sp), color = c.textMuted, maxLines = 1)
+        TvText("можна набирати й цифрами пульта", style = t.metaS, color = c.textMuted, maxLines = 1)
     }
 }
 
@@ -312,7 +312,7 @@ private fun PinMessage(entry: PinEntryState) {
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 TvIcon(LockIcons.Alert, c.error, size = 24.dp)
-                TvText(text, style = t.body.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Medium), color = c.error, maxLines = 1)
+                TvText(text, style = t.bodyStrong, color = c.error, maxLines = 1)
             }
         }
     }
