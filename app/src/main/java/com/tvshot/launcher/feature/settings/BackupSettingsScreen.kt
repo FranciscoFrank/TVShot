@@ -220,11 +220,11 @@ fun fakeBackupState() = BackupUiState(
 )
 
 @Composable
-internal fun BackupSettingsDemo() {
+internal fun BackupSettingsDemo(nav: SettingsNavActions = demoNav()) {
     var s by remember { mutableStateOf(fakeBackupState()) }
     val actions = remember {
         BackupActions(
-            nav = demoNav(),
+            nav = nav,
             onExport = {},
             onSelectFile = { id -> s = s.copy(files = s.files.map { it.copy(selected = it.id == id) }) },
             onApply = {},
