@@ -1,0 +1,40 @@
+package com.tvshot.launcher.feature.lock
+
+import androidx.compose.runtime.Immutable
+
+enum class LauncherModeUi { Simple, Advanced }
+
+/**
+ * Екран «Режим лаунчера» з введенням PIN (Pin.dc.html). [mode] — поточний режим (картка з
+ * позначкою «зараз»); [entry] — стан введення, див. [PinEntryLogic].
+ */
+@Immutable
+data class PinUiState(
+    val entry: PinEntryState = PinEntryState(),
+    val mode: LauncherModeUi = LauncherModeUi.Simple,
+    val title: String = "Введіть PIN",
+    val subtitle: String = "щоб увімкнути «Розширений» режим",
+)
+
+/** Дії екрана: цифри з D-pad і з кнопок пульта приходять в одні й ті самі [onDigit]. */
+@Immutable
+class PinActions(
+    val onDigit: (Int) -> Unit,
+    val onBackspace: () -> Unit,
+    val onConfirm: () -> Unit,
+    val onBack: () -> Unit,
+) {
+    companion object {
+        val Noop = PinActions({}, {}, {}, {})
+    }
+}
+
+fun fakePinState() = PinUiState(entry = PinEntryState(digits = "12"))
+
+fun fakePinErrorState() = PinUiState(
+    entry = PinEntryState(wrongPin = true, failedAttempts = 2),
+)
+
+fun fakePinLockedState() = PinUiState(
+    entry = PinEntryState(phase = PinPhase.LockedOut, failedAttempts = 5, wrongPin = true),
+)
