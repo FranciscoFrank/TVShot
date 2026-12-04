@@ -23,3 +23,36 @@ class StatusFormatTest {
     @Test fun averageAllNull() = assertNull(StatusFormat.averageLoad(listOf(null, null)))
     @Test fun averageEmpty() = assertNull(StatusFormat.averageLoad(emptyList()))
 }
+
+class StatusFormatSplitTest {
+    private val mib = 1024L * 1024
+    private val gib = mib * 1024
+
+    @Test fun ramSharesMegabyteUnit() =
+        assertEquals(ValueOfTotal("528", "/ 818 МБ"), StatusFormat.valueOfTotal(528 * mib, 818 * mib))
+
+    @Test fun storageSharesGigabyteUnit() =
+        assertEquals(
+            ValueOfTotal("2,4", "/ 4,6 ГБ"),
+            StatusFormat.valueOfTotal((2.4 * gib).toLong(), (4.6 * gib).toLong()),
+        )
+
+    @Test fun smallValueInGigabyteTotal() =
+        assertEquals(ValueOfTotal("0,3", "/ 4,6 ГБ"), StatusFormat.valueOfTotal((0.3 * gib).toLong(), (4.6 * gib).toLong()))
+
+    @Test fun missingTotal() = assertEquals(ValueOfTotal("—", ""), StatusFormat.valueOfTotal(5, null))
+
+    @Test fun missingValue() = assertEquals(ValueOfTotal("—", "/ 818 МБ"), StatusFormat.valueOfTotal(null, 818 * mib))
+
+    @Test fun temperature() = assertEquals(ValueUnit("54", "°C"), StatusFormat.temperature(54.2f))
+
+    @Test fun temperatureMissing() = assertEquals(ValueUnit("—", ""), StatusFormat.temperature(null))
+
+    @Test fun share() = assertEquals(0.65f, StatusFormat.share(65, 100)!!, 0.0001f)
+
+    @Test fun shareClampedAndMissing() {
+        assertEquals(1f, StatusFormat.share(200, 100)!!, 0.0001f)
+        assertNull(StatusFormat.share(null, 100))
+        assertNull(StatusFormat.share(1, 0))
+    }
+}

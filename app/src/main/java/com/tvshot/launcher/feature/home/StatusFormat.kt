@@ -40,3 +40,39 @@ object StatusFormat {
         return if (n == 0) null else sum / n
     }
 }
+
+/** Пара «велике значення» + «/ підсумок одиниця» (приглушена частина) для RAM і сховища. */
+data class ValueOfTotal(val value: String, val total: String)
+
+/** Значення з приглушеним суфіксом (температура: `54` + `°C`). */
+data class ValueUnit(val value: String, val unit: String)
+
+private const val MIB_BYTES = 1024L * 1024
+private const val GIB_BYTES = MIB_BYTES * 1024
+
+/**
+ * `528` + `/ 818 МБ`: одиниця одна, після підсумку, і обирається за [total] (від 1 ГБ — ГБ з однією
+ * десятковою комою, інакше МБ цілими). Без підсумку: `—` і порожній суфікс.
+ */
+fun StatusFormat.valueOfTotal(value: Long?, total: Long?): ValueOfTotal {
+    if (total == null || total <= 0) return ValueOfTotal(NONE, "")
+    if (value == null || value < 0) return ValueOfTotal(NONE, "/ " + bytes(total))
+    return if (total >= GIB_BYTES) {
+        ValueOfTotal(tenths(value, GIB_BYTES), "/ ${tenths(total, GIB_BYTES)} ГБ")
+    } else {
+        ValueOfTotal("${(value.toDouble() / MIB_BYTES).roundToInt()}", "/ ${(total.toDouble() / MIB_BYTES).roundToInt()} МБ")
+    }
+}
+
+private fun tenths(bytes: Long, unit: Long): String {
+    val t = (bytes.toDouble() / unit * 10).roundToInt()
+    return "${t / 10},${t % 10}"
+}
+
+/** `54` + `°C`. */
+fun StatusFormat.temperature(value: Float?): ValueUnit =
+    if (value == null || value.isNaN()) ValueUnit(NONE, "") else ValueUnit("${value.roundToInt()}", "°C")
+
+/** Частка [part] від [total] у 0..1; `null`, якщо даних немає. */
+fun StatusFormat.share(part: Long?, total: Long?): Float? =
+    if (part == null || total == null || total <= 0) null else (part.toDouble() / total).toFloat().coerceIn(0f, 1f)
