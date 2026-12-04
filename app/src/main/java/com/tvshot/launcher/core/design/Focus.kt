@@ -146,6 +146,7 @@ fun TvFocusSurface(
     focusedColor: Color = TvShotTheme.colors.strong,
     focusedBorder: Color? = null,
     ringGap: Dp = Focus.ringGap,
+    showRing: Boolean = true,
     shadowElevation: Dp = 20.dp,
     role: Role = Role.Button,
     onLongClick: (() -> Unit)? = null,
@@ -194,7 +195,7 @@ fun TvFocusSurface(
                     )
                 }
                 val alpha = progress.value
-                if (alpha > 0f) {
+                if (showRing && alpha > 0f) {
                     val rw = Focus.ringWidth.toPx()
                     val out = ringGap.toPx() + rw / 2
                     drawRoundRect(

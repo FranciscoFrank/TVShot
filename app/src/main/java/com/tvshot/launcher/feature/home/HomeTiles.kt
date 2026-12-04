@@ -155,6 +155,7 @@ internal fun BuiltinTile(
     id: BuiltinId,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    onLongClick: (() -> Unit)? = null,
     focusRequester: FocusRequester? = null,
 ) {
     val c = TvShotTheme.colors
@@ -165,6 +166,7 @@ internal fun BuiltinTile(
     }
     TvFocusSurface(
         onClick = onClick,
+        onLongClick = onLongClick,
         contentDescription = "$title, $subtitle",
         modifier = modifier.size(TileSpec.largeWidth, TileSpec.largeHeight),
         radius = Radii.tileLarge,

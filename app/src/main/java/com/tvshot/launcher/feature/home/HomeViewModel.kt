@@ -8,9 +8,12 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.tvshot.launcher.core.data.AppGraph
 import com.tvshot.launcher.core.data.apps.AppEntry
+import com.tvshot.launcher.core.data.apps.hiddenApps
 import com.tvshot.launcher.core.data.apps.launchIntent
+import com.tvshot.launcher.core.data.apps.visibleApps
 import com.tvshot.launcher.core.data.pins.BuiltinId
 import com.tvshot.launcher.core.data.pins.DefaultPins
+import com.tvshot.launcher.core.data.pins.PinOps
 import com.tvshot.launcher.core.data.pins.PinRef
 import com.tvshot.launcher.core.system.formatVolumeSize
 import kotlinx.coroutines.flow.SharingStarted
@@ -22,12 +25,20 @@ import kotlinx.coroutines.launch
 class HomeViewModel(private val graph: AppGraph) : ViewModel() {
     private val repo = graph.appRepository
     private val store = graph.pinnedStore
+    private val hiddenStore = graph.hiddenAppsStore
 
     // Eagerly безпечно: джерела (репозиторій, монітори) не працюють, доки не викликано start().
-    val state: StateFlow<HomeUiState> = combine(store.pins, repo.apps, repo.loaded) { pins, apps, loaded ->
+    val state: StateFlow<HomeUiState> = combine(
+        store.pins,
+        repo.apps,
+        repo.loaded,
+        hiddenStore.hidden,
+    ) { pins, all, loaded, hidden ->
         HomeUiState(
-            pinned = if (pins == null) emptyList() else resolveTiles(pins, apps),
-            apps = apps,
+            pinned = if (pins == null) emptyList() else resolveTiles(pins, all),
+            apps = visibleApps(all, hidden),
+            hiddenApps = hiddenApps(all, hidden),
+            totalApps = all.size,
             loaded = loaded,
             pinsReady = pins != null,
         )
@@ -44,7 +55,6 @@ class HomeViewModel(private val graph: AppGraph) : ViewModel() {
     /** Ключ елемента, який мав фокус (для відновлення після повернення із застосунку). */
     var focusedKey: String? = null
 
-    private var lastGridPackage: String? = null
     private var knownApps: Map<String, AppEntry> = emptyMap()
 
     init {
@@ -84,20 +94,33 @@ class HomeViewModel(private val graph: AppGraph) : ViewModel() {
         graph.clockMonitor.stop()
     }
 
-    fun onGridFocused(entry: AppEntry) {
-        lastGridPackage = entry.packageName
+    fun pin(tile: HomeTile) = editPins { PinOps.pin(it, tile.toRef()) }
+
+    fun unpin(tile: HomeTile) = editPins { PinOps.unpin(it, tile.toRef()) }
+
+    /** Зсуває плитку рядка «Головне» на одну позицію ([delta] -1 вліво, +1 вправо). */
+    fun movePinned(tile: HomeTile, delta: Int) {
+        val installed = repo.apps.value.mapTo(HashSet()) { it.packageName }
+        val ref = tile.toRef()
+        editPins {
+            PinOps.move(it, ref, delta) { r -> r !is PinRef.Package || r.packageName in installed }
+        }
     }
 
-    /**
-     * Спрощений «Закріпити» (повний потік у LN-2.6): закріплює застосунок сітки, що востаннє мав
-     * фокус, якщо він ще не закріплений. Повертає `false`, якщо нічого закріплювати.
-     */
-    fun pinLastFocused(): Boolean {
-        val pkg = lastGridPackage ?: return false
-        val pinned = state.value.pinned.any { it is HomeTile.App && it.entry.packageName == pkg }
-        if (pinned) return false
-        viewModelScope.launch { store.add(PinRef.Package(pkg)) }
-        return true
+    /** Ховає застосунок із сітки й знімає закріплення. Застосунок не видаляється. */
+    fun hide(packageName: String) {
+        viewModelScope.launch {
+            hiddenStore.hide(packageName)
+            store.update { PinOps.unpin(it, PinRef.Package(packageName)) }
+        }
+    }
+
+    fun unhide(packageName: String) {
+        viewModelScope.launch { hiddenStore.unhide(packageName) }
+    }
+
+    private fun editPins(transform: (List<PinRef>) -> List<PinRef>) {
+        viewModelScope.launch { store.update(transform) }
     }
 
     /** Intent для плитки або `null`, якщо дії поки немає (заглушки Медіа й Трансляції). */

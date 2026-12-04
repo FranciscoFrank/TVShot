@@ -26,8 +26,12 @@ sealed interface HomeTile {
 @Immutable
 data class HomeUiState(
     val pinned: List<HomeTile> = emptyList(),
-    /** Усі застосунки для сітки (закріплені теж). */
+    /** Застосунки для сітки (закріплені теж, приховані ні). */
     val apps: List<AppEntry> = emptyList(),
+    /** Встановлені застосунки, приховані користувачем (екран «Приховані застосунки»). */
+    val hiddenApps: List<AppEntry> = emptyList(),
+    /** Скільки всього застосунків встановлено (з прихованими). */
+    val totalApps: Int = 0,
     val loaded: Boolean = false,
     /** `true`, коли закріплені вже прочитано з DataStore (і за потреби створено набір за замовчуванням). */
     val pinsReady: Boolean = false,
@@ -53,4 +57,10 @@ fun resolveTiles(pins: List<PinRef>, apps: List<AppEntry>): List<HomeTile> {
             is PinRef.Package -> byPackage[pin.packageName]?.let { HomeTile.App(it) }
         }
     }
+}
+
+/** Посилання для збереження закріпленого. */
+fun HomeTile.toRef(): PinRef = when (this) {
+    is HomeTile.App -> PinRef.Package(entry.packageName)
+    is HomeTile.Builtin -> PinRef.Builtin(id)
 }

@@ -81,6 +81,16 @@ object TvIcons {
     val Plus: ImageVector by lazy {
         svg("Plus", "M12 5v14M5 12h14")
     }
+    val Pin: ImageVector by lazy { svg("Pin", "M12 17v5M9 3h6l-1 6 4 3v2H6v-2l4-3z") }
+    val Move: ImageVector by lazy { svg("Move", "M5 12h14M9 8l-4 4 4 4M15 8l4 4-4 4") }
+    val EyeOff: ImageVector by lazy {
+        svg(
+            "EyeOff",
+            "M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 5.2A9.6 9.6 0 0 1 12 5c5 0 9 4.5 10 7a13 13 0 0 1-3.3 4.3M6.3 6.3C4 7.8 2.6 10 2 12c1 2.5 5 7 10 7 1.5 0 2.9-.4 4.1-1",
+        )
+    }
+    val Info: ImageVector by lazy { svg("Info", "M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z", "M12 11v5M12 8h.01") }
+    val Trash: ImageVector by lazy { svg("Trash", "M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3") }
 }
 
 /** Показує [icon], пофарбований у [color]. Без `contentDescription`: підпис дає батьківський компонент. */

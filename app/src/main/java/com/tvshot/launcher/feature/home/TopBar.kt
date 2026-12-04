@@ -42,6 +42,7 @@ internal object TopBarKeys {
 internal fun TopBar(
     state: TopBarState,
     networkRequester: FocusRequester,
+    settingsRequester: FocusRequester,
     onFocusKey: (String) -> Unit,
     onNetwork: () -> Unit,
     onUsb: () -> Unit,
@@ -112,6 +113,7 @@ internal fun TopBar(
                 icon = TvIcons.Gear,
                 contentDescription = "Налаштування",
                 onClick = onSettings,
+                focusRequester = settingsRequester,
                 modifier = Modifier.onFocusChanged { if (it.hasFocus) onFocusKey(TopBarKeys.SETTINGS) },
             )
         }
