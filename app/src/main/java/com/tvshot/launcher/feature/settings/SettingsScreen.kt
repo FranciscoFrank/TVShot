@@ -1,0 +1,186 @@
+package com.tvshot.launcher.feature.settings
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.tvshot.launcher.core.design.AnimationMode
+import com.tvshot.launcher.core.design.Radii
+import com.tvshot.launcher.core.design.SettingToggleRow
+import com.tvshot.launcher.core.design.ThemeMode
+import com.tvshot.launcher.core.design.ToggleSwitch
+import com.tvshot.launcher.core.design.TvFocusSurface
+import com.tvshot.launcher.core.design.TvShotTheme
+import com.tvshot.launcher.core.design.TvText
+
+private val animationOptions = AnimationMode.entries.map { it.label() }
+private val themeOptions = ThemeChoice.entries.map { it.label }
+private val tileOptions = TileSize.entries.map { it.label }
+
+/** «Вигляд і анімації» (макет Settings): налаштування посередині, «Про пристрій» і ADB праворуч. */
+@Composable
+fun SettingsScreen(
+    state: AppearanceUiState,
+    actions: SettingsActions,
+    modifier: Modifier = Modifier,
+) {
+    SettingsScaffold(
+        header = state.header,
+        selectedSectionId = SettingsSections.APPEARANCE,
+        nav = actions.nav,
+        modifier = modifier,
+        aside = {
+            DeviceCard(state.device)
+            AdbCard(state.device, actions.onAdb)
+        },
+    ) { first ->
+        SegmentedSettingRow(
+            title = "Анімації",
+            subtitle = state.animation.hint(),
+            options = animationOptions,
+            selectedIndex = state.animation.ordinal,
+            onSelect = { actions.onAnimation(AnimationMode.entries[it]) },
+            focusRequester = first,
+        )
+        AccentSettingRow("Акцентний колір", state.accent, actions.onAccent)
+        SegmentedSettingRow(
+            title = "Тема",
+            subtitle = "або автоматично за часом доби",
+            options = themeOptions,
+            selectedIndex = state.theme.ordinal,
+            onSelect = { actions.onTheme(ThemeChoice.entries[it]) },
+        )
+        SegmentedSettingRow(
+            title = "Розмір плиток",
+            subtitle = state.tileSize.hint,
+            options = tileOptions,
+            selectedIndex = state.tileSize.ordinal,
+            onSelect = { actions.onTileSize(TileSize.entries[it]) },
+        )
+        SettingToggleRow(
+            title = "Годинник у форматі 24 год",
+            subtitle = "09:52 · дата під годинником",
+            checked = state.clock24,
+            onCheckedChange = actions.onClock24,
+        )
+        SettingToggleRow(
+            title = "Фонові візерунки",
+            subtitle = "Статичні, без живих шпалер",
+            checked = state.patterns,
+            onCheckedChange = actions.onPatterns,
+        )
+        SettingToggleRow(
+            title = "Рядок стану внизу",
+            subtitle = "CPU · RAM · сховище · температура",
+            checked = state.statusBar,
+            onCheckedChange = actions.onStatusBar,
+        )
+    }
+}
+
+/** Картка «Про пристрій» на `strong` з рядками «ключ — значення». Не фокусується. */
+@Composable
+internal fun DeviceCard(info: DeviceInfoUiState, modifier: Modifier = Modifier) {
+    val c = TvShotTheme.colors
+    val t = TvShotTheme.typography
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .background(c.strong, RoundedCornerShape(26.dp))
+            .padding(28.dp),
+        verticalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.l),
+    ) {
+        TvText("Про пристрій", style = t.label, color = c.onStrongMuted, uppercase = true)
+        TvText(
+            info.model,
+            modifier = Modifier.padding(bottom = 4.dp),
+            style = t.titleL.copy(fontSize = 30.sp),
+            color = c.onStrong,
+        )
+        for (row in info.specs) {
+            Column {
+                Box(Modifier.fillMaxWidth().height(1.dp).background(c.mid))
+                Spacer(Modifier.height(16.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    TvText(
+                        row.key,
+                        style = t.body.copy(fontSize = 18.sp),
+                        color = c.onStrongMuted,
+                        maxLines = 1,
+                    )
+                    TvText(
+                        row.value,
+                        modifier = Modifier.padding(start = 16.dp),
+                        style = t.meta,
+                        color = c.onStrong,
+                        maxLines = 1,
+                    )
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Мережевий ADB. Лише читання: `Settings.Global` без `WRITE_SECURE_SETTINGS` не змінити,
+ * тож OK відкриває параметри розробника (CLAUDE.md §7), а перемикач показує поточний стан.
+ */
+@Composable
+internal fun AdbCard(info: DeviceInfoUiState, onOpen: () -> Unit, modifier: Modifier = Modifier) {
+    val c = TvShotTheme.colors
+    val t = TvShotTheme.typography
+    val state = if (info.adbEnabled) "увімкнено" else "вимкнено"
+    TvFocusSurface(
+        onClick = onOpen,
+        contentDescription = "Мережевий ADB: $state. Відкрити параметри розробника",
+        modifier = modifier.fillMaxWidth(),
+        radius = Radii.settingRow,
+        scale = 1f,
+        focusedColor = c.surface,
+        focusedBorder = c.strong,
+        shadowElevation = 0.dp,
+    ) { _ ->
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 28.dp, vertical = TvShotTheme.spacing.xl),
+            verticalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.m),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                TvText("Мережевий ADB", style = t.title.copy(fontSize = 20.sp))
+                ToggleSwitch(info.adbEnabled)
+            }
+            TvText(info.adbHint, style = t.meta.copy(fontSize = 15.sp), color = c.textMuted)
+        }
+    }
+}
+
+@Preview(name = "Settings light", widthDp = 1920, heightDp = 1080)
+@Composable
+private fun SettingsLightPreview() {
+    TvShotTheme(mode = ThemeMode.Light) { SettingsDemo() }
+}
+
+@Preview(name = "Settings dark", widthDp = 1920, heightDp = 1080)
+@Composable
+private fun SettingsDarkPreview() {
+    TvShotTheme(mode = ThemeMode.Dark) { SettingsDemo() }
+}

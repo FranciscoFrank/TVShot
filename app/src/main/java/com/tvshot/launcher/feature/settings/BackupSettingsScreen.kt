@@ -1,0 +1,243 @@
+package com.tvshot.launcher.feature.settings
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import com.tvshot.launcher.core.design.ThemeMode
+import com.tvshot.launcher.core.design.TvButton
+import com.tvshot.launcher.core.design.TvFocusSurface
+import com.tvshot.launcher.core.design.TvIcon
+import com.tvshot.launcher.core.design.TvShotTheme
+import com.tvshot.launcher.core.design.TvText
+
+/** Файл копії на флешці для імпорту. */
+@Immutable
+data class BackupFile(val id: String, val name: String, val dateLabel: String, val selected: Boolean)
+
+/** «Резервна копія» (LN-16): експорт на USB, імпорт із переглядом змін. */
+@Immutable
+data class BackupUiState(
+    val header: SettingsHeaderState,
+    /** Шлях файлу, у який буде збережено копію. */
+    val exportPath: String,
+    /** Що входить у копію (чипи). */
+    val included: List<String>,
+    val pinNote: String,
+    val files: List<BackupFile>,
+    /** Попередній перегляд змін для вибраного файлу (LN-16.2). */
+    val changes: List<BackupChange>,
+)
+
+@Immutable
+class BackupActions(
+    val nav: SettingsNavActions,
+    val onExport: () -> Unit,
+    val onSelectFile: (id: String) -> Unit,
+    val onApply: () -> Unit,
+    val onCancel: () -> Unit,
+)
+
+@Composable
+fun BackupSettingsScreen(
+    state: BackupUiState,
+    actions: BackupActions,
+    modifier: Modifier = Modifier,
+) {
+    SettingsScaffold(
+        header = state.header,
+        selectedSectionId = SettingsSections.BACKUP,
+        nav = actions.nav,
+        modifier = modifier,
+        aside = {
+            HintCard(
+                title = "Перед імпортом",
+                paragraphs = listOf(
+                    "Ви побачите, що саме зміниться, і зможете скасувати.",
+                    "Застосунки, яких немає на цій приставці, пропускаються.",
+                ),
+            )
+        },
+    ) { first ->
+        SectionList(Modifier.weight(1f)) {
+            item(key = "export") { ExportCard(state, actions.onExport, first) }
+            item(key = "import-title") {
+                Row(
+                    modifier = Modifier.padding(start = 4.dp, top = TvShotTheme.spacing.l),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.m + 2.dp),
+                ) {
+                    TvIcon(SectionIcons.Download, TvShotTheme.colors.text, size = 28.dp)
+                    TvText("Відновити з USB", style = TvShotTheme.typography.titleL.size(26))
+                }
+            }
+            items(state.files, key = { it.id }) { file ->
+                BackupFileRow(file) { actions.onSelectFile(file.id) }
+            }
+            if (state.changes.isNotEmpty()) {
+                item(key = "changes") { ChangesCard(state.changes) }
+                item(key = "buttons") {
+                    Row(horizontalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.m)) {
+                        TvButton("Застосувати", actions.onApply, primary = true, leadingIcon = SectionIcons.Check)
+                        TvButton("Скасувати", actions.onCancel)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ExportCard(
+    state: BackupUiState,
+    onExport: () -> Unit,
+    focusRequester: FocusRequester,
+) {
+    val c = TvShotTheme.colors
+    TvFocusSurface(
+        onClick = onExport,
+        contentDescription = "Зберегти на USB: ${state.exportPath}",
+        modifier = Modifier.fillMaxWidth(),
+        radius = 26.dp,
+        scale = 1f,
+        focusedColor = c.surface,
+        focusedBorder = c.strong,
+        shadowElevation = 0.dp,
+        focusRequester = focusRequester,
+    ) { _ ->
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(30.dp),
+            verticalArrangement = Arrangement.spacedBy(20.dp),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                TvIcon(SectionIcons.Upload, c.text, size = 28.dp)
+                TvText("Зберегти на USB", style = TvShotTheme.typography.titleL.size(26))
+            }
+            TvText(
+                state.exportPath,
+                modifier = Modifier
+                    .background(c.surfaceMuted, RoundedCornerShape(14.dp))
+                    .padding(horizontal = TvShotTheme.spacing.l, vertical = TvShotTheme.spacing.m),
+                style = TvShotTheme.typography.meta,
+                maxLines = 1,
+            )
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                for (row in state.included.chunked(3)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        for (item in row) StaticChip(item, icon = SectionIcons.Check)
+                    }
+                }
+            }
+            TvText(state.pinNote, style = TvShotTheme.typography.body.size(16), color = c.textMuted)
+        }
+    }
+}
+
+@Composable
+private fun BackupFileRow(file: BackupFile, onClick: () -> Unit) {
+    val c = TvShotTheme.colors
+    val t = TvShotTheme.typography
+    SelectableRow(
+        onClick = onClick,
+        contentDescription = "${file.name}, ${file.dateLabel}${if (file.selected) ", вибрано" else ""}",
+        modifier = Modifier.semantics { stateDescription = if (file.selected) "Вибрано" else "" },
+        minHeight = 76,
+        role = Role.RadioButton,
+    ) { _ ->
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            TvIcon(SectionIcons.File, c.text, size = 24.dp)
+            Column(verticalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.stackGap)) {
+                TvText(file.name, style = t.title.size(16), maxLines = 1)
+                TvText(file.dateLabel, style = t.body.size(16), color = c.textMuted)
+            }
+        }
+        if (file.selected) TvText("вибрано", style = t.meta.size(15), color = c.textMuted)
+    }
+}
+
+/** «Що зміниться»: статичний перегляд на `panel` (LN-16.2). */
+@Composable
+private fun ChangesCard(changes: List<BackupChange>) {
+    val c = TvShotTheme.colors
+    val t = TvShotTheme.typography
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(c.panel, RoundedCornerShape(22.dp))
+            .padding(horizontal = 26.dp, vertical = TvShotTheme.spacing.xl),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        TvText("Що зміниться", style = t.label.size(15), color = c.textMuted, uppercase = true)
+        for (change in changes) {
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                TvText(change.title, style = t.body.size(18))
+                Spacer(Modifier.padding(start = TvShotTheme.spacing.l))
+                TvText(change.value, style = t.meta)
+            }
+        }
+    }
+}
+
+fun fakeBackupState() = BackupUiState(
+    header = SettingsHeaderState("09:52"),
+    exportPath = "USB / TV-Shot / ${backupFileName(2026, 12, 3)}",
+    included = listOf("«Головне» і порядок", "приховані", "тема й акцент", "місто погоди", "режим і PIN*"),
+    pinNote = "* PIN зберігається лише як хеш.",
+    files = listOf(
+        BackupFile("2026-11-20", "tv-shot-2026-11-20.json", "20 листопада", selected = true),
+        BackupFile("2026-10-02", "tv-shot-2026-10-02.json", "2 жовтня", selected = false),
+    ),
+    changes = BackupDiff.summary(
+        listOf(
+            BackupDiff.transition("Тема", "Світла", "Темна"),
+            BackupDiff.appsDelta("«Головне»", 2),
+            BackupDiff.count("Приховані", 3, 5),
+        ),
+    ),
+)
+
+@Composable
+internal fun BackupSettingsDemo() {
+    var s by remember { mutableStateOf(fakeBackupState()) }
+    val actions = remember {
+        BackupActions(
+            nav = demoNav(),
+            onExport = {},
+            onSelectFile = { id -> s = s.copy(files = s.files.map { it.copy(selected = it.id == id) }) },
+            onApply = {},
+            onCancel = { s = s.copy(files = s.files.map { it.copy(selected = false) }, changes = emptyList()) },
+        )
+    }
+    BackupSettingsScreen(s, actions)
+}
+
+@Preview(name = "Backup light", widthDp = 1920, heightDp = 1080)
+@Composable
+private fun BackupLightPreview() {
+    TvShotTheme(mode = ThemeMode.Light) { BackupSettingsDemo() }
+}
+
+@Preview(name = "Backup dark", widthDp = 1920, heightDp = 1080)
+@Composable
+private fun BackupDarkPreview() {
+    TvShotTheme(mode = ThemeMode.Dark) { BackupSettingsDemo() }
+}

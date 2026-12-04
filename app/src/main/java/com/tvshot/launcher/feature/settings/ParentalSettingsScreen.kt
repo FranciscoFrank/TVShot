@@ -1,0 +1,235 @@
+package com.tvshot.launcher.feature.settings
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import com.tvshot.launcher.core.design.SettingRow
+import com.tvshot.launcher.core.design.SettingValueRow
+import com.tvshot.launcher.core.design.ThemeMode
+import com.tvshot.launcher.core.design.ToggleSwitch
+import com.tvshot.launcher.core.design.TvFocusSurface
+import com.tvshot.launcher.core.design.TvIcon
+import com.tvshot.launcher.core.design.TvShotTheme
+import com.tvshot.launcher.core.design.TvText
+
+/** Застосунок у списку «під PIN» (LN-15.1). [initials] — підпис замість іконки, як на макеті. */
+@Immutable
+data class AppLockItem(val id: String, val name: String, val initials: String, val locked: Boolean)
+
+/** «Батьківський контроль» (LN-15): перемикач, список застосунків, розклад. */
+@Immutable
+data class ParentalUiState(
+    val header: SettingsHeaderState,
+    val enabled: Boolean,
+    val apps: List<AppLockItem>,
+    val schedule: AccessSchedule,
+)
+
+@Immutable
+class ParentalActions(
+    val nav: SettingsNavActions,
+    val onEnabled: (Boolean) -> Unit,
+    val onChangePin: () -> Unit,
+    val onToggleApp: (id: String) -> Unit,
+    val onToggleDay: (Weekday) -> Unit,
+    /** Зсув початку в кроках по 30 хв. */
+    val onShiftStart: (steps: Int) -> Unit,
+    val onShiftEnd: (steps: Int) -> Unit,
+)
+
+private val weekdays = Weekday.entries
+
+@Composable
+fun ParentalSettingsScreen(
+    state: ParentalUiState,
+    actions: ParentalActions,
+    modifier: Modifier = Modifier,
+) {
+    SettingsScaffold(
+        header = state.header,
+        selectedSectionId = SettingsSections.PARENTAL,
+        nav = actions.nav,
+        modifier = modifier,
+        aside = {
+            HintCard(
+                title = "Це зручність, а не замок",
+                paragraphs = listOf(
+                    "PIN зупиняє випадкові запуски з головного екрана.",
+                    "Застосунок усе ще можна відкрити через системні налаштування Android — " +
+                        "це обмеження приставки.",
+                ),
+            )
+        },
+    ) { first ->
+        SectionList(Modifier.weight(1f)) {
+            item(key = "enabled") {
+                SettingRow(
+                    title = "Батьківський контроль",
+                    subtitle = if (state.enabled) "увімкнено" else "вимкнено",
+                    onClick = { actions.onEnabled(!state.enabled) },
+                    modifier = Modifier.semantics { stateDescription = if (state.enabled) "Увімкнено" else "Вимкнено" },
+                    role = Role.Switch,
+                    focusRequester = first,
+                    trailing = { _ -> ToggleSwitch(state.enabled) },
+                )
+            }
+            if (state.enabled) {
+                item(key = "pin") {
+                    SettingValueRow("PIN-код", "змінити", actions.onChangePin)
+                }
+                item(key = "apps-label") { SectionLabel("Застосунки під PIN") }
+                items(state.apps, key = { it.id }) { app ->
+                    AppLockRow(app) { actions.onToggleApp(app.id) }
+                }
+                item(key = "time-label") { SectionLabel("Дозволений час") }
+                item(key = "days") {
+                    DaysRow(state.schedule, actions.onToggleDay)
+                }
+                item(key = "start") {
+                    StepperRow(
+                        "Починається",
+                        AccessSchedule.formatMinutes(state.schedule.startMinutes),
+                        onMinus = { actions.onShiftStart(-1) },
+                        onPlus = { actions.onShiftStart(1) },
+                    )
+                }
+                item(key = "end") {
+                    StepperRow(
+                        "Закінчується",
+                        AccessSchedule.formatMinutes(state.schedule.endMinutes),
+                        onMinus = { actions.onShiftEnd(-1) },
+                        onPlus = { actions.onShiftEnd(1) },
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun AppLockRow(app: AppLockItem, onClick: () -> Unit) {
+    val c = TvShotTheme.colors
+    val t = TvShotTheme.typography
+    val state = if (app.locked) "під PIN" else "вільно"
+    SelectableRow(
+        onClick = onClick,
+        contentDescription = "${app.name}: $state",
+        modifier = Modifier.semantics { stateDescription = state },
+        role = Role.Switch,
+    ) { _ ->
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.l)) {
+            Box(
+                Modifier.size(44.dp).background(c.surfaceMuted, RoundedCornerShape(13.dp)),
+                contentAlignment = Alignment.Center,
+            ) {
+                TvText(app.initials, style = t.meta.copy(fontWeight = FontWeight.SemiBold).size(15))
+            }
+            TvText(app.name, style = t.title.size(21), maxLines = 1)
+        }
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.stackGap)) {
+            val tint = if (app.locked) c.text else c.textMuted
+            TvIcon(if (app.locked) SectionIcons.Lock else SectionIcons.LockOpen, tint, size = 18.dp)
+            TvText(state, style = t.meta.size(15), color = tint)
+        }
+    }
+}
+
+@Composable
+private fun DaysRow(schedule: AccessSchedule, onToggle: (Weekday) -> Unit) {
+    FocusWithinRow(minHeight = 80.dp) {
+        Row(horizontalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.s)) {
+            for (day in weekdays) {
+                DayChip(day, schedule.hasDay(day)) { onToggle(day) }
+            }
+        }
+        TvText(schedule.daysLabel(), style = TvShotTheme.typography.meta, color = TvShotTheme.colors.textMuted)
+    }
+}
+
+@Composable
+private fun DayChip(day: Weekday, selected: Boolean, onClick: () -> Unit) {
+    val c = TvShotTheme.colors
+    TvFocusSurface(
+        onClick = onClick,
+        contentDescription = "${day.short}${if (selected) ", дозволено" else ", заборонено"}",
+        modifier = Modifier.size(52.dp, 44.dp),
+        radius = 14.dp,
+        scale = 1f,
+        restColor = if (selected) c.strong else c.surfaceMuted,
+        restBorder = null,
+        focusedColor = if (selected) c.strong else c.surface,
+        ringGap = 2.dp,
+        shadowElevation = 0.dp,
+        role = Role.Checkbox,
+        contentAlignment = Alignment.Center,
+    ) { _ ->
+        TvText(
+            day.short,
+            style = TvShotTheme.typography.body.size(17),
+            color = if (selected) c.onStrong else c.text,
+            maxLines = 1,
+        )
+    }
+}
+
+fun fakeParentalState() = ParentalUiState(
+    header = SettingsHeaderState("09:52"),
+    enabled = true,
+    apps = listOf(
+        AppLockItem("netflix", "Netflix", "Nf", true),
+        AppLockItem("youtube", "YouTube", "Yt", true),
+        AppLockItem("sweet", "sweet.tv", "Sw", false),
+        AppLockItem("chrome", "Chrome", "Ch", true),
+        AppLockItem("airscreen", "AirScreen", "As", false),
+    ),
+    schedule = AccessSchedule.Default,
+)
+
+@Composable
+internal fun ParentalSettingsDemo() {
+    var s by remember { mutableStateOf(fakeParentalState()) }
+    val actions = remember {
+        ParentalActions(
+            nav = demoNav(),
+            onEnabled = { s = s.copy(enabled = it) },
+            onChangePin = {},
+            onToggleApp = { id ->
+                s = s.copy(apps = s.apps.map { if (it.id == id) it.copy(locked = !it.locked) else it })
+            },
+            onToggleDay = { s = s.copy(schedule = s.schedule.toggleDay(it)) },
+            onShiftStart = { s = s.copy(schedule = s.schedule.shiftStart(it)) },
+            onShiftEnd = { s = s.copy(schedule = s.schedule.shiftEnd(it)) },
+        )
+    }
+    ParentalSettingsScreen(s, actions)
+}
+
+@Preview(name = "Parental light", widthDp = 1920, heightDp = 1080)
+@Composable
+private fun ParentalLightPreview() {
+    TvShotTheme(mode = ThemeMode.Light) { ParentalSettingsDemo() }
+}
+
+@Preview(name = "Parental dark", widthDp = 1920, heightDp = 1080)
+@Composable
+private fun ParentalDarkPreview() {
+    TvShotTheme(mode = ThemeMode.Dark) { ParentalSettingsDemo() }
+}
