@@ -3,10 +3,13 @@
     <!-- Ціль — лише 32-бітна приставка MXQ Pro (CLAUDE.md §1); ChromeOS не підтримуємо. -->
     <issue id="ChromeOsAbiSupport" severity="ignore" />
     <!-- Compose BOM 2026.11.01+ (Compose 1.13) вимагає minSdk 24; лишаємося на 2026.09.00. -->
+    <!-- DataStore 1.3.0 вимагає minSdk 24; лишаємося на 1.2.1 (minSdk 23). -->
     <issue id="GradleDependency">
+        <ignore regexp="datastore-preferences" />
         <ignore regexp="compose-bom" />
     </issue>
     <issue id="NewerVersionAvailable">
+        <ignore regexp="datastore-preferences" />
         <ignore regexp="compose-bom" />
     </issue>
 </lint>
