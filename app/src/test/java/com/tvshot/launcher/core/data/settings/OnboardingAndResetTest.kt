@@ -54,7 +54,7 @@ class OnboardingAndResetTest {
 
         assertEquals(LauncherSettingsState(), settings.settings.first())
         assertEquals(null, autostart.read().packageName)
-        assertFalse(onboarding.isDone())
+        assertTrue(onboarding.isDone())
         assertEquals("keep", ds.data.first()[pin])
     }
 }

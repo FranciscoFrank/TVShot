@@ -71,6 +71,7 @@ import com.tvshot.launcher.feature.settings.BackupEntry
 import com.tvshot.launcher.feature.settings.ClockSettingsDemo
 import com.tvshot.launcher.feature.settings.FtpSettingsDemo
 import com.tvshot.launcher.feature.settings.HiddenAppsScreen
+import com.tvshot.launcher.feature.settings.HomeSettingsEntry
 import com.tvshot.launcher.feature.settings.IdleSettingsDemo
 import com.tvshot.launcher.feature.settings.ParentalSettingsDemo
 import com.tvshot.launcher.feature.settings.SettingsSections
@@ -134,7 +135,19 @@ internal fun AppNavHost(
               } else when (screen.page) {
                 SettingsPage.Appearance -> {
                     val topBar by vm.topBar.collectAsStateWithLifecycle()
-                    AppearanceEntry(settingsVm, nav, topBar.clock.time) { platform.openAndroidSetting(ADB_ACTION) }
+                    AppearanceEntry(
+                        settingsVm, nav, topBar.clock.time,
+                        onAdb = { platform.openAndroidSetting(ADB_ACTION) },
+                        onOnboarding = { navigator.push(Screen.Onboarding) },
+                    )
+                }
+                SettingsPage.Home -> {
+                    val topBar by vm.topBar.collectAsStateWithLifecycle()
+                    HomeSettingsEntry(
+                        graph, nav, topBar.clock.time,
+                        onOpenHidden = { navigator.push(Screen.HiddenApps) },
+                        onReset = { navigator.replace(Screen.Onboarding) },
+                    )
                 }
                 SettingsPage.Clock -> ClockSettingsDemo(
                     nav,

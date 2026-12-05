@@ -2,6 +2,10 @@ package com.tvshot.launcher.core.data
 
 import android.content.Context
 import android.os.SystemClock
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import androidx.datastore.preferences.preferencesDataStore
 import com.tvshot.launcher.BuildConfig
 import com.tvshot.launcher.core.data.apps.AppRepository
@@ -48,7 +52,11 @@ class AppGraph(context: Context) {
     val onboardingStore = OnboardingStore(appContext.settingsDataStore)
     val autostartStore = AutostartStore(appContext.settingsDataStore)
     /** Скидання даних лаунчера (LN-20.2). */
-    suspend fun resetLauncher() = LauncherReset.reset(appContext.settingsDataStore)
+    fun resetLauncher() {
+        // Власний scope: екран, що викликав скидання, одразу закривається.
+        resetScope.launch { LauncherReset.reset(appContext.settingsDataStore) }
+    }
+    private val resetScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     val backupRepository = BackupRepository(appContext, appContext.settingsDataStore, BuildConfig.VERSION_NAME)
     val storagePermissionPrefs = StoragePermissionPrefs(appContext.settingsDataStore)
     val storageMonitor = StorageMonitor(appContext)

@@ -90,6 +90,8 @@ class SettingsActions(
     val onStatusBar: (Boolean) -> Unit,
     /** Перехід у параметри розробника (ADB лише читається). */
     val onAdb: () -> Unit,
+    /** Повторно показати майстер першого запуску (LN-20.2). */
+    val onOnboarding: () -> Unit = {},
 )
 
 @Immutable

@@ -10,8 +10,8 @@ import com.tvshot.launcher.core.data.weather.DataStoreWeatherStorage
 
 /**
  * «Скинути налаштування лаунчера» (LN-20.2): повертає типові налаштування, закріплені, приховані,
- * місто погоди й автозапуск. PIN, позиції перегляду й решта лишаються. Позначку майстра теж
- * знімають, щоб він показався знову.
+ * місто погоди й автозапуск. PIN, позиції перегляду й решта лишаються. Позначка «майстер
+ * показано» лишається: хост показує майстер явно.
  */
 object LauncherReset {
     private val keys: List<Preferences.Key<*>> = listOf(
@@ -36,7 +36,6 @@ object LauncherReset {
         DataStoreWeatherStorage.K.fahrenheit,
         AutostartStore.PackageKey,
         AutostartStore.DelayKey,
-        OnboardingStore.Key,
     )
 
     suspend fun reset(dataStore: DataStore<Preferences>) {

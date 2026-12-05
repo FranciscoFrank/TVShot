@@ -57,7 +57,7 @@ class NavTest {
 
     @Test fun sectionRouting() {
         assertEquals(Screen.Settings(SettingsPage.Clock), Screen.forSection("clock"))
-        assertEquals(Screen.HiddenApps, Screen.forSection("home"))
+        assertEquals(Screen.Settings(SettingsPage.Home), Screen.forSection("home"))
         assertNull(Screen.forSection("media"))
     }
 
