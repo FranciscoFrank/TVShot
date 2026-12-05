@@ -18,9 +18,10 @@ sealed interface Screen {
     data object HiddenApps : Screen
     data object Media : Screen
     data object Cast : Screen
-    data class VideoPlayer(val itemId: String) : Screen
-    data class MusicPlayer(val itemId: String) : Screen
-    data class PhotoViewer(val itemId: String) : Screen
+    /** [path] — абсолютний шлях до файлу з браузера медіа. */
+    data class VideoPlayer(val path: String) : Screen
+    data class MusicPlayer(val path: String) : Screen
+    data class PhotoViewer(val path: String) : Screen
     data object Idle : Screen
     data object Pin : Screen
     data object Onboarding : Screen

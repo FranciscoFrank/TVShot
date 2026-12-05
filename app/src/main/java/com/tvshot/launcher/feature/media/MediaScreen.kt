@@ -18,7 +18,17 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.foundation.lazy.grid.LazyGridState
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import com.tvshot.launcher.core.design.Chip
+import com.tvshot.launcher.core.design.TvButton
+import com.tvshot.launcher.core.design.requestInitialFocus
+import com.tvshot.launcher.core.system.storage.StoragePermissionState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -59,11 +69,25 @@ fun MediaScreen(
     val c = TvShotTheme.colors
     val t = TvShotTheme.typography
     val sp = TvShotTheme.spacing
-    val firstItem = remember { FocusRequester() }
+    val targetItem = remember { FocusRequester() }
     val selectedSource = remember { FocusRequester() }
+    val gridState = rememberLazyGridState()
+    var handledTick by remember { mutableIntStateOf(-1) }
 
     BackHandler(onBack = actions.onBack)
-    RequestInitialFocus(if (state.items.isNotEmpty()) firstItem else selectedSource)
+    // Стартовий фокус і фокус після переходу між папками: картка (папка, з якої піднялися, чи перша),
+    // а на рівні «Накопичувачі» чи без дозволу — вибране джерело.
+    LaunchedEffect(state.focusTick, state.content) {
+        if (state.content == MediaContent.Loading || state.content == MediaContent.NeedsPermission || handledTick == state.focusTick) return@LaunchedEffect
+        handledTick = state.focusTick
+        if (state.content == MediaContent.Items) {
+            val index = state.items.indexOfFirst { it.id == state.focusItemId }.coerceAtLeast(0)
+            gridState.scrollToItem(index)
+            targetItem.requestInitialFocus()
+        } else {
+            selectedSource.requestInitialFocus()
+        }
+    }
 
     Column(
         modifier = modifier
@@ -85,18 +109,32 @@ fun MediaScreen(
             VerticalDivider()
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(sp.xl)) {
                 Row(
-                    Modifier.fillMaxWidth().height(40.dp).padding(horizontal = GridMargin),
+                    Modifier.fillMaxWidth().height(46.dp).padding(horizontal = GridMargin),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
                     Breadcrumbs(state.breadcrumbs, Modifier.weight(1f))
-                    TvText(state.summary, style = t.meta, color = c.textMuted, maxLines = 1)
+                    if (state.content == MediaContent.Items) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(sp.m)) {
+                            TvText(state.summary, style = t.meta, color = c.textMuted, maxLines = 1)
+                            Chip(
+                                text = "Сортування",
+                                selected = false,
+                                onClick = actions.onSort,
+                                contentDescription = "Сортування ${state.sort.label}, натисніть, щоб змінити",
+                            )
+                        }
+                    }
                 }
+                state.warning?.let { WarningBanner(it, Modifier.padding(horizontal = GridMargin)) }
                 Box(Modifier.weight(1f).fillMaxWidth()) {
-                    if (state.items.isEmpty()) {
-                        TvText(state.emptyText, Modifier.align(Alignment.Center), style = t.title, color = c.textMuted)
-                    } else {
-                        ItemGrid(state, actions, firstItem)
+                    when (state.content) {
+                        MediaContent.Items -> ItemGrid(state, actions, targetItem, gridState)
+                        MediaContent.NeedsPermission -> PermissionPanel(state.permission, actions.onPermission, Modifier.align(Alignment.Center))
+                        MediaContent.Loading -> TvText("Завантаження…", Modifier.align(Alignment.Center), style = t.title, color = c.textMuted)
+                        MediaContent.Error -> TvText("Не вдалося прочитати папку", Modifier.align(Alignment.Center), style = t.title, color = c.error)
+                        MediaContent.Empty, MediaContent.NoSource ->
+                            TvText(state.emptyText, Modifier.align(Alignment.Center), style = t.title, color = c.textMuted)
                     }
                 }
                 if (state.miniPlayer != null) {
@@ -122,17 +160,18 @@ private fun Sidebar(state: MediaUiState, actions: MediaActions, selectedSource: 
             color = c.textMuted,
             uppercase = true,
         )
+        val focusSourceId = state.selectedSourceId.ifEmpty { state.sources.firstOrNull()?.id }
         state.sources.forEach { source ->
             val selected = source.id == state.selectedSourceId
             SourceCard(
                 source = source,
                 selected = selected,
                 onClick = { actions.onSource(source.id) },
-                focusRequester = if (selected) selectedSource else null,
+                focusRequester = if (source.id == focusSourceId) selectedSource else null,
             )
         }
         Spacer(Modifier.weight(1f))
-        Column(
+        if (state.network.isNotEmpty()) Column(
             Modifier
                 .fillMaxWidth()
                 .background(c.panel, RoundedCornerShape(Radii.panel))
@@ -156,12 +195,18 @@ private fun Sidebar(state: MediaUiState, actions: MediaActions, selectedSource: 
 }
 
 @Composable
-private fun ItemGrid(state: MediaUiState, actions: MediaActions, firstItem: FocusRequester) {
-    val firstId = state.items.first().id
+private fun ItemGrid(
+    state: MediaUiState,
+    actions: MediaActions,
+    targetItem: FocusRequester,
+    gridState: LazyGridState,
+) {
+    val targetId = state.items.firstOrNull { it.id == state.focusItemId }?.id ?: state.items.first().id
     EdgeFocusScroll(margin = GridMargin) {
         LazyVerticalGrid(
             columns = GridCells.Fixed(4),
-            modifier = Modifier.fillMaxSize().focusRestorer(firstItem),
+            state = gridState,
+            modifier = Modifier.fillMaxSize().focusRestorer(targetItem),
             contentPadding = PaddingValues(GridMargin),
             horizontalArrangement = Arrangement.spacedBy(24.dp),
             verticalArrangement = Arrangement.spacedBy(24.dp),
@@ -171,10 +216,52 @@ private fun ItemGrid(state: MediaUiState, actions: MediaActions, firstItem: Focu
                     item = item,
                     onClick = { actions.onItem(item.id) },
                     onLongClick = { actions.onItemMenu(item.id) },
-                    focusRequester = if (item.id == firstId) firstItem else null,
+                    focusRequester = if (item.id == targetId) targetItem else null,
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun WarningBanner(text: String, modifier: Modifier = Modifier) {
+    val c = TvShotTheme.colors
+    TvText(
+        text,
+        modifier.fillMaxWidth().background(c.errorSoft, RoundedCornerShape(Radii.chip)).padding(horizontal = 18.dp, vertical = 12.dp),
+        style = TvShotTheme.typography.body,
+        color = c.error,
+    )
+}
+
+/** Пояснення, навіщо потрібен доступ до файлів, і кнопка дії залежно від стану дозволу. */
+@Composable
+private fun PermissionPanel(permission: StoragePermissionState, onAction: () -> Unit, modifier: Modifier = Modifier) {
+    val c = TvShotTheme.colors
+    val t = TvShotTheme.typography
+    val first = remember { FocusRequester() }
+    RequestInitialFocus(first)
+    val (title, body, button) = when (permission) {
+        StoragePermissionState.DeniedCanAsk -> Triple(
+            "Без доступу файли не видно",
+            "Дозвіл не надано. Лаунчер лише читає файли з накопичувачів і нічого не змінює.",
+            "Спробувати ще раз",
+        )
+        StoragePermissionState.DeniedPermanently -> Triple(
+            "Доступ до файлів вимкнено",
+            "Увімкніть дозвіл «Пам'ять» у налаштуваннях застосунку, щоб бачити файли.",
+            "Відкрити налаштування застосунку",
+        )
+        else -> Triple(
+            "Потрібен доступ до файлів",
+            "Щоб показати відео, музику й фото з USB, SD та пам'яті, лаунчеру потрібен дозвіл на читання файлів.",
+            "Дозволити",
+        )
+    }
+    Column(modifier.width(720.dp), verticalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.xl), horizontalAlignment = Alignment.CenterHorizontally) {
+        TvText(title, style = t.title, color = c.text)
+        TvText(body, style = t.body, color = c.textMuted)
+        TvButton(text = button, onClick = onAction, primary = true, focusRequester = first)
     }
 }
 

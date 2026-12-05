@@ -12,7 +12,12 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.compose.runtime.LaunchedEffect
 import com.tvshot.launcher.core.data.AppGraph
 import com.tvshot.launcher.core.nav.Navigator
 import com.tvshot.launcher.core.nav.Screen
@@ -41,10 +46,10 @@ import com.tvshot.launcher.feature.lock.PinPhase
 import com.tvshot.launcher.feature.lock.PinScreen
 import com.tvshot.launcher.feature.lock.PinUiState
 import com.tvshot.launcher.feature.media.MediaActions
-import com.tvshot.launcher.feature.media.MediaFilter
 import com.tvshot.launcher.feature.media.MediaKind
 import com.tvshot.launcher.feature.media.MediaScreen
-import com.tvshot.launcher.feature.media.fakeMediaState
+import com.tvshot.launcher.feature.media.MediaViewModel
+import com.tvshot.launcher.core.system.storage.action
 import com.tvshot.launcher.feature.onboarding.OnboardingActions
 import com.tvshot.launcher.feature.onboarding.OnboardingScreen
 import com.tvshot.launcher.feature.onboarding.OnboardingUiState
@@ -130,7 +135,7 @@ internal fun AppNavHost(
                 )
             }
             Screen.WeatherSettings -> WeatherEntry(pop, vm)
-            Screen.Media -> MediaEntry(navigator, pop)
+            Screen.Media -> MediaEntry(navigator, graph, platform, pop)
             Screen.Cast -> CastScreen(remember { fakeCastState() }, onBack = pop, onOpenAirScreen = platform.openAirScreen)
             is Screen.VideoPlayer -> VideoPlayerScreen(
                 remember { fakeVideoPlayerState() },
@@ -224,19 +229,32 @@ private fun WeatherEntry(onBack: () -> Unit, vm: HomeViewModel) {
 }
 
 @Composable
-private fun MediaEntry(navigator: Navigator, pop: () -> Unit) {
-    var filter by remember { mutableStateOf(MediaFilter.Video) }
-    val state = remember(filter) { fakeMediaState(filter) }
-    val actions = remember(state) {
+private fun MediaEntry(navigator: Navigator, graph: AppGraph, platform: PlatformActions, pop: () -> Unit) {
+    val vm: MediaViewModel = viewModel(factory = MediaViewModel.factory(graph))
+    val state by vm.state.collectAsStateWithLifecycle()
+    val permission by platform.storagePermission.state.collectAsStateWithLifecycle()
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(vm) { vm.open() }
+    LaunchedEffect(vm, permission) { vm.setPermission(permission) }
+    // Томи слухаються лише поки екран видимий (STARTED).
+    LaunchedEffect(vm, lifecycle) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { vm.observeVolumes() }
+    }
+    val actions = remember(vm, navigator, platform) {
         MediaActions(
-            onBack = pop,
-            onFilter = { filter = it },
-            onItem = { id ->
-                when (state.items.firstOrNull { it.id == id }?.kind) {
-                    MediaKind.Video -> navigator.push(Screen.VideoPlayer(id))
-                    MediaKind.Audio -> navigator.push(Screen.MusicPlayer(id))
-                    MediaKind.Photo -> navigator.push(Screen.PhotoViewer(id))
-                    else -> Unit // Папки відкриватиме браузер файлів (LN-9).
+            onBack = { if (vm.onBack()) pop() },
+            onFilter = vm::setFilter,
+            onSort = vm::nextSort,
+            onSource = vm::selectSource,
+            onPermission = { platform.storagePermission.perform(platform.storagePermission.state.value.action()) },
+            onItem = { path ->
+                vm.onItem(path)?.let { target ->
+                    when (target.kind) {
+                        MediaKind.Video -> navigator.push(Screen.VideoPlayer(target.path))
+                        MediaKind.Audio -> navigator.push(Screen.MusicPlayer(target.path))
+                        MediaKind.Photo -> navigator.push(Screen.PhotoViewer(target.path))
+                        MediaKind.Folder -> Unit
+                    }
                 }
             },
         )

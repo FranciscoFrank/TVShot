@@ -1,0 +1,168 @@
+package com.tvshot.launcher.feature.media
+
+import com.tvshot.launcher.core.data.media.EntrySort
+import com.tvshot.launcher.core.data.media.MediaEntry
+import com.tvshot.launcher.core.data.media.MediaType
+import com.tvshot.launcher.core.data.media.TypeFilter
+import com.tvshot.launcher.core.data.media.filterEntries
+import com.tvshot.launcher.core.data.media.relativeSegments
+import com.tvshot.launcher.core.data.media.sortEntries
+import com.tvshot.launcher.core.system.storage.StoragePermissionState
+import com.tvshot.launcher.core.system.storage.StorageVolume
+import com.tvshot.launcher.core.system.storage.VolumeKind
+import com.tvshot.launcher.core.system.storage.isLowSpace
+import java.io.File
+
+const val INTERNAL_SOURCE_ID = "internal"
+
+/** Внутрішня пам'ять: корінь `getExternalStorageDirectory` і її місце. */
+data class InternalStorage(val root: File, val totalBytes: Long, val freeBytes: Long)
+
+sealed interface MediaListing {
+    data object Idle : MediaListing
+    data object Loading : MediaListing
+    data class Loaded(val entries: List<MediaEntry>) : MediaListing
+    data object Error : MediaListing
+}
+
+/** Усе, з чого збирається [MediaUiState]; змінюється лише у ViewModel. */
+data class MediaModel(
+    val volumes: List<StorageVolume> = emptyList(),
+    val internal: InternalStorage? = null,
+    val nav: MediaNavState = MediaNavState(),
+    val filter: MediaFilter = MediaFilter.All,
+    val sort: SortOrder = SortOrder.DateDesc,
+    val listing: MediaListing = MediaListing.Idle,
+    val permission: StoragePermissionState = StoragePermissionState.NotAsked,
+    val focusTick: Int = 0,
+    val notice: String? = null,
+)
+
+internal fun MediaFilter.toTypeFilter(): TypeFilter = when (this) {
+    MediaFilter.All -> TypeFilter.All
+    MediaFilter.Video -> TypeFilter.Video
+    MediaFilter.Music -> TypeFilter.Music
+    MediaFilter.Photo -> TypeFilter.Photo
+}
+
+internal fun SortOrder.toEntrySort(): EntrySort = when (this) {
+    SortOrder.DateDesc -> EntrySort.DateDesc
+    SortOrder.DateAsc -> EntrySort.DateAsc
+    SortOrder.NameAsc -> EntrySort.NameAsc
+    SortOrder.NameDesc -> EntrySort.NameDesc
+    SortOrder.SizeDesc -> EntrySort.SizeDesc
+    SortOrder.SizeAsc -> EntrySort.SizeAsc
+}
+
+internal fun MediaEntry.toKind(): MediaKind? = when {
+    isDirectory -> MediaKind.Folder
+    else -> when (type) {
+        MediaType.Video -> MediaKind.Video
+        MediaType.Music -> MediaKind.Audio
+        MediaType.Photo -> MediaKind.Photo
+        MediaType.Other -> null
+    }
+}
+
+/** Картка: id = шлях. Файли не медіа-типів (`Other`) у браузері не показуються. */
+internal fun MediaEntry.toItem(): MediaItem? {
+    val kind = toKind() ?: return null
+    val meta = when {
+        isDirectory -> "Папка"
+        unsupported -> "Формат не підтримується"
+        else -> formatSize(sizeBytes)
+    }
+    return MediaItem(id = path, name = name, meta = meta, kind = kind, unsupported = unsupported)
+}
+
+internal fun MediaModel.rootPathOf(sourceId: String?): String? = when (sourceId) {
+    null -> null
+    INTERNAL_SOURCE_ID -> internal?.root?.path
+    else -> volumes.firstOrNull { it.id == sourceId }?.root?.path
+}
+
+internal fun MediaModel.sourceIds(): Set<String> =
+    volumes.map { it.id }.toSet() + listOfNotNull(internal?.let { INTERNAL_SOURCE_ID })
+
+private fun volumeSource(v: StorageVolume, name: String) = MediaSource(
+    id = v.id,
+    mono = if (v.kind == VolumeKind.Sd) "SD" else "USB",
+    usb = v.kind == VolumeKind.Usb,
+    name = name,
+    meta = storageMeta(v.totalBytes, v.freeBytes),
+    usedFraction = usedFraction(v.totalBytes, v.freeBytes),
+)
+
+internal fun MediaModel.sources(): List<MediaSource> {
+    val byKind = volumes.groupBy { it.kind }
+    val out = volumes.map { v ->
+        val base = if (v.kind == VolumeKind.Sd) "SD-картка" else "USB-накопичувач"
+        val peers = byKind.getValue(v.kind)
+        volumeSource(v, if (peers.size > 1) "$base ${peers.indexOf(v) + 1}" else base)
+    }.toMutableList()
+    internal?.let {
+        val low = isLowSpace(it.freeBytes)
+        out += MediaSource(
+            id = INTERNAL_SOURCE_ID,
+            mono = "Вн",
+            usb = false,
+            name = "Внутрішня памʼять",
+            meta = if (low) "Мало місця · ${formatSize(it.freeBytes)} вільно" else storageMeta(it.totalBytes, it.freeBytes),
+            usedFraction = usedFraction(it.totalBytes, it.freeBytes),
+            lowSpace = low,
+        )
+    }
+    return out
+}
+
+fun buildMediaUiState(m: MediaModel): MediaUiState {
+    val sources = m.sources()
+    val selected = sources.firstOrNull { it.id == m.nav.sourceId }
+    val root = m.rootPathOf(m.nav.sourceId)
+    val breadcrumbs = if (selected == null || root == null || m.nav.path == null) {
+        listOf("Накопичувачі")
+    } else {
+        buildBreadcrumbs(selected.name, relativeSegments(root, m.nav.path), m.filter)
+    }
+    var items = emptyList<MediaItem>()
+    var warning: String? = m.notice
+    var emptyText = "Тут порожньо"
+    val content = when {
+        m.permission != StoragePermissionState.Granted -> MediaContent.NeedsPermission
+        selected == null -> {
+            emptyText = if (sources.isEmpty()) "Накопичувачів немає: вставте USB чи SD" else "Оберіть накопичувач ліворуч"
+            MediaContent.NoSource
+        }
+        else -> when (val l = m.listing) {
+            MediaListing.Idle, MediaListing.Loading -> MediaContent.Loading
+            MediaListing.Error -> MediaContent.Error
+            is MediaListing.Loaded -> {
+                val shown = sortEntries(filterEntries(l.entries, m.filter.toTypeFilter()), m.sort.toEntrySort())
+                items = shown.mapNotNull { it.toItem() }
+                if (items.isEmpty()) {
+                    if (m.filter != MediaFilter.All && l.entries.any { it.toItem() != null }) emptyText = "Немає файлів цього типу"
+                    MediaContent.Empty
+                } else MediaContent.Items
+            }
+        }
+    }
+    if (warning == null && selected?.lowSpace == true) {
+        warning = "Мало вільного місця: ${selected.meta.substringAfter("· ")}"
+    }
+    return MediaUiState(
+        sources = sources,
+        selectedSourceId = selected?.id.orEmpty(),
+        network = emptyList(),
+        filter = m.filter,
+        breadcrumbs = breadcrumbs,
+        summary = if (content == MediaContent.Items) itemsSummary(items.size, m.sort) else "",
+        items = items,
+        emptyText = emptyText,
+        content = content,
+        sort = m.sort,
+        permission = m.permission,
+        warning = warning,
+        focusItemId = m.nav.focusPath,
+        focusTick = m.focusTick,
+    )
+}

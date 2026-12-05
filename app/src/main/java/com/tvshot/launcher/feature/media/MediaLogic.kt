@@ -15,6 +15,12 @@ enum class SortOrder(val label: String) {
     DateDesc("за датою ↓"),
     DateAsc("за датою ↑"),
     NameAsc("за назвою"),
+    NameDesc("за назвою ↓"),
+    SizeDesc("за розміром ↓"),
+    SizeAsc("за розміром ↑");
+
+    /** Наступний порядок по колу (чип сортування). */
+    fun next(): SortOrder = entries[(ordinal + 1) % entries.size]
 }
 
 /** Чи показувати елемент для фільтра. Папки видно завжди, щоб можна було заходити глибше. */
