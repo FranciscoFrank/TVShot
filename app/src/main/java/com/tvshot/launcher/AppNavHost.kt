@@ -75,7 +75,7 @@ import com.tvshot.launcher.feature.settings.ClockSettingsDemo
 import com.tvshot.launcher.feature.settings.FtpSettingsDemo
 import com.tvshot.launcher.feature.settings.HiddenAppsScreen
 import com.tvshot.launcher.feature.settings.IdleSettingsDemo
-import com.tvshot.launcher.feature.settings.ParentalSettingsDemo
+import com.tvshot.launcher.feature.settings.ParentalEntry
 import com.tvshot.launcher.feature.settings.SettingsSections
 import com.tvshot.launcher.feature.settings.SettingsNavActions
 import com.tvshot.launcher.feature.home.WeatherWidget
@@ -151,15 +151,17 @@ internal fun AppNavHost(
                     onOpenHomeTab = { navigator.replace(Screen.Settings(SettingsPage.Clock)) },
                     onSystemScreensaver = { platform.openAndroidSetting(DREAM_ACTION) },
                 )
-                SettingsPage.Parental -> ParentalSettingsDemo(
-                    nav,
-                    mode = uiMode,
-                    onMode = { toggleMode(uiMode == UiMode.Advanced) },
-                    onChangePin = {
-                        lockVm.begin(PinPurpose.Change)
-                        navigator.push(Screen.Pin)
-                    },
-                )
+                SettingsPage.Parental -> {
+                    val topBar by vm.topBar.collectAsStateWithLifecycle()
+                    ParentalEntry(
+                        graph, nav, topBar.clock.time, uiMode,
+                        onMode = { toggleMode(uiMode == UiMode.Advanced) },
+                        onChangePin = {
+                            lockVm.begin(PinPurpose.Change)
+                            navigator.push(Screen.Pin)
+                        },
+                    )
+                }
                 SettingsPage.Backup -> {
                     val topBar by vm.topBar.collectAsStateWithLifecycle()
                     BackupEntry(graph, nav, topBar.clock.time)

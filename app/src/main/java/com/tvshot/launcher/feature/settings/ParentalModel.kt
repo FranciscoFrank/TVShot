@@ -111,3 +111,13 @@ data class AccessSchedule(
         }
     }
 }
+
+/** Рядки списку «Застосунки під PIN»: за абеткою, без [excluded] (сам лаунчер). */
+fun lockItems(
+    apps: List<com.tvshot.launcher.core.data.apps.AppEntry>,
+    locked: Set<String>,
+    excluded: Set<String> = emptySet(),
+): List<AppLockItem> = apps
+    .filter { it.packageName !in excluded }
+    .sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.label })
+    .map { AppLockItem(it.packageName, it.label, it.label.take(2), it.packageName in locked, it) }
