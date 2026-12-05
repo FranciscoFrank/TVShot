@@ -81,4 +81,12 @@ class NetworkFormatTest {
         assertEquals(emptyList<String>(), r.v4)
         assertEquals(emptyList<String>(), r.v6)
     }
+
+    @Test
+    fun picksIpv4GatewayFirst() {
+        assertEquals("192.168.0.1", pickGateway(listOf("fe80::1%eth0", "192.168.0.1")))
+        assertEquals("fe80::1", pickGateway(listOf("fe80::1%eth0")))
+        assertNull(pickGateway(listOf("0.0.0.0", "")))
+        assertNull(pickGateway(emptyList()))
+    }
 }

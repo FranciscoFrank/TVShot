@@ -60,3 +60,9 @@ fun orderAddresses(raw: List<String>): AddressLists {
     val v6 = cleaned.filter { ':' in it }.sortedBy { if (it.startsWith("fe80", ignoreCase = true)) 1 else 0 }
     return AddressLists(v4, v6)
 }
+
+/** Типовий шлюз: IPv4 має перевагу над IPv6; `null`, якщо шлюзів немає. */
+fun pickGateway(candidates: List<String>): String? {
+    val cleaned = candidates.map { it.substringBefore('%').trim() }.filter { it.isNotEmpty() && it != "0.0.0.0" && it != "::" }
+    return cleaned.firstOrNull { ':' !in it } ?: cleaned.firstOrNull()
+}
