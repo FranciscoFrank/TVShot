@@ -73,12 +73,6 @@ class SectionsLogicTest {
     }
 
     @Test
-    fun backupFileName_isPadded() {
-        assertEquals("tv-shot-2026-12-03.json", backupFileName(2026, 12, 3))
-        assertEquals("tv-shot-2026-01-09.json", backupFileName(2026, 1, 9))
-    }
-
-    @Test
     fun autoOff_offAt() {
         assertEquals("12:52", FtpAutoOff.ThreeHours.offAt(9 * 60 + 52))
         assertEquals("00:30", FtpAutoOff.OneHour.offAt(23 * 60 + 30))

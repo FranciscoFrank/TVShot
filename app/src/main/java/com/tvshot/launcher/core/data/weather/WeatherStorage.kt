@@ -25,7 +25,8 @@ interface WeatherStorage {
 }
 
 class DataStoreWeatherStorage(private val dataStore: DataStore<Preferences>) : WeatherStorage {
-    private object K {
+    /** Ключі погоди; `internal`, бо їх читає й резервна копія (LN-16). */
+    internal object K {
         val name = stringPreferencesKey("weather_city_name")
         val region = stringPreferencesKey("weather_city_region")
         val lat = doublePreferencesKey("weather_city_lat")

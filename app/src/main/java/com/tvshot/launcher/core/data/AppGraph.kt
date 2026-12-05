@@ -3,7 +3,9 @@ package com.tvshot.launcher.core.data
 import android.content.Context
 import android.os.SystemClock
 import androidx.datastore.preferences.preferencesDataStore
+import com.tvshot.launcher.BuildConfig
 import com.tvshot.launcher.core.data.apps.AppRepository
+import com.tvshot.launcher.core.data.backup.BackupRepository
 import com.tvshot.launcher.core.data.apps.HiddenAppsStore
 import com.tvshot.launcher.core.data.image.AppImageLoader
 import com.tvshot.launcher.core.data.media.MediaBrowser
@@ -38,6 +40,7 @@ class AppGraph(context: Context) {
     val pinnedStore = PinnedStore(appContext.settingsDataStore)
     val hiddenAppsStore = HiddenAppsStore(appContext.settingsDataStore)
     val launcherSettings = LauncherSettings(appContext.settingsDataStore)
+    val backupRepository = BackupRepository(appContext, appContext.settingsDataStore, BuildConfig.VERSION_NAME)
     val storagePermissionPrefs = StoragePermissionPrefs(appContext.settingsDataStore)
     val storageMonitor = StorageMonitor(appContext)
     val mediaBrowser = MediaBrowser()
