@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import com.tvshot.launcher.core.data.apps.AppEntry
 import com.tvshot.launcher.core.data.autostart.AutostartConfig
 import com.tvshot.launcher.core.data.autostart.AutostartDelay
+import com.tvshot.launcher.core.data.pins.BuiltinId
 import com.tvshot.launcher.core.design.HintCard
 import com.tvshot.launcher.core.design.TvButton
 import com.tvshot.launcher.core.design.TvIcon
@@ -34,18 +35,26 @@ data class HomeSettingsUiState(
     val header: SettingsHeaderState,
     val apps: List<AppEntry>,
     val autostart: AutostartConfig,
+    /** Вбудовані плитки, відкріплені з «Головного»: їх можна повернути. */
+    val missingBuiltins: List<BuiltinId> = emptyList(),
 )
 
 @Immutable
 class HomeSettingsActions(
     val nav: SettingsNavActions,
     val onOpenHidden: () -> Unit,
+    val onRestoreBuiltin: (BuiltinId) -> Unit = {},
     /** `null` = лише лаунчер (автозапуск вимкнено). */
     val onPickApp: (packageName: String?) -> Unit,
     val onDelay: (AutostartDelay) -> Unit,
     /** Підтверджене скидання (після нього хост показує майстер). */
     val onReset: () -> Unit,
 )
+
+internal fun builtinName(id: BuiltinId): String = when (id) {
+    BuiltinId.Cast -> "Трансляція"
+    BuiltinId.Media -> "Медіа"
+}
 
 private val delayLabels = AutostartDelay.values().map { it.label }
 
@@ -107,6 +116,16 @@ fun HomeSettingsScreen(state: HomeSettingsUiState, actions: HomeSettingsActions,
                 ) {
                     TvText("Приховані застосунки", style = t.title)
                     TvText("відкрити", style = t.meta, color = c.textMuted, maxLines = 1)
+                }
+            }
+            items(state.missingBuiltins, key = { "restore-" + it.id }) { id ->
+                val name = builtinName(id)
+                SelectableRow(
+                    onClick = { actions.onRestoreBuiltin(id) },
+                    contentDescription = "Повернути плитку $name на головний екран",
+                ) {
+                    TvText("Повернути плитку «$name»", style = t.title)
+                    TvText("на «Головне»", style = t.meta, color = c.textMuted, maxLines = 1)
                 }
             }
             item(key = "label-autostart") { SettingsSectionLabel("Автозапуск після ввімкнення") }

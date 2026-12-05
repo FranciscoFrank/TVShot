@@ -10,6 +10,13 @@ class PinOpsTest {
     private val all: (PinRef) -> Boolean = { true }
 
     @Test
+    fun missingBuiltinsListsUnpinnedOnes() {
+        assertEquals(listOf(BuiltinId.Cast, BuiltinId.Media), PinOps.missingBuiltins(listOf(pkg("a"))))
+        assertEquals(listOf(BuiltinId.Media), PinOps.missingBuiltins(listOf(cast)))
+        assertEquals(emptyList<BuiltinId>(), PinOps.missingBuiltins(listOf(cast, media)))
+    }
+
+    @Test
     fun pinAppendsOnceAndUnpinRemoves() {
         val pins = listOf(pkg("a"), cast)
         assertEquals(listOf(pkg("a"), cast, pkg("b")), PinOps.pin(pins, pkg("b")))

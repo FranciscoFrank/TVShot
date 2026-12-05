@@ -129,6 +129,8 @@ internal fun HomeScreen(
 
     /** `false` у «Простому» режимі: меню дій скорочене до «Про застосунок» (LN-3.2). */
     advanced: Boolean = true,
+    /** Розміри плиток: звичайні чи компактні (LN-7.5). */
+    layout: HomeLayoutSpec = HomeLayoutSpec.Normal,
 ) {
     val c = TvShotTheme.colors
     val sp = TvShotTheme.spacing
@@ -293,10 +295,10 @@ internal fun HomeScreen(
                 Spacer(Modifier.height(12.dp))
                 SectionLabel("Головне", Modifier.padding(horizontal = SidePadding))
                 Spacer(Modifier.height(18.dp))
-                PinnedRow(state.pinned, loader, requesters, pinnedState, actions, openMenu, onPinnedFocused)
+                PinnedRow(state.pinned, loader, requesters, pinnedState, actions, openMenu, onPinnedFocused, layout)
                 Spacer(Modifier.height(12.dp))
                 SectionLabel("Усі застосунки", Modifier.padding(horizontal = SidePadding))
-                AppGrid(state.apps, loader, requesters, gridState, actions, openMenu, Modifier.weight(1f))
+                AppGrid(state.apps, loader, requesters, gridState, actions, openMenu, layout, Modifier.weight(1f))
                 Spacer(Modifier.height(sp.m))
                 Box(
                     modifier = Modifier
@@ -365,7 +367,9 @@ private fun PinnedRow(
     actions: HomeActions,
     onMenu: (MenuTarget) -> Unit,
     onFocused: () -> Unit,
+    layout: HomeLayoutSpec,
 ) {
+    val compact = layout !== HomeLayoutSpec.Normal
     // Вертикальний відступ дає місце кільцю, scale і тіні (список обрізає вміст за межами).
     LazyRow(
         state = state,
@@ -374,14 +378,32 @@ private fun PinnedRow(
             .focusRestorer(requesters.firstPinned)
             .onFocusChanged { if (it.hasFocus) onFocused() },
         contentPadding = PaddingValues(horizontal = SidePadding, vertical = FocusMargin),
-        horizontalArrangement = Arrangement.spacedBy(24.dp),
+        horizontalArrangement = Arrangement.spacedBy(layout.pinnedGap.dp),
     ) {
         items(pinned, key = { it.key }) { tile ->
             val requester = requesters.forKey(tile.key)
             val focusMod = Modifier.onFocusChanged { if (it.hasFocus) actions.onFocusKey(tile.key) }
             val openMenu = { onMenu(MenuTarget(TileOrigin.PinnedRow, tile)) }
-            when (tile) {
-                is HomeTile.App -> AppTile(
+            when {
+                tile is HomeTile.App && compact -> CompactAppTile(
+                    entryIn = tile.entry,
+                    pinned = true,
+                    spec = layout,
+                    loader = loader,
+                    onClick = { actions.onTile(tile) },
+                    onLongClick = openMenu,
+                    modifier = focusMod,
+                    focusRequester = requester,
+                )
+                tile is HomeTile.Builtin && compact -> CompactBuiltinTile(
+                    id = tile.id,
+                    spec = layout,
+                    onClick = { actions.onTile(tile) },
+                    onLongClick = openMenu,
+                    modifier = focusMod,
+                    focusRequester = requester,
+                )
+                tile is HomeTile.App -> AppTile(
                     entryIn = tile.entry,
                     large = true,
                     loader = loader,
@@ -390,7 +412,7 @@ private fun PinnedRow(
                     modifier = focusMod,
                     focusRequester = requester,
                 )
-                is HomeTile.Builtin -> BuiltinTile(
+                tile is HomeTile.Builtin -> BuiltinTile(
                     id = tile.id,
                     onClick = { actions.onTile(tile) },
                     onLongClick = openMenu,
@@ -414,35 +436,50 @@ private fun AppGrid(
     state: LazyGridState,
     actions: HomeActions,
     onMenu: (MenuTarget) -> Unit,
+    layout: HomeLayoutSpec,
     modifier: Modifier = Modifier,
 ) {
+    val compact = layout !== HomeLayoutSpec.Normal
     LazyVerticalGrid(
-        columns = GridCells.Fixed(8),
+        columns = GridCells.Fixed(layout.gridColumns),
         state = state,
         modifier = modifier
             .fillMaxWidth()
             .focusRestorer(requesters.firstGrid),
         contentPadding = PaddingValues(horizontal = SidePadding, vertical = FocusMargin),
-        horizontalArrangement = Arrangement.spacedBy(20.dp),
-        verticalArrangement = Arrangement.spacedBy(20.dp),
+        horizontalArrangement = Arrangement.spacedBy(layout.gridGap.dp),
+        verticalArrangement = Arrangement.spacedBy(layout.gridGap.dp),
     ) {
         items(apps, key = { it.packageName }) { app ->
             val key = gridKey(app.packageName)
-            AppTile(
-                entryIn = app,
-                large = false,
-                loader = loader,
-                onClick = { actions.onApp(app) },
-                onLongClick = { onMenu(MenuTarget(TileOrigin.Grid, HomeTile.App(app))) },
-                modifier = Modifier.onFocusChanged { if (it.hasFocus) actions.onFocusKey(key) },
-                focusRequester = requesters.forKey(key),
-            )
+            val focusMod = Modifier.onFocusChanged { if (it.hasFocus) actions.onFocusKey(key) }
+            if (compact) {
+                CompactAppTile(
+                    entryIn = app,
+                    pinned = false,
+                    spec = layout,
+                    loader = loader,
+                    onClick = { actions.onApp(app) },
+                    onLongClick = { onMenu(MenuTarget(TileOrigin.Grid, HomeTile.App(app))) },
+                    modifier = focusMod,
+                    focusRequester = requesters.forKey(key),
+                )
+            } else {
+                AppTile(
+                    entryIn = app,
+                    large = false,
+                    loader = loader,
+                    onClick = { actions.onApp(app) },
+                    onLongClick = { onMenu(MenuTarget(TileOrigin.Grid, HomeTile.App(app))) },
+                    modifier = focusMod,
+                    focusRequester = requesters.forKey(key),
+                )
+            }
         }
         item(key = "pin-tile", span = { GridItemSpan(1) }) {
-            PinTile(
-                onClick = actions.onPinHint,
-                modifier = Modifier.onFocusChanged { if (it.hasFocus) actions.onFocusKey("grid:pin") },
-            )
+            val focusMod = Modifier.onFocusChanged { if (it.hasFocus) actions.onFocusKey("grid:pin") }
+            if (compact) CompactPinTile(layout, actions.onPinHint, focusMod)
+            else PinTile(onClick = actions.onPinHint, modifier = focusMod)
         }
     }
 }

@@ -40,6 +40,7 @@ import com.tvshot.launcher.core.system.storage.StoragePermissionController
 
 import com.tvshot.launcher.feature.lock.LockViewModel
 import com.tvshot.launcher.feature.lock.PinPurpose
+import com.tvshot.launcher.feature.settings.AndroidSettingsLinks
 import com.tvshot.launcher.feature.settings.SettingsViewModel
 import com.tvshot.launcher.core.data.settings.UiMode
 import com.tvshot.launcher.core.system.NetworkKind
@@ -258,10 +259,10 @@ class MainActivity : ComponentActivity() {
 
     /** Відкриває екран налаштувань Android; фолбек — загальні налаштування (CLAUDE.md §7). */
     private fun openSettings(action: String) {
-        val intent = Intent(action).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        val target = if (intent.resolveActivity(packageManager) != null) intent
-        else Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        launch(target)
+        val resolved = AndroidSettingsLinks.resolve(action) { a ->
+            Intent(a).resolveActivity(packageManager) != null
+        }
+        launch(Intent(resolved).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
 
     /**

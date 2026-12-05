@@ -7,6 +7,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import com.tvshot.launcher.core.data.AppGraph
 import com.tvshot.launcher.core.data.autostart.AutostartConfig
+import com.tvshot.launcher.core.data.pins.PinOps
+import com.tvshot.launcher.core.data.pins.PinRef
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -99,24 +101,62 @@ internal fun AppearanceEntry(
     onOnboarding: () -> Unit = {},
 ) {
     val saved by vm.settings.collectAsStateWithLifecycle()
-    // Поля без сховища (розмір плиток, 24 год, рядок стану) поки лише візуальні.
-    var visual by remember { mutableStateOf(fakeSettingsState()) }
-    val state = visual.copy(header = SettingsHeaderState(clockText)).withSettings(saved)
+    val device by vm.device.collectAsStateWithLifecycle()
+    val base = fakeSettingsState()
+    val state = base.copy(
+        header = SettingsHeaderState(clockText),
+        device = device ?: base.device.copy(specs = emptyList()),
+    ).withSettings(saved)
     val actions = remember(vm, nav, onOnboarding) {
         SettingsActions(
             nav = nav,
             onAnimation = vm::setAnimation,
             onAccent = vm::setAccent,
             onTheme = vm::setTheme,
-            onTileSize = { visual = visual.copy(tileSize = it) },
-            onClock24 = { visual = visual.copy(clock24 = it) },
+            onTileSize = vm::setTileSize,
+            onClock24 = vm::setClockHour24,
             onPatterns = vm::setPatterns,
-            onStatusBar = { visual = visual.copy(statusBar = it) },
+            onStatusBar = vm::setStatusBar,
             onAdb = onAdb,
             onOnboarding = onOnboarding,
         )
     }
     SettingsScreen(state, actions)
+}
+
+/**
+ * «Годинник і заставка → Головний екран» на справжніх налаштуваннях (LN-7.6): формат часу й дати,
+ * вміст і секунди пишуться в DataStore, годинник головного екрана їх читає; перемикач погоди
+ * вмикає/вимикає віджет через репозиторій погоди.
+ */
+@Composable
+internal fun ClockSettingsEntry(
+    vm: SettingsViewModel,
+    graph: AppGraph,
+    nav: SettingsNavActions,
+    clockText: String,
+    onOpenIdleTab: () -> Unit,
+    onOpenWeather: () -> Unit,
+) {
+    val saved by vm.settings.collectAsStateWithLifecycle()
+    val weather by graph.weatherRepository.enabled.collectAsStateWithLifecycle(initialValue = true)
+    val sample = remember { fakeClockState().sample }
+    val state = fakeClockState()
+        .copy(header = SettingsHeaderState(clockText), sample = sample)
+        .withSettings(saved, weather)
+    val actions = remember(vm, nav, onOpenIdleTab, onOpenWeather) {
+        ClockSettingsActions(
+            nav = nav,
+            onOpenIdleTab = onOpenIdleTab,
+            onContent = vm::setClockContent,
+            onHour24 = vm::setClockHour24,
+            onSeconds = vm::setClockSeconds,
+            onDateFormat = vm::setDateFormat,
+            onWeather = vm::setWeatherEnabled,
+            onOpenWeather = onOpenWeather,
+        )
+    }
+    ClockSettingsScreen(state, actions)
 }
 
 /**
@@ -134,11 +174,14 @@ internal fun HomeSettingsEntry(
     val scope = rememberCoroutineScope()
     val apps by graph.appRepository.apps.collectAsStateWithLifecycle()
     val autostart by graph.autostartStore.config.collectAsStateWithLifecycle(initialValue = AutostartConfig())
-    val state = HomeSettingsUiState(SettingsHeaderState(clockText), apps, autostart)
+    val pins by graph.pinnedStore.pins.collectAsStateWithLifecycle(initialValue = null)
+    val missing = pins?.let(PinOps::missingBuiltins).orEmpty()
+    val state = HomeSettingsUiState(SettingsHeaderState(clockText), apps, autostart, missing)
     val actions = remember(graph, nav, onOpenHidden, onReset) {
         HomeSettingsActions(
             nav = nav,
             onOpenHidden = onOpenHidden,
+            onRestoreBuiltin = { id -> scope.launch { graph.pinnedStore.update { PinOps.pin(it, PinRef.Builtin(id)) } } },
             onPickApp = { pkg -> scope.launch { graph.autostartStore.setPackage(pkg) } },
             onDelay = { delay -> scope.launch { graph.autostartStore.setDelay(delay) } },
             onReset = {

@@ -12,6 +12,7 @@ import com.tvshot.launcher.core.data.apps.hiddenApps
 import com.tvshot.launcher.core.data.apps.launchIntent
 import com.tvshot.launcher.core.data.apps.visibleApps
 import com.tvshot.launcher.core.data.pins.BuiltinId
+import com.tvshot.launcher.core.data.settings.LauncherSettingsState
 import com.tvshot.launcher.core.data.pins.DefaultPins
 import com.tvshot.launcher.core.data.pins.PinOps
 import com.tvshot.launcher.core.data.pins.PinRef
@@ -21,6 +22,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -62,7 +65,15 @@ class HomeViewModel(private val graph: AppGraph) : ViewModel() {
 
     private var knownApps: Map<String, AppEntry> = emptyMap()
 
+    /** Налаштування, що впливають на головний екран: розмір плиток, рядок стану, годинник. */
+    val settings: StateFlow<LauncherSettingsState> = graph.launcherSettings.settings
+        .stateIn(viewModelScope, SharingStarted.Eagerly, LauncherSettingsState())
+
     init {
+        viewModelScope.launch {
+            // Формат годинника береться з налаштувань (LN-7.6).
+            settings.map { it.clockOptions }.distinctUntilChanged().collect(graph.clockMonitor::setOptions)
+        }
         viewModelScope.launch {
             // Перший запуск: набір за замовчуванням, коли список застосунків уже завантажено.
             combine(store.pins, repo.apps, repo.loaded) { pins, apps, loaded -> Triple(pins, apps, loaded) }
