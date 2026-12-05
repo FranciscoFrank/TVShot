@@ -15,8 +15,10 @@ import com.tvshot.launcher.feature.player.AudioPlayback
 import com.tvshot.launcher.core.system.storage.StorageMonitor
 import com.tvshot.launcher.core.data.pins.PinnedStore
 import com.tvshot.launcher.core.data.lock.AdvancedModeTimeout
+import com.tvshot.launcher.core.data.lock.ParentalStore
 import com.tvshot.launcher.core.data.lock.PinStore
 import com.tvshot.launcher.core.data.lock.PinThrottle
+import com.tvshot.launcher.core.data.lock.UnlockGrace
 import com.tvshot.launcher.core.data.settings.LauncherSettings
 
 import com.tvshot.launcher.core.data.weather.DataStoreWeatherStorage
@@ -51,6 +53,11 @@ class AppGraph(context: Context) {
     val audio = AudioPlayback(appContext, mediaBrowser)
 
     val pinStore = PinStore(appContext.settingsDataStore, PinThrottle(now = SystemClock::elapsedRealtime))
+
+    val parentalStore = ParentalStore(appContext.settingsDataStore)
+
+    /** Після PIN заблоковані застосунки відкриваються без запиту 5 хв (LN-15.1). */
+    val unlockGrace = UnlockGrace(durationMs = 5 * 60_000L, now = SystemClock::elapsedRealtime)
 
     /** «Розширений» повертається в «Простий» після 10 хв без кнопок (LN-3.4). */
     val advancedTimeout = AdvancedModeTimeout(timeoutMs = 10 * 60_000L, now = SystemClock::elapsedRealtime)
