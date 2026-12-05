@@ -3,7 +3,7 @@
 # shellcheck disable=SC2034  # PKG, COMPONENT і VARIANT читають скрипти, що підключають файл
 
 # Адреса приставки; можна перевизначити: TV_HOST=10.0.0.5:5555 scripts/mem.sh
-TV_HOST="${TV_HOST:-192.168.0.111:5555}"
+TV_HOST="${TV_HOST:-192.168.0.241:5555}"
 
 # tvshot_resolve_variant [release|debug]
 # Виставляє VARIANT, PKG і COMPONENT. Клас Activity лишається з базовим пакетом і в debug.

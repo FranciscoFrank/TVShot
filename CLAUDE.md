@@ -280,7 +280,7 @@ docs(tasks): split LN-9.2 into indexing and thumbnails
 
 ## 9. Команди
 
-`TV_HOST` за замовчуванням дорівнює `192.168.0.111:5555`.
+`TV_HOST` за замовчуванням дорівнює `192.168.0.241:5555` (Ethernet; Wi-Fi вимикається, коли кабель підключено).
 
 Збірка потребує JDK 17+; на Windows підходить JBR з Android Studio
 (`JAVA_HOME="/c/Program Files/Android/Android Studio/jbr"`). Debug має `applicationId`
