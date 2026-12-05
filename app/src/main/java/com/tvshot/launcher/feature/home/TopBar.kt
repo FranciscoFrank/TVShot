@@ -4,6 +4,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -48,6 +51,8 @@ internal fun TopBar(
     onUsb: () -> Unit,
     onSettings: () -> Unit,
     modifier: Modifier = Modifier,
+    /** Віджет погоди праворуч від годинника (LN-6.3); `null` = нічого. */
+    weather: (@Composable () -> Unit)? = null,
 ) {
     val c = TvShotTheme.colors
     Box(
@@ -90,6 +95,16 @@ internal fun TopBar(
                 style = TvShotTheme.typography.meta,
                 color = c.textMuted,
             )
+        }
+        if (weather != null) {
+            // Межа між двома рівними половинами лежить по центру, як і годинник.
+            Row(Modifier.fillMaxSize()) {
+                Spacer(Modifier.weight(1f))
+                Box(
+                    modifier = Modifier.weight(1f).fillMaxHeight().padding(start = 130.dp),
+                    contentAlignment = Alignment.CenterStart,
+                ) { weather() }
+            }
         }
         Row(
             modifier = Modifier

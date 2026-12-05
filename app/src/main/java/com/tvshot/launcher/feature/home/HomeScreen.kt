@@ -122,6 +122,8 @@ internal fun HomeScreen(
     background: @Composable BoxScope.() -> Unit = {},
     /** Точка монтування LN-2.9 (StatusBar): рядок стану 76 dp, по центру, не фокусується. */
     statusRow: @Composable BoxScope.() -> Unit = {},
+    /** Віджет погоди біля годинника (LN-6.3); `null` = прихований. */
+    weather: (@Composable () -> Unit)? = null,
 ) {
     val c = TvShotTheme.colors
     val sp = TvShotTheme.spacing
@@ -274,6 +276,7 @@ internal fun HomeScreen(
                         onNetwork = actions.onNetwork,
                         onUsb = actions.onUsb,
                         onSettings = actions.onSettings,
+                        weather = weather,
                     )
                 }
                 Spacer(Modifier.height(12.dp))
