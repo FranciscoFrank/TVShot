@@ -12,11 +12,13 @@ data class IdleNowPlaying(val title: String, val details: String)
 @Immutable
 data class IdleUiState(
     val time: String,
-    /** Наприклад «Четвер · 3 грудня»; на екрані показується ВЕРХНІМ регістром. */
+    /** Наприклад «Четвер · 3 грудня»; на екрані ВЕРХНІМ регістром. Порожній = без дати. */
     val date: String,
     val weather: IdleWeather? = null,
     val nowPlaying: IdleNowPlaying? = null,
     val shift: ShiftOffset = ShiftOffset.Zero,
+    /** `false` = «Без годинника»: лишається лише фон. */
+    val showClock: Boolean = true,
 )
 
 /** Заставка «Фото» (IdlePhoto.dc.html): картку годинника й підпис зсуває [shift], фото ні. */
@@ -28,6 +30,8 @@ data class IdlePhotoUiState(
     /** Підпис у правому нижньому куті, наприклад «Фото Карпати · USB · 12 / 48». */
     val caption: String,
     val shift: ShiftOffset = ShiftOffset.Zero,
+    /** `false` = режим «Фото»: без картки годинника. */
+    val showClock: Boolean = true,
 )
 
 @Immutable

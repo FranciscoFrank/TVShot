@@ -48,8 +48,7 @@ import com.tvshot.launcher.feature.home.QuickMenuState
 import com.tvshot.launcher.feature.home.StatusBar
 import com.tvshot.launcher.feature.home.fakeQuickMenuState
 import com.tvshot.launcher.feature.home.rememberSystemSnapshot
-import com.tvshot.launcher.feature.idle.IdleActions
-import com.tvshot.launcher.feature.idle.IdleScreen
+import com.tvshot.launcher.feature.idle.IdleSceneHost
 import com.tvshot.launcher.feature.lock.PinActions
 import com.tvshot.launcher.feature.lock.LauncherModeUi
 import com.tvshot.launcher.feature.lock.LockViewModel
@@ -81,7 +80,6 @@ import com.tvshot.launcher.feature.settings.SettingsNavActions
 import com.tvshot.launcher.feature.home.WeatherWidget
 import com.tvshot.launcher.feature.weather.WeatherRoute
 import com.tvshot.launcher.feature.weather.rememberWeatherWidget
-import com.tvshot.launcher.feature.idle.fakeIdleState as fakeIdleScreenState
 
 /** Дії платформи (Intent-и), які навігація не знає: їх надає Activity. */
 internal class PlatformActions(
@@ -188,7 +186,7 @@ internal fun AppNavHost(
             is Screen.VideoPlayer -> VideoPlayerRoute(screen.path, graph, pop)
             is Screen.MusicPlayer -> MusicPlayerRoute(screen.path, graph, pop)
             is Screen.PhotoViewer -> PhotoViewerRoute(screen.path, graph, pop)
-            Screen.Idle -> IdleScreen(remember { fakeIdleScreenState() }, remember { IdleActions(onDismiss = pop) })
+            Screen.Idle -> IdleSceneHost(graph, onDismiss = pop)
             Screen.Pin -> PinEntry(lockVm, uiMode, pop)
             Screen.Onboarding -> OnboardingEntry(pop, platform)
         }

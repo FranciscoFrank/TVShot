@@ -68,6 +68,14 @@ class IdleSceneLogicTest {
     }
 
     @Test
+    fun cropOnlyWideFrames() {
+        assertTrue(IdleSceneLogic.cropsToFill(1920, 1080))
+        assertFalse(IdleSceneLogic.cropsToFill(1440, 1080))
+        assertFalse(IdleSceneLogic.cropsToFill(1080, 1920))
+        assertFalse(IdleSceneLogic.cropsToFill(0, 0))
+    }
+
+    @Test
     fun folderLabel() {
         assertEquals("Photos", IdleSceneLogic.folderLabel("/storage/AB12/Photos/"))
         assertNull(IdleSceneLogic.folderLabel(null))

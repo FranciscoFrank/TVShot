@@ -1,0 +1,97 @@
+package com.tvshot.launcher.feature.idle
+
+import android.graphics.Bitmap
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import com.tvshot.launcher.core.data.media.MediaBrowser
+import com.tvshot.launcher.feature.player.PhotoDecoder
+import java.io.File
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
+
+/** Кадр слайдшоу: [bitmap] ≤ 1080p; [image] — його обгортка для Compose. */
+@Stable
+class SlideshowFrame(internal val bitmap: Bitmap, val caption: String) {
+    val image: ImageBitmap = bitmap.asImageBitmap()
+    val width: Int get() = bitmap.width
+    val height: Int get() = bitmap.height
+}
+
+/**
+ * Слайдшоу заставки (LN-12.2, LN-12.7). Одночасно живі не більше двох бітмапів: [current] і,
+ * лише на час перехрестя, [previous]; наступне фото декодується (з IO) тільки після того, як
+ * [previous] перероблено. Опитувань немає: один `delay` на інтервал, корутина живе, поки екран
+ * заставки на STARTED (викликач скасовує [run]).
+ */
+@Stable
+class IdleSlideshow(private val browser: MediaBrowser) {
+    var current by mutableStateOf<SlideshowFrame?>(null)
+        private set
+    var previous by mutableStateOf<SlideshowFrame?>(null)
+        private set
+
+    /**
+     * Показує фото папки [folder] по колу, кожне [intervalMs] мс. Повертається, коли показувати
+     * нічого (порожня папка чи всі файли не декодуються); при скасуванні звільняє кадри.
+     */
+    suspend fun run(folder: String, intervalMs: Long) {
+        try {
+            val list = IdleSceneLogic.photos(browser.list(File(folder)))
+            if (list.isEmpty()) return
+            var index = 0
+            var failures = 0
+            while (true) {
+                val entry = list[index]
+                val photo = withContext(Dispatchers.IO) { PhotoDecoder.decode(entry.path) }
+                if (photo != null) {
+                    failures = 0
+                    show(SlideshowFrame(photo.bitmap, IdleSceneLogic.caption(entry.name, index, list.size)))
+                } else if (++failures >= list.size) {
+                    return
+                }
+                index = IdleSceneLogic.nextIndex(index, list.size)
+                if (photo != null) {
+                    delay(CROSSFADE_RELEASE_MS)
+                    retirePrevious()
+                    delay((intervalMs - CROSSFADE_RELEASE_MS).coerceAtLeast(0L))
+                }
+            }
+        } finally {
+            release()
+        }
+    }
+
+    private fun show(frame: SlideshowFrame) {
+        previous = current
+        current = frame
+    }
+
+    /** Знімає [previous] зі сцени й через мить переробляє, коли Compose уже не малює його. */
+    private suspend fun retirePrevious() {
+        val old = previous ?: return
+        previous = null
+        delay(RECYCLE_DELAY_MS)
+        old.bitmap.recycle()
+    }
+
+    fun release() {
+        val a = previous
+        val b = current
+        previous = null
+        current = null
+        a?.bitmap?.recycle()
+        b?.bitmap?.recycle()
+    }
+
+    companion object {
+        /** Скільки триває перехрестя (альфа 0 → 1); після цього старий кадр знімається. */
+        const val CROSSFADE_MS = 600
+        private const val CROSSFADE_RELEASE_MS = CROSSFADE_MS + 100L
+        private const val RECYCLE_DELAY_MS = 300L
+    }
+}

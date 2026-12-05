@@ -50,12 +50,16 @@ fun IdleScreen(state: IdleUiState, actions: IdleActions, modifier: Modifier = Mo
                 .padding(horizontal = TvShotTheme.spacing.safeHorizontal, vertical = TvShotTheme.spacing.safeVertical),
         ) {
             Spacer(Modifier.weight(1f))
-            Column(Modifier.padding(start = 120.dp), verticalArrangement = Arrangement.spacedBy(40.dp)) {
+            if (state.showClock) Column(Modifier.padding(start = 120.dp), verticalArrangement = Arrangement.spacedBy(40.dp)) {
                 TvText(state.time, style = timeStyle, color = p.primary, maxLines = 1)
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(28.dp)) {
-                    TvText(state.date, style = dateStyle, color = p.accent, uppercase = true, maxLines = 1)
+                    if (state.date.isNotEmpty()) {
+                        TvText(state.date, style = dateStyle, color = p.accent, uppercase = true, maxLines = 1)
+                    }
                     if (state.weather != null) {
-                        Box(Modifier.width(2.dp).height(28.dp).background(p.separator, RoundedCornerShape(1.dp)))
+                        if (state.date.isNotEmpty()) {
+                            Box(Modifier.width(2.dp).height(28.dp).background(p.separator, RoundedCornerShape(1.dp)))
+                        }
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                             TvIcon(TvIcons.Cloud, p.secondary, size = 34.dp)
                             TvText(state.weather.temperature, style = tempStyle, color = p.secondary, maxLines = 1)

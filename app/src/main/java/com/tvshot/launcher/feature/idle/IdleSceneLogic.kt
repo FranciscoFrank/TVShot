@@ -43,6 +43,9 @@ object IdleSceneLogic {
         entries.filter { !it.isDirectory && it.type == MediaType.Photo && !it.unsupported }
             .sortedBy { it.name.lowercase(Locale.ROOT) }
 
+    /** Широкі кадри заповнюють екран із обрізанням, вузькі (портрет, 4:3) вписуються без втрат. */
+    fun cropsToFill(width: Int, height: Int): Boolean = height > 0 && width.toFloat() / height >= 1.5f
+
     fun nextIndex(index: Int, size: Int): Int = if (size <= 0) 0 else (index + 1) % size
 
     /** «Фото Карпати · 12 / 48» (без розширення); номер 1-based. */
