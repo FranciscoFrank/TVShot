@@ -66,11 +66,9 @@ import com.tvshot.launcher.feature.player.MusicPlayerActions
 import com.tvshot.launcher.feature.player.MusicPlayerScreen
 import com.tvshot.launcher.feature.player.PhotoViewerActions
 import com.tvshot.launcher.feature.player.PhotoViewerScreen
-import com.tvshot.launcher.feature.player.VideoPlayerActions
-import com.tvshot.launcher.feature.player.VideoPlayerScreen
+import com.tvshot.launcher.feature.player.VideoPlayerRoute
 import com.tvshot.launcher.feature.player.fakeMusicPlayerState
 import com.tvshot.launcher.feature.player.fakePhotoViewerState
-import com.tvshot.launcher.feature.player.fakeVideoPlayerState
 import com.tvshot.launcher.feature.settings.AndroidSettingItem
 import com.tvshot.launcher.feature.settings.BackupSettingsDemo
 import com.tvshot.launcher.feature.settings.ClockSettingsDemo
@@ -180,10 +178,7 @@ internal fun AppNavHost(
             }
             Screen.Media -> MediaEntry(navigator, graph, platform, pop)
             Screen.Cast -> CastScreen(remember { fakeCastState() }, onBack = pop, onOpenAirScreen = platform.openAirScreen)
-            is Screen.VideoPlayer -> VideoPlayerScreen(
-                remember { fakeVideoPlayerState() },
-                remember { VideoPlayerActions(onBack = pop) },
-            )
+            is Screen.VideoPlayer -> VideoPlayerRoute(screen.path, graph, pop)
             is Screen.MusicPlayer -> MusicPlayerScreen(
                 remember { fakeMusicPlayerState() },
                 remember { MusicPlayerActions(onBack = pop) },
