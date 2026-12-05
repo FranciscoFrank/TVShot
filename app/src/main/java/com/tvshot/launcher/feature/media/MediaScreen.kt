@@ -21,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.foundation.lazy.grid.LazyGridState
@@ -72,6 +73,9 @@ fun MediaScreen(
     val targetItem = remember { FocusRequester() }
     val selectedSource = remember { FocusRequester() }
     val gridState = rememberLazyGridState()
+    val ejectButton = remember { FocusRequester() }
+    var ejectOpen by remember { mutableStateOf(false) }
+    val ejectTarget = EjectHelp.target(state.sources, state.selectedSourceId)
     var handledTick by remember { mutableIntStateOf(-1) }
 
     BackHandler(onBack = actions.onBack)
@@ -89,8 +93,9 @@ fun MediaScreen(
         }
     }
 
+    Box(modifier.fillMaxSize()) {
     Column(
-        modifier = modifier
+        modifier = Modifier
             .fillMaxSize()
             .background(c.bg)
             .padding(horizontal = sp.safeHorizontal, vertical = sp.safeVertical),
@@ -105,7 +110,7 @@ fun MediaScreen(
             )
         }
         Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(sp.xxl)) {
-            Sidebar(state, actions, selectedSource)
+            Sidebar(state, actions, selectedSource, ejectButton, onEject = { ejectOpen = true })
             VerticalDivider()
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(sp.xl)) {
                 Row(
@@ -143,10 +148,33 @@ fun MediaScreen(
             }
         }
     }
+    if (ejectOpen && ejectTarget != null) {
+        EjectDialog(
+            sourceName = ejectTarget.name,
+            onOpenSettings = {
+                ejectOpen = false
+                actions.onOpenSystemStorage(EjectHelp.settingsAction(ejectTarget.usb))
+            },
+            onDismiss = { ejectOpen = false },
+        )
+    }
+    }
+    // Після закриття пояснення фокус повертається на кнопку.
+    var wasOpen by remember { mutableStateOf(false) }
+    LaunchedEffect(ejectOpen) {
+        if (wasOpen && !ejectOpen) ejectButton.requestInitialFocus()
+        wasOpen = ejectOpen
+    }
 }
 
 @Composable
-private fun Sidebar(state: MediaUiState, actions: MediaActions, selectedSource: FocusRequester) {
+private fun Sidebar(
+    state: MediaUiState,
+    actions: MediaActions,
+    selectedSource: FocusRequester,
+    ejectButton: FocusRequester,
+    onEject: () -> Unit,
+) {
     val c = TvShotTheme.colors
     val t = TvShotTheme.typography
     Column(
@@ -170,6 +198,7 @@ private fun Sidebar(state: MediaUiState, actions: MediaActions, selectedSource: 
                 focusRequester = if (source.id == focusSourceId) selectedSource else null,
             )
         }
+        if (state.sources.any { it.removable }) EjectButton(onEject, focusRequester = ejectButton)
         Spacer(Modifier.weight(1f))
         if (state.network.isNotEmpty()) Column(
             Modifier

@@ -46,16 +46,21 @@ class MediaViewModel(
     private val model = MutableStateFlow(MediaModel())
     private var listJob: Job? = null
     private var awaitingFirstVolumes = true
+    private var preferredSourceId: String? = null
 
     val state: StateFlow<MediaUiState> = model
         .map(::buildMediaUiState)
         .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.Eagerly, buildMediaUiState(MediaModel()))
 
-    /** Новий вхід у Медіа: починаємо з рівня «Накопичувачі», перший знімний том відкриється сам. */
-    fun open() {
+    /**
+     * Новий вхід у Медіа: починаємо з рівня «Накопичувачі», відкриється [preferredSourceId]
+     * (флешка з тоста), інакше перший знімний том.
+     */
+    fun open(preferredSourceId: String? = null) {
         listJob?.cancel()
         awaitingFirstVolumes = true
+        this.preferredSourceId = preferredSourceId
         model.update { MediaModel(volumes = it.volumes, internal = it.internal, permission = it.permission) }
     }
 
@@ -77,7 +82,8 @@ class MediaViewModel(
             }
             if (awaitingFirstVolumes) {
                 awaitingFirstVolumes = false
-                volumes.firstOrNull()?.let { selectSource(it.id) }
+                (volumes.firstOrNull { it.id == preferredSourceId } ?: volumes.firstOrNull())
+                    ?.let { selectSource(it.id) }
             }
         }
     }

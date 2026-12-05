@@ -95,6 +95,7 @@ private fun volumeSource(v: StorageVolume, name: String) = MediaSource(
     name = name,
     meta = storageMeta(v.totalBytes, v.freeBytes),
     usedFraction = usedFraction(v.totalBytes, v.freeBytes),
+    removable = true,
 )
 
 internal fun MediaModel.sources(): List<MediaSource> {
