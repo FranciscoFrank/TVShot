@@ -66,8 +66,9 @@ import com.tvshot.launcher.feature.settings.IdleSettingsDemo
 import com.tvshot.launcher.feature.settings.ParentalSettingsDemo
 import com.tvshot.launcher.feature.settings.SettingsDemo
 import com.tvshot.launcher.feature.settings.SettingsNavActions
-import com.tvshot.launcher.feature.weather.WeatherSettingsScreen
-import com.tvshot.launcher.feature.weather.fakeWeatherSettings
+import com.tvshot.launcher.feature.home.WeatherWidget
+import com.tvshot.launcher.feature.weather.WeatherRoute
+import com.tvshot.launcher.feature.weather.rememberWeatherWidget
 import com.tvshot.launcher.feature.idle.fakeIdleState as fakeIdleScreenState
 
 /** Дії платформи (Intent-и), які навігація не знає: їх надає Activity. */
@@ -105,9 +106,11 @@ internal fun AppNavHost(
             Screen.Home -> HomeEntry(navigator, vm, graph, homeActions, backgroundPattern)
             is Screen.Settings -> when (screen.page) {
                 SettingsPage.Appearance -> SettingsDemo(nav) { platform.openAndroidSetting(ADB_ACTION) }
-                SettingsPage.Clock -> ClockSettingsDemo(nav) {
-                    navigator.replace(Screen.Settings(SettingsPage.IdleTab))
-                }
+                SettingsPage.Clock -> ClockSettingsDemo(
+                    nav,
+                    onOpenIdleTab = { navigator.replace(Screen.Settings(SettingsPage.IdleTab)) },
+                    onOpenWeather = { navigator.push(Screen.WeatherSettings) },
+                )
                 SettingsPage.IdleTab -> IdleSettingsDemo(
                     nav,
                     onOpenHomeTab = { navigator.replace(Screen.Settings(SettingsPage.Clock)) },
@@ -127,7 +130,10 @@ internal fun AppNavHost(
                     onBack = pop,
                 )
             }
-            Screen.WeatherSettings -> WeatherEntry(pop, vm)
+            Screen.WeatherSettings -> {
+                val topBar by vm.topBar.collectAsStateWithLifecycle()
+                WeatherRoute(graph.weatherRepository, clockText = topBar.clock.time, onBack = pop)
+            }
             Screen.Media -> MediaEntry(navigator, pop)
             Screen.Cast -> CastScreen(remember { fakeCastState() }, onBack = pop, onOpenAirScreen = platform.openAirScreen)
             is Screen.VideoPlayer -> VideoPlayerScreen(
@@ -159,6 +165,7 @@ private fun HomeEntry(
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
     val topBar by vm.topBar.collectAsStateWithLifecycle()
+    val weatherWidget by rememberWeatherWidget(graph.weatherRepository, graph.inputActivity)
     var quick by remember { mutableStateOf<QuickMenuState?>(null) }
     var restoreTick by remember { mutableStateOf(0) }
     // Фокус повертається на елемент, що мав його перед відкриттям екрана чи меню.
@@ -180,6 +187,7 @@ private fun HomeEntry(
                 } else false
             },
             background = { HomeBackground(enabled = backgroundPattern) },
+            weather = weatherWidget?.let { w -> { WeatherWidget(w.now, w.fahrenheit) } },
             statusRow = {
                 val snapshot by rememberSystemSnapshot(graph.systemMonitor, graph.inputActivity)
                 StatusBar(snapshot)
@@ -204,21 +212,6 @@ private fun HomeEntry(
             )
         }
     }
-}
-
-@Composable
-private fun WeatherEntry(onBack: () -> Unit, vm: HomeViewModel) {
-    var s by remember { mutableStateOf(fakeWeatherSettings()) }
-    val topBar by vm.topBar.collectAsStateWithLifecycle()
-    WeatherSettingsScreen(
-        state = s,
-        clockText = topBar.clock.time,
-        onQueryChange = { s = s.copy(query = it) },
-        onPickCity = {},
-        onPickPopular = {},
-        onUnitsChange = { s = s.copy(fahrenheit = it) },
-        onBack = onBack,
-    )
 }
 
 @Composable

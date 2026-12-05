@@ -37,7 +37,11 @@ internal fun SettingsDemo(nav: SettingsNavActions = demoNav(), onAdb: () -> Unit
 }
 
 @Composable
-internal fun ClockSettingsDemo(nav: SettingsNavActions = demoNav(), onOpenIdleTab: () -> Unit = {}) {
+internal fun ClockSettingsDemo(
+    nav: SettingsNavActions = demoNav(),
+    onOpenIdleTab: () -> Unit = {},
+    onOpenWeather: () -> Unit = {},
+) {
     var s by remember { mutableStateOf(fakeClockState()) }
     val actions = remember {
         ClockSettingsActions(
@@ -48,6 +52,7 @@ internal fun ClockSettingsDemo(nav: SettingsNavActions = demoNav(), onOpenIdleTa
             onSeconds = { s = s.copy(seconds = it) },
             onDateFormat = { s = s.copy(dateFormat = it) },
             onWeather = { s = s.copy(weather = it) },
+            onOpenWeather = onOpenWeather,
         )
     }
     ClockSettingsScreen(s, actions)

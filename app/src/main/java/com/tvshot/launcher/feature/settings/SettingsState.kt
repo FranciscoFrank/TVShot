@@ -102,6 +102,8 @@ class ClockSettingsActions(
     val onSeconds: (Boolean) -> Unit,
     val onDateFormat: (DateFormatChoice) -> Unit,
     val onWeather: (Boolean) -> Unit,
+    /** Відкриває екран вибору міста погоди (LN-6.2). */
+    val onOpenWeather: () -> Unit = {},
 )
 
 @Immutable

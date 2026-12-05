@@ -37,6 +37,12 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
@@ -51,6 +57,7 @@ import com.tvshot.launcher.core.design.Chip
 import com.tvshot.launcher.core.design.Radii
 import com.tvshot.launcher.core.design.Segmented
 import com.tvshot.launcher.core.design.SettingRow
+import com.tvshot.launcher.core.design.SettingToggleRow
 import com.tvshot.launcher.core.design.ThemeMode
 import com.tvshot.launcher.core.design.TvIcon
 import com.tvshot.launcher.core.design.TvShotTheme
@@ -74,6 +81,7 @@ fun WeatherSettingsScreen(
     onUnitsChange: (fahrenheit: Boolean) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    onEnabledChange: (Boolean) -> Unit = {},
 ) {
     val c = TvShotTheme.colors
     val t = TvShotTheme.typography
@@ -106,7 +114,14 @@ fun WeatherSettingsScreen(
                         color = c.textMuted,
                     )
                 }
+                SettingToggleRow(
+                    title = "Показувати погоду",
+                    subtitle = "біля годинника на головному екрані",
+                    checked = state.enabled,
+                    onCheckedChange = onEnabledChange,
+                )
                 CitySearchField(state.query, onQueryChange, search)
+                SearchStatusLine(state.status)
                 state.results.forEach { city ->
                     SettingRow(
                         title = city.name,
@@ -163,6 +178,7 @@ fun WeatherSettingsScreen(
 private fun CitySearchField(query: String, onQueryChange: (String) -> Unit, requester: FocusRequester) {
     val c = TvShotTheme.colors
     var focused by remember { mutableStateOf(false) }
+    val keyboard = LocalSoftwareKeyboardController.current
     val shape = RoundedCornerShape(Radii.settingRow)
     Row(
         modifier = Modifier
@@ -194,14 +210,33 @@ private fun CitySearchField(query: String, onQueryChange: (String) -> Unit, requ
             textStyle = TvShotTheme.typography.title.copy(color = c.text),
             cursorBrush = SolidColor(c.text),
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-            keyboardActions = KeyboardActions(),
+            keyboardActions = KeyboardActions(onSearch = { keyboard?.hide() }),
             modifier = Modifier
                 .weight(1f)
+                .onPreviewKeyEvent {
+                    // OK на полі відкриває системну клавіатуру (пульт сам її не викликає).
+                    val ok = it.key == Key.DirectionCenter || it.key == Key.Enter || it.key == Key.NumPadEnter
+                    if (ok && it.type == KeyEventType.KeyUp) keyboard?.show()
+                    ok
+                }
                 .focusRequester(requester)
                 .onFocusChanged { focused = it.isFocused }
                 .semantics { contentDescription = "Пошук міста" },
         )
     }
+}
+
+/** Підказка під полем: пошук, нічого не знайдено, помилка мережі. */
+@Composable
+private fun SearchStatusLine(status: SearchStatus) {
+    val c = TvShotTheme.colors
+    val (text, color) = when (status) {
+        SearchStatus.Loading -> "Шукаю…" to c.textMuted
+        SearchStatus.Empty -> "Нічого не знайдено" to c.textMuted
+        SearchStatus.Error -> "Не вдалося виконати пошук. Перевірте мережу." to c.error
+        else -> return
+    }
+    TvText(text, style = TvShotTheme.typography.bodyS, color = color, modifier = Modifier.padding(start = 4.dp))
 }
 
 @Composable

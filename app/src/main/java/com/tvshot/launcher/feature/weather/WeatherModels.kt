@@ -27,6 +27,9 @@ data class WeatherSettingsState(
     val fahrenheit: Boolean,
     /** Те, що зараз показано на головному (`null` до першого завантаження). */
     val now: WeatherNow?,
+    val status: SearchStatus = SearchStatus.Idle,
+    /** Віджет погоди на головному увімкнено. */
+    val enabled: Boolean = true,
 )
 
 fun fakeWeatherNow(stale: Boolean = false, code: Int = 3) =

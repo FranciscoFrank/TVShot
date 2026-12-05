@@ -19,6 +19,7 @@ import androidx.compose.ui.unit.sp
 import com.tvshot.launcher.core.design.HintCard
 import com.tvshot.launcher.core.design.TvIcons
 import com.tvshot.launcher.core.design.Segmented
+import com.tvshot.launcher.core.design.SettingRow
 import com.tvshot.launcher.core.design.SettingToggleRow
 import com.tvshot.launcher.core.design.ThemeMode
 import com.tvshot.launcher.core.design.TvIcon
@@ -85,6 +86,11 @@ fun ClockSettingsScreen(
             subtitle = "місто: Головний екран › Погода",
             checked = state.weather,
             onCheckedChange = actions.onWeather,
+        )
+        SettingRow(
+            title = "Місто для погоди",
+            subtitle = "вибір зі списку або пошук",
+            onClick = actions.onOpenWeather,
         )
     }
 }
