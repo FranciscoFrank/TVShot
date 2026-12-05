@@ -40,10 +40,10 @@ import com.tvshot.launcher.feature.home.rememberSystemSnapshot
 import com.tvshot.launcher.feature.idle.IdleActions
 import com.tvshot.launcher.feature.idle.IdleScreen
 import com.tvshot.launcher.feature.lock.PinActions
-import com.tvshot.launcher.feature.lock.PinEntryLogic
-import com.tvshot.launcher.feature.lock.PinEntryState
-import com.tvshot.launcher.feature.lock.PinEvent
-import com.tvshot.launcher.feature.lock.PinPhase
+import com.tvshot.launcher.feature.lock.LauncherModeUi
+import com.tvshot.launcher.feature.lock.LockViewModel
+import com.tvshot.launcher.feature.lock.PinFlowLogic
+import com.tvshot.launcher.feature.lock.PinPurpose
 import com.tvshot.launcher.feature.lock.PinScreen
 import com.tvshot.launcher.feature.lock.PinUiState
 import com.tvshot.launcher.feature.media.MediaActions
@@ -99,8 +99,18 @@ internal fun AppNavHost(
     backgroundPattern: Boolean = true,
     uiMode: UiMode = UiMode.Simple,
     settingsVm: SettingsViewModel,
+    lockVm: LockViewModel,
 ) {
     val pop = remember(navigator) { { navigator.pop(); Unit } }
+    // Вхід у «Розширений» іде через PIN, вихід — одразу (LN-3.4).
+    val toggleMode = remember(navigator, lockVm) {
+        { advanced: Boolean ->
+            if (advanced) lockVm.leaveAdvanced() else {
+                lockVm.begin(PinPurpose.EnterAdvanced)
+                navigator.push(Screen.Pin)
+            }
+        }
+    }
     val nav = remember(navigator, platform) {
         SettingsNavActions(
             onBack = pop,
@@ -111,7 +121,7 @@ internal fun AppNavHost(
     }
     ScreenHost(navigator) { screen ->
         when (screen) {
-            Screen.Home -> HomeEntry(navigator, vm, graph, homeActions, backgroundPattern, uiMode)
+            Screen.Home -> HomeEntry(navigator, vm, graph, homeActions, backgroundPattern, uiMode, toggleMode)
             is Screen.Settings -> CompositionLocalProvider(LocalUiMode provides uiMode) {
               val sectionId = SettingsSections.idOf(screen.page)
               // Режим упав у «Простий» на технічному розділі: повертаємось на «Вигляд».
@@ -130,7 +140,15 @@ internal fun AppNavHost(
                     onOpenHomeTab = { navigator.replace(Screen.Settings(SettingsPage.Clock)) },
                     onSystemScreensaver = { platform.openAndroidSetting(DREAM_ACTION) },
                 )
-                SettingsPage.Parental -> ParentalSettingsDemo(nav) { navigator.push(Screen.Pin) }
+                SettingsPage.Parental -> ParentalSettingsDemo(
+                    nav,
+                    mode = uiMode,
+                    onMode = { toggleMode(uiMode == UiMode.Advanced) },
+                    onChangePin = {
+                        lockVm.begin(PinPurpose.Change)
+                        navigator.push(Screen.Pin)
+                    },
+                )
                 SettingsPage.Backup -> BackupSettingsDemo(nav)
                 SettingsPage.Ftp -> FtpSettingsDemo(nav)
               }
@@ -158,7 +176,7 @@ internal fun AppNavHost(
             )
             is Screen.PhotoViewer -> PhotoEntry(pop)
             Screen.Idle -> IdleScreen(remember { fakeIdleScreenState() }, remember { IdleActions(onDismiss = pop) })
-            Screen.Pin -> PinEntry(pop)
+            Screen.Pin -> PinEntry(lockVm, uiMode, pop)
             Screen.Onboarding -> OnboardingEntry(pop, platform)
         }
     }
@@ -175,6 +193,7 @@ private fun HomeEntry(
     actions: HomeActions,
     backgroundPattern: Boolean,
     uiMode: UiMode,
+    toggleMode: (advanced: Boolean) -> Unit,
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
     val topBar by vm.topBar.collectAsStateWithLifecycle()
@@ -219,6 +238,7 @@ private fun HomeEntry(
                         when (action) {
                             QuickAction.Settings -> navigator.push(Screen.Settings())
                             QuickAction.Sleep -> navigator.push(Screen.Idle)
+                            QuickAction.ToggleMode -> toggleMode(uiMode == UiMode.Advanced)
                             else -> restoreTick++ // «Перезавантажити» і режим: дії LN-14.
                         }
                     }
@@ -278,28 +298,21 @@ private fun PhotoEntry(pop: () -> Unit) {
     PhotoViewerScreen(s, actions)
 }
 
-/** Оболонка PIN: до справжньої перевірки (LN-3) приймає «1234». */
+/** Екран PIN на [LockViewModel]: цифри з D-pad і пульта, перевірка й створення PIN. */
 @Composable
-private fun PinEntry(pop: () -> Unit) {
-    var entry by remember { mutableStateOf(PinEntryState()) }
-    fun reduce(event: PinEvent) {
-        val t = PinEntryLogic.reduce(entry, event, autoSubmit = true)
-        entry = t.state
-        if (t.submit != null) {
-            val ok = t.submit == "1234"
-            entry = PinEntryLogic.reduce(entry, PinEvent.Verified(ok)).state
-            if (ok && entry.phase == PinPhase.Accepted) pop()
-        }
-    }
-    val actions = remember {
-        PinActions(
-            onDigit = { reduce(PinEvent.Digit(it)) },
-            onBackspace = { reduce(PinEvent.Backspace) },
-            onConfirm = { reduce(PinEvent.Confirm) },
-            onBack = pop,
-        )
-    }
-    PinScreen(PinUiState(entry = entry), actions)
+private fun PinEntry(vm: LockViewModel, uiMode: UiMode, pop: () -> Unit) {
+    val s by vm.state.collectAsStateWithLifecycle()
+    LaunchedEffect(s.finished) { if (s.finished) pop() }
+    val actions = remember(vm, pop) { PinActions(vm::onDigit, vm::onBackspace, vm::onConfirm, pop) }
+    val flow = s.flow
+    val ui = PinUiState(
+        entry = s.entry,
+        mode = if (uiMode == UiMode.Advanced) LauncherModeUi.Advanced else LauncherModeUi.Simple,
+        title = flow?.let(PinFlowLogic::title) ?: "",
+        subtitle = flow?.let(PinFlowLogic::subtitle) ?: "",
+        notice = flow?.let(PinFlowLogic::notice),
+    )
+    PinScreen(ui, actions)
 }
 
 @Composable

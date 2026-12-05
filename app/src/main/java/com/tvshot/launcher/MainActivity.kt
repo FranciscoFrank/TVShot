@@ -11,7 +11,10 @@ import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
+import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.runtime.remember
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -27,8 +30,15 @@ import com.tvshot.launcher.core.nav.Screen
 import com.tvshot.launcher.feature.home.HomeTile
 import com.tvshot.launcher.feature.home.HomeActions
 import com.tvshot.launcher.feature.home.HomeViewModel
+import com.tvshot.launcher.feature.lock.LockViewModel
+import com.tvshot.launcher.feature.lock.PinPurpose
 import com.tvshot.launcher.feature.settings.SettingsViewModel
+import com.tvshot.launcher.core.data.settings.UiMode
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
 /**
@@ -38,6 +48,7 @@ class MainActivity : ComponentActivity() {
     private val graph get() = (application as TvShotApp).graph
     private val vm: HomeViewModel by viewModels { HomeViewModel.factory(graph) }
     private val navVm: NavViewModel by viewModels()
+    private val lockVm: LockViewModel by viewModels { LockViewModel.factory(graph) }
     private val settingsVm: SettingsViewModel by viewModels { SettingsViewModel.factory(graph) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -52,6 +63,9 @@ class MainActivity : ComponentActivity() {
                     vm.stop()
                 }
             }
+        }
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) { watchAdvancedTimeout() }
         }
         openDebugScreen(intent)
         setContent {
@@ -86,12 +100,16 @@ class MainActivity : ComponentActivity() {
                 )
             }
             TvShotTheme(mode = themeMode, accent = settings.accent, animationMode = settings.animationMode) {
+                // Кожна кнопка на будь-якому екрані відкладає автоповернення з «Розширеного» (LN-3.4).
+                Box(Modifier.onPreviewKeyEvent { graph.advancedTimeout.onInput(); false }) {
                 AppNavHost(
                     navigator, vm, graph, actions, platform,
                     backgroundPattern = settings.backgroundPattern,
                     uiMode = settings.uiMode,
                     settingsVm = settingsVm,
+                    lockVm = lockVm,
                 )
+                }
             }
         }
     }
@@ -99,6 +117,29 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         openDebugScreen(intent)
+    }
+
+    /**
+     * Поки екран видимий і режим «Розширений», чекає кінця тайм-ауту й повертає «Простий».
+     * Режим, збережений до перезапуску процесу, теж отримує відлік. Поза STARTED не працює.
+     */
+    private suspend fun watchAdvancedTimeout() {
+        val timeout = graph.advancedTimeout
+        graph.launcherSettings.settings.map { it.uiMode }.distinctUntilChanged().collectLatest { mode ->
+            if (mode != UiMode.Advanced) {
+                timeout.onSimpleEntered()
+                return@collectLatest
+            }
+            if (!timeout.isActive) timeout.onAdvancedEntered()
+            while (true) {
+                val wait = timeout.remainingMs() ?: break
+                delay(wait.coerceAtLeast(1_000L))
+                if (timeout.shouldReturnToSimple()) {
+                    graph.launcherSettings.setUiMode(UiMode.Simple)
+                    break
+                }
+            }
+        }
     }
 
     /** Плитки «Медіа» й «Трансляція» відкривають власні екрани, решта запускає застосунок. */
@@ -116,7 +157,10 @@ class MainActivity : ComponentActivity() {
      */
     private fun openDebugScreen(intent: Intent?) {
         if (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE == 0) return
-        Screen.forDebugName(intent?.getStringExtra("screen"))?.let(navVm.navigator::push)
+        Screen.forDebugName(intent?.getStringExtra("screen"))?.let {
+            if (it == Screen.Pin) lockVm.begin(PinPurpose.EnterAdvanced)
+            navVm.navigator.push(it)
+        }
     }
 
     private fun launch(intent: Intent) {

@@ -1,11 +1,15 @@
 package com.tvshot.launcher.core.data
 
 import android.content.Context
+import android.os.SystemClock
 import androidx.datastore.preferences.preferencesDataStore
 import com.tvshot.launcher.core.data.apps.AppRepository
 import com.tvshot.launcher.core.data.apps.HiddenAppsStore
 import com.tvshot.launcher.core.data.image.AppImageLoader
 import com.tvshot.launcher.core.data.pins.PinnedStore
+import com.tvshot.launcher.core.data.lock.AdvancedModeTimeout
+import com.tvshot.launcher.core.data.lock.PinStore
+import com.tvshot.launcher.core.data.lock.PinThrottle
 import com.tvshot.launcher.core.data.settings.LauncherSettings
 
 import com.tvshot.launcher.core.data.weather.DataStoreWeatherStorage
@@ -31,6 +35,10 @@ class AppGraph(context: Context) {
     val pinnedStore = PinnedStore(appContext.settingsDataStore)
     val hiddenAppsStore = HiddenAppsStore(appContext.settingsDataStore)
     val launcherSettings = LauncherSettings(appContext.settingsDataStore)
+    val pinStore = PinStore(appContext.settingsDataStore, PinThrottle(now = SystemClock::elapsedRealtime))
+
+    /** «Розширений» повертається в «Простий» після 10 хв без кнопок (LN-3.4). */
+    val advancedTimeout = AdvancedModeTimeout(timeoutMs = 10 * 60_000L, now = SystemClock::elapsedRealtime)
 
     // TLS-фабрика (парсинг PEM) створюється лише при першому запиті до мережі.
     val weatherRepository by lazy {

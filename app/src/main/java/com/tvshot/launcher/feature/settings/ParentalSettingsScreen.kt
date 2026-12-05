@@ -21,6 +21,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.tvshot.launcher.core.data.settings.UiMode
 import com.tvshot.launcher.core.design.Radii
 import com.tvshot.launcher.core.design.HintCard
 import com.tvshot.launcher.core.design.TvIcons
@@ -44,6 +45,8 @@ data class ParentalUiState(
     val enabled: Boolean,
     val apps: List<AppLockItem>,
     val schedule: AccessSchedule,
+    /** Поточний режим лаунчера (рядок перемикання з PIN, LN-3.4). */
+    val mode: UiMode = UiMode.Simple,
 )
 
 @Immutable
@@ -51,6 +54,8 @@ class ParentalActions(
     val nav: SettingsNavActions,
     val onEnabled: (Boolean) -> Unit,
     val onChangePin: () -> Unit,
+    /** Перемикає режим: у «Розширений» через PIN, назад без нього. */
+    val onMode: () -> Unit = {},
     val onToggleApp: (id: String) -> Unit,
     val onToggleDay: (Weekday) -> Unit,
     /** Зсув початку в кроках по 30 хв. */
@@ -83,6 +88,14 @@ fun ParentalSettingsScreen(
         },
     ) { first ->
         SectionList(Modifier.weight(1f)) {
+            item(key = "mode") {
+                SettingValueRow(
+                    "Режим лаунчера",
+                    if (state.mode == UiMode.Advanced) "Розширений" else "Простий",
+                    actions.onMode,
+                    focusRequester = first,
+                )
+            }
             item(key = "enabled") {
                 SettingRow(
                     title = "Батьківський контроль",
@@ -90,7 +103,6 @@ fun ParentalSettingsScreen(
                     onClick = { actions.onEnabled(!state.enabled) },
                     modifier = Modifier.semantics { stateDescription = if (state.enabled) "Увімкнено" else "Вимкнено" },
                     role = Role.Switch,
-                    focusRequester = first,
                     trailing = { _ -> ToggleSwitch(state.enabled) },
                 )
             }
@@ -207,13 +219,20 @@ fun fakeParentalState() = ParentalUiState(
 )
 
 @Composable
-internal fun ParentalSettingsDemo(nav: SettingsNavActions = demoNav(), onChangePin: () -> Unit = {}) {
+internal fun ParentalSettingsDemo(
+    nav: SettingsNavActions = demoNav(),
+    mode: UiMode = UiMode.Simple,
+    onMode: () -> Unit = {},
+    onChangePin: () -> Unit = {},
+) {
     var s by remember { mutableStateOf(fakeParentalState()) }
+    val shown = s.copy(mode = mode)
     val actions = remember {
         ParentalActions(
             nav = nav,
             onEnabled = { s = s.copy(enabled = it) },
             onChangePin = onChangePin,
+            onMode = onMode,
             onToggleApp = { id ->
                 s = s.copy(apps = s.apps.map { if (it.id == id) it.copy(locked = !it.locked) else it })
             },
@@ -222,7 +241,7 @@ internal fun ParentalSettingsDemo(nav: SettingsNavActions = demoNav(), onChangeP
             onShiftEnd = { s = s.copy(schedule = s.schedule.shiftEnd(it)) },
         )
     }
-    ParentalSettingsScreen(s, actions)
+    ParentalSettingsScreen(shown, actions)
 }
 
 @Preview(name = "Parental light", widthDp = 1920, heightDp = 1080)

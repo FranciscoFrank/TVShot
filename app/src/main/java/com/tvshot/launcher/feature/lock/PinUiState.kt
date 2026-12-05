@@ -14,6 +14,8 @@ data class PinUiState(
     val mode: LauncherModeUi = LauncherModeUi.Simple,
     val title: String = "Введіть PIN",
     val subtitle: String = "щоб увімкнути «Розширений» режим",
+    /** Помилка поза лічильником спроб (напр. PIN не збігається); показується кольором `error`. */
+    val notice: String? = null,
 )
 
 /** Дії екрана: цифри з D-pad і з кнопок пульта приходять в одні й ті самі [onDigit]. */

@@ -179,7 +179,7 @@ private fun PinPad(state: PinUiState, actions: PinActions, modifier: Modifier = 
             wrong = entry.wrongPin,
             shakeKey = if (entry.wrongPin) entry.failedAttempts else 0,
         )
-        PinMessage(entry)
+        PinMessage(entry, state.notice)
         Column(
             modifier = Modifier.width(420.dp).focusGroup().focusRestorer(five),
             verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -289,10 +289,11 @@ private fun PinDots(length: Int, filled: Int, wrong: Boolean, shakeKey: Int) {
 
 /** Рядок повідомлення зарезервовано завжди, щоб клавіатура не стрибала при помилці. */
 @Composable
-private fun PinMessage(entry: PinEntryState) {
+private fun PinMessage(entry: PinEntryState, notice: String?) {
     val c = TvShotTheme.colors
     val t = TvShotTheme.typography
     val text = when {
+        notice != null -> notice
         entry.phase == PinPhase.LockedOut -> "Забагато спроб. Спробуйте через ${entry.lockoutSeconds} с"
         entry.wrongPin -> "Невірний PIN. Залишилось спроб: ${entry.remainingAttempts}"
         else -> null
