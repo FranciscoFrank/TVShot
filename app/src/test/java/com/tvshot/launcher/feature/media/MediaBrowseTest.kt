@@ -2,6 +2,8 @@ package com.tvshot.launcher.feature.media
 
 import com.tvshot.launcher.core.data.media.MediaEntry
 import com.tvshot.launcher.core.data.media.MediaType
+import com.tvshot.launcher.core.data.media.PlaybackRecord
+import com.tvshot.launcher.core.data.media.PositionBook
 import com.tvshot.launcher.core.system.storage.StoragePermissionState
 import com.tvshot.launcher.core.system.storage.StorageVolume
 import com.tvshot.launcher.core.system.storage.VolumeKind
@@ -115,5 +117,14 @@ class MediaBrowseTest {
         var s = SortOrder.DateDesc
         repeat(SortOrder.entries.size) { s = s.next() }
         assertEquals(SortOrder.DateDesc, s)
+    }
+
+    @Test fun videoCardShowsSavedProgressOnlyWhileFileUnchanged() {
+        val book = PositionBook.Empty.with(PlaybackRecord("$root/v.mkv", 100, 0L, 40_000, 100_000, 1))
+        fun items(size: Long) = buildMediaUiState(
+            model(MediaListing.Loaded(listOf(entry("v.mkv", type = MediaType.Video, size = size)))).copy(positions = book),
+        ).items
+        assertEquals(0.4f, items(100).single().progress!!, 0.0001f)
+        assertNull(items(101).single().progress)
     }
 }
