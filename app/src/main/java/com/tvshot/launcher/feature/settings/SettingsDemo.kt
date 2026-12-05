@@ -7,6 +7,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import com.tvshot.launcher.core.data.AppGraph
 import com.tvshot.launcher.core.data.autostart.AutostartConfig
+import com.tvshot.launcher.core.data.pins.PinOps
+import com.tvshot.launcher.core.data.pins.PinRef
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -167,11 +169,14 @@ internal fun HomeSettingsEntry(
     val scope = rememberCoroutineScope()
     val apps by graph.appRepository.apps.collectAsStateWithLifecycle()
     val autostart by graph.autostartStore.config.collectAsStateWithLifecycle(initialValue = AutostartConfig())
-    val state = HomeSettingsUiState(SettingsHeaderState(clockText), apps, autostart)
+    val pins by graph.pinnedStore.pins.collectAsStateWithLifecycle(initialValue = null)
+    val missing = pins?.let(PinOps::missingBuiltins).orEmpty()
+    val state = HomeSettingsUiState(SettingsHeaderState(clockText), apps, autostart, missing)
     val actions = remember(graph, nav, onOpenHidden, onReset) {
         HomeSettingsActions(
             nav = nav,
             onOpenHidden = onOpenHidden,
+            onRestoreBuiltin = { id -> scope.launch { graph.pinnedStore.update { PinOps.pin(it, PinRef.Builtin(id)) } } },
             onPickApp = { pkg -> scope.launch { graph.autostartStore.setPackage(pkg) } },
             onDelay = { delay -> scope.launch { graph.autostartStore.setDelay(delay) } },
             onReset = {

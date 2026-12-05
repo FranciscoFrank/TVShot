@@ -4,6 +4,10 @@ package com.tvshot.launcher.core.data.pins
 object PinOps {
     fun pin(pins: List<PinRef>, ref: PinRef): List<PinRef> = if (ref in pins) pins else pins + ref
 
+    /** Вбудовані плитки, яких немає серед закріплених (їх можна повернути в налаштуваннях). */
+    fun missingBuiltins(pins: List<PinRef>): List<BuiltinId> =
+        BuiltinId.entries.filter { PinRef.Builtin(it) !in pins }
+
     fun unpin(pins: List<PinRef>, ref: PinRef): List<PinRef> = pins - ref
 
     /**
