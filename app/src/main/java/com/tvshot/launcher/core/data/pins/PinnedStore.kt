@@ -9,7 +9,7 @@ import kotlinx.coroutines.flow.map
 
 /** Закріплені елементи «Головного» в DataStore. `null` = ще ніколи не зберігали (перший запуск). */
 class PinnedStore(private val dataStore: DataStore<Preferences>) {
-    private val key = stringPreferencesKey("pinned")
+    private val key = Key
 
     val pins: Flow<List<PinRef>?> = dataStore.data.map { prefs -> prefs[key]?.let(PinCodec::decode) }
 
@@ -23,5 +23,10 @@ class PinnedStore(private val dataStore: DataStore<Preferences>) {
             val current = prefs[key]?.let(PinCodec::decode).orEmpty()
             prefs[key] = PinCodec.encode(transform(current))
         }
+    }
+
+    companion object {
+        /** Ключ спільного сховища; потрібен резервній копії (LN-16). */
+        val Key = stringPreferencesKey("pinned")
     }
 }

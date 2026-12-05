@@ -25,7 +25,7 @@ fun hiddenApps(apps: List<AppEntry>, hidden: Set<String>): List<AppEntry> =
 
 /** Приховані застосунки в DataStore: лише імена пакетів. Нічого не видаляється. */
 class HiddenAppsStore(private val dataStore: DataStore<Preferences>) {
-    private val key = stringPreferencesKey("hidden_apps")
+    private val key = Key
 
     val hidden: Flow<Set<String>> = dataStore.data.map { HiddenCodec.decode(it[key].orEmpty()) }
 
@@ -37,5 +37,10 @@ class HiddenAppsStore(private val dataStore: DataStore<Preferences>) {
         dataStore.edit { prefs ->
             prefs[key] = HiddenCodec.encode(transform(HiddenCodec.decode(prefs[key].orEmpty())))
         }
+    }
+
+    companion object {
+        /** Ключ спільного сховища; потрібен резервній копії (LN-16). */
+        val Key = stringPreferencesKey("hidden_apps")
     }
 }
