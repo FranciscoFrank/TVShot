@@ -29,6 +29,7 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -122,6 +123,8 @@ internal fun HomeScreen(
     background: @Composable BoxScope.() -> Unit = {},
     /** Точка монтування LN-2.9 (StatusBar): рядок стану 76 dp, по центру, не фокусується. */
     statusRow: @Composable BoxScope.() -> Unit = {},
+    /** `false` у «Простому» режимі: меню дій скорочене до «Про застосунок» (LN-3.2). */
+    advanced: Boolean = true,
 ) {
     val c = TvShotTheme.colors
     val sp = TvShotTheme.spacing
@@ -184,7 +187,13 @@ internal fun HomeScreen(
         }
     }
 
-    val openMenu = remember { { target: MenuTarget -> menu = target } }
+    val advancedNow by rememberUpdatedState(advanced)
+    val pinnedNow by rememberUpdatedState(state.pinned)
+    val openMenu = remember {
+        { target: MenuTarget ->
+            if (actionsFor(target, pinnedNow, advancedNow).isNotEmpty()) menu = target
+        }
+    }
     val closeMenu: () -> Unit = {
         menu?.let { focusKey(it.focusKey) }
         menu = null
@@ -302,7 +311,7 @@ internal fun HomeScreen(
             menu?.let { target ->
                 ActionMenu(
                     target = target,
-                    actions = actionsFor(target, state.pinned),
+                    actions = actionsFor(target, state.pinned, advanced),
                     isPinned = state.pinned.any { it.key == target.tile.key },
                     loader = loader,
                     onSelect = runAction,

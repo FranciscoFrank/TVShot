@@ -37,14 +37,17 @@ fun SettingsScreen(
     actions: SettingsActions,
     modifier: Modifier = Modifier,
 ) {
+    val technical = ModeVisibility.showTechnicalCards(LocalUiMode.current)
     SettingsScaffold(
         header = state.header,
         selectedSectionId = SettingsSections.APPEARANCE,
         nav = actions.nav,
         modifier = modifier,
         aside = {
-            DeviceCard(state.device)
-            AdbCard(state.device, actions.onAdb)
+            if (technical) {
+                DeviceCard(state.device)
+                AdbCard(state.device, actions.onAdb)
+            }
         },
     ) { first ->
         SegmentedSettingRow(
@@ -82,12 +85,14 @@ fun SettingsScreen(
             checked = state.patterns,
             onCheckedChange = actions.onPatterns,
         )
-        SettingToggleRow(
-            title = "Рядок стану внизу",
-            subtitle = "CPU · RAM · сховище · температура",
-            checked = state.statusBar,
-            onCheckedChange = actions.onStatusBar,
-        )
+        if (technical) {
+            SettingToggleRow(
+                title = "Рядок стану внизу",
+                subtitle = "CPU · RAM · сховище · температура",
+                checked = state.statusBar,
+                onCheckedChange = actions.onStatusBar,
+            )
+        }
     }
 }
 

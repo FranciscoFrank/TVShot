@@ -5,6 +5,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 /**
  * Демо-стан екранів налаштувань для превʼю й ручної перевірки: зміни зберігаються
@@ -75,4 +76,32 @@ internal fun IdleSettingsDemo(
         )
     }
     IdleSettingsScreen(s, actions)
+}
+
+/** «Вигляд і анімації» на справжніх налаштуваннях: зміни застосовуються одразу через DataStore. */
+@Composable
+internal fun AppearanceEntry(
+    vm: SettingsViewModel,
+    nav: SettingsNavActions,
+    clockText: String,
+    onAdb: () -> Unit,
+) {
+    val saved by vm.settings.collectAsStateWithLifecycle()
+    // Поля без сховища (розмір плиток, 24 год, рядок стану) поки лише візуальні.
+    var visual by remember { mutableStateOf(fakeSettingsState()) }
+    val state = visual.copy(header = SettingsHeaderState(clockText)).withSettings(saved)
+    val actions = remember(vm, nav) {
+        SettingsActions(
+            nav = nav,
+            onAnimation = vm::setAnimation,
+            onAccent = vm::setAccent,
+            onTheme = vm::setTheme,
+            onTileSize = { visual = visual.copy(tileSize = it) },
+            onClock24 = { visual = visual.copy(clock24 = it) },
+            onPatterns = vm::setPatterns,
+            onStatusBar = { visual = visual.copy(statusBar = it) },
+            onAdb = onAdb,
+        )
+    }
+    SettingsScreen(state, actions)
 }

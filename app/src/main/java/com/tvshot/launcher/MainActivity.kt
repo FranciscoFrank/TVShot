@@ -27,6 +27,7 @@ import com.tvshot.launcher.core.nav.Screen
 import com.tvshot.launcher.feature.home.HomeTile
 import com.tvshot.launcher.feature.home.HomeActions
 import com.tvshot.launcher.feature.home.HomeViewModel
+import com.tvshot.launcher.feature.settings.SettingsViewModel
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.launch
 
@@ -37,6 +38,7 @@ class MainActivity : ComponentActivity() {
     private val graph get() = (application as TvShotApp).graph
     private val vm: HomeViewModel by viewModels { HomeViewModel.factory(graph) }
     private val navVm: NavViewModel by viewModels()
+    private val settingsVm: SettingsViewModel by viewModels { SettingsViewModel.factory(graph) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -84,7 +86,12 @@ class MainActivity : ComponentActivity() {
                 )
             }
             TvShotTheme(mode = themeMode, accent = settings.accent, animationMode = settings.animationMode) {
-                AppNavHost(navigator, vm, graph, actions, platform, backgroundPattern = settings.backgroundPattern)
+                AppNavHost(
+                    navigator, vm, graph, actions, platform,
+                    backgroundPattern = settings.backgroundPattern,
+                    uiMode = settings.uiMode,
+                    settingsVm = settingsVm,
+                )
             }
         }
     }

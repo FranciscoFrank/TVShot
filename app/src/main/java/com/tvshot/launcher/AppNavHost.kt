@@ -2,6 +2,8 @@ package com.tvshot.launcher
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -14,6 +16,11 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.tvshot.launcher.core.data.AppGraph
+import com.tvshot.launcher.core.data.settings.UiMode
+import com.tvshot.launcher.feature.settings.AppearanceEntry
+import com.tvshot.launcher.feature.settings.LocalUiMode
+import com.tvshot.launcher.feature.settings.ModeVisibility
+import com.tvshot.launcher.feature.settings.SettingsViewModel
 import com.tvshot.launcher.core.nav.Navigator
 import com.tvshot.launcher.core.nav.Screen
 import com.tvshot.launcher.core.nav.ScreenHost
@@ -64,7 +71,7 @@ import com.tvshot.launcher.feature.settings.FtpSettingsDemo
 import com.tvshot.launcher.feature.settings.HiddenAppsScreen
 import com.tvshot.launcher.feature.settings.IdleSettingsDemo
 import com.tvshot.launcher.feature.settings.ParentalSettingsDemo
-import com.tvshot.launcher.feature.settings.SettingsDemo
+import com.tvshot.launcher.feature.settings.SettingsSections
 import com.tvshot.launcher.feature.settings.SettingsNavActions
 import com.tvshot.launcher.feature.weather.WeatherSettingsScreen
 import com.tvshot.launcher.feature.weather.fakeWeatherSettings
@@ -90,6 +97,8 @@ internal fun AppNavHost(
     homeActions: HomeActions,
     platform: PlatformActions,
     backgroundPattern: Boolean = true,
+    uiMode: UiMode = UiMode.Simple,
+    settingsVm: SettingsViewModel,
 ) {
     val pop = remember(navigator) { { navigator.pop(); Unit } }
     val nav = remember(navigator, platform) {
@@ -102,9 +111,17 @@ internal fun AppNavHost(
     }
     ScreenHost(navigator) { screen ->
         when (screen) {
-            Screen.Home -> HomeEntry(navigator, vm, graph, homeActions, backgroundPattern)
-            is Screen.Settings -> when (screen.page) {
-                SettingsPage.Appearance -> SettingsDemo(nav) { platform.openAndroidSetting(ADB_ACTION) }
+            Screen.Home -> HomeEntry(navigator, vm, graph, homeActions, backgroundPattern, uiMode)
+            is Screen.Settings -> CompositionLocalProvider(LocalUiMode provides uiMode) {
+              val sectionId = SettingsSections.idOf(screen.page)
+              // Режим упав у «Простий» на технічному розділі: повертаємось на «Вигляд».
+              if (!ModeVisibility.isSectionVisible(sectionId, uiMode)) {
+                  LaunchedEffect(sectionId) { navigator.replace(Screen.Settings(SettingsPage.Appearance)) }
+              } else when (screen.page) {
+                SettingsPage.Appearance -> {
+                    val topBar by vm.topBar.collectAsStateWithLifecycle()
+                    AppearanceEntry(settingsVm, nav, topBar.clock.time) { platform.openAndroidSetting(ADB_ACTION) }
+                }
                 SettingsPage.Clock -> ClockSettingsDemo(nav) {
                     navigator.replace(Screen.Settings(SettingsPage.IdleTab))
                 }
@@ -116,6 +133,7 @@ internal fun AppNavHost(
                 SettingsPage.Parental -> ParentalSettingsDemo(nav) { navigator.push(Screen.Pin) }
                 SettingsPage.Backup -> BackupSettingsDemo(nav)
                 SettingsPage.Ftp -> FtpSettingsDemo(nav)
+              }
             }
             Screen.HiddenApps -> {
                 val state by vm.state.collectAsStateWithLifecycle()
@@ -156,6 +174,7 @@ private fun HomeEntry(
     graph: AppGraph,
     actions: HomeActions,
     backgroundPattern: Boolean,
+    uiMode: UiMode,
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
     val topBar by vm.topBar.collectAsStateWithLifecycle()
@@ -180,9 +199,13 @@ private fun HomeEntry(
                 } else false
             },
             background = { HomeBackground(enabled = backgroundPattern) },
+            advanced = uiMode == UiMode.Advanced,
             statusRow = {
-                val snapshot by rememberSystemSnapshot(graph.systemMonitor, graph.inputActivity)
-                StatusBar(snapshot)
+                // Опитування /proc працює лише коли рядок видно («Розширений»).
+                if (ModeVisibility.showStatusBar(uiMode)) {
+                    val snapshot by rememberSystemSnapshot(graph.systemMonitor, graph.inputActivity)
+                    StatusBar(snapshot)
+                }
             },
         )
         quick?.let { menu ->
