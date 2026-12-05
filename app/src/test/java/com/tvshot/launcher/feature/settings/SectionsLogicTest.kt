@@ -31,10 +31,12 @@ class SectionsLogicTest {
     @Test
     fun schedule_rangeStaysValid() {
         val s = AccessSchedule.Default
+        // Зсув іде по колу доби: 16:00 + 20 кроків = 02:00, вікно переходить через північ.
         val later = s.shiftStart(20)
-        assertTrue(later.endMinutes - later.startMinutes >= AccessSchedule.STEP)
+        assertEquals(2 * 60, later.startMinutes)
+        assertTrue(later.startMinutes != later.endMinutes)
         val earlier = s.shiftEnd(-20)
-        assertTrue(earlier.startMinutes < earlier.endMinutes)
+        assertEquals(10 * 60, earlier.endMinutes)
         assertEquals("24:00", AccessSchedule.formatMinutes(24 * 60))
         assertEquals(0, AccessSchedule.Default.withStart(-100).startMinutes)
     }

@@ -1,15 +1,26 @@
 package com.tvshot.launcher.feature.settings
 
 import androidx.compose.runtime.Immutable
+import java.time.DayOfWeek
+import java.time.LocalDateTime
 
 /** Дні тижня розкладу: порядок як у макеті (Пн … Нд), індекс 0..6. */
 enum class Weekday(val short: String) {
-    Mon("Пн"), Tue("Вт"), Wed("Ср"), Thu("Чт"), Fri("Пт"), Sat("Сб"), Sun("Нд"),
+    Mon("Пн"), Tue("Вт"), Wed("Ср"), Thu("Чт"), Fri("Пт"), Sat("Сб"), Sun("Нд");
+
+    val previous: Weekday get() = entries[(ordinal + 6) % 7]
+
+    companion object {
+        fun of(day: DayOfWeek): Weekday = entries[day.value - 1]
+    }
 }
 
 /**
  * Розклад доступу до заблокованих застосунків (LN-15.2): дні (бітова маска за [Weekday.ordinal])
  * і діапазон у хвилинах від початку доби. Чиста модель без UI.
+ *
+ * Якщо [endMinutes] не пізніше за [startMinutes] (22:00 — 06:00), вікно переходить через північ:
+ * його дні рахуються за днем початку, тож «Пт 22:00 — 06:00» діє й у суботу до 06:00.
  */
 @Immutable
 data class AccessSchedule(
@@ -31,16 +42,44 @@ data class AccessSchedule(
         return copy(endMinutes = e, startMinutes = minOf(startMinutes, e - STEP))
     }
 
-    fun shiftStart(steps: Int): AccessSchedule = withStart(startMinutes + steps * STEP)
+    /** Зсув початку по колу доби; не збігається з кінцем (вікно не стає порожнім). */
+    fun shiftStart(steps: Int): AccessSchedule {
+        var s = wrap(startMinutes + steps * STEP)
+        if (s == endMinutes % DAY) s = wrap(s + steps * STEP)
+        return copy(startMinutes = s)
+    }
 
-    fun shiftEnd(steps: Int): AccessSchedule = withEnd(endMinutes + steps * STEP)
+    /** Зсув кінця по колу доби; не збігається з початком. */
+    fun shiftEnd(steps: Int): AccessSchedule {
+        var e = wrap(endMinutes + steps * STEP)
+        if (e == startMinutes) e = wrap(e + steps * STEP)
+        return copy(endMinutes = e)
+    }
+
+    /** Вікно переходить через північ. */
+    val crossesMidnight: Boolean get() = endMinutes <= startMinutes
 
     /** «16:00 — 20:00». */
     fun rangeLabel(): String = "${formatMinutes(startMinutes)} — ${formatMinutes(endMinutes)}"
 
     /** Чи дозволено запуск у вказаний день і хвилину доби. */
     fun allows(day: Weekday, minuteOfDay: Int): Boolean =
-        hasDay(day) && minuteOfDay >= startMinutes && minuteOfDay < endMinutes
+        if (!crossesMidnight) hasDay(day) && minuteOfDay >= startMinutes && minuteOfDay < endMinutes
+        else (hasDay(day) && minuteOfDay >= startMinutes) || (hasDay(day.previous) && minuteOfDay < endMinutes)
+
+    fun allows(at: LocalDateTime): Boolean = allows(Weekday.of(at.dayOfWeek), at.hour * 60 + at.minute)
+
+    /** Найближчий початок вікна строго після [from]; `null`, якщо не вибрано жодного дня. */
+    fun nextStart(from: LocalDateTime): LocalDateTime? {
+        if (dayMask and ALL_DAYS == 0) return null
+        for (offset in 0L..7L) {
+            val date = from.toLocalDate().plusDays(offset)
+            if (!hasDay(Weekday.of(date.dayOfWeek))) continue
+            val candidate = date.atTime(startMinutes / 60 % 24, startMinutes % 60)
+            if (candidate.isAfter(from)) return candidate
+        }
+        return null
+    }
 
     /** Короткий підсумок днів: «щодня», «Пн–Пт», «Сб, Нд», «без днів». */
     fun daysLabel(): String {
@@ -58,6 +97,9 @@ data class AccessSchedule(
         const val STEP = 30
         const val DAY = 24 * 60
         private const val MAX_START = DAY - STEP
+        private const val ALL_DAYS = 0b1111111
+
+        private fun wrap(minutes: Int): Int = ((minutes % DAY) + DAY) % DAY
 
         /** Пн–Пт, 16:00 — 20:00 (макет). */
         val Default = AccessSchedule(dayMask = 0b0011111, startMinutes = 16 * 60, endMinutes = 20 * 60)
