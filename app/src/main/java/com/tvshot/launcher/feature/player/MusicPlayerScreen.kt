@@ -211,7 +211,9 @@ private fun QueueRow(
     }
     TvFocusSurface(
         onClick = onClick,
-        contentDescription = "${track.title}, ${formatTrackLength(track.durationMs)}" + if (current) ", зараз грає" else "",
+        contentDescription = track.title +
+            (if (track.durationMs > 0L) ", ${formatTrackLength(track.durationMs)}" else "") +
+            (if (current) ", зараз грає" else ""),
         modifier = Modifier.fillMaxWidth().height(QueueRowHeight),
         radius = Radii.plate,
         scale = 1f,
@@ -234,7 +236,9 @@ private fun QueueRow(
                 else TvText(track.number, style = t.meta, color = muted, maxLines = 1)
             }
             TvText(track.title, Modifier.weight(1f), style = title, color = fg, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            TvText(formatTrackLength(track.durationMs), style = t.meta, color = if (current && !focused) c.text else muted, maxLines = 1)
+            if (track.durationMs > 0L) {
+                TvText(formatTrackLength(track.durationMs), style = t.meta, color = if (current && !focused) c.text else muted, maxLines = 1)
+            }
         }
     }
 }

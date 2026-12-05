@@ -1,6 +1,11 @@
 package com.tvshot.launcher.feature.player
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.focusable
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -37,6 +42,9 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.tvshot.launcher.core.design.PillRadius
+import com.tvshot.launcher.core.design.Radii
+import com.tvshot.launcher.core.design.RequestInitialFocus
+import com.tvshot.launcher.core.design.TvIcons
 import com.tvshot.launcher.core.design.TvFocusSurface
 import com.tvshot.launcher.core.design.TvIcon
 import com.tvshot.launcher.core.design.TvShotTheme
@@ -186,4 +194,54 @@ internal fun SeekBar(
                 }
             },
     )
+}
+
+/**
+ * Панель помилки відтворення на `errorSoft` з рамкою й текстом `error`. Кнопка «Назад» (якщо
+ * [onBack] не `null`) має стартовий фокус; без неї панель лише інформує.
+ */
+@Composable
+internal fun PlayerErrorPanel(
+    title: String,
+    message: String,
+    onBack: (() -> Unit)?,
+    modifier: Modifier = Modifier,
+) {
+    val c = TvShotTheme.colors
+    val t = TvShotTheme.typography
+    val back = remember { FocusRequester() }
+    if (onBack != null) RequestInitialFocus(back)
+    val shape = RoundedCornerShape(Radii.cardLarge)
+    Column(
+        modifier = modifier
+            .widthIn(max = 880.dp)
+            .background(c.errorSoft, shape)
+            .border(2.dp, c.error, shape)
+            .padding(horizontal = 48.dp, vertical = 40.dp)
+            .semantics(mergeDescendants = true) { contentDescription = "$title. $message" },
+        verticalArrangement = Arrangement.spacedBy(18.dp),
+    ) {
+        TvText(title, style = t.titleL, color = c.error)
+        TvText(message, style = t.bodyL, color = c.error)
+        if (onBack != null) TvFocusSurface(
+            onClick = onBack,
+            contentDescription = "Назад",
+            modifier = Modifier.height(56.dp),
+            radius = PillRadius,
+            restColor = c.surface,
+            restBorder = c.error,
+            shadowElevation = 12.dp,
+            focusRequester = back,
+            contentAlignment = Alignment.Center,
+        ) { focused ->
+            Row(
+                Modifier.padding(horizontal = 28.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                TvIcon(TvIcons.Back, if (focused) c.onStrong else c.text, size = 22.dp)
+                TvText("Назад", style = t.bodyStrong, color = if (focused) c.onStrong else c.text, maxLines = 1)
+            }
+        }
+    }
 }

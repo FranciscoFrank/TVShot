@@ -83,7 +83,13 @@ fun VideoPlayerScreen(
                     .fillMaxSize()
                     .focusRequester(catcher)
                     .onPreviewKeyEvent { e ->
-                        if (e.type == KeyEventType.KeyDown) actions.onShowControls()
+                        if (e.type == KeyEventType.KeyDown) {
+                            when (e.nativeKeyEvent.keyCode) {
+                                android.view.KeyEvent.KEYCODE_DPAD_LEFT -> actions.onSkipBack()
+                                android.view.KeyEvent.KEYCODE_DPAD_RIGHT -> actions.onSkipForward()
+                            }
+                            actions.onShowControls()
+                        }
                         true
                     }
                     .focusable()

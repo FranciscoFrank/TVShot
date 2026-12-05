@@ -3,6 +3,7 @@ package com.tvshot.launcher.feature.media
 import com.tvshot.launcher.core.data.media.EntrySort
 import com.tvshot.launcher.core.data.media.MediaEntry
 import com.tvshot.launcher.core.data.media.MediaType
+import com.tvshot.launcher.core.data.media.PositionBook
 import com.tvshot.launcher.core.data.media.TypeFilter
 import com.tvshot.launcher.core.data.media.filterEntries
 import com.tvshot.launcher.core.data.media.relativeSegments
@@ -36,6 +37,8 @@ data class MediaModel(
     val permission: StoragePermissionState = StoragePermissionState.NotAsked,
     val focusTick: Int = 0,
     val notice: String? = null,
+    /** Позиції перегляду для смужок на картках відео (LN-10.3). */
+    val positions: PositionBook = PositionBook.Empty,
 )
 
 internal fun MediaFilter.toTypeFilter(): TypeFilter = when (this) {
@@ -65,14 +68,15 @@ internal fun MediaEntry.toKind(): MediaKind? = when {
 }
 
 /** Картка: id = шлях. Файли не медіа-типів (`Other`) у браузері не показуються. */
-internal fun MediaEntry.toItem(): MediaItem? {
+internal fun MediaEntry.toItem(positions: PositionBook = PositionBook.Empty): MediaItem? {
     val kind = toKind() ?: return null
     val meta = when {
         isDirectory -> "Папка"
         unsupported -> "Формат не підтримується"
         else -> formatSize(sizeBytes)
     }
-    return MediaItem(id = path, name = name, meta = meta, kind = kind, unsupported = unsupported)
+    val progress = if (kind == MediaKind.Video) positions.progressFor(path, sizeBytes, modifiedMs) else null
+    return MediaItem(id = path, name = name, meta = meta, kind = kind, progress = progress, unsupported = unsupported)
 }
 
 internal fun MediaModel.rootPathOf(sourceId: String?): String? = when (sourceId) {
@@ -138,7 +142,7 @@ fun buildMediaUiState(m: MediaModel): MediaUiState {
             MediaListing.Error -> MediaContent.Error
             is MediaListing.Loaded -> {
                 val shown = sortEntries(filterEntries(l.entries, m.filter.toTypeFilter()), m.sort.toEntrySort())
-                items = shown.mapNotNull { it.toItem() }
+                items = shown.mapNotNull { it.toItem(m.positions) }
                 if (items.isEmpty()) {
                     if (m.filter != MediaFilter.All && l.entries.any { it.toItem() != null }) emptyText = "Немає файлів цього типу"
                     MediaContent.Empty

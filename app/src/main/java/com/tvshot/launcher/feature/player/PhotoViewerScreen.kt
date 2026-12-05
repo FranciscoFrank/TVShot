@@ -112,7 +112,7 @@ private fun InfoChip(state: PhotoViewerUiState, modifier: Modifier = Modifier) {
     val c = TvShotTheme.colors
     val t = TvShotTheme.typography
     val title = t.bodyStrong
-    val meta = "${formatPhotoCounter(state.index, state.thumbs.size)} · ${formatResolution(state.width, state.height)}"
+    val meta = photoMeta(state.index, state.thumbs.size, state.width, state.height)
     Row(
         modifier = modifier
             .height(60.dp)

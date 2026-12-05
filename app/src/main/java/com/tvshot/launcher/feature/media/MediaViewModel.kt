@@ -8,6 +8,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.tvshot.launcher.core.data.AppGraph
 import com.tvshot.launcher.core.data.media.MediaBrowser
+import com.tvshot.launcher.core.data.media.PositionBook
 import com.tvshot.launcher.core.system.StorageReader
 import com.tvshot.launcher.core.system.storage.StorageMonitor
 import com.tvshot.launcher.core.system.storage.StoragePermissionState
@@ -15,6 +16,9 @@ import java.io.File
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -36,6 +40,7 @@ class MediaViewModel(
     private val storage: StorageMonitor,
     private val browser: MediaBrowser,
     private val internalRoot: File,
+    private val positions: Flow<PositionBook> = emptyFlow(),
     private val io: CoroutineDispatcher = Dispatchers.IO,
 ) : ViewModel() {
     private val model = MutableStateFlow(MediaModel())
@@ -55,7 +60,9 @@ class MediaViewModel(
     }
 
     /** Збирати в `repeatOnLifecycle(STARTED)`. */
-    suspend fun observeVolumes() {
+    suspend fun observeVolumes() = coroutineScope {
+        // Позиції перегляду теж лише поки екран видимий; після плеєра вони читаються заново.
+        launch { positions.collect { book -> model.update { it.copy(positions = book) } } }
         refreshInternal()
         if (model.value.nav.path != null) reload()
         storage.volumes().collect { volumes ->
@@ -154,7 +161,7 @@ class MediaViewModel(
 
         fun factory(graph: AppGraph): ViewModelProvider.Factory = viewModelFactory {
             initializer {
-                MediaViewModel(graph.storageMonitor, graph.mediaBrowser, externalRoot())
+                MediaViewModel(graph.storageMonitor, graph.mediaBrowser, externalRoot(), graph.playbackPositions.book)
             }
         }
     }

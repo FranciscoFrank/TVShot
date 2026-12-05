@@ -66,15 +66,9 @@ import com.tvshot.launcher.feature.onboarding.OnboardingActions
 import com.tvshot.launcher.feature.onboarding.OnboardingScreen
 import com.tvshot.launcher.feature.onboarding.OnboardingUiState
 import com.tvshot.launcher.feature.onboarding.fakeOnboardingState
-import com.tvshot.launcher.feature.player.MusicPlayerActions
-import com.tvshot.launcher.feature.player.MusicPlayerScreen
-import com.tvshot.launcher.feature.player.PhotoViewerActions
-import com.tvshot.launcher.feature.player.PhotoViewerScreen
-import com.tvshot.launcher.feature.player.VideoPlayerActions
-import com.tvshot.launcher.feature.player.VideoPlayerScreen
-import com.tvshot.launcher.feature.player.fakeMusicPlayerState
-import com.tvshot.launcher.feature.player.fakePhotoViewerState
-import com.tvshot.launcher.feature.player.fakeVideoPlayerState
+import com.tvshot.launcher.feature.player.MusicPlayerRoute
+import com.tvshot.launcher.feature.player.PhotoViewerRoute
+import com.tvshot.launcher.feature.player.VideoPlayerRoute
 import com.tvshot.launcher.feature.settings.AndroidSettingItem
 import com.tvshot.launcher.feature.settings.BackupEntry
 import com.tvshot.launcher.feature.settings.ClockSettingsDemo
@@ -187,15 +181,9 @@ internal fun AppNavHost(
             }
             Screen.Media -> MediaEntry(navigator, graph, platform, pop)
             Screen.Cast -> CastScreen(remember { fakeCastState() }, onBack = pop, onOpenAirScreen = platform.openAirScreen)
-            is Screen.VideoPlayer -> VideoPlayerScreen(
-                remember { fakeVideoPlayerState() },
-                remember { VideoPlayerActions(onBack = pop) },
-            )
-            is Screen.MusicPlayer -> MusicPlayerScreen(
-                remember { fakeMusicPlayerState() },
-                remember { MusicPlayerActions(onBack = pop) },
-            )
-            is Screen.PhotoViewer -> PhotoEntry(pop)
+            is Screen.VideoPlayer -> VideoPlayerRoute(screen.path, graph, pop)
+            is Screen.MusicPlayer -> MusicPlayerRoute(screen.path, graph, pop)
+            is Screen.PhotoViewer -> PhotoViewerRoute(screen.path, graph, pop)
             Screen.Idle -> IdleScreen(remember { fakeIdleScreenState() }, remember { IdleActions(onDismiss = pop) })
             Screen.Pin -> PinEntry(lockVm, uiMode, pop)
             Screen.Onboarding -> OnboardingEntry(pop, platform)
@@ -291,7 +279,9 @@ private fun HomeEntry(
 @Composable
 private fun MediaEntry(navigator: Navigator, graph: AppGraph, platform: PlatformActions, pop: () -> Unit) {
     val vm: MediaViewModel = viewModel(factory = MediaViewModel.factory(graph))
-    val state by vm.state.collectAsStateWithLifecycle()
+    val baseState by vm.state.collectAsStateWithLifecycle()
+    val mini by graph.audio.miniState.collectAsStateWithLifecycle(initialValue = null)
+    val state = remember(baseState, mini) { baseState.copy(miniPlayer = mini) }
     val permission by platform.storagePermission.state.collectAsStateWithLifecycle()
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     LaunchedEffect(vm) { vm.open() }
@@ -307,6 +297,8 @@ private fun MediaEntry(navigator: Navigator, graph: AppGraph, platform: Platform
             onSort = vm::nextSort,
             onSource = vm::selectSource,
             onPermission = { platform.storagePermission.perform(platform.storagePermission.state.value.action()) },
+            onMiniPlayPause = graph.audio::toggle,
+            onMiniNext = graph.audio::next,
             onItem = { path ->
                 vm.onItem(path)?.let { target ->
                     when (target.kind) {
@@ -320,19 +312,6 @@ private fun MediaEntry(navigator: Navigator, graph: AppGraph, platform: Platform
         )
     }
     MediaScreen(state, actions)
-}
-
-@Composable
-private fun PhotoEntry(pop: () -> Unit) {
-    var s by remember { mutableStateOf(fakePhotoViewerState()) }
-    val actions = remember {
-        PhotoViewerActions(
-            onBack = pop,
-            onSelect = { s = s.copy(index = it) },
-            onSlideshow = { s = s.copy(slideshowRunning = !s.slideshowRunning) },
-        )
-    }
-    PhotoViewerScreen(s, actions)
 }
 
 /** Екран PIN на [LockViewModel]: цифри з D-pad і пульта, перевірка й створення PIN. */

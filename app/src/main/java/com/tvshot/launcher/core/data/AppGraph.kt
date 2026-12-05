@@ -9,7 +9,9 @@ import com.tvshot.launcher.core.data.backup.BackupRepository
 import com.tvshot.launcher.core.data.apps.HiddenAppsStore
 import com.tvshot.launcher.core.data.image.AppImageLoader
 import com.tvshot.launcher.core.data.media.MediaBrowser
+import com.tvshot.launcher.core.data.media.PlaybackPositionStore
 import com.tvshot.launcher.core.data.media.StoragePermissionPrefs
+import com.tvshot.launcher.feature.player.AudioPlayback
 import com.tvshot.launcher.core.system.storage.StorageMonitor
 import com.tvshot.launcher.core.data.pins.PinnedStore
 import com.tvshot.launcher.core.data.lock.AdvancedModeTimeout
@@ -44,6 +46,9 @@ class AppGraph(context: Context) {
     val storagePermissionPrefs = StoragePermissionPrefs(appContext.settingsDataStore)
     val storageMonitor = StorageMonitor(appContext)
     val mediaBrowser = MediaBrowser()
+    val playbackPositions = PlaybackPositionStore(appContext.settingsDataStore)
+    /** Аудіосесія, що переживає екран плеєра (MediaSession у [com.tvshot.launcher.feature.player.MusicService]). */
+    val audio = AudioPlayback(appContext, mediaBrowser)
 
     val pinStore = PinStore(appContext.settingsDataStore, PinThrottle(now = SystemClock::elapsedRealtime))
 
