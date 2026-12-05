@@ -5,6 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -212,7 +213,7 @@ private fun HomeEntry(
     val topBar by vm.topBar.collectAsStateWithLifecycle()
     val weatherWidget by rememberWeatherWidget(graph.weatherRepository, graph.inputActivity)
     var quick by remember { mutableStateOf<QuickMenuState?>(null) }
-    var restoreTick by remember { mutableStateOf(0) }
+    var restoreTick by remember { mutableIntStateOf(0) }
     // Фокус повертається на елемент, що мав його перед відкриттям екрана чи меню.
     val restoreKey = remember(restoreTick) { vm.focusedKey }
     Box {

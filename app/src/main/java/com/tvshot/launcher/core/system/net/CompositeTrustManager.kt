@@ -1,5 +1,6 @@
 package com.tvshot.launcher.core.system.net
 
+import android.annotation.SuppressLint
 import java.security.cert.CertificateException
 import java.security.cert.X509Certificate
 import javax.net.ssl.X509TrustManager
@@ -7,7 +8,11 @@ import javax.net.ssl.X509TrustManager
 /**
  * Довіряє ланцюгу, якщо йому довіряє **хоч один** з [managers] (системне сховище + вбудовані корені).
  * Помилка останнього менеджера пробрасується, якщо ніхто не довірив.
+ *
+ * Lint `CustomX509TrustManager` вимкнено свідомо: сам клас нічого не перевіряє й не послаблює,
+ * лише делегує стандартним менеджерам; перевірку імені хоста `HttpsURLConnection` не змінено.
  */
+@SuppressLint("CustomX509TrustManager")
 class CompositeTrustManager(private val managers: List<X509TrustManager>) : X509TrustManager {
     init {
         require(managers.isNotEmpty()) { "Потрібен хоча б один TrustManager" }
