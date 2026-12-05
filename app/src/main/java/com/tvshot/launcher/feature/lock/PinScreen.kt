@@ -81,13 +81,13 @@ fun PinScreen(state: PinUiState, actions: PinActions, modifier: Modifier = Modif
             .padding(horizontal = sp.safeHorizontal, vertical = sp.safeVertical),
         verticalArrangement = Arrangement.spacedBy(sp.xxl),
     ) {
-        ScreenHeader(title = "Режим лаунчера", onBack = actions.onBack)
+        ScreenHeader(title = if (state.showModes) "Режим лаунчера" else "Застосунок під PIN", onBack = actions.onBack)
         Row(
             Modifier.weight(1f).fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(80.dp),
         ) {
-            Column(Modifier.weight(1f).widthIn(max = 720.dp), verticalArrangement = Arrangement.spacedBy(24.dp)) {
+            if (state.showModes) Column(Modifier.weight(1f).widthIn(max = 720.dp), verticalArrangement = Arrangement.spacedBy(24.dp)) {
                 ModeCard(
                     icon = TvIcons.Home,
                     name = "Простий",
@@ -104,7 +104,7 @@ fun PinScreen(state: PinUiState, actions: PinActions, modifier: Modifier = Modif
                     showPinBadge = true,
                 )
             }
-            VerticalDivider(Modifier.padding(vertical = 0.dp))
+            if (state.showModes) VerticalDivider(Modifier.padding(vertical = 0.dp))
             PinPad(state, actions, Modifier.weight(1f))
         }
     }

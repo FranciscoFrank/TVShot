@@ -24,7 +24,11 @@ import com.tvshot.launcher.core.data.settings.LauncherSettingsState
 import com.tvshot.launcher.core.data.settings.resolve
 import com.tvshot.launcher.core.design.TvShotTheme
 import com.tvshot.launcher.core.data.pins.BuiltinId
+import java.time.LocalDateTime
 import java.time.LocalTime
+import com.tvshot.launcher.core.data.apps.launchIntent
+import com.tvshot.launcher.feature.lock.AppGate
+import com.tvshot.launcher.feature.lock.GateDecision
 import com.tvshot.launcher.core.nav.NavViewModel
 import com.tvshot.launcher.core.nav.Screen
 import com.tvshot.launcher.feature.home.HomeTile
@@ -41,6 +45,7 @@ import com.tvshot.launcher.core.system.NetworkKind
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -86,7 +91,7 @@ class MainActivity : ComponentActivity() {
             val actions = remember {
                 HomeActions(
                     onTile = ::openTile,
-                    onApp = { entry -> launch(com.tvshot.launcher.core.data.apps.launchIntent(entry)) },
+                    onApp = { entry -> launchGated(launchIntent(entry)) },
                     onPinHint = ::showPinHint,
                     onPin = vm::pin,
                     onUnpin = vm::unpin,
@@ -102,10 +107,11 @@ class MainActivity : ComponentActivity() {
             }
             val platform = remember {
                 PlatformActions(
-                    openAirScreen = { vm.intentFor(HomeTile.Builtin(BuiltinId.Cast))?.let(::launch) },
+                    openAirScreen = { vm.intentFor(HomeTile.Builtin(BuiltinId.Cast))?.let(::launchGated) },
                     openAndroidSetting = ::openSettings,
                     openHomePicker = { openSettings(Settings.ACTION_HOME_SETTINGS) },
                     storagePermission = storagePermission,
+                    launchPackage = ::launchAfterUnlock,
                 )
             }
             TvShotTheme(mode = themeMode, accent = settings.accent, animationMode = settings.animationMode) {
@@ -166,7 +172,7 @@ class MainActivity : ComponentActivity() {
         when ((tile as? HomeTile.Builtin)?.id) {
             BuiltinId.Media -> navVm.navigator.push(Screen.Media)
             BuiltinId.Cast -> navVm.navigator.push(Screen.Cast)
-            null -> vm.intentFor(tile)?.let(::launch)
+            null -> vm.intentFor(tile)?.let(::launchGated)
         }
     }
 
@@ -180,6 +186,46 @@ class MainActivity : ComponentActivity() {
             if (it == Screen.Pin) lockVm.begin(PinPurpose.EnterAdvanced)
             navVm.navigator.push(it)
         }
+    }
+
+    /**
+     * Запуск застосунку з лаунчера через ворота батьківського контролю (LN-15): заблокований
+     * застосунок спершу просить PIN. Це зручність, а не захист: системні налаштування й інші
+     * лаунчери ворота обходять.
+     */
+    private fun launchGated(intent: Intent) {
+        val pkg = intent.component?.packageName
+        if (pkg == null) {
+            launch(intent)
+            return
+        }
+        lifecycleScope.launch {
+            val now = LocalDateTime.now()
+            val decision = AppGate.decide(
+                config = graph.parentalStore.config.first(),
+                pinSet = graph.pinStore.isSet.first(),
+                packageName = pkg,
+                now = now,
+                graceActive = graph.unlockGrace.isActive(),
+            )
+            when (decision) {
+                GateDecision.Allow -> launch(intent)
+                GateDecision.NeedPin -> {
+                    lockVm.beginUnlock(pkg)
+                    navVm.navigator.push(Screen.Pin)
+                }
+                is GateDecision.Unavailable -> {
+                    lockVm.beginUnlock(pkg, decision.message)
+                    navVm.navigator.push(Screen.Pin)
+                }
+            }
+        }
+    }
+
+    /** Після правильного PIN: запускає застосунок без повторної перевірки. */
+    private fun launchAfterUnlock(packageName: String) {
+        graph.appRepository.apps.value.firstOrNull { it.packageName == packageName }
+            ?.let { launch(launchIntent(it)) }
     }
 
     private fun launch(intent: Intent) {

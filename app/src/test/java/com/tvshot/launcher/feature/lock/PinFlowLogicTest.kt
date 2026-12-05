@@ -53,4 +53,13 @@ class PinFlowLogicTest {
         assertEquals(30, e.lockoutSeconds)
         assertEquals(1, PinFlowLogic.lockoutSeconds(1))
     }
+
+    @Test
+    fun unlockAppVerifiesOnlyAndShowsNote() {
+        val s = PinFlowLogic.initial(PinPurpose.UnlockApp, true, "Недоступно зараз, доступ з 16:00")
+        assertEquals(PinStep.Verify, s.step)
+        assertEquals("Недоступно зараз, доступ з 16:00", PinFlowLogic.subtitle(s))
+        assertNull(PinFlowLogic.afterVerified(s))
+        assertEquals("щоб відкрити застосунок", PinFlowLogic.subtitle(PinFlowLogic.initial(PinPurpose.UnlockApp, true)))
+    }
 }

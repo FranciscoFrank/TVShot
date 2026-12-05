@@ -10,6 +10,9 @@ enum class PinPurpose {
 
     /** Змінити PIN: спершу старий (якщо є), потім новий із підтвердженням. */
     Change,
+
+    /** Відкрити заблокований застосунок (LN-15.1): лише перевірка PIN. */
+    UnlockApp,
 }
 
 enum class PinStep { Verify, New, Confirm }
@@ -22,6 +25,8 @@ data class PinFlowState(
     val firstEntry: String? = null,
     /** Підтвердження не збіглося з першим уведенням. */
     val mismatch: Boolean = false,
+    /** Підпис замість типового (напр. «Недоступно зараз, доступ з 16:00»). */
+    val note: String? = null,
 )
 
 /** Що робити після введення всіх цифр. */
@@ -33,8 +38,8 @@ sealed interface PinFlowAction {
 
 /** Чиста логіка послідовності «перевірити → новий → підтвердити». */
 object PinFlowLogic {
-    fun initial(purpose: PinPurpose, pinIsSet: Boolean) =
-        PinFlowState(purpose, if (pinIsSet) PinStep.Verify else PinStep.New)
+    fun initial(purpose: PinPurpose, pinIsSet: Boolean, note: String? = null) =
+        PinFlowState(purpose, if (pinIsSet) PinStep.Verify else PinStep.New, note = note)
 
     fun onSubmitted(state: PinFlowState, digits: String): PinFlowAction = when (state.step) {
         PinStep.Verify -> PinFlowAction.Verify(digits)
@@ -55,8 +60,11 @@ object PinFlowLogic {
     }
 
     fun subtitle(state: PinFlowState): String = when (state.step) {
-        PinStep.Verify ->
-            if (state.purpose == PinPurpose.Change) "поточний PIN" else "щоб увімкнути «Розширений» режим"
+        PinStep.Verify -> when (state.purpose) {
+            PinPurpose.Change -> "поточний PIN"
+            PinPurpose.UnlockApp -> state.note ?: "щоб відкрити застосунок"
+            PinPurpose.EnterAdvanced -> "щоб увімкнути «Розширений» режим"
+        }
         PinStep.New ->
             if (state.purpose == PinPurpose.Change) "новий PIN із 4 цифр" else "PIN із 4 цифр для «Розширеного» режиму"
         PinStep.Confirm -> "ще раз, для підтвердження"

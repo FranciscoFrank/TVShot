@@ -89,6 +89,8 @@ internal class PlatformActions(
     val openAndroidSetting: (action: String) -> Unit,
     val openHomePicker: () -> Unit,
     val storagePermission: StoragePermissionController,
+    /** Запускає застосунок за пакетом після PIN (батьківський контроль). */
+    val launchPackage: (packageName: String) -> Unit = {},
 )
 
 /**
@@ -185,7 +187,7 @@ internal fun AppNavHost(
             is Screen.MusicPlayer -> MusicPlayerRoute(screen.path, graph, pop)
             is Screen.PhotoViewer -> PhotoViewerRoute(screen.path, graph, pop)
             Screen.Idle -> IdleScreen(remember { fakeIdleScreenState() }, remember { IdleActions(onDismiss = pop) })
-            Screen.Pin -> PinEntry(lockVm, uiMode, pop)
+            Screen.Pin -> PinEntry(lockVm, uiMode, pop, platform.launchPackage)
             Screen.Onboarding -> OnboardingEntry(pop, platform)
         }
     }
@@ -316,9 +318,13 @@ private fun MediaEntry(navigator: Navigator, graph: AppGraph, platform: Platform
 
 /** Екран PIN на [LockViewModel]: цифри з D-pad і пульта, перевірка й створення PIN. */
 @Composable
-private fun PinEntry(vm: LockViewModel, uiMode: UiMode, pop: () -> Unit) {
+private fun PinEntry(vm: LockViewModel, uiMode: UiMode, pop: () -> Unit, launchPackage: (String) -> Unit) {
     val s by vm.state.collectAsStateWithLifecycle()
-    LaunchedEffect(s.finished) { if (s.finished) pop() }
+    LaunchedEffect(s.finished) {
+        if (!s.finished) return@LaunchedEffect
+        pop()
+        s.unlockedPackage?.let(launchPackage)
+    }
     val actions = remember(vm, pop) { PinActions(vm::onDigit, vm::onBackspace, vm::onConfirm, pop) }
     val flow = s.flow
     val ui = PinUiState(
@@ -327,6 +333,7 @@ private fun PinEntry(vm: LockViewModel, uiMode: UiMode, pop: () -> Unit) {
         title = flow?.let(PinFlowLogic::title) ?: "",
         subtitle = flow?.let(PinFlowLogic::subtitle) ?: "",
         notice = flow?.let(PinFlowLogic::notice),
+        showModes = flow?.purpose != PinPurpose.UnlockApp,
     )
     PinScreen(ui, actions)
 }

@@ -23,6 +23,8 @@ data class LockUiState(
     val entry: PinEntryState = PinEntryState(),
     /** `true`, коли потік завершено і екран можна закрити. */
     val finished: Boolean = false,
+    /** Пакет, який PIN дозволив відкрити ([PinPurpose.UnlockApp]); запускає той, хто показав екран. */
+    val unlockedPackage: String? = null,
 )
 
 /**
@@ -37,15 +39,22 @@ class LockViewModel(private val graph: AppGraph) : ViewModel() {
     val state: StateFlow<LockUiState> = _state.asStateFlow()
 
     private var countdown: Job? = null
+    private var pendingPackage: String? = null
 
     /** Починає потік; викликати перед відкриттям екрана PIN. */
-    fun begin(purpose: PinPurpose) {
+    fun begin(purpose: PinPurpose, note: String? = null) {
         countdown?.cancel()
         _state.value = LockUiState()
         viewModelScope.launch {
             val set = pinStore.isSet.first()
-            _state.value = LockUiState(flow = PinFlowLogic.initial(purpose, set))
+            _state.value = LockUiState(flow = PinFlowLogic.initial(purpose, set, note))
         }
+    }
+
+    /** PIN для запуску [packageName] (LN-15.1); [note] — чому запуск закрито (розклад). */
+    fun beginUnlock(packageName: String, note: String? = null) {
+        pendingPackage = packageName
+        begin(PinPurpose.UnlockApp, note)
     }
 
     /** Повернення в «Простий» не потребує PIN. */
@@ -85,7 +94,14 @@ class LockViewModel(private val graph: AppGraph) : ViewModel() {
             return
         }
         val next = PinFlowLogic.afterVerified(flow)
-        if (next != null) _state.update { it.copy(flow = next, entry = fresh(it.entry)) } else finish(enterAdvanced = true)
+        when {
+            next != null -> _state.update { it.copy(flow = next, entry = fresh(it.entry)) }
+            flow.purpose == PinPurpose.UnlockApp -> {
+                graph.unlockGrace.grant()
+                _state.update { it.copy(finished = true, unlockedPackage = pendingPackage) }
+            }
+            else -> finish(enterAdvanced = true)
+        }
     }
 
     private suspend fun save(flow: PinFlowState, pin: String) {
