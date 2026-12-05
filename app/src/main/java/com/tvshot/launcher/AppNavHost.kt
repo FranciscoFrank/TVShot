@@ -74,7 +74,7 @@ import com.tvshot.launcher.feature.settings.BackupEntry
 import com.tvshot.launcher.feature.settings.ClockSettingsDemo
 import com.tvshot.launcher.feature.settings.FtpSettingsDemo
 import com.tvshot.launcher.feature.settings.HiddenAppsScreen
-import com.tvshot.launcher.feature.settings.IdleSettingsDemo
+import com.tvshot.launcher.feature.settings.IdleSettingsEntry
 import com.tvshot.launcher.feature.settings.ParentalSettingsDemo
 import com.tvshot.launcher.feature.settings.SettingsSections
 import com.tvshot.launcher.feature.settings.SettingsNavActions
@@ -144,11 +144,15 @@ internal fun AppNavHost(
                     onOpenIdleTab = { navigator.replace(Screen.Settings(SettingsPage.IdleTab)) },
                     onOpenWeather = { navigator.push(Screen.WeatherSettings) },
                 )
-                SettingsPage.IdleTab -> IdleSettingsDemo(
-                    nav,
-                    onOpenHomeTab = { navigator.replace(Screen.Settings(SettingsPage.Clock)) },
-                    onSystemScreensaver = { platform.openAndroidSetting(DREAM_ACTION) },
-                )
+                SettingsPage.IdleTab -> {
+                    val topBar by vm.topBar.collectAsStateWithLifecycle()
+                    IdleSettingsEntry(
+                        graph, nav, topBar.clock.time, platform.storagePermission,
+                        onOpenHomeTab = { navigator.replace(Screen.Settings(SettingsPage.Clock)) },
+                        onSystemScreensaver = { platform.openAndroidSetting(android.provider.Settings.ACTION_DREAM_SETTINGS) },
+                        onDisplayTimeout = { platform.openAndroidSetting(android.provider.Settings.ACTION_DISPLAY_SETTINGS) },
+                    )
+                }
                 SettingsPage.Parental -> ParentalSettingsDemo(
                     nav,
                     mode = uiMode,
@@ -192,7 +196,6 @@ internal fun AppNavHost(
 }
 
 private const val ADB_ACTION = "android.settings.APPLICATION_DEVELOPMENT_SETTINGS"
-private const val DREAM_ACTION = "android.settings.DREAM_SETTINGS"
 
 @Composable
 private fun HomeEntry(

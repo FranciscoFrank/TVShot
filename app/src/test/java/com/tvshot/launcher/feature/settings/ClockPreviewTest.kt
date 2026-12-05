@@ -56,11 +56,4 @@ class ClockPreviewTest {
         assertFalse(IdlePreviewLogic.clockSettingsVisible(IdleMode.Photo))
         assertFalse(IdlePreviewLogic.photoSettingsVisible(IdleMode.Clock))
     }
-
-    @Test
-    fun photoSources_accents() {
-        assertEquals(null, IdlePhotoSource.FollowAccent.accent)
-        assertEquals(null, IdlePhotoSource.Usb.accent)
-        assertEquals(5, IdlePhotoSource.entries.size)
-    }
 }

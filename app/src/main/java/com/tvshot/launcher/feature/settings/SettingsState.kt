@@ -3,6 +3,7 @@ package com.tvshot.launcher.feature.settings
 import androidx.compose.runtime.Immutable
 import com.tvshot.launcher.core.design.Accent
 import com.tvshot.launcher.core.design.AnimationMode
+import com.tvshot.launcher.feature.idle.IdlePhotoInterval
 
 /** Рядок «ключ — значення» картки «Про пристрій». */
 @Immutable
@@ -54,9 +55,9 @@ data class ClockUiState(
 data class IdleUiState(
     val header: SettingsHeaderState,
     val mode: IdleMode,
-    val photoSource: IdlePhotoSource,
-    /** Підпис інтервалу зміни фото, напр. «1 хв». */
-    val photoInterval: String,
+    val photoInterval: IdlePhotoInterval,
+    /** Назва вибраної папки з фото; `null` = не вибрано. */
+    val folderLabel: String?,
     val clockContent: IdleClockContent,
     val seconds: Boolean,
     val weather: Boolean,
@@ -112,7 +113,9 @@ class IdleSettingsActions(
     /** Перехід на вкладку «Головний екран». */
     val onOpenHomeTab: () -> Unit,
     val onMode: (IdleMode) -> Unit,
-    val onPhotoSource: (IdlePhotoSource) -> Unit,
+    val onInterval: (IdlePhotoInterval) -> Unit,
+    /** Відкриває вибір папки з фото. */
+    val onPickFolder: () -> Unit,
     val onClockContent: (IdleClockContent) -> Unit,
     val onSeconds: (Boolean) -> Unit,
     val onWeather: (Boolean) -> Unit,
@@ -120,6 +123,8 @@ class IdleSettingsActions(
     val onTint: (Boolean) -> Unit,
     /** Системний вибір заставки (LN-12.3). */
     val onSystemScreensaver: () -> Unit,
+    /** Системний тайм-аут екрана: через скільки вмикається заставка (LN-12.3). */
+    val onDisplayTimeout: () -> Unit,
 )
 
 // Зразки для превʼю й демо: статичні дані з макета.
@@ -167,8 +172,8 @@ fun fakeClockState() = ClockUiState(
 fun fakeIdleState() = IdleUiState(
     header = SettingsHeaderState("09:52"),
     mode = IdleMode.PhotoClock,
-    photoSource = IdlePhotoSource.FollowAccent,
-    photoInterval = "1 хв",
+    photoInterval = IdlePhotoInterval.Minute1,
+    folderLabel = "Карпати",
     clockContent = IdleClockContent.TimeAndDate,
     seconds = false,
     weather = true,
