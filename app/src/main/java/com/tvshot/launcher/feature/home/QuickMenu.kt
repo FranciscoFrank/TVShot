@@ -36,7 +36,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.tvshot.launcher.core.design.ProgressTrack
 import com.tvshot.launcher.core.design.KeyHint
-import com.tvshot.launcher.core.design.KeyHintsBar
+import com.tvshot.launcher.core.design.HintOverride
 import com.tvshot.launcher.core.design.requestInitialFocus
 import com.tvshot.launcher.core.design.FocusPolicy
 import com.tvshot.launcher.core.design.LocalAnimationMode
@@ -49,6 +49,8 @@ import com.tvshot.launcher.core.design.TvShotTheme
 import com.tvshot.launcher.core.design.TvText
 
 private const val KEYCODE_MENU = android.view.KeyEvent.KEYCODE_MENU
+
+private val QuickHints = listOf(KeyHint("☰", "закрити"), KeyHint("OK", "вибрати"))
 
 /**
  * Швидке меню по кнопці Menu (LN-14.1, макет Quick): `scrim` на весь екран і права панель
@@ -130,8 +132,7 @@ fun QuickMenu(
                 ) { onAction(QuickAction.ToggleMode) }
             }
             Box(Modifier.weight(1f))
-            // Підказка: LN-4 замінить її загальним компонентом.
-            KeyHintsBar(listOf(KeyHint("☰", "закрити"), KeyHint("OK", "вибрати")))
+            HintOverride(QuickHints)
         }
     }
 }

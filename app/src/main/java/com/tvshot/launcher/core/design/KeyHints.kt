@@ -61,12 +61,12 @@ fun KeyHintRow(hints: List<KeyHint>, modifier: Modifier = Modifier) {
  * Панель підказок на плашці `surface` радіуса 24. Порожній список нічого не малює.
  */
 @Composable
-fun KeyHintsBar(hints: List<KeyHint>, modifier: Modifier = Modifier) {
+fun KeyHintsBar(hints: List<KeyHint>, modifier: Modifier = Modifier, compact: Boolean = false) {
     if (hints.isEmpty()) return
     KeyHintRow(
         hints = hints,
         modifier = modifier
             .background(TvShotTheme.colors.surface, RoundedCornerShape(24.dp))
-            .padding(horizontal = 26.dp, vertical = 14.dp),
+            .padding(horizontal = 26.dp, vertical = if (compact) 8.dp else 14.dp),
     )
 }

@@ -116,6 +116,7 @@ internal fun AppearanceEntry(
             onTileSize = vm::setTileSize,
             onClock24 = vm::setClockHour24,
             onPatterns = vm::setPatterns,
+            onShowHints = vm::setShowHints,
             onStatusBar = vm::setStatusBar,
             onAdb = onAdb,
             onOnboarding = onOnboarding,

@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.sp
 import com.tvshot.launcher.core.design.SectionLabel
 import com.tvshot.launcher.core.design.label
 import com.tvshot.launcher.core.design.KeyHintRow
+import com.tvshot.launcher.core.design.HintSuppress
 import com.tvshot.launcher.core.design.KeyHint
 import com.tvshot.launcher.core.design.requestInitialFocus
 import com.tvshot.launcher.core.design.Accent
@@ -69,6 +70,7 @@ private val Accents = Accent.values().toList()
  */
 @Composable
 fun OnboardingScreen(state: OnboardingUiState, actions: OnboardingActions, modifier: Modifier = Modifier) {
+    HintSuppress()
     TvShotTheme(mode = state.theme, accent = state.accent, animationMode = LocalAnimationMode.current) {
         BackHandler(enabled = state.step.previous() != null) { actions.onBack() }
         val c = TvShotTheme.colors

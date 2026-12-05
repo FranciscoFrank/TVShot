@@ -157,6 +157,7 @@ fun SettingRow(
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = 88.dp),
+        hint = if (role == Role.Button) HintKind.SettingsRow else null,
         radius = Radii.settingRow,
         scale = 1f,
         focusedColor = c.surface,

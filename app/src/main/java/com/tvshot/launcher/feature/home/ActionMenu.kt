@@ -41,7 +41,7 @@ import com.tvshot.launcher.core.data.pins.BuiltinId
 import com.tvshot.launcher.core.data.image.rememberAppImage
 import com.tvshot.launcher.core.design.Radii
 import com.tvshot.launcher.core.design.KeyHint
-import com.tvshot.launcher.core.design.KeyHintsBar
+import com.tvshot.launcher.core.design.HintOverride
 import com.tvshot.launcher.core.design.FocusPolicy
 import com.tvshot.launcher.core.design.LocalAnimationMode
 import com.tvshot.launcher.core.design.TvFocusSurface
@@ -142,13 +142,11 @@ internal fun ActionMenu(
                 MenuRow(item, onSelect, if (index == 0) first else null)
             }
         }
-        // Підказка кнопок внизу (макет): LN-4 замінить її загальним компонентом.
-        KeyHintsBar(
-            hints = listOf(KeyHint("OK", "вибрати"), KeyHint("◀", "назад — закрити меню")),
-            modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 40.dp),
-        )
+        HintOverride(MenuHints)
     }
 }
+
+private val MenuHints = listOf(KeyHint("OK", "вибрати"), KeyHint("Back", "закрити меню"))
 
 @Composable
 private fun MenuHeader(target: MenuTarget, isPinned: Boolean, loader: AppImageLoader) {

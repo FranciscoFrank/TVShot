@@ -9,6 +9,7 @@ import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -29,6 +30,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.PointerType
+import androidx.compose.ui.input.pointer.isSecondaryPressed
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.semantics.Role
@@ -84,6 +89,16 @@ internal object FocusPolicy {
 }
 
 internal enum class OkAction { None, Click, LongClick }
+
+/** Що робить кнопка миші на поверхні фокуса (LN-19.3). */
+internal enum class PointerAction { None, Click, LongClick }
+
+/** ЛКМ = OK, ПКМ = довге OK (меню дій); ПКМ без меню нічого не робить. */
+internal fun pointerAction(secondary: Boolean, hasLongClick: Boolean): PointerAction = when {
+    !secondary -> PointerAction.Click
+    hasLongClick -> PointerAction.LongClick
+    else -> PointerAction.None
+}
 
 internal fun isOkKeyCode(code: Int): Boolean =
     code == AndroidKeyEvent.KEYCODE_DPAD_CENTER ||
@@ -152,6 +167,7 @@ fun TvFocusSurface(
     onLongClick: (() -> Unit)? = null,
     focusRequester: FocusRequester? = null,
     contentAlignment: Alignment = Alignment.TopStart,
+    hint: HintKind? = null,
     content: @Composable BoxScope.(focused: Boolean) -> Unit,
 ) {
     val mode = LocalAnimationMode.current
@@ -162,6 +178,17 @@ fun TvFocusSurface(
     val currentClick by rememberUpdatedState(onClick)
     val currentLong by rememberUpdatedState(onLongClick)
     val shape = remember(radius) { RoundedCornerShape(radius) }
+    val hintSink = LocalHintSink.current
+    val hintOwner = remember { Any() }
+    val hintKind = resolveHintKind(hint, role, onLongClick != null)
+    val currentHintKind by rememberUpdatedState(hintKind)
+    val requester = focusRequester ?: remember { FocusRequester() }
+    DisposableEffect(hintSink) {
+        onDispose {
+            hintSink?.blur(hintOwner)
+            hintSink?.unhover(hintOwner)
+        }
+    }
 
     LaunchedEffect(focused, mode) {
         val target = if (focused) 1f else 0f
@@ -207,10 +234,13 @@ fun TvFocusSurface(
                     )
                 }
             }
-            .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
+            .focusRequester(requester)
             .onFocusChanged {
                 focused = it.isFocused
-                if (!it.isFocused) tracker.reset()
+                if (it.isFocused) hintSink?.focus(hintOwner, currentHintKind) else {
+                    tracker.reset()
+                    hintSink?.blur(hintOwner)
+                }
             }
             .focusable()
             .onKeyEvent { e ->
@@ -227,6 +257,44 @@ fun TvFocusSurface(
                     OkAction.None -> Unit
                 }
                 true
+            }
+            .pointerInput(requester, hintSink) {
+                awaitPointerEventScope {
+                    var secondary = false
+                    while (true) {
+                        val e = awaitPointerEvent()
+                        val change = e.changes.firstOrNull() ?: continue
+                        if (change.type != PointerType.Mouse) continue
+                        when (e.type) {
+                            PointerEventType.Enter -> {
+                                hintSink?.hover(hintOwner, currentHintKind)
+                                requester.requestFocus()
+                            }
+                            PointerEventType.Exit -> hintSink?.unhover(hintOwner)
+                            PointerEventType.Move -> if (!focused) {
+                                hintSink?.hover(hintOwner, currentHintKind)
+                                requester.requestFocus()
+                            }
+                            PointerEventType.Press -> {
+                                secondary = e.buttons.isSecondaryPressed
+                                if (!focused) requester.requestFocus()
+                            }
+                            PointerEventType.Release -> {
+                                val inside = change.position.x in 0f..size.width.toFloat() &&
+                                    change.position.y in 0f..size.height.toFloat()
+                                if (inside) {
+                                    when (pointerAction(secondary, currentLong != null)) {
+                                        PointerAction.Click -> currentClick()
+                                        PointerAction.LongClick -> currentLong?.invoke()
+                                        PointerAction.None -> Unit
+                                    }
+                                    change.consume()
+                                }
+                            }
+                            else -> Unit
+                        }
+                    }
+                }
             }
             .semantics(mergeDescendants = true) {
                 this.role = role

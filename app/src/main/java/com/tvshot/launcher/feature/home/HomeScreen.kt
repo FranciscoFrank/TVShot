@@ -48,7 +48,7 @@ import com.tvshot.launcher.core.data.apps.AppEntry
 import com.tvshot.launcher.core.data.image.AppImageLoader
 import com.tvshot.launcher.core.design.SectionLabel
 import com.tvshot.launcher.core.design.KeyHint
-import com.tvshot.launcher.core.design.KeyHintsBar
+import com.tvshot.launcher.core.design.HintOverride
 import com.tvshot.launcher.core.design.EdgeFocusScroll
 import com.tvshot.launcher.core.design.TvShotTheme
 import com.tvshot.launcher.core.design.isOkKeyCode
@@ -309,12 +309,7 @@ internal fun HomeScreen(
                 )
                 Spacer(Modifier.height(sp.safeVertical))
             }
-            if (movingKey != null) {
-                KeyHintsBar(
-                    hints = listOf(KeyHint("◀ ▶", "перемістити"), KeyHint("OK", "готово")),
-                    modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 40.dp),
-                )
-            }
+            if (movingKey != null) HintOverride(MovingHints)
             menu?.let { target ->
                 ActionMenu(
                     target = target,
@@ -327,6 +322,8 @@ internal fun HomeScreen(
         }
     }
 }
+
+private val MovingHints = listOf(KeyHint("◀ ▶", "перемістити"), KeyHint("OK", "готово"))
 
 /**
  * Клавіші в режимі переміщення: ◀/▶ зсувають плитку, OK завершує (на відпусканні, щоб плитка не
