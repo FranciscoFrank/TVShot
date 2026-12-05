@@ -3,7 +3,7 @@ package com.tvshot.launcher.feature.player
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Matrix
-import android.media.ExifInterface
+import androidx.exifinterface.media.ExifInterface
 import java.io.File
 
 /** Готовий кадр фото: [bitmap] ≤ 1920×1080, [width]×[height] — розмір оригіналу після повороту EXIF. */
@@ -11,7 +11,6 @@ internal class DecodedPhoto(val bitmap: Bitmap, val width: Int, val height: Int)
 
 /** Декодування фото під екран 1080p. Блокує потік: викликати з IO. */
 internal object PhotoDecoder {
-    @Suppress("DEPRECATION")
     fun decode(path: String): DecodedPhoto? {
         val file = File(path)
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
