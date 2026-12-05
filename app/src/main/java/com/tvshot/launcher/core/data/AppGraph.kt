@@ -7,6 +7,7 @@ import com.tvshot.launcher.core.data.apps.AppRepository
 import com.tvshot.launcher.core.data.apps.HiddenAppsStore
 import com.tvshot.launcher.core.data.image.AppImageLoader
 import com.tvshot.launcher.core.data.media.MediaBrowser
+import com.tvshot.launcher.core.data.media.PlaybackPositionStore
 import com.tvshot.launcher.core.data.media.StoragePermissionPrefs
 import com.tvshot.launcher.core.system.storage.StorageMonitor
 import com.tvshot.launcher.core.data.pins.PinnedStore
@@ -41,6 +42,7 @@ class AppGraph(context: Context) {
     val storagePermissionPrefs = StoragePermissionPrefs(appContext.settingsDataStore)
     val storageMonitor = StorageMonitor(appContext)
     val mediaBrowser = MediaBrowser()
+    val playbackPositions = PlaybackPositionStore(appContext.settingsDataStore)
 
     val pinStore = PinStore(appContext.settingsDataStore, PinThrottle(now = SystemClock::elapsedRealtime))
 
