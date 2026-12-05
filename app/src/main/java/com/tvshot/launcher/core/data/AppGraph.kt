@@ -36,7 +36,8 @@ import com.tvshot.launcher.core.system.NetworkMonitor
 import com.tvshot.launcher.core.system.SystemMonitor
 import com.tvshot.launcher.core.system.UsbMonitor
 
-private val Context.settingsDataStore by preferencesDataStore(name = "settings")
+/** Єдиний екземпляр DataStore: його ж читає й ресивер автозапуску. */
+internal val Context.settingsDataStore by preferencesDataStore(name = "settings")
 
 /**
  * Ручний DI: усі довгоживучі сервіси застосунку. Створюється в [com.tvshot.launcher.TvShotApp];
