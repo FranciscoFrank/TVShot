@@ -5,6 +5,9 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import com.tvshot.launcher.core.design.Accent
 import com.tvshot.launcher.core.design.AnimationMode
 import com.tvshot.launcher.core.design.ThemeMode
+import com.tvshot.launcher.core.system.ClockContent
+import com.tvshot.launcher.core.system.ClockOptions
+import com.tvshot.launcher.core.system.DateFormatChoice
 import java.time.LocalTime
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -27,6 +30,12 @@ class LauncherSettingsTest {
             animationMode = AnimationMode.Off,
             backgroundPattern = false,
             uiMode = UiMode.Advanced,
+            tileSize = TileSizePreference.Compact,
+            statusBar = false,
+            clockContent = ClockContent.DateOnly,
+            clockHour24 = false,
+            clockSeconds = true,
+            dateFormat = DateFormatChoice.Numeric,
         )
         val prefs = mutablePreferencesOf()
         LauncherSettingsCodec.encode(state, prefs)
@@ -65,5 +74,22 @@ class LauncherSettingsTest {
     fun unusedKeyDoesNotAffectDecode() {
         val prefs = mutablePreferencesOf(stringPreferencesKey("pinned") to "x")
         assertEquals(LauncherSettingsState(), LauncherSettingsCodec.decode(prefs))
+    }
+
+    @Test
+    fun clockOptionsFollowSettings() {
+        val s = LauncherSettingsState(
+            clockContent = ClockContent.TimeOnly, clockHour24 = false,
+            clockSeconds = true, dateFormat = DateFormatChoice.Short,
+        )
+        assertEquals(ClockOptions(ClockContent.TimeOnly, false, true, DateFormatChoice.Short), s.clockOptions)
+        assertEquals(ClockOptions(), LauncherSettingsState().clockOptions)
+    }
+
+    @Test
+    fun everySettingKeyIsResettable() {
+        val prefs = mutablePreferencesOf()
+        LauncherSettingsCodec.encode(LauncherSettingsState(), prefs)
+        assertEquals(prefs.asMap().keys, LauncherSettingsCodec.allKeys.toSet())
     }
 }

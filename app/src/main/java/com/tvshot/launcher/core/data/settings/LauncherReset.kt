@@ -15,11 +15,7 @@ import com.tvshot.launcher.core.data.weather.DataStoreWeatherStorage
  */
 object LauncherReset {
     private val keys: List<Preferences.Key<*>> = listOf(
-        LauncherSettingsCodec.ThemeKey,
-        LauncherSettingsCodec.AccentKey,
-        LauncherSettingsCodec.AnimationKey,
-        LauncherSettingsCodec.PatternKey,
-        LauncherSettingsCodec.UiModeKey,
+        *LauncherSettingsCodec.allKeys.toTypedArray(),
         PinnedStore.Key,
         HiddenAppsStore.Key,
         DataStoreWeatherStorage.K.name,

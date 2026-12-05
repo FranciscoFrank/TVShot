@@ -10,6 +10,9 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import com.tvshot.launcher.core.design.Accent
 import com.tvshot.launcher.core.design.AnimationMode
 import com.tvshot.launcher.core.design.ThemeMode
+import com.tvshot.launcher.core.system.ClockContent
+import com.tvshot.launcher.core.system.ClockOptions
+import com.tvshot.launcher.core.system.DateFormatChoice
 import java.time.LocalTime
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -21,6 +24,9 @@ enum class ThemePreference { Light, Dark, Auto }
 /** «Простий» (типово) ховає технічні речі, «Розширений» показує їх (LN-3). */
 enum class UiMode { Simple, Advanced }
 
+/** Розмір плиток головного екрана (LN-7.5). */
+enum class TileSizePreference { Regular, Compact }
+
 @Immutable
 data class LauncherSettingsState(
     val theme: ThemePreference = ThemePreference.Light,
@@ -28,7 +34,18 @@ data class LauncherSettingsState(
     val animationMode: AnimationMode = AnimationMode.Light,
     val backgroundPattern: Boolean = true,
     val uiMode: UiMode = UiMode.Simple,
-)
+    val tileSize: TileSizePreference = TileSizePreference.Regular,
+    /** Рядок стану внизу головного екрана; показується лише в «Розширеному» режимі. */
+    val statusBar: Boolean = true,
+    val clockContent: ClockContent = ClockContent.TimeAndDate,
+    val clockHour24: Boolean = true,
+    val clockSeconds: Boolean = false,
+    val dateFormat: DateFormatChoice = DateFormatChoice.Long,
+) {
+    /** Параметри годинника головного екрана. */
+    val clockOptions: ClockOptions
+        get() = ClockOptions(clockContent, clockHour24, clockSeconds, dateFormat)
+}
 
 /** Автотема: темна з 20:00 до 07:00 (за локальним часом). */
 const val AUTO_DARK_FROM_HOUR = 20
@@ -60,6 +77,18 @@ object LauncherSettingsCodec {
     val AnimationKey = stringPreferencesKey("settings_animation")
     val PatternKey = booleanPreferencesKey("settings_background_pattern")
     val UiModeKey = stringPreferencesKey("settings_ui_mode")
+    val TileSizeKey = stringPreferencesKey("settings_tile_size")
+    val StatusBarKey = booleanPreferencesKey("settings_status_bar")
+    val ClockContentKey = stringPreferencesKey("settings_clock_content")
+    val ClockHour24Key = booleanPreferencesKey("settings_clock_24h")
+    val ClockSecondsKey = booleanPreferencesKey("settings_clock_seconds")
+    val DateFormatKey = stringPreferencesKey("settings_date_format")
+
+    /** Усі ключі налаштувань лаунчера (для скидання). */
+    val allKeys: List<Preferences.Key<*>> = listOf(
+        ThemeKey, AccentKey, AnimationKey, PatternKey, UiModeKey, TileSizeKey, StatusBarKey,
+        ClockContentKey, ClockHour24Key, ClockSecondsKey, DateFormatKey,
+    )
 
     fun decode(prefs: Preferences): LauncherSettingsState {
         val d = LauncherSettingsState()
@@ -69,6 +98,12 @@ object LauncherSettingsCodec {
             animationMode = enumOrDefault(prefs[AnimationKey], d.animationMode),
             backgroundPattern = prefs[PatternKey] ?: d.backgroundPattern,
             uiMode = enumOrDefault(prefs[UiModeKey], d.uiMode),
+            tileSize = enumOrDefault(prefs[TileSizeKey], d.tileSize),
+            statusBar = prefs[StatusBarKey] ?: d.statusBar,
+            clockContent = enumOrDefault(prefs[ClockContentKey], d.clockContent),
+            clockHour24 = prefs[ClockHour24Key] ?: d.clockHour24,
+            clockSeconds = prefs[ClockSecondsKey] ?: d.clockSeconds,
+            dateFormat = enumOrDefault(prefs[DateFormatKey], d.dateFormat),
         )
     }
 
@@ -78,6 +113,12 @@ object LauncherSettingsCodec {
         prefs[AnimationKey] = state.animationMode.name
         prefs[PatternKey] = state.backgroundPattern
         prefs[UiModeKey] = state.uiMode.name
+        prefs[TileSizeKey] = state.tileSize.name
+        prefs[StatusBarKey] = state.statusBar
+        prefs[ClockContentKey] = state.clockContent.name
+        prefs[ClockHour24Key] = state.clockHour24
+        prefs[ClockSecondsKey] = state.clockSeconds
+        prefs[DateFormatKey] = state.dateFormat.name
     }
 
     private inline fun <reified E : Enum<E>> enumOrDefault(raw: String?, default: E): E =
@@ -101,4 +142,10 @@ class LauncherSettings(private val dataStore: DataStore<Preferences>) {
     suspend fun setAnimationMode(value: AnimationMode) = update { it.copy(animationMode = value) }
     suspend fun setBackgroundPattern(value: Boolean) = update { it.copy(backgroundPattern = value) }
     suspend fun setUiMode(value: UiMode) = update { it.copy(uiMode = value) }
+    suspend fun setTileSize(value: TileSizePreference) = update { it.copy(tileSize = value) }
+    suspend fun setStatusBar(value: Boolean) = update { it.copy(statusBar = value) }
+    suspend fun setClockContent(value: ClockContent) = update { it.copy(clockContent = value) }
+    suspend fun setClockHour24(value: Boolean) = update { it.copy(clockHour24 = value) }
+    suspend fun setClockSeconds(value: Boolean) = update { it.copy(clockSeconds = value) }
+    suspend fun setDateFormat(value: DateFormatChoice) = update { it.copy(dateFormat = value) }
 }

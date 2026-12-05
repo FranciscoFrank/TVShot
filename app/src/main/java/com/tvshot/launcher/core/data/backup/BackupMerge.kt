@@ -66,7 +66,7 @@ object BackupMerge {
     fun apply(prefs: MutablePreferences, doc: BackupDocument) {
         doc.appearance?.let { a ->
             val cur = LauncherSettingsCodec.decode(prefs)
-            val next = LauncherSettingsState(
+            val next = cur.copy(
                 theme = enumOrNull<ThemePreference>(a.theme) ?: cur.theme,
                 accent = enumOrNull<Accent>(a.accent) ?: cur.accent,
                 animationMode = enumOrNull<AnimationMode>(a.animation) ?: cur.animationMode,

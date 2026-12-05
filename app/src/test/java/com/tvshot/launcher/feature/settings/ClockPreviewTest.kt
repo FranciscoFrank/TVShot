@@ -1,5 +1,7 @@
 package com.tvshot.launcher.feature.settings
 
+import com.tvshot.launcher.core.system.ClockContent
+import com.tvshot.launcher.core.system.DateFormatChoice
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

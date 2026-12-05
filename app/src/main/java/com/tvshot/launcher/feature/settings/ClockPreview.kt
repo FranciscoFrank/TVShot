@@ -2,19 +2,8 @@ package com.tvshot.launcher.feature.settings
 
 import androidx.compose.runtime.Immutable
 import com.tvshot.launcher.core.design.Accent
-
-/** Що показує годинник (головний екран і заставка). */
-enum class ClockContent(val label: String) {
-    TimeAndDate("Час і дата"),
-    TimeOnly("Лише час"),
-    DateOnly("Лише дата"),
-}
-
-enum class DateFormatChoice(val label: String) {
-    Long("Четвер · 3 грудня"),
-    Short("Чт, 3 груд."),
-    Numeric("03.12"),
-}
+import com.tvshot.launcher.core.system.ClockContent
+import com.tvshot.launcher.core.system.DateFormatChoice
 
 /** Момент для живого перегляду (без `java.time`: це лише статичний зразок). */
 @Immutable
