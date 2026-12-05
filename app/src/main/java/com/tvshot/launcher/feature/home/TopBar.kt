@@ -67,18 +67,19 @@ internal fun TopBar(
                 .width(520.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            val connected = state.network != NetworkKind.None
+            val network = state.network.kind
+            val connected = network != NetworkKind.None
             StatusChip(
-                icon = when (state.network) {
+                icon = when (network) {
                     NetworkKind.Ethernet -> TvIcons.Ethernet
                     NetworkKind.WiFi -> TvIcons.WiFi
                     NetworkKind.Other -> TvIcons.WiFi
                     NetworkKind.None -> TvIcons.WiFiOff
                 },
-                text = networkLabel(state.network),
+                text = networkLabel(network),
                 filled = connected,
                 onClick = onNetwork,
-                contentDescription = "Мережа: ${networkLabel(state.network)}",
+                contentDescription = "Мережа: ${networkLabel(network)}",
                 modifier = Modifier
                     .focusRequester(networkRequester)
                     .onFocusChanged { if (it.hasFocus) onFocusKey(TopBarKeys.NETWORK) },

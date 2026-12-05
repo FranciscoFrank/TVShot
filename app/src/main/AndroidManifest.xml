@@ -5,6 +5,8 @@
     <!-- Тип мережі для чипа у верхній панелі (registerNetworkCallback). -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- SSID, сила сигналу й швидкість Wi-Fi для чипа мережі й панелі «Розширеного» режиму. -->
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
 
     <!-- Читання медіа з USB/SD (рантайм-запит з поясненням, LN-8.4). -->
     <!-- Цільовий пристрій — Android 6 (API 23): там читання USB/SD іде саме через цей дозвіл. -->

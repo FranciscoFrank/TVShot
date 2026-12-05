@@ -1,10 +1,15 @@
 package com.tvshot.launcher.core.system
 
+import android.content.BroadcastReceiver
 import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
 import android.net.NetworkRequest
+import android.net.wifi.WifiManager
+import com.tvshot.launcher.core.system.net.levelFromRssi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -25,29 +30,68 @@ fun networkKindOf(ethernet: Boolean, wifi: Boolean): NetworkKind = when {
     else -> NetworkKind.Other
 }
 
+/** Одна активна мережа: тип і чи система підтвердила вихід в інтернет (`NET_CAPABILITY_VALIDATED`). */
+data class NetSample(val kind: NetworkKind, val validated: Boolean)
+
 /**
- * Тип мережі через `registerNetworkCallback(NetworkRequest)` (API 23; `registerDefaultNetworkCallback`
- * з'явився лише в API 24). Зареєстрований лише між [start] і [stop].
+ * Стан для чипа й банера: [kind] тип обраної мережі, [hasInternet] є хоч одна підтверджена мережа,
+ * [wifiLevel] рівень сигналу Wi-Fi 0..3 (`null`, якщо невідомий або це не Wi-Fi).
+ */
+data class NetworkState(
+    val kind: NetworkKind = NetworkKind.None,
+    val hasInternet: Boolean = false,
+    val wifiLevel: Int? = null,
+) {
+    /** Підключені, але інтернет не підтверджено. */
+    val connectedWithoutInternet: Boolean get() = kind != NetworkKind.None && !hasInternet
+}
+
+/**
+ * Зводить активні мережі в один стан. Підтверджені мережі мають перевагу (Ethernet без інтернету
+ * не затуляє робочий Wi-Fi); якщо підтверджених немає, тип береться з усіх.
+ */
+fun summarizeNetworks(samples: Collection<NetSample>, wifiLevel: Int? = null): NetworkState {
+    if (samples.isEmpty()) return NetworkState()
+    val validated = samples.filter { it.validated }
+    val kind = pickNetworkKind((validated.ifEmpty { samples.toList() }).map { it.kind })
+    return NetworkState(kind, validated.isNotEmpty(), if (kind == NetworkKind.WiFi) wifiLevel else null)
+}
+
+/**
+ * Стан мережі через `registerNetworkCallback(NetworkRequest)` (API 23; `registerDefaultNetworkCallback`
+ * з'явився лише в API 24). Зареєстрований лише між [start] і [stop]; рівень Wi-Fi оновлює
+ * `RSSI_CHANGED_ACTION` лише на цей час.
  */
 class NetworkMonitor(context: Context) {
-    private val cm = context.applicationContext.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
-    private val _kind = MutableStateFlow(NetworkKind.None)
-    val kind: StateFlow<NetworkKind> = _kind.asStateFlow()
+    private val appContext = context.applicationContext
+    private val cm = appContext.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+    private val wifi = appContext.getSystemService(Context.WIFI_SERVICE) as WifiManager
+    private val _state = MutableStateFlow(NetworkState())
+    val state: StateFlow<NetworkState> = _state.asStateFlow()
 
-    private val active = HashMap<Network, NetworkKind>()
+    private val active = HashMap<Network, NetSample>()
     private var callback: ConnectivityManager.NetworkCallback? = null
+    private var rssiReceiver: BroadcastReceiver? = null
 
     private fun update(network: Network, caps: NetworkCapabilities) {
         val kind = networkKindOf(
             ethernet = caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET),
             wifi = caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI),
         )
-        synchronized(active) { active[network] = kind }
+        val validated = caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+        synchronized(active) { active[network] = NetSample(kind, validated) }
         publish()
     }
 
     private fun publish() {
-        _kind.value = synchronized(active) { pickNetworkKind(active.values) }
+        val samples = synchronized(active) { active.values.toList() }
+        _state.value = summarizeNetworks(samples, currentWifiLevel())
+    }
+
+    private fun currentWifiLevel(): Int? = try {
+        levelFromRssi(wifi.connectionInfo?.rssi)
+    } catch (_: SecurityException) {
+        null
     }
 
     /** З головного потоку. */
@@ -76,13 +120,21 @@ class NetworkMonitor(context: Context) {
             callback = cb
         } catch (_: SecurityException) {
             // Немає ACCESS_NETWORK_STATE: лишаємо «Немає мережі».
+            return
         }
+        val receiver = object : BroadcastReceiver() {
+            override fun onReceive(context: Context, intent: Intent) = publish()
+        }
+        appContext.registerReceiver(receiver, IntentFilter(WifiManager.RSSI_CHANGED_ACTION))
+        rssiReceiver = receiver
     }
 
     fun stop() {
         callback?.let { try { cm.unregisterNetworkCallback(it) } catch (_: IllegalArgumentException) { } }
         callback = null
+        rssiReceiver?.let { try { appContext.unregisterReceiver(it) } catch (_: IllegalArgumentException) { } }
+        rssiReceiver = null
         synchronized(active) { active.clear() }
-        _kind.value = NetworkKind.None
+        _state.value = NetworkState()
     }
 }

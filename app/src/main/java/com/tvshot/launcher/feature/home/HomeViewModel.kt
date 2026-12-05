@@ -45,7 +45,7 @@ class HomeViewModel(private val graph: AppGraph) : ViewModel() {
     }.stateIn(viewModelScope, SharingStarted.Eagerly, HomeUiState())
 
     val topBar: StateFlow<TopBarState> = combine(
-        graph.networkMonitor.kind,
+        graph.networkMonitor.state,
         graph.usbMonitor.volume,
         graph.clockMonitor.text,
     ) { net, usb, clock ->
