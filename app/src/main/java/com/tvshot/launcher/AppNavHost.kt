@@ -41,7 +41,10 @@ import com.tvshot.launcher.feature.home.HomeScreen
 import com.tvshot.launcher.feature.home.HomeViewModel
 import com.tvshot.launcher.feature.home.NetworkPanelHost
 import com.tvshot.launcher.feature.home.NoticeLayer
+import com.tvshot.launcher.feature.home.Notice
 import com.tvshot.launcher.feature.home.Notices
+import com.tvshot.launcher.feature.home.newlyMounted
+import com.tvshot.launcher.core.system.formatVolumeSize
 import com.tvshot.launcher.feature.home.QuickAction
 import com.tvshot.launcher.feature.home.QuickMenu
 import com.tvshot.launcher.feature.home.QuickMenuState
@@ -225,6 +228,7 @@ private fun HomeEntry(
     val noInternet by vm.noInternet.collectAsStateWithLifecycle(initialValue = null)
     val banner = remember(noInternet) { noInternet?.let { Notices.noInternet(it, SystemClock.elapsedRealtime()) } }
     var quick by remember { mutableStateOf<QuickMenuState?>(null) }
+    var usbToast by remember { mutableStateOf<Notice?>(null) }
     // «Розширений»: OK на чипі мережі відкриває бічну панель (LN-5.4), «Простий» одразу веде в налаштування.
     var networkOpen by remember { mutableStateOf(false) }
     val advanced = uiMode == UiMode.Advanced
@@ -232,6 +236,27 @@ private fun HomeEntry(
         if (advanced) homeActions.copy(onNetwork = { networkOpen = true }) else homeActions
     }
     var restoreTick by remember { mutableIntStateOf(0) }
+    // Тост флешки (LN-8.2): лише на нове монтування, поки Home видимий (STARTED); перший знімок
+    // і томи, змонтовані у фоні, мовчать, щоб не красти фокус у застосунку, що працює.
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(graph, lifecycle) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            var known: Set<String>? = null
+            graph.storageMonitor.volumes().collect { volumes ->
+                val arrived = newlyMounted(known, volumes).firstOrNull()
+                known = volumes.map { it.id }.toSet()
+                if (arrived != null && quick == null && !networkOpen) {
+                    usbToast = Notices.usbFound(
+                        sizeText = formatVolumeSize(arrived.totalBytes).orEmpty(),
+                        videos = 0,
+                        tracks = 0,
+                        nowMs = SystemClock.elapsedRealtime(),
+                        volumeId = arrived.id,
+                    )
+                }
+            }
+        }
+    }
     // Фокус повертається на елемент, що мав його перед відкриттям екрана чи меню.
     val restoreKey = remember(restoreTick) { vm.focusedKey }
     Box {
@@ -262,7 +287,17 @@ private fun HomeEntry(
             },
         )
         // Банер лише інформує й не бере фокус; дію виконує чип мережі (↑ з першого ряду).
-        NoticeLayer(banner = banner, toast = null, onOpenMedia = {}, onLater = {}, onToastExpired = {})
+        NoticeLayer(
+            banner = banner,
+            toast = usbToast,
+            onOpenMedia = {
+                graph.pendingMediaSource = usbToast?.payload
+                usbToast = null
+                navigator.push(Screen.Media)
+            },
+            onLater = { usbToast = null; restoreTick++ },
+            onToastExpired = { usbToast = null; restoreTick++ },
+        )
         if (networkOpen && advanced) {
             NetworkPanelHost(
                 onOpenSettings = { networkOpen = false; restoreTick++; homeActions.onNetwork() },
@@ -299,7 +334,10 @@ private fun MediaEntry(navigator: Navigator, graph: AppGraph, platform: Platform
     val state = remember(baseState, mini) { baseState.copy(miniPlayer = mini) }
     val permission by platform.storagePermission.state.collectAsStateWithLifecycle()
     val lifecycle = LocalLifecycleOwner.current.lifecycle
-    LaunchedEffect(vm) { vm.open() }
+    LaunchedEffect(vm) {
+        vm.open(graph.pendingMediaSource)
+        graph.pendingMediaSource = null
+    }
     LaunchedEffect(vm, permission) { vm.setPermission(permission) }
     // Томи слухаються лише поки екран видимий (STARTED).
     LaunchedEffect(vm, lifecycle) {

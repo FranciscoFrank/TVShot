@@ -3,6 +3,7 @@ package com.tvshot.launcher.feature.home
 import androidx.compose.runtime.Immutable
 import com.tvshot.launcher.core.system.NetworkKind
 import com.tvshot.launcher.core.system.NetworkState
+import com.tvshot.launcher.core.system.storage.StorageVolume
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -31,6 +32,8 @@ data class Notice(
     val message: String,
     val shownAtMs: Long,
     val timeoutMs: Long? = null,
+    /** Дані дії (для тоста флешки: id тому, який відкрити в Медіа). */
+    val payload: String? = null,
 ) {
     /** Скільки лишилося, мс (0 після спливу); `null` без таймауту. */
     fun remainingMs(nowMs: Long): Long? =
@@ -84,20 +87,21 @@ object Notices {
         shownAtMs = nowMs,
     )
 
-    fun usbFound(sizeText: String, videos: Int, tracks: Int, nowMs: Long) = Notice(
+    fun usbFound(sizeText: String, videos: Int, tracks: Int, nowMs: Long, volumeId: String? = null) = Notice(
         id = ID_USB,
         kind = NoticeKind.UsbFound,
         title = "Знайдено флешку",
         message = usbSummary(sizeText, videos, tracks),
         shownAtMs = nowMs,
         timeoutMs = USB_TIMEOUT_MS,
+        payload = volumeId,
     )
 
     /** `USB · 32 ГБ · 214 відео, 1 380 треків`; нульові лічильники пропускаються. */
     fun usbSummary(sizeText: String, videos: Int, tracks: Int): String {
         val parts = buildList {
             add("USB")
-            add(sizeText)
+            if (sizeText.isNotBlank()) add(sizeText)
             val counts = buildList {
                 if (videos > 0) add("${grouped(videos)} відео")
                 if (tracks > 0) add("${grouped(tracks)} ${pluralTracks(tracks)}")
@@ -145,3 +149,10 @@ fun Flow<NetworkState>.noInternetAfterGrace(graceMs: Long = Notices.NO_INTERNET_
             }
         }
         .distinctUntilChanged()
+
+/**
+ * Томи, що з'явилися відносно [previousIds]. `null` = перший знімок після початку спостереження:
+ * те, що вже було вставлено, нічого не сповіщає (тост лише на нову подію монтування).
+ */
+fun newlyMounted(previousIds: Set<String>?, current: List<StorageVolume>): List<StorageVolume> =
+    if (previousIds == null) emptyList() else current.filter { it.id !in previousIds }

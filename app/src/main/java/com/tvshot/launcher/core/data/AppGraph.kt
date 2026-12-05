@@ -66,6 +66,8 @@ class AppGraph(context: Context) {
     val storagePermissionPrefs = StoragePermissionPrefs(appContext.settingsDataStore)
     val storageMonitor = StorageMonitor(appContext)
     val mediaBrowser = MediaBrowser()
+    /** Том, який відкрити в Медіа при наступному вході (з тоста флешки); читається один раз. */
+    @Volatile var pendingMediaSource: String? = null
     val playbackPositions = PlaybackPositionStore(appContext.settingsDataStore)
     /** Аудіосесія, що переживає екран плеєра (MediaSession у [com.tvshot.launcher.feature.player.MusicService]). */
     val audio = AudioPlayback(appContext, mediaBrowser)
