@@ -27,6 +27,7 @@ import com.tvshot.launcher.core.data.autostart.AutostartStore
 import com.tvshot.launcher.core.data.settings.LauncherReset
 import com.tvshot.launcher.core.data.settings.LauncherSettings
 import com.tvshot.launcher.core.data.settings.OnboardingStore
+import com.tvshot.launcher.feature.idle.IdleSettingsStore
 
 import com.tvshot.launcher.core.data.weather.DataStoreWeatherStorage
 import com.tvshot.launcher.core.data.weather.UrlConnectionFetcher
@@ -60,6 +61,7 @@ class AppGraph(context: Context) {
         resetScope.launch { LauncherReset.reset(appContext.settingsDataStore) }
     }
     private val resetScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    val idleSettings = IdleSettingsStore(appContext.settingsDataStore)
     val backupRepository = BackupRepository(appContext, appContext.settingsDataStore, BuildConfig.VERSION_NAME)
     val storagePermissionPrefs = StoragePermissionPrefs(appContext.settingsDataStore)
     val storageMonitor = StorageMonitor(appContext)

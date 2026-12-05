@@ -80,15 +80,6 @@ enum class IdleClockContent(val label: String) {
     None("Без годинника"),
 }
 
-/** Джерело фото заставки. [accent] = null для «Під акцент» і «З флешки». */
-enum class IdlePhotoSource(val label: String, val accent: Accent?) {
-    FollowAccent("Під акцент", null),
-    Olive("Олива", Accent.Olive),
-    Moss("Мох", Accent.Moss),
-    Khaki("Хакі", Accent.Khaki),
-    Usb("З флешки", null),
-}
-
 /** Чиста логіка того, що малюється у перегляді заставки. */
 object IdlePreviewLogic {
     fun showsPhoto(mode: IdleMode): Boolean = mode != IdleMode.Clock

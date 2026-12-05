@@ -48,8 +48,7 @@ import com.tvshot.launcher.feature.home.QuickMenuState
 import com.tvshot.launcher.feature.home.StatusBar
 import com.tvshot.launcher.feature.home.fakeQuickMenuState
 import com.tvshot.launcher.feature.home.rememberSystemSnapshot
-import com.tvshot.launcher.feature.idle.IdleActions
-import com.tvshot.launcher.feature.idle.IdleScreen
+import com.tvshot.launcher.feature.idle.IdleSceneHost
 import com.tvshot.launcher.feature.lock.PinActions
 import com.tvshot.launcher.feature.lock.LauncherModeUi
 import com.tvshot.launcher.feature.lock.LockViewModel
@@ -72,14 +71,13 @@ import com.tvshot.launcher.feature.settings.ClockSettingsDemo
 import com.tvshot.launcher.feature.settings.FtpSettingsDemo
 import com.tvshot.launcher.feature.settings.HiddenAppsScreen
 import com.tvshot.launcher.feature.settings.HomeSettingsEntry
-import com.tvshot.launcher.feature.settings.IdleSettingsDemo
+import com.tvshot.launcher.feature.settings.IdleSettingsEntry
 import com.tvshot.launcher.feature.settings.ParentalEntry
 import com.tvshot.launcher.feature.settings.SettingsSections
 import com.tvshot.launcher.feature.settings.SettingsNavActions
 import com.tvshot.launcher.feature.home.WeatherWidget
 import com.tvshot.launcher.feature.weather.WeatherRoute
 import com.tvshot.launcher.feature.weather.rememberWeatherWidget
-import com.tvshot.launcher.feature.idle.fakeIdleState as fakeIdleScreenState
 
 /** Дії платформи (Intent-и), які навігація не знає: їх надає Activity. */
 internal class PlatformActions(
@@ -156,11 +154,15 @@ internal fun AppNavHost(
                     onOpenIdleTab = { navigator.replace(Screen.Settings(SettingsPage.IdleTab)) },
                     onOpenWeather = { navigator.push(Screen.WeatherSettings) },
                 )
-                SettingsPage.IdleTab -> IdleSettingsDemo(
-                    nav,
-                    onOpenHomeTab = { navigator.replace(Screen.Settings(SettingsPage.Clock)) },
-                    onSystemScreensaver = { platform.openAndroidSetting(DREAM_ACTION) },
-                )
+                SettingsPage.IdleTab -> {
+                    val topBar by vm.topBar.collectAsStateWithLifecycle()
+                    IdleSettingsEntry(
+                        graph, nav, topBar.clock.time, platform.storagePermission,
+                        onOpenHomeTab = { navigator.replace(Screen.Settings(SettingsPage.Clock)) },
+                        onSystemScreensaver = { platform.openAndroidSetting(android.provider.Settings.ACTION_DREAM_SETTINGS) },
+                        onDisplayTimeout = { platform.openAndroidSetting(android.provider.Settings.ACTION_DISPLAY_SETTINGS) },
+                    )
+                }
                 SettingsPage.Parental -> {
                     val topBar by vm.topBar.collectAsStateWithLifecycle()
                     ParentalEntry(
@@ -198,7 +200,7 @@ internal fun AppNavHost(
             is Screen.VideoPlayer -> VideoPlayerRoute(screen.path, graph, pop)
             is Screen.MusicPlayer -> MusicPlayerRoute(screen.path, graph, pop)
             is Screen.PhotoViewer -> PhotoViewerRoute(screen.path, graph, pop)
-            Screen.Idle -> IdleScreen(remember { fakeIdleScreenState() }, remember { IdleActions(onDismiss = pop) })
+            Screen.Idle -> IdleSceneHost(graph, onDismiss = pop)
             Screen.Pin -> PinEntry(lockVm, uiMode, pop, platform.launchPackage)
             Screen.Onboarding -> OnboardingEntry(navigator, graph, pop, platform)
         }
@@ -206,7 +208,6 @@ internal fun AppNavHost(
 }
 
 private const val ADB_ACTION = "android.settings.APPLICATION_DEVELOPMENT_SETTINGS"
-private const val DREAM_ACTION = "android.settings.DREAM_SETTINGS"
 
 @Composable
 private fun HomeEntry(

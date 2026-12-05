@@ -82,6 +82,27 @@
         <receiver
             android:name=".core.system.autostart.AutostartLaunchReceiver"
             android:exported="false" />
+        <!-- Системна заставка (LN-12.1): вибирається в Налаштування → Екран → Заставка. -->
+        <service
+            android:name=".feature.idle.IdleDreamService"
+            android:exported="true"
+            android:label="@string/dream_label"
+            android:permission="android.permission.BIND_DREAM_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.dreams.DreamService" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.dream"
+                android:resource="@xml/idle_dream" />
+        </service>
+
+        <!-- Кнопка налаштувань заставки в системному виборі: MainActivity відкриває вкладку «Заставка». -->
+        <activity-alias
+            android:name=".IdleSettingsEntry"
+            android:exported="true"
+            android:label="@string/dream_label"
+            android:targetActivity=".MainActivity" />
 
         <service
             android:name=".feature.player.MusicService"

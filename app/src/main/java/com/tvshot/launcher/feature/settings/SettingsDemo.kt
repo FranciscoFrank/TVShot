@@ -75,13 +75,15 @@ internal fun IdleSettingsDemo(
             nav = nav,
             onOpenHomeTab = onOpenHomeTab,
             onMode = { s = s.copy(mode = it) },
-            onPhotoSource = { s = s.copy(photoSource = it) },
+            onInterval = { s = s.copy(photoInterval = it) },
+            onPickFolder = {},
             onClockContent = { s = s.copy(clockContent = it) },
             onSeconds = { s = s.copy(seconds = it) },
             onWeather = { s = s.copy(weather = it) },
             onMusic = { s = s.copy(music = it) },
             onTint = { s = s.copy(tint = it) },
             onSystemScreensaver = onSystemScreensaver,
+            onDisplayTimeout = {},
         )
     }
     IdleSettingsScreen(s, actions)

@@ -52,7 +52,7 @@ fun IdlePhotoScreen(
 
     IdleSurface(actions.onDismiss, DESCRIPTION, modifier) {
         photo()
-        Column(
+        if (state.showClock) Column(
             modifier = Modifier
                 .align(Alignment.BottomStart)
                 .padding(start = 112.dp, bottom = 96.dp)
@@ -63,9 +63,11 @@ fun IdlePhotoScreen(
         ) {
             TvText(state.time, style = timeStyle, color = p.primary, maxLines = 1)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-                TvText(state.date, style = dateStyle, color = p.accent, uppercase = true, maxLines = 1)
+                if (state.date.isNotEmpty()) {
+                    TvText(state.date, style = dateStyle, color = p.accent, uppercase = true, maxLines = 1)
+                }
                 if (state.weather != null) {
-                    Box(Modifier.width(2.dp).height(22.dp).background(p.separator))
+                    if (state.date.isNotEmpty()) Box(Modifier.width(2.dp).height(22.dp).background(p.separator))
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         TvIcon(TvIcons.Cloud, p.secondary, size = 26.dp)
                         TvText(state.weather.temperature, style = tempStyle, color = p.secondary, maxLines = 1)

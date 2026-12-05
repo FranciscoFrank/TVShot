@@ -1,0 +1,144 @@
+package com.tvshot.launcher.feature.idle
+
+import android.os.SystemClock
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.ColorMatrix
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.ContentScale
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
+import com.tvshot.launcher.core.data.AppGraph
+import com.tvshot.launcher.core.design.AnimationMode
+import com.tvshot.launcher.core.design.LocalAnimationMode
+import com.tvshot.launcher.core.design.TvShotTheme
+import com.tvshot.launcher.feature.player.MiniPlayerState
+import com.tvshot.launcher.feature.settings.IdleMode
+import com.tvshot.launcher.feature.weather.WeatherDisplay
+import com.tvshot.launcher.feature.weather.WeatherFormat
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
+
+/**
+ * Заставка на справжніх даних: одна сцена для `Screen.Idle` у лаунчері й для `DreamService`.
+ * Читає [IdleSettingsStore][com.tvshot.launcher.feature.idle.IdleSettingsStore]; годинник за
+ * `ACTION_TIME_TICK`, погода лише з кешу (мережі не торкається), «зараз грає» з аудіосесії.
+ * [onDismiss] викликається на будь-яку кнопку пульта.
+ */
+@Composable
+fun IdleSceneHost(graph: AppGraph, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
+    val settings by graph.idleSettings.settings.collectAsStateWithLifecycle(initialValue = IdleSettingsState())
+    val now by rememberIdleNow(settings.seconds)
+    val started = remember { SystemClock.elapsedRealtime() }
+    // Зсув оновлюється разом із годинником (раз на хвилину); крок змінюється раз на кілька хвилин.
+    val shift = remember(now) {
+        BurnInShift.offsetFor(BurnInShift.stepFor(SystemClock.elapsedRealtime() - started))
+    }
+    val weather by rememberIdleWeather(graph, settings.weather)
+    val playing by rememberIdleNowPlaying(graph, settings.music)
+
+    val slideshow = remember { IdleSlideshow(graph.mediaBrowser) }
+    val folder = settings.photoFolder
+    val wantsPhoto = settings.mode != IdleMode.Clock && folder != null
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(slideshow, wantsPhoto, folder, settings.photoInterval, lifecycle) {
+        if (!wantsPhoto || folder == null) return@LaunchedEffect
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            slideshow.run(folder, settings.photoInterval.seconds * 1_000L)
+        }
+    }
+
+    val frame = slideshow.current
+    val plan = IdleSceneLogic.plan(settings.mode, settings.clockContent, hasPhoto = wantsPhoto && frame != null)
+    val time = IdleSceneLogic.time(now, settings.seconds)
+    val date = if (plan.showDate) IdleSceneLogic.date(now) else ""
+    val actions = remember(onDismiss) { IdleActions(onDismiss) }
+    when (plan.kind) {
+        IdleSceneKind.Clock -> IdleScreen(
+            IdleUiState(time, date, weather, playing, shift, showClock = plan.showClock),
+            actions,
+            modifier,
+        )
+        IdleSceneKind.Photo -> {
+            val matrix = rememberTintMatrix(settings.tint)
+            IdlePhotoScreen(
+                IdlePhotoUiState(time, date, weather, frame?.caption.orEmpty(), shift, showClock = plan.showClock),
+                actions,
+                modifier,
+            ) { SlideshowLayers(slideshow, matrix) }
+        }
+    }
+}
+
+/** Матриця «Тонувати» під акцент теми; `null` = без тонування. */
+@Composable
+private fun rememberTintMatrix(enabled: Boolean): ColorMatrix? {
+    val accent = TvShotTheme.colors.mid
+    return remember(enabled, accent) {
+        if (enabled) ColorMatrix(IdleTint.matrix(accent.red, accent.green, accent.blue)) else null
+    }
+}
+
+@Composable
+private fun BoxScope.SlideshowLayers(slideshow: IdleSlideshow, tint: ColorMatrix?) {
+    val filter = remember(tint) { tint?.let { ColorFilter.colorMatrix(it) } }
+    val animate = LocalAnimationMode.current != AnimationMode.Off
+    Box(Modifier.fillMaxSize()) {
+        slideshow.previous?.let { PhotoLayer(it, filter, fadeIn = false) }
+        slideshow.current?.let { PhotoLayer(it, filter, fadeIn = animate) }
+    }
+}
+
+/** Кадр на весь екран. Поява: лише альфа через `graphicsLayer` (без layout), у режимі «Вимкнені» одразу. */
+@Composable
+private fun PhotoLayer(frame: SlideshowFrame, filter: ColorFilter?, fadeIn: Boolean) {
+    val alpha = remember(frame) { Animatable(if (fadeIn) 0f else 1f) }
+    LaunchedEffect(frame) {
+        if (fadeIn) alpha.animateTo(1f, tween(IdleSlideshow.CROSSFADE_MS))
+    }
+    Image(
+        bitmap = frame.image,
+        contentDescription = null,
+        modifier = Modifier.fillMaxSize().graphicsLayer { this.alpha = alpha.value },
+        contentScale = if (IdleSceneLogic.cropsToFill(frame.width, frame.height)) ContentScale.Crop else ContentScale.Fit,
+        colorFilter = filter,
+    )
+}
+
+@Composable
+private fun rememberIdleWeather(graph: AppGraph, enabled: Boolean): State<IdleWeather?> {
+    val repo = graph.weatherRepository
+    val flow: Flow<IdleWeather?> = remember(repo, enabled) {
+        if (!enabled) flowOf(null) else combine(repo.enabled, repo.city, repo.lastReading, repo.fahrenheit) { on, city, reading, f ->
+            WeatherDisplay.toNow(on, city, reading, System.currentTimeMillis())
+                ?.let { IdleWeather(WeatherFormat.temperature(it.tempC, f), it.condition.label) }
+        }.distinctUntilChanged()
+    }
+    return flow.collectAsStateWithLifecycle(initialValue = null)
+}
+
+@Composable
+private fun rememberIdleNowPlaying(graph: AppGraph, enabled: Boolean): State<IdleNowPlaying?> {
+    val flow: Flow<IdleNowPlaying?> = remember(graph, enabled) {
+        if (!enabled) flowOf(null) else graph.audio.miniState
+            .map { s: MiniPlayerState? -> s?.takeIf { it.playing }?.let { IdleNowPlaying(it.title, it.subtitle) } }
+            .distinctUntilChanged()
+    }
+    return flow.collectAsStateWithLifecycle(initialValue = null)
+}

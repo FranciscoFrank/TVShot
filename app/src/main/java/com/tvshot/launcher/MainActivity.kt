@@ -31,6 +31,7 @@ import com.tvshot.launcher.feature.lock.AppGate
 import com.tvshot.launcher.feature.lock.GateDecision
 import com.tvshot.launcher.core.nav.NavViewModel
 import com.tvshot.launcher.core.nav.Screen
+import com.tvshot.launcher.core.nav.SettingsPage
 import com.tvshot.launcher.feature.home.HomeTile
 import com.tvshot.launcher.feature.home.HomeActions
 import com.tvshot.launcher.feature.home.HomeViewModel
@@ -89,6 +90,7 @@ class MainActivity : ComponentActivity() {
             }
         }
         openDebugScreen(intent)
+        if (savedInstanceState == null) openIdleSettingsIfRequested(intent)
         setContent {
             val navigator = navVm.navigator
             val settings by graph.launcherSettings.settings
@@ -150,6 +152,7 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         openDebugScreen(intent)
+        openIdleSettingsIfRequested(intent)
     }
 
     /**
@@ -172,6 +175,13 @@ class MainActivity : ComponentActivity() {
                     break
                 }
             }
+        }
+    }
+
+    /** Кнопка налаштувань системної заставки запускає activity-alias: відкриваємо вкладку «Заставка». */
+    private fun openIdleSettingsIfRequested(intent: Intent?) {
+        if (intent?.component?.className == IDLE_SETTINGS_ALIAS) {
+            navVm.navigator.push(Screen.Settings(SettingsPage.IdleTab))
         }
     }
 
@@ -291,6 +301,7 @@ class MainActivity : ComponentActivity() {
 
     private companion object {
         const val TAG = "TvShotHome"
+        const val IDLE_SETTINGS_ALIAS = "com.tvshot.launcher.IdleSettingsEntry"
         const val ETHERNET_SETTINGS_ACTION = "android.settings.ETHERNET_SETTINGS"
     }
 }
