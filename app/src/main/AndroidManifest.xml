@@ -27,6 +27,10 @@
     <uses-feature
         android:name="android.software.leanback"
         android:required="false" />
+    <!-- Wi-Fi не обов'язковий: приставка часто працює лише по Ethernet. -->
+    <uses-feature
+        android:name="android.hardware.wifi"
+        android:required="false" />
 
     <!-- Видимість пакетів для списку застосунків (API 30+; на API 23 не впливає). -->
     <queries>

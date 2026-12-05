@@ -38,7 +38,7 @@ data class InterfaceDetails(
 class NetworkDetailsReader(context: Context) {
     private val appContext = context.applicationContext
     private val cm = appContext.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
-    private val wifi = appContext.getSystemService(Context.WIFI_SERVICE) as WifiManager
+    private val wifi = context.applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager
 
     @Suppress("DEPRECATION")
     fun read(): List<InterfaceDetails> {
