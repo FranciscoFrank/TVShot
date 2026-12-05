@@ -37,7 +37,3 @@ object BackupDiff {
 
     fun summary(changes: List<BackupChange?>): List<BackupChange> = changes.filterNotNull()
 }
-
-/** Ім'я файлу резервної копії: `tv-shot-YYYY-MM-DD.json`. */
-fun backupFileName(year: Int, month: Int, day: Int): String =
-    "tv-shot-%04d-%02d-%02d.json".format(year, month, day)

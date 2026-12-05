@@ -23,6 +23,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.tvshot.launcher.core.data.backup.backupFileName
 import com.tvshot.launcher.core.design.Radii
 import com.tvshot.launcher.core.design.HintCard
 import com.tvshot.launcher.core.design.SectionLabel
@@ -33,6 +34,7 @@ import com.tvshot.launcher.core.design.TvFocusSurface
 import com.tvshot.launcher.core.design.TvIcon
 import com.tvshot.launcher.core.design.TvShotTheme
 import com.tvshot.launcher.core.design.TvText
+import java.time.LocalDateTime
 
 /** Файл копії на флешці для імпорту. */
 @Immutable
@@ -203,7 +205,7 @@ private fun ChangesCard(changes: List<BackupChange>) {
 
 fun fakeBackupState() = BackupUiState(
     header = SettingsHeaderState("09:52"),
-    exportPath = "USB / TV-Shot / ${backupFileName(2026, 12, 3)}",
+    exportPath = "USB / TV-Shot / ${backupFileName(LocalDateTime.of(2026, 12, 3, 9, 52))}",
     included = listOf("«Головне» і порядок", "приховані", "тема й акцент", "місто погоди", "режим і PIN*"),
     pinNote = "* PIN зберігається лише як хеш.",
     files = listOf(
