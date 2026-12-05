@@ -14,7 +14,12 @@ import com.tvshot.launcher.core.system.DateFormatChoice
 import com.tvshot.launcher.core.data.settings.UiMode
 import com.tvshot.launcher.core.design.Accent
 import com.tvshot.launcher.core.design.AnimationMode
+import com.tvshot.launcher.core.system.DeviceFacts
+import com.tvshot.launcher.core.system.DeviceInfoFormat
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -39,6 +44,13 @@ fun TileSizePreference.toChoice(): TileSize =
     if (this == TileSizePreference.Compact) TileSize.Compact else TileSize.Regular
 
 /** Накладає збережені налаштування на стан екрана «Вигляд». */
+fun DeviceFacts.toUiState(): DeviceInfoUiState = DeviceInfoUiState(
+    model = model,
+    specs = DeviceInfoFormat.rows(this).map { (k, v) -> SpecRow(k, v) },
+    adbEnabled = adbEnabled,
+    adbHint = DeviceInfoFormat.adbHint(adbEnabled, adbTcpPort),
+)
+
 fun AppearanceUiState.withSettings(s: LauncherSettingsState): AppearanceUiState = copy(
     animation = s.animationMode,
     accent = s.accent,
@@ -64,6 +76,11 @@ class SettingsViewModel(private val graph: AppGraph) : ViewModel() {
 
     val settings: StateFlow<LauncherSettingsState> = store.settings
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LauncherSettingsState())
+
+    /** Живі дані картки «Про пристрій» (LN-7.4): читаються один раз у фоні. */
+    val device: StateFlow<DeviceInfoUiState?> = flow { emit(graph.deviceInfoReader.read().toUiState()) }
+        .flowOn(Dispatchers.IO)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     fun setTheme(choice: ThemeChoice) = launch { store.setTheme(choice.toPreference()) }
     fun setAccent(accent: Accent) = launch { store.setAccent(accent) }

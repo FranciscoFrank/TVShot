@@ -50,6 +50,7 @@ class AppGraph(context: Context) {
     private val appContext = context.applicationContext
     val appRepository = AppRepository(appContext)
     val imageLoader = AppImageLoader(appContext)
+    val deviceInfoReader = com.tvshot.launcher.core.system.DeviceInfoReader(appContext)
     val pinnedStore = PinnedStore(appContext.settingsDataStore)
     val hiddenAppsStore = HiddenAppsStore(appContext.settingsDataStore)
     val launcherSettings = LauncherSettings(appContext.settingsDataStore)

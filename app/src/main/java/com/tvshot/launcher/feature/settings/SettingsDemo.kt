@@ -101,7 +101,12 @@ internal fun AppearanceEntry(
     onOnboarding: () -> Unit = {},
 ) {
     val saved by vm.settings.collectAsStateWithLifecycle()
-    val state = fakeSettingsState().copy(header = SettingsHeaderState(clockText)).withSettings(saved)
+    val device by vm.device.collectAsStateWithLifecycle()
+    val base = fakeSettingsState()
+    val state = base.copy(
+        header = SettingsHeaderState(clockText),
+        device = device ?: base.device.copy(specs = emptyList()),
+    ).withSettings(saved)
     val actions = remember(vm, nav, onOnboarding) {
         SettingsActions(
             nav = nav,
