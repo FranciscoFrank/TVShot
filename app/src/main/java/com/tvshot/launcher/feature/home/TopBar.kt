@@ -91,12 +91,15 @@ internal fun TopBar(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
-            TvText(state.clock.time, style = TvShotTheme.typography.clock)
-            TvText(
-                state.clock.date,
-                style = TvShotTheme.typography.meta,
-                color = c.textMuted,
-            )
+            // Порожній рядок = цю частину вимкнено в налаштуваннях годинника.
+            if (state.clock.time.isNotEmpty()) TvText(state.clock.time, style = TvShotTheme.typography.clock)
+            if (state.clock.date.isNotEmpty()) {
+                TvText(
+                    state.clock.date,
+                    style = TvShotTheme.typography.meta,
+                    color = c.textMuted,
+                )
+            }
         }
         if (weather != null) {
             // Межа між двома рівними половинами лежить по центру, як і годинник.

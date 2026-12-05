@@ -15,7 +15,8 @@ object ModeVisibility {
         SettingsSections.FTP,
     )
 
-    fun showStatusBar(mode: UiMode): Boolean = mode == UiMode.Advanced
+    /** Рядок стану: лише в «Розширеному» і якщо користувач не вимкнув його в «Вигляді». */
+    fun showStatusBar(mode: UiMode, enabled: Boolean = true): Boolean = mode == UiMode.Advanced && enabled
 
     fun showTechnicalCards(mode: UiMode): Boolean = mode == UiMode.Advanced
 
