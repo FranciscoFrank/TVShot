@@ -17,7 +17,10 @@ import com.tvshot.launcher.core.data.pins.PinnedStore
 import com.tvshot.launcher.core.data.lock.AdvancedModeTimeout
 import com.tvshot.launcher.core.data.lock.PinStore
 import com.tvshot.launcher.core.data.lock.PinThrottle
+import com.tvshot.launcher.core.data.autostart.AutostartStore
+import com.tvshot.launcher.core.data.settings.LauncherReset
 import com.tvshot.launcher.core.data.settings.LauncherSettings
+import com.tvshot.launcher.core.data.settings.OnboardingStore
 
 import com.tvshot.launcher.core.data.weather.DataStoreWeatherStorage
 import com.tvshot.launcher.core.data.weather.UrlConnectionFetcher
@@ -42,6 +45,10 @@ class AppGraph(context: Context) {
     val pinnedStore = PinnedStore(appContext.settingsDataStore)
     val hiddenAppsStore = HiddenAppsStore(appContext.settingsDataStore)
     val launcherSettings = LauncherSettings(appContext.settingsDataStore)
+    val onboardingStore = OnboardingStore(appContext.settingsDataStore)
+    val autostartStore = AutostartStore(appContext.settingsDataStore)
+    /** Скидання даних лаунчера (LN-20.2). */
+    suspend fun resetLauncher() = LauncherReset.reset(appContext.settingsDataStore)
     val backupRepository = BackupRepository(appContext, appContext.settingsDataStore, BuildConfig.VERSION_NAME)
     val storagePermissionPrefs = StoragePermissionPrefs(appContext.settingsDataStore)
     val storageMonitor = StorageMonitor(appContext)
