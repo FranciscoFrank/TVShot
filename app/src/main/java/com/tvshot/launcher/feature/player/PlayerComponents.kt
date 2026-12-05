@@ -197,20 +197,20 @@ internal fun SeekBar(
 }
 
 /**
- * Панель помилки відтворення на `errorSoft` з рамкою й текстом `error`. Єдина кнопка «Назад»
- * має стартовий фокус; Back на пульті теж закриває екран.
+ * Панель помилки відтворення на `errorSoft` з рамкою й текстом `error`. Кнопка «Назад» (якщо
+ * [onBack] не `null`) має стартовий фокус; без неї панель лише інформує.
  */
 @Composable
 internal fun PlayerErrorPanel(
     title: String,
     message: String,
-    onBack: () -> Unit,
+    onBack: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     val c = TvShotTheme.colors
     val t = TvShotTheme.typography
     val back = remember { FocusRequester() }
-    RequestInitialFocus(back)
+    if (onBack != null) RequestInitialFocus(back)
     val shape = RoundedCornerShape(Radii.cardLarge)
     Column(
         modifier = modifier
@@ -223,7 +223,7 @@ internal fun PlayerErrorPanel(
     ) {
         TvText(title, style = t.titleL, color = c.error)
         TvText(message, style = t.bodyL, color = c.error)
-        TvFocusSurface(
+        if (onBack != null) TvFocusSurface(
             onClick = onBack,
             contentDescription = "Назад",
             modifier = Modifier.height(56.dp),
