@@ -58,4 +58,21 @@ class PlaybackTextTest {
         assertNotEquals(decoder, generic)
         assertEquals("Не вдалося відтворити файл.", generic)
     }
+
+    @Test fun sampleRates() {
+        assertEquals("44,1 кГц", sampleRateLabel(44_100))
+        assertEquals("48 кГц", sampleRateLabel(48_000))
+        assertEquals(null, sampleRateLabel(0))
+    }
+
+    @Test fun audioMeta() {
+        assertEquals("FLAC · 44,1 кГц · 4 з 12", audioTechMeta("FLAC", 44_100, 4, 12))
+        assertEquals("MP3 · 1 з 3", audioTechMeta("MP3", 0, 1, 3))
+        assertEquals("2 з 5", audioTechMeta("", 0, 2, 5))
+    }
+
+    @Test fun miniSubtitleUsesFolderAndCodec() {
+        assertEquals("Музика · FLAC", miniSubtitle("Музика", "FLAC · 44,1 кГц · 4 з 12"))
+        assertEquals("MP3", miniSubtitle("", "MP3 · 1 з 3"))
+    }
 }

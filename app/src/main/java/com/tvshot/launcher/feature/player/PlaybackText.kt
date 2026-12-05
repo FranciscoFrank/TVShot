@@ -93,3 +93,19 @@ internal fun playbackErrorMessage(errorCode: Int): String = when (errorCode) {
         "Не вдалося запустити звук."
     else -> "Не вдалося відтворити файл."
 }
+
+/** `44,1 кГц`, `48 кГц`; невідома частота дає `null`. */
+internal fun sampleRateLabel(hz: Int): String? {
+    if (hz <= 0) return null
+    val khz = hz / 1000.0
+    val text = if (hz % 1000 == 0) (hz / 1000).toString() else "%.1f".format(Locale.ROOT, khz).replace('.', ',')
+    return "$text кГц"
+}
+
+/** `FLAC · 44,1 кГц · 4 з 12`. */
+internal fun audioTechMeta(codec: String, sampleRateHz: Int, number: Int, total: Int): String =
+    listOfNotNull(codec.takeIf { it.isNotBlank() }, sampleRateLabel(sampleRateHz), "$number з $total").joinToString(" · ")
+
+/** Підпис міні-плеєра: `Музика · FLAC`; кодек береться з першої частини [techMeta]. */
+internal fun miniSubtitle(folder: String, techMeta: String): String =
+    listOf(folder, techMeta.substringBefore(" · ")).filter { it.isNotBlank() }.joinToString(" · ")
