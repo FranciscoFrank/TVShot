@@ -2,6 +2,9 @@ package com.tvshot.launcher.feature.settings
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.focusGroup
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,16 +23,20 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.CornerRadius
@@ -63,6 +70,14 @@ import com.tvshot.launcher.core.design.accentColors
 
 private val NavWidth = 400.dp
 private val ColumnGap = 40.dp
+private const val CompactSidebarThreshold = 6
+
+/**
+ * Вибраний пункт сайдбара: рядки з кількома фокусованими елементами ([FocusWithinRow])
+ * перенаправляють туди ← з крайнього лівого елемента. Без цього пошук фокуса 2D бере
+ * найближчий елемент лівіше (наприклад, чип акценту в рядку вище), а не сайдбар.
+ */
+internal val LocalSettingsSidebarFocus = staticCompositionLocalOf<FocusRequester?> { null }
 
 /**
  * Каркас екрана налаштувань (макет Settings): шапка («Назад», заголовок, годинник),
@@ -107,6 +122,7 @@ internal fun SettingsScaffold(
         ScreenHeader(title = "Налаштування", onBack = nav.onBack, backIcon = SettingsIcons.ChevronLeft) {
             TvText(header.clockText, style = TvShotTheme.typography.clockM, maxLines = 1)
         }
+        CompositionLocalProvider(LocalSettingsSidebarFocus provides selectedItem) {
         Row(
             modifier = Modifier.fillMaxWidth().weight(1f),
             horizontalArrangement = Arrangement.spacedBy(ColumnGap),
@@ -136,6 +152,7 @@ internal fun SettingsScaffold(
                 content = aside,
             )
         }
+        }
     }
 }
 
@@ -159,10 +176,17 @@ private fun SettingsSidebar(
     nav: SettingsNavActions,
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    // У «Розширеному» режимі розділів більше, ніж уміщається над блоком Android:
+    // пункти стають нижчими, а список прокручується, щоб блок Android завжди був на екрані.
+    val compact = sections.size > CompactSidebarThreshold
+    val gap = if (compact) 4.dp else 6.dp
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(gap)) {
         Column(
-            modifier = Modifier.focusRestorer(selectedItem),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
+            modifier = Modifier
+                .weight(1f)
+                .focusRestorer(selectedItem)
+                .verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(gap),
         ) {
             TvText(
                 "Лаунчер",
@@ -178,10 +202,10 @@ private fun SettingsSidebar(
                     selected = selected,
                     onClick = { nav.onSelectSection(s.id) },
                     focusRequester = if (selected) selectedItem else null,
+                    height = if (compact) 52.dp else 60.dp,
                 )
             }
         }
-        Spacer(Modifier.weight(1f))
         AndroidBlock(androidItems, nav.onAndroidItem, nav.onAllAndroid)
     }
 }
@@ -192,12 +216,13 @@ private fun SidebarItem(
     selected: Boolean,
     onClick: () -> Unit,
     focusRequester: FocusRequester?,
+    height: Dp,
 ) {
     val c = TvShotTheme.colors
     TvFocusSurface(
         onClick = onClick,
         contentDescription = if (selected) "$title, вибрано" else title,
-        modifier = Modifier.fillMaxWidth().height(60.dp),
+        modifier = Modifier.fillMaxWidth().height(height),
         radius = 18.dp,
         scale = 1f,
         restColor = if (selected) c.strong else Color.Transparent,
@@ -319,9 +344,19 @@ internal fun FocusWithinRow(
     content: @Composable RowScope.() -> Unit,
 ) {
     val c = TvShotTheme.colors
+    val sidebar = LocalSettingsSidebarFocus.current
     var within by remember { mutableStateOf(false) }
     Row(
         modifier = modifier
+            .focusProperties {
+                onExit = {
+                    if (sidebar != null && requestedFocusDirection == FocusDirection.Left) {
+                        cancelFocusChange()
+                        sidebar.requestFocus()
+                    }
+                }
+            }
+            .focusGroup()
             .fillMaxWidth()
             .heightIn(min = minHeight)
             .onFocusChanged { within = it.hasFocus }
