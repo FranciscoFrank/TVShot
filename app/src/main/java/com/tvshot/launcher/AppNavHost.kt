@@ -23,6 +23,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.runtime.LaunchedEffect
 import com.tvshot.launcher.core.data.AppGraph
+import com.tvshot.launcher.core.data.settings.TileSizePreference
 import com.tvshot.launcher.core.data.settings.UiMode
 import com.tvshot.launcher.feature.settings.AppearanceEntry
 import com.tvshot.launcher.feature.settings.LocalUiMode
@@ -37,6 +38,7 @@ import com.tvshot.launcher.feature.cast.CastScreen
 import com.tvshot.launcher.feature.cast.fakeCastState
 import com.tvshot.launcher.feature.home.HomeActions
 import com.tvshot.launcher.feature.home.HomeBackground
+import com.tvshot.launcher.feature.home.HomeLayoutSpec
 import com.tvshot.launcher.feature.home.HomeScreen
 import com.tvshot.launcher.feature.home.HomeViewModel
 import com.tvshot.launcher.feature.home.NetworkPanelHost
@@ -67,7 +69,7 @@ import com.tvshot.launcher.feature.player.PhotoViewerRoute
 import com.tvshot.launcher.feature.player.VideoPlayerRoute
 import com.tvshot.launcher.feature.settings.AndroidSettingItem
 import com.tvshot.launcher.feature.settings.BackupEntry
-import com.tvshot.launcher.feature.settings.ClockSettingsDemo
+import com.tvshot.launcher.feature.settings.ClockSettingsEntry
 import com.tvshot.launcher.feature.settings.FtpSettingsDemo
 import com.tvshot.launcher.feature.settings.HiddenAppsScreen
 import com.tvshot.launcher.feature.settings.HomeSettingsEntry
@@ -136,7 +138,7 @@ internal fun AppNavHost(
                 SettingsPage.Appearance -> {
                     val topBar by vm.topBar.collectAsStateWithLifecycle()
                     AppearanceEntry(
-                        settingsVm, nav, topBar.clock.time,
+                        settingsVm, nav, topBar.clock.headerTime,
                         onAdb = { platform.openAndroidSetting(ADB_ACTION) },
                         onOnboarding = { navigator.push(Screen.Onboarding) },
                     )
@@ -144,20 +146,23 @@ internal fun AppNavHost(
                 SettingsPage.Home -> {
                     val topBar by vm.topBar.collectAsStateWithLifecycle()
                     HomeSettingsEntry(
-                        graph, nav, topBar.clock.time,
+                        graph, nav, topBar.clock.headerTime,
                         onOpenHidden = { navigator.push(Screen.HiddenApps) },
                         onReset = { navigator.replace(Screen.Onboarding) },
                     )
                 }
-                SettingsPage.Clock -> ClockSettingsDemo(
-                    nav,
+                SettingsPage.Clock -> {
+                    val topBar by vm.topBar.collectAsStateWithLifecycle()
+                    ClockSettingsEntry(
+                    settingsVm, graph, nav, topBar.clock.headerTime,
                     onOpenIdleTab = { navigator.replace(Screen.Settings(SettingsPage.IdleTab)) },
                     onOpenWeather = { navigator.push(Screen.WeatherSettings) },
-                )
+                    )
+                }
                 SettingsPage.IdleTab -> {
                     val topBar by vm.topBar.collectAsStateWithLifecycle()
                     IdleSettingsEntry(
-                        graph, nav, topBar.clock.time, platform.storagePermission,
+                        graph, nav, topBar.clock.headerTime, platform.storagePermission,
                         onOpenHomeTab = { navigator.replace(Screen.Settings(SettingsPage.Clock)) },
                         onSystemScreensaver = { platform.openAndroidSetting(android.provider.Settings.ACTION_DREAM_SETTINGS) },
                         onDisplayTimeout = { platform.openAndroidSetting(android.provider.Settings.ACTION_DISPLAY_SETTINGS) },
@@ -166,7 +171,7 @@ internal fun AppNavHost(
                 SettingsPage.Parental -> {
                     val topBar by vm.topBar.collectAsStateWithLifecycle()
                     ParentalEntry(
-                        graph, nav, topBar.clock.time, uiMode,
+                        graph, nav, topBar.clock.headerTime, uiMode,
                         onMode = { toggleMode(uiMode == UiMode.Advanced) },
                         onChangePin = {
                             lockVm.begin(PinPurpose.Change)
@@ -176,7 +181,7 @@ internal fun AppNavHost(
                 }
                 SettingsPage.Backup -> {
                     val topBar by vm.topBar.collectAsStateWithLifecycle()
-                    BackupEntry(graph, nav, topBar.clock.time)
+                    BackupEntry(graph, nav, topBar.clock.headerTime)
                 }
                 SettingsPage.Ftp -> FtpSettingsDemo(nav)
               }
@@ -193,7 +198,7 @@ internal fun AppNavHost(
             }
             Screen.WeatherSettings -> {
                 val topBar by vm.topBar.collectAsStateWithLifecycle()
-                WeatherRoute(graph.weatherRepository, clockText = topBar.clock.time, onBack = pop)
+                WeatherRoute(graph.weatherRepository, clockText = topBar.clock.headerTime, onBack = pop)
             }
             Screen.Media -> MediaEntry(navigator, graph, platform, pop)
             Screen.Cast -> CastScreen(remember { fakeCastState() }, onBack = pop, onOpenAirScreen = platform.openAirScreen)
@@ -221,6 +226,10 @@ private fun HomeEntry(
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
     val topBar by vm.topBar.collectAsStateWithLifecycle()
+    val homeSettings by vm.settings.collectAsStateWithLifecycle()
+    val layout = remember(homeSettings.tileSize) {
+        if (homeSettings.tileSize == TileSizePreference.Compact) HomeLayoutSpec.Compact else HomeLayoutSpec.Normal
+    }
     val weatherWidget by rememberWeatherWidget(graph.weatherRepository, graph.inputActivity)
     val noInternet by vm.noInternet.collectAsStateWithLifecycle(initialValue = null)
     val banner = remember(noInternet) { noInternet?.let { Notices.noInternet(it, SystemClock.elapsedRealtime()) } }
@@ -253,9 +262,10 @@ private fun HomeEntry(
             background = { HomeBackground(enabled = backgroundPattern) },
             weather = weatherWidget?.let { w -> { WeatherWidget(w.now, w.fahrenheit) } },
             advanced = uiMode == UiMode.Advanced,
+            layout = layout,
             statusRow = {
-                // Опитування /proc працює лише коли рядок видно («Розширений»).
-                if (ModeVisibility.showStatusBar(uiMode)) {
+                // Опитування /proc працює лише коли рядок видно («Розширений» і не вимкнено у «Вигляді»).
+                if (ModeVisibility.showStatusBar(uiMode, homeSettings.statusBar)) {
                     val snapshot by rememberSystemSnapshot(graph.systemMonitor, graph.inputActivity)
                     StatusBar(snapshot)
                 }

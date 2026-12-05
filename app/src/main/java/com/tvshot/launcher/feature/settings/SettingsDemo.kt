@@ -99,24 +99,57 @@ internal fun AppearanceEntry(
     onOnboarding: () -> Unit = {},
 ) {
     val saved by vm.settings.collectAsStateWithLifecycle()
-    // Поля без сховища (розмір плиток, 24 год, рядок стану) поки лише візуальні.
-    var visual by remember { mutableStateOf(fakeSettingsState()) }
-    val state = visual.copy(header = SettingsHeaderState(clockText)).withSettings(saved)
+    val state = fakeSettingsState().copy(header = SettingsHeaderState(clockText)).withSettings(saved)
     val actions = remember(vm, nav, onOnboarding) {
         SettingsActions(
             nav = nav,
             onAnimation = vm::setAnimation,
             onAccent = vm::setAccent,
             onTheme = vm::setTheme,
-            onTileSize = { visual = visual.copy(tileSize = it) },
-            onClock24 = { visual = visual.copy(clock24 = it) },
+            onTileSize = vm::setTileSize,
+            onClock24 = vm::setClockHour24,
             onPatterns = vm::setPatterns,
-            onStatusBar = { visual = visual.copy(statusBar = it) },
+            onStatusBar = vm::setStatusBar,
             onAdb = onAdb,
             onOnboarding = onOnboarding,
         )
     }
     SettingsScreen(state, actions)
+}
+
+/**
+ * «Годинник і заставка → Головний екран» на справжніх налаштуваннях (LN-7.6): формат часу й дати,
+ * вміст і секунди пишуться в DataStore, годинник головного екрана їх читає; перемикач погоди
+ * вмикає/вимикає віджет через репозиторій погоди.
+ */
+@Composable
+internal fun ClockSettingsEntry(
+    vm: SettingsViewModel,
+    graph: AppGraph,
+    nav: SettingsNavActions,
+    clockText: String,
+    onOpenIdleTab: () -> Unit,
+    onOpenWeather: () -> Unit,
+) {
+    val saved by vm.settings.collectAsStateWithLifecycle()
+    val weather by graph.weatherRepository.enabled.collectAsStateWithLifecycle(initialValue = true)
+    val sample = remember { fakeClockState().sample }
+    val state = fakeClockState()
+        .copy(header = SettingsHeaderState(clockText), sample = sample)
+        .withSettings(saved, weather)
+    val actions = remember(vm, nav, onOpenIdleTab, onOpenWeather) {
+        ClockSettingsActions(
+            nav = nav,
+            onOpenIdleTab = onOpenIdleTab,
+            onContent = vm::setClockContent,
+            onHour24 = vm::setClockHour24,
+            onSeconds = vm::setClockSeconds,
+            onDateFormat = vm::setDateFormat,
+            onWeather = vm::setWeatherEnabled,
+            onOpenWeather = onOpenWeather,
+        )
+    }
+    ClockSettingsScreen(state, actions)
 }
 
 /**

@@ -8,6 +8,9 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.tvshot.launcher.core.data.AppGraph
 import com.tvshot.launcher.core.data.settings.LauncherSettingsState
 import com.tvshot.launcher.core.data.settings.ThemePreference
+import com.tvshot.launcher.core.data.settings.TileSizePreference
+import com.tvshot.launcher.core.system.ClockContent
+import com.tvshot.launcher.core.system.DateFormatChoice
 import com.tvshot.launcher.core.data.settings.UiMode
 import com.tvshot.launcher.core.design.Accent
 import com.tvshot.launcher.core.design.AnimationMode
@@ -29,15 +32,30 @@ fun ThemePreference.toChoice(): ThemeChoice = when (this) {
     ThemePreference.Auto -> ThemeChoice.Auto
 }
 
-/**
- * Накладає збережені налаштування на стан екрана «Вигляд». Розмір плиток, 24 год і рядок стану
- * у сховищі ще не мають полів, тож лишаються зі [base] (лише візуально).
- */
+fun TileSize.toPreference(): TileSizePreference =
+    if (this == TileSize.Compact) TileSizePreference.Compact else TileSizePreference.Regular
+
+fun TileSizePreference.toChoice(): TileSize =
+    if (this == TileSizePreference.Compact) TileSize.Compact else TileSize.Regular
+
+/** Накладає збережені налаштування на стан екрана «Вигляд». */
 fun AppearanceUiState.withSettings(s: LauncherSettingsState): AppearanceUiState = copy(
     animation = s.animationMode,
     accent = s.accent,
     theme = s.theme.toChoice(),
     patterns = s.backgroundPattern,
+    tileSize = s.tileSize.toChoice(),
+    clock24 = s.clockHour24,
+    statusBar = s.statusBar,
+)
+
+/** Накладає збережені налаштування на стан сторінки «Годинник → Головний екран». */
+fun ClockUiState.withSettings(s: LauncherSettingsState, weather: Boolean): ClockUiState = copy(
+    content = s.clockContent,
+    hour24 = s.clockHour24,
+    seconds = s.clockSeconds,
+    dateFormat = s.dateFormat,
+    weather = weather,
 )
 
 /** Налаштування «Вигляд» і режим: читання з [com.tvshot.launcher.core.data.settings.LauncherSettings], запис без блокування UI. */
@@ -52,6 +70,13 @@ class SettingsViewModel(private val graph: AppGraph) : ViewModel() {
     fun setAnimation(mode: AnimationMode) = launch { store.setAnimationMode(mode) }
     fun setPatterns(enabled: Boolean) = launch { store.setBackgroundPattern(enabled) }
     fun setUiMode(mode: UiMode) = launch { store.setUiMode(mode) }
+    fun setTileSize(size: TileSize) = launch { store.setTileSize(size.toPreference()) }
+    fun setStatusBar(enabled: Boolean) = launch { store.setStatusBar(enabled) }
+    fun setClockContent(value: ClockContent) = launch { store.setClockContent(value) }
+    fun setClockHour24(value: Boolean) = launch { store.setClockHour24(value) }
+    fun setClockSeconds(value: Boolean) = launch { store.setClockSeconds(value) }
+    fun setDateFormat(value: DateFormatChoice) = launch { store.setDateFormat(value) }
+    fun setWeatherEnabled(value: Boolean) = launch { graph.weatherRepository.setEnabled(value) }
 
     private fun launch(block: suspend () -> Unit) {
         viewModelScope.launch { block() }
