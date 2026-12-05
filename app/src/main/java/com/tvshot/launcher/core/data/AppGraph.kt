@@ -2,6 +2,10 @@ package com.tvshot.launcher.core.data
 
 import android.content.Context
 import android.os.SystemClock
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import androidx.datastore.preferences.preferencesDataStore
 import com.tvshot.launcher.BuildConfig
 import com.tvshot.launcher.core.data.apps.AppRepository
@@ -19,7 +23,10 @@ import com.tvshot.launcher.core.data.lock.ParentalStore
 import com.tvshot.launcher.core.data.lock.PinStore
 import com.tvshot.launcher.core.data.lock.PinThrottle
 import com.tvshot.launcher.core.data.lock.UnlockGrace
+import com.tvshot.launcher.core.data.autostart.AutostartStore
+import com.tvshot.launcher.core.data.settings.LauncherReset
 import com.tvshot.launcher.core.data.settings.LauncherSettings
+import com.tvshot.launcher.core.data.settings.OnboardingStore
 
 import com.tvshot.launcher.core.data.weather.DataStoreWeatherStorage
 import com.tvshot.launcher.core.data.weather.UrlConnectionFetcher
@@ -31,7 +38,8 @@ import com.tvshot.launcher.core.system.NetworkMonitor
 import com.tvshot.launcher.core.system.SystemMonitor
 import com.tvshot.launcher.core.system.UsbMonitor
 
-private val Context.settingsDataStore by preferencesDataStore(name = "settings")
+/** Єдиний екземпляр DataStore: його ж читає й ресивер автозапуску. */
+internal val Context.settingsDataStore by preferencesDataStore(name = "settings")
 
 /**
  * Ручний DI: усі довгоживучі сервіси застосунку. Створюється в [com.tvshot.launcher.TvShotApp];
@@ -44,6 +52,14 @@ class AppGraph(context: Context) {
     val pinnedStore = PinnedStore(appContext.settingsDataStore)
     val hiddenAppsStore = HiddenAppsStore(appContext.settingsDataStore)
     val launcherSettings = LauncherSettings(appContext.settingsDataStore)
+    val onboardingStore = OnboardingStore(appContext.settingsDataStore)
+    val autostartStore = AutostartStore(appContext.settingsDataStore)
+    /** Скидання даних лаунчера (LN-20.2). */
+    fun resetLauncher() {
+        // Власний scope: екран, що викликав скидання, одразу закривається.
+        resetScope.launch { LauncherReset.reset(appContext.settingsDataStore) }
+    }
+    private val resetScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     val backupRepository = BackupRepository(appContext, appContext.settingsDataStore, BuildConfig.VERSION_NAME)
     val storagePermissionPrefs = StoragePermissionPrefs(appContext.settingsDataStore)
     val storageMonitor = StorageMonitor(appContext)

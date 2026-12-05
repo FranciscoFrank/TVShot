@@ -4,6 +4,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import com.tvshot.launcher.core.data.AppGraph
+import com.tvshot.launcher.core.data.autostart.AutostartConfig
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
@@ -90,12 +94,13 @@ internal fun AppearanceEntry(
     nav: SettingsNavActions,
     clockText: String,
     onAdb: () -> Unit,
+    onOnboarding: () -> Unit = {},
 ) {
     val saved by vm.settings.collectAsStateWithLifecycle()
     // Поля без сховища (розмір плиток, 24 год, рядок стану) поки лише візуальні.
     var visual by remember { mutableStateOf(fakeSettingsState()) }
     val state = visual.copy(header = SettingsHeaderState(clockText)).withSettings(saved)
-    val actions = remember(vm, nav) {
+    val actions = remember(vm, nav, onOnboarding) {
         SettingsActions(
             nav = nav,
             onAnimation = vm::setAnimation,
@@ -106,7 +111,39 @@ internal fun AppearanceEntry(
             onPatterns = vm::setPatterns,
             onStatusBar = { visual = visual.copy(statusBar = it) },
             onAdb = onAdb,
+            onOnboarding = onOnboarding,
         )
     }
     SettingsScreen(state, actions)
+}
+
+/**
+ * «Головний екран» на справжніх даних: автозапуск (LN-13.2) і скидання (LN-20.2). Після скидання
+ * хост ([onReset]) показує майстер першого запуску.
+ */
+@Composable
+internal fun HomeSettingsEntry(
+    graph: AppGraph,
+    nav: SettingsNavActions,
+    clockText: String,
+    onOpenHidden: () -> Unit,
+    onReset: () -> Unit,
+) {
+    val scope = rememberCoroutineScope()
+    val apps by graph.appRepository.apps.collectAsStateWithLifecycle()
+    val autostart by graph.autostartStore.config.collectAsStateWithLifecycle(initialValue = AutostartConfig())
+    val state = HomeSettingsUiState(SettingsHeaderState(clockText), apps, autostart)
+    val actions = remember(graph, nav, onOpenHidden, onReset) {
+        HomeSettingsActions(
+            nav = nav,
+            onOpenHidden = onOpenHidden,
+            onPickApp = { pkg -> scope.launch { graph.autostartStore.setPackage(pkg) } },
+            onDelay = { delay -> scope.launch { graph.autostartStore.setDelay(delay) } },
+            onReset = {
+                graph.resetLauncher()
+                onReset()
+            },
+        )
+    }
+    HomeSettingsScreen(state, actions)
 }

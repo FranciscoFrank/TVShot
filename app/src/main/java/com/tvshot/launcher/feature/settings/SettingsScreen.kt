@@ -93,6 +93,13 @@ fun SettingsScreen(
                 onCheckedChange = actions.onStatusBar,
             )
         }
+        SelectableRow(
+            onClick = actions.onOnboarding,
+            contentDescription = "Показати майстер першого запуску",
+        ) {
+            TvText("Майстер першого запуску", style = TvShotTheme.typography.title)
+            TvText("показати знову", style = TvShotTheme.typography.meta, color = TvShotTheme.colors.textMuted)
+        }
     }
 }
 

@@ -47,6 +47,7 @@ object SettingsSections {
     /** Розділ сайдбара для сторінки налаштувань. */
     fun idOf(page: com.tvshot.launcher.core.nav.SettingsPage): String = when (page) {
         com.tvshot.launcher.core.nav.SettingsPage.Appearance -> APPEARANCE
+        com.tvshot.launcher.core.nav.SettingsPage.Home -> HOME
         com.tvshot.launcher.core.nav.SettingsPage.Clock,
         com.tvshot.launcher.core.nav.SettingsPage.IdleTab -> CLOCK
         com.tvshot.launcher.core.nav.SettingsPage.Parental -> PARENTAL

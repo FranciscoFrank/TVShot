@@ -62,10 +62,7 @@ import com.tvshot.launcher.feature.media.MediaKind
 import com.tvshot.launcher.feature.media.MediaScreen
 import com.tvshot.launcher.feature.media.MediaViewModel
 import com.tvshot.launcher.core.system.storage.action
-import com.tvshot.launcher.feature.onboarding.OnboardingActions
-import com.tvshot.launcher.feature.onboarding.OnboardingScreen
-import com.tvshot.launcher.feature.onboarding.OnboardingUiState
-import com.tvshot.launcher.feature.onboarding.fakeOnboardingState
+import com.tvshot.launcher.feature.onboarding.OnboardingRoute
 import com.tvshot.launcher.feature.player.MusicPlayerRoute
 import com.tvshot.launcher.feature.player.PhotoViewerRoute
 import com.tvshot.launcher.feature.player.VideoPlayerRoute
@@ -74,6 +71,7 @@ import com.tvshot.launcher.feature.settings.BackupEntry
 import com.tvshot.launcher.feature.settings.ClockSettingsDemo
 import com.tvshot.launcher.feature.settings.FtpSettingsDemo
 import com.tvshot.launcher.feature.settings.HiddenAppsScreen
+import com.tvshot.launcher.feature.settings.HomeSettingsEntry
 import com.tvshot.launcher.feature.settings.IdleSettingsDemo
 import com.tvshot.launcher.feature.settings.ParentalEntry
 import com.tvshot.launcher.feature.settings.SettingsSections
@@ -139,7 +137,19 @@ internal fun AppNavHost(
               } else when (screen.page) {
                 SettingsPage.Appearance -> {
                     val topBar by vm.topBar.collectAsStateWithLifecycle()
-                    AppearanceEntry(settingsVm, nav, topBar.clock.time) { platform.openAndroidSetting(ADB_ACTION) }
+                    AppearanceEntry(
+                        settingsVm, nav, topBar.clock.time,
+                        onAdb = { platform.openAndroidSetting(ADB_ACTION) },
+                        onOnboarding = { navigator.push(Screen.Onboarding) },
+                    )
+                }
+                SettingsPage.Home -> {
+                    val topBar by vm.topBar.collectAsStateWithLifecycle()
+                    HomeSettingsEntry(
+                        graph, nav, topBar.clock.time,
+                        onOpenHidden = { navigator.push(Screen.HiddenApps) },
+                        onReset = { navigator.replace(Screen.Onboarding) },
+                    )
                 }
                 SettingsPage.Clock -> ClockSettingsDemo(
                     nav,
@@ -190,7 +200,7 @@ internal fun AppNavHost(
             is Screen.PhotoViewer -> PhotoViewerRoute(screen.path, graph, pop)
             Screen.Idle -> IdleScreen(remember { fakeIdleScreenState() }, remember { IdleActions(onDismiss = pop) })
             Screen.Pin -> PinEntry(lockVm, uiMode, pop, platform.launchPackage)
-            Screen.Onboarding -> OnboardingEntry(pop, platform)
+            Screen.Onboarding -> OnboardingEntry(navigator, graph, pop, platform)
         }
     }
 }
@@ -341,19 +351,12 @@ private fun PinEntry(vm: LockViewModel, uiMode: UiMode, pop: () -> Unit, launchP
 }
 
 @Composable
-private fun OnboardingEntry(pop: () -> Unit, platform: PlatformActions) {
-    var s by remember { mutableStateOf(OnboardingUiState(cities = fakeOnboardingState().cities)) }
-    val actions = remember {
-        OnboardingActions(
-            onSelectTheme = { s = s.copy(theme = it) },
-            onSelectAccent = { s = s.copy(accent = it) },
-            onSelectCity = { s = s.copy(selectedCity = it) },
-            onOtherCity = {},
-            onNext = { s.step.next()?.let { n -> s = s.copy(step = n) } },
-            onBack = { s.step.previous()?.let { p -> s = s.copy(step = p) } ?: pop() },
-            onOpenHomePicker = platform.openHomePicker,
-            onFinish = pop,
-        )
-    }
-    OnboardingScreen(s, actions)
+private fun OnboardingEntry(navigator: Navigator, graph: AppGraph, pop: () -> Unit, platform: PlatformActions) {
+    OnboardingRoute(
+        settings = graph.launcherSettings,
+        weather = graph.weatherRepository,
+        onOtherCity = { navigator.push(Screen.WeatherSettings) },
+        onOpenHomePicker = platform.openHomePicker,
+        onClose = pop,
+    )
 }

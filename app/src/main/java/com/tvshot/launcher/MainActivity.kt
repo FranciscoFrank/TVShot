@@ -80,6 +80,14 @@ class MainActivity : ComponentActivity() {
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) { watchAdvancedTimeout() }
         }
+        // Перший запуск: Home малюється одразу, майстер зверху лише після асинхронного читання
+        // DataStore, тож холодний старт не чекає на нього. Позначка ставиться до показу (раз).
+        lifecycleScope.launch {
+            if (!graph.onboardingStore.isDone()) {
+                graph.onboardingStore.markDone()
+                navVm.navigator.push(Screen.Onboarding)
+            }
+        }
         openDebugScreen(intent)
         setContent {
             val navigator = navVm.navigator

@@ -4,7 +4,7 @@ import androidx.compose.runtime.Immutable
 import com.tvshot.launcher.feature.settings.SettingsSections
 
 /** Сторінки налаштувань лаунчера; [IdleTab] — друга вкладка розділу «Годинник і заставка». */
-enum class SettingsPage { Appearance, Clock, IdleTab, Parental, Backup, Ftp }
+enum class SettingsPage { Appearance, Home, Clock, IdleTab, Parental, Backup, Ftp }
 
 /**
  * Пункти призначення власного стека екранів (CLAUDE.md §2). [Home] — корінь стека: його
@@ -29,11 +29,11 @@ sealed interface Screen {
     companion object {
         /**
          * Екран для запису сайдбара налаштувань або `null`, якщо розділ ще без екрана
-         * («Медіа і плеєр»). «Головний екран» веде в «Приховані застосунки».
+         * («Медіа і плеєр»).
          */
         fun forSection(sectionId: String): Screen? = when (sectionId) {
             SettingsSections.APPEARANCE -> Settings(SettingsPage.Appearance)
-            SettingsSections.HOME -> HiddenApps
+            SettingsSections.HOME -> Settings(SettingsPage.Home)
             SettingsSections.CLOCK -> Settings(SettingsPage.Clock)
             SettingsSections.PARENTAL -> Settings(SettingsPage.Parental)
             SettingsSections.BACKUP -> Settings(SettingsPage.Backup)
