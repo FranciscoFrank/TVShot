@@ -35,11 +35,17 @@ sealed interface AutostartPlan {
 object AutostartLogic {
     /**
      * Чиста логіка рішення. [isInstalled] — чи є ще запускний застосунок (видалений пропускаємо);
-     * сам лаунчер ([ownPackage]) не запускаємо, бо це нічого не дає.
+     * сам лаунчер ([ownPackage]) не запускаємо, бо це нічого не дає. Застосунок під PIN
+     * батьківського контролю ([isLocked]) теж пропускаємо: автозапуск не має обходити PIN (LN-15).
      */
-    fun plan(config: AutostartConfig, ownPackage: String, isInstalled: (String) -> Boolean): AutostartPlan {
+    fun plan(
+        config: AutostartConfig,
+        ownPackage: String,
+        isInstalled: (String) -> Boolean,
+        isLocked: (String) -> Boolean = { false },
+    ): AutostartPlan {
         val pkg = config.packageName?.takeIf { it.isNotBlank() } ?: return AutostartPlan.Skip
-        if (pkg == ownPackage || !isInstalled(pkg)) return AutostartPlan.Skip
+        if (pkg == ownPackage || !isInstalled(pkg) || isLocked(pkg)) return AutostartPlan.Skip
         return if (config.delay.seconds <= 0) AutostartPlan.LaunchNow(pkg)
         else AutostartPlan.LaunchAfter(pkg, config.delay.millis)
     }

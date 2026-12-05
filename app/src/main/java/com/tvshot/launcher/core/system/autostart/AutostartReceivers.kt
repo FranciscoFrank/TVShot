@@ -11,10 +11,12 @@ import android.util.Log
 import com.tvshot.launcher.core.data.autostart.AutostartLogic
 import com.tvshot.launcher.core.data.autostart.AutostartPlan
 import com.tvshot.launcher.core.data.autostart.AutostartStore
+import com.tvshot.launcher.core.data.lock.ParentalStore
 import com.tvshot.launcher.core.data.settingsDataStore
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
@@ -40,8 +42,16 @@ class BootReceiver : BroadcastReceiver() {
             try {
                 val config = withTimeoutOrNull(READ_TIMEOUT_MS) { AutostartStore(app.settingsDataStore).read() }
                     ?: return@launch
+                // Без відповіді від DataStore вважаємо, що застосунок може бути під PIN, і не запускаємо.
+                val parental = withTimeoutOrNull(READ_TIMEOUT_MS) { ParentalStore(app.settingsDataStore).config.first() }
+                    ?: return@launch
                 val pm = app.packageManager
-                val plan = AutostartLogic.plan(config, app.packageName) { pm.launchIntentFor(it) != null }
+                val plan = AutostartLogic.plan(
+                    config = config,
+                    ownPackage = app.packageName,
+                    isInstalled = { pm.launchIntentFor(it) != null },
+                    isLocked = parental::isLocked,
+                )
                 when (plan) {
                     AutostartPlan.Skip -> Unit
                     is AutostartPlan.LaunchNow -> launchApp(app, plan.packageName)
