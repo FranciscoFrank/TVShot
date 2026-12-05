@@ -72,6 +72,7 @@ internal fun RoundControl(
     val c = TvShotTheme.colors
     TvFocusSurface(
         onClick = onClick,
+        hint = com.tvshot.launcher.core.design.HintKind.Player,
         contentDescription = contentDescription,
         modifier = modifier
             .size(size)
@@ -103,6 +104,7 @@ internal fun PillControl(
     TvFocusSurface(
         onClick = onClick,
         contentDescription = "$label: $value",
+        hint = com.tvshot.launcher.core.design.HintKind.Player,
         modifier = modifier.height(56.dp),
         radius = PillRadius,
         restColor = c.surfaceMuted,

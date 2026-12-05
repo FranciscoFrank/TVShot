@@ -10,6 +10,13 @@ import android.util.Log
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import android.view.MotionEvent
+import androidx.compose.runtime.CompositionLocalProvider
+import com.tvshot.launcher.core.design.HintSink
+import com.tvshot.launcher.core.design.LocalHintSink
+import com.tvshot.launcher.feature.input.InputController
+import com.tvshot.launcher.feature.input.InputOverlay
+import com.tvshot.launcher.feature.input.LocalTypeTargets
 import androidx.activity.viewModels
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.getValue
@@ -65,6 +72,16 @@ class MainActivity : ComponentActivity() {
 
     private val lockVm: LockViewModel by viewModels { LockViewModel.factory(graph) }
     private val settingsVm: SettingsViewModel by viewModels { SettingsViewModel.factory(graph) }
+
+    /** Тип елемента у фокусі для панелі підказок (LN-4). */
+    private val hintSink = HintSink()
+
+    /** Режим вводу (пульт / миша / клавіатура), Esc як Back і друк у поле (LN-19). */
+    private val input = InputController(
+        onBack = { onBackPressedDispatcher.onBackPressed() },
+        // Повтор клавіші після переведення фокуса на поле: вдруге вона вже проходить повз.
+        replay = { e -> window.decorView.post { window.decorView.dispatchKeyEvent(e) } },
+    )
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -127,7 +144,16 @@ class MainActivity : ComponentActivity() {
             }
             TvShotTheme(mode = themeMode, accent = settings.accent, animationMode = settings.animationMode) {
                 // Кожна кнопка на будь-якому екрані відкладає автоповернення з «Розширеного» (LN-3.4).
-                Box(Modifier.onPreviewKeyEvent { graph.advancedTimeout.onInput(); false }) {
+                CompositionLocalProvider(
+                    LocalHintSink provides hintSink,
+                    LocalTypeTargets provides input.typeTargets,
+                ) {
+                Box(
+                    Modifier.onPreviewKeyEvent {
+                        graph.advancedTimeout.onInput()
+                        input.onKey(it.nativeKeyEvent)
+                    },
+                ) {
                 AppNavHost(
                     navigator, vm, graph, actions, platform,
                     backgroundPattern = settings.backgroundPattern,
@@ -135,9 +161,31 @@ class MainActivity : ComponentActivity() {
                     settingsVm = settingsVm,
                     lockVm = lockVm,
                 )
+                InputOverlay(input, hintSink, settings.uiMode, settings.showHints, canGoBack = navigator.canPop)
+                }
                 }
             }
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        input.start(this)
+    }
+
+    override fun onStop() {
+        input.stop()
+        super.onStop()
+    }
+
+    override fun dispatchGenericMotionEvent(ev: MotionEvent): Boolean {
+        input.onMotion(ev)
+        return super.dispatchGenericMotionEvent(ev)
+    }
+
+    override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+        input.onMotion(ev)
+        return super.dispatchTouchEvent(ev)
     }
 
     override fun onResume() {

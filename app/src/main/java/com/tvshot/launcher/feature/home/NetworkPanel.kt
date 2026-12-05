@@ -33,7 +33,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import com.tvshot.launcher.core.design.KeyHint
-import com.tvshot.launcher.core.design.KeyHintsBar
+import com.tvshot.launcher.core.design.HintOverride
 import com.tvshot.launcher.core.design.Radii
 import com.tvshot.launcher.core.design.SectionLabel
 import com.tvshot.launcher.core.design.TvButton
@@ -75,6 +75,8 @@ internal fun NetworkPanelHost(
     }
     NetworkPanel(details, onOpenSettings, onClose, modifier)
 }
+
+private val PanelHints = listOf(KeyHint("OK", "налаштування"), KeyHint("Back", "закрити"))
 
 /** Сама панель; [details] = `null` поки дані ще не прочитано. */
 @Composable
@@ -127,7 +129,7 @@ internal fun NetworkPanel(
                 focusRequester = button,
                 modifier = Modifier.fillMaxWidth(),
             )
-            KeyHintsBar(listOf(KeyHint("OK", "налаштування"), KeyHint("Back", "закрити")))
+            HintOverride(PanelHints)
         }
     }
 }

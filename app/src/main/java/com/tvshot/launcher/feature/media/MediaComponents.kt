@@ -235,6 +235,7 @@ internal fun MediaCard(
         onLongClick = onLongClick,
         contentDescription = "$kindLabel ${item.name}, ${item.meta}" +
             if (item.progress != null) ", переглянуто ${(item.progress * 100).toInt()}%" else "",
+        hint = com.tvshot.launcher.core.design.HintKind.MediaCard,
         modifier = modifier.fillMaxWidth().height(236.dp),
         radius = Radii.tileSmall,
         scale = Focus.MEDIA_CARD_SCALE,

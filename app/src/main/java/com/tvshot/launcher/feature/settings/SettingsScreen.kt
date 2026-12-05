@@ -87,6 +87,14 @@ fun SettingsScreen(
         )
         if (technical) {
             SettingToggleRow(
+                title = "Показувати підказки",
+                subtitle = "кнопки внизу екрана; у простому режимі завжди",
+                checked = state.showHints,
+                onCheckedChange = actions.onShowHints,
+            )
+        }
+        if (technical) {
+            SettingToggleRow(
                 title = "Рядок стану внизу",
                 subtitle = "CPU · RAM · сховище · температура",
                 checked = state.statusBar,

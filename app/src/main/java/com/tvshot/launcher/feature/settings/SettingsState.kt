@@ -36,6 +36,8 @@ data class AppearanceUiState(
     val patterns: Boolean,
     val statusBar: Boolean,
     val device: DeviceInfoUiState,
+    /** «Показувати підказки» (LN-4.3). */
+    val showHints: Boolean = true,
 )
 
 /** «Годинник і заставка → Головний екран» (LN-7.6). */
@@ -95,6 +97,7 @@ class SettingsActions(
     val onAdb: () -> Unit,
     /** Повторно показати майстер першого запуску (LN-20.2). */
     val onOnboarding: () -> Unit = {},
+    val onShowHints: (Boolean) -> Unit = {},
 )
 
 @Immutable

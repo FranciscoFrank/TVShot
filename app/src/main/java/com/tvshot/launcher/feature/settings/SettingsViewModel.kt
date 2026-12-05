@@ -59,6 +59,7 @@ fun AppearanceUiState.withSettings(s: LauncherSettingsState): AppearanceUiState 
     tileSize = s.tileSize.toChoice(),
     clock24 = s.clockHour24,
     statusBar = s.statusBar,
+    showHints = s.showHints,
 )
 
 /** Накладає збережені налаштування на стан сторінки «Годинник → Головний екран». */
@@ -86,6 +87,7 @@ class SettingsViewModel(private val graph: AppGraph) : ViewModel() {
     fun setAccent(accent: Accent) = launch { store.setAccent(accent) }
     fun setAnimation(mode: AnimationMode) = launch { store.setAnimationMode(mode) }
     fun setPatterns(enabled: Boolean) = launch { store.setBackgroundPattern(enabled) }
+    fun setShowHints(enabled: Boolean) = launch { store.setShowHints(enabled) }
     fun setUiMode(mode: UiMode) = launch { store.setUiMode(mode) }
     fun setTileSize(size: TileSize) = launch { store.setTileSize(size.toPreference()) }
     fun setStatusBar(enabled: Boolean) = launch { store.setStatusBar(enabled) }
