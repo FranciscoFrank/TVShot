@@ -16,6 +16,8 @@ import com.tvshot.launcher.core.data.pins.DefaultPins
 import com.tvshot.launcher.core.data.pins.PinOps
 import com.tvshot.launcher.core.data.pins.PinRef
 import com.tvshot.launcher.core.system.formatVolumeSize
+import com.tvshot.launcher.core.system.NetworkState
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -45,12 +47,15 @@ class HomeViewModel(private val graph: AppGraph) : ViewModel() {
     }.stateIn(viewModelScope, SharingStarted.Eagerly, HomeUiState())
 
     val topBar: StateFlow<TopBarState> = combine(
-        graph.networkMonitor.kind,
+        graph.networkMonitor.state,
         graph.usbMonitor.volume,
         graph.clockMonitor.text,
     ) { net, usb, clock ->
         TopBarState(net, usb?.let { UsbChipState(formatVolumeSize(it.totalBytes)) }, clock)
     }.stateIn(viewModelScope, SharingStarted.Eagerly, TopBarState())
+
+    /** Стан мережі, що лишається без інтернету довше за пільговий час; `null` = банер не потрібен. */
+    val noInternet: Flow<NetworkState?> = graph.networkMonitor.state.noInternetAfterGrace()
 
     /** Ключ елемента, який мав фокус (для відновлення після повернення із застосунку). */
     var focusedKey: String? = null

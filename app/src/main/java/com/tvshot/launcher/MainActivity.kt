@@ -37,6 +37,7 @@ import com.tvshot.launcher.feature.lock.LockViewModel
 import com.tvshot.launcher.feature.lock.PinPurpose
 import com.tvshot.launcher.feature.settings.SettingsViewModel
 import com.tvshot.launcher.core.data.settings.UiMode
+import com.tvshot.launcher.core.system.NetworkKind
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -93,7 +94,7 @@ class MainActivity : ComponentActivity() {
                     onHide = { vm.hide(it.packageName) },
                     onInfo = ::openAppInfo,
                     onUninstall = ::uninstall,
-                    onNetwork = { openSettings(Settings.ACTION_WIFI_SETTINGS) },
+                    onNetwork = ::openNetworkSettings,
                     onUsb = { openSettings(Settings.ACTION_INTERNAL_STORAGE_SETTINGS) },
                     onSettings = { navigator.push(Screen.Settings()) },
                     onFocusKey = { vm.focusedKey = it },
@@ -199,6 +200,21 @@ class MainActivity : ComponentActivity() {
         launch(target)
     }
 
+    /**
+     * Налаштування мережі: для Ethernet спершу `ETHERNET_SETTINGS` (є не на всіх прошивках), потім Wi-Fi,
+     * потім загальні налаштування; береться перший, що має обробник.
+     */
+    private fun openNetworkSettings() {
+        val candidates = buildList {
+            if (vm.topBar.value.network.kind == NetworkKind.Ethernet) add(ETHERNET_SETTINGS_ACTION)
+            add(Settings.ACTION_WIFI_SETTINGS)
+        }
+        val intent = candidates.map { Intent(it).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) }
+            .firstOrNull { it.resolveActivity(packageManager) != null }
+            ?: Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        launch(intent)
+    }
+
     /** «Закріпити» в сітці лише підказує, як закріпити (повний потік: меню дій на довге OK). */
     private fun showPinHint() {
         Toast.makeText(this, "Утримуйте OK на застосунку, щоб закріпити його", Toast.LENGTH_LONG).show()
@@ -221,5 +237,6 @@ class MainActivity : ComponentActivity() {
 
     private companion object {
         const val TAG = "TvShotHome"
+        const val ETHERNET_SETTINGS_ACTION = "android.settings.ETHERNET_SETTINGS"
     }
 }

@@ -1,5 +1,6 @@
 package com.tvshot.launcher
 
+import android.os.SystemClock
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -38,6 +39,9 @@ import com.tvshot.launcher.feature.home.HomeActions
 import com.tvshot.launcher.feature.home.HomeBackground
 import com.tvshot.launcher.feature.home.HomeScreen
 import com.tvshot.launcher.feature.home.HomeViewModel
+import com.tvshot.launcher.feature.home.NetworkPanelHost
+import com.tvshot.launcher.feature.home.NoticeLayer
+import com.tvshot.launcher.feature.home.Notices
 import com.tvshot.launcher.feature.home.QuickAction
 import com.tvshot.launcher.feature.home.QuickMenu
 import com.tvshot.launcher.feature.home.QuickMenuState
@@ -204,7 +208,7 @@ private fun HomeEntry(
     navigator: Navigator,
     vm: HomeViewModel,
     graph: AppGraph,
-    actions: HomeActions,
+    homeActions: HomeActions,
     backgroundPattern: Boolean,
     uiMode: UiMode,
     toggleMode: (advanced: Boolean) -> Unit,
@@ -212,7 +216,15 @@ private fun HomeEntry(
     val state by vm.state.collectAsStateWithLifecycle()
     val topBar by vm.topBar.collectAsStateWithLifecycle()
     val weatherWidget by rememberWeatherWidget(graph.weatherRepository, graph.inputActivity)
+    val noInternet by vm.noInternet.collectAsStateWithLifecycle(initialValue = null)
+    val banner = remember(noInternet) { noInternet?.let { Notices.noInternet(it, SystemClock.elapsedRealtime()) } }
     var quick by remember { mutableStateOf<QuickMenuState?>(null) }
+    // «Розширений»: OK на чипі мережі відкриває бічну панель (LN-5.4), «Простий» одразу веде в налаштування.
+    var networkOpen by remember { mutableStateOf(false) }
+    val advanced = uiMode == UiMode.Advanced
+    val actions = remember(homeActions, advanced) {
+        if (advanced) homeActions.copy(onNetwork = { networkOpen = true }) else homeActions
+    }
     var restoreTick by remember { mutableIntStateOf(0) }
     // Фокус повертається на елемент, що мав його перед відкриттям екрана чи меню.
     val restoreKey = remember(restoreTick) { vm.focusedKey }
@@ -243,6 +255,14 @@ private fun HomeEntry(
                 }
             },
         )
+        // Банер лише інформує й не бере фокус; дію виконує чип мережі (↑ з першого ряду).
+        NoticeLayer(banner = banner, toast = null, onOpenMedia = {}, onLater = {}, onToastExpired = {})
+        if (networkOpen && advanced) {
+            NetworkPanelHost(
+                onOpenSettings = { networkOpen = false; restoreTick++; homeActions.onNetwork() },
+                onClose = { networkOpen = false; restoreTick++ },
+            )
+        }
         quick?.let { menu ->
             QuickMenu(
                 state = menu,

@@ -1,5 +1,11 @@
 package com.tvshot.launcher.feature.home
 
+import com.tvshot.launcher.core.system.NetworkKind
+import com.tvshot.launcher.core.system.NetworkState
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -53,13 +59,13 @@ class NoticeLogicTest {
     }
 
     @Test fun postKeepsOtherKinds() {
-        val banner = Notices.noInternet(false, 0L)
+        val banner = Notices.noInternet(NetworkState(), 0L)
         val usb = Notices.usbFound("32 ГБ", 1, 1, 0L)
         assertEquals(listOf(banner, usb), Notices.post(listOf(banner), usb))
     }
 
     @Test fun pruneRemovesOnlyExpired() {
-        val banner = Notices.noInternet(false, 0L)
+        val banner = Notices.noInternet(NetworkState(), 0L)
         val usb = Notices.usbFound("32 ГБ", 1, 1, 0L)
         val list = listOf(banner, usb)
         assertEquals(list, Notices.prune(list, Notices.USB_TIMEOUT_MS - 1))
@@ -67,21 +73,57 @@ class NoticeLogicTest {
     }
 
     @Test fun dismissById() {
-        val banner = Notices.noInternet(false, 0L)
+        val banner = Notices.noInternet(NetworkState(), 0L)
         assertEquals(emptyList<Notice>(), Notices.dismiss(listOf(banner), Notices.ID_NO_INTERNET))
     }
 
     @Test fun nextExpiry() {
-        val banner = Notices.noInternet(false, 0L)
+        val banner = Notices.noInternet(NetworkState(), 0L)
         val usb = Notices.usbFound("32 ГБ", 1, 1, 0L)
         assertNull(Notices.nextExpiryInMs(listOf(banner), 0L))
         assertEquals(Notices.USB_TIMEOUT_MS - 2_000L, Notices.nextExpiryInMs(listOf(banner, usb), 2_000L))
     }
 
     @Test fun bannerHintDependsOnLink() {
-        assertTrue(Notices.noInternet(viaWifi = false, nowMs = 0L).message.startsWith("Перевірте, чи вставлений кабель"))
-        assertTrue(Notices.noInternet(viaWifi = true, nowMs = 0L).message.startsWith("Перевірте Wi-Fi"))
-        assertNull(Notices.noInternet(false, 0L).timeoutMs)
+        fun hint(kind: NetworkKind) = Notices.noInternet(NetworkState(kind), 0L).message
+        assertTrue(hint(NetworkKind.None).startsWith("Перевірте кабель Ethernet або Wi-Fi"))
+        assertTrue(hint(NetworkKind.Ethernet).startsWith("Кабель підключено"))
+        assertTrue(hint(NetworkKind.WiFi).startsWith("Wi-Fi підключено"))
+        assertNull(Notices.noInternet(NetworkState(), 0L).timeoutMs)
+    }
+
+    @Test fun bannerAppearsOnlyAfterGrace() = runBlocking {
+        val states = flow {
+            emit(NetworkState(NetworkKind.Ethernet, hasInternet = false))
+            delay(300)
+        }
+        assertEquals(
+            listOf(null, NetworkState(NetworkKind.Ethernet, hasInternet = false)),
+            states.noInternetAfterGrace(graceMs = 100).toList(),
+        )
+    }
+
+    @Test fun shortOutageNeverShowsBanner() = runBlocking {
+        val states = flow {
+            emit(NetworkState(NetworkKind.None))
+            delay(50)
+            emit(NetworkState(NetworkKind.Ethernet, hasInternet = true))
+            delay(300)
+        }
+        assertEquals(listOf<NetworkState?>(null), states.noInternetAfterGrace(graceMs = 150).toList())
+    }
+
+    @Test fun wifiLevelChangeDoesNotRestartGrace() = runBlocking {
+        val states = flow {
+            emit(NetworkState(NetworkKind.WiFi, hasInternet = false, wifiLevel = 1))
+            delay(70)
+            emit(NetworkState(NetworkKind.WiFi, hasInternet = false, wifiLevel = 2))
+            delay(300)
+        }
+        assertEquals(
+            listOf(null, NetworkState(NetworkKind.WiFi, hasInternet = false)),
+            states.noInternetAfterGrace(graceMs = 100).toList(),
+        )
     }
 
     @Test fun usbSummaryFull() =

@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -67,18 +68,19 @@ internal fun TopBar(
                 .width(520.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            val connected = state.network != NetworkKind.None
+            val chip = remember(state.network) { networkChipSpec(state.network) }
             StatusChip(
-                icon = when (state.network) {
-                    NetworkKind.Ethernet -> TvIcons.Ethernet
-                    NetworkKind.WiFi -> TvIcons.WiFi
-                    NetworkKind.Other -> TvIcons.WiFi
-                    NetworkKind.None -> TvIcons.WiFiOff
+                icon = when (chip.icon) {
+                    NetworkChipIcon.Ethernet -> TvIcons.Ethernet
+                    NetworkChipIcon.WiFi -> TvIcons.wifiAtLevel(chip.wifiLevel)
+                    NetworkChipIcon.Off -> TvIcons.WiFiOff
                 },
-                text = networkLabel(state.network),
-                filled = connected,
+                text = chip.label,
+                secondary = chip.secondary,
+                filled = state.network.kind != NetworkKind.None && !chip.warn,
+                warn = chip.warn,
                 onClick = onNetwork,
-                contentDescription = "Мережа: ${networkLabel(state.network)}",
+                contentDescription = chip.description,
                 modifier = Modifier
                     .focusRequester(networkRequester)
                     .onFocusChanged { if (it.hasFocus) onFocusKey(TopBarKeys.NETWORK) },
@@ -143,7 +145,7 @@ internal fun networkLabel(kind: NetworkKind): String = when (kind) {
 }
 
 /**
- * Чип-пілюля 56 dp (макет): [filled] = strong з onStrong, інакше surfaceMuted. Фокусується,
+ * Чип-пілюля 56 dp (макет): [filled] = strong з onStrong, [warn] = errorSoft з error, інакше surfaceMuted. Фокусується,
  * OK відкриває відповідний екран налаштувань Android.
  */
 @Composable
@@ -155,6 +157,8 @@ private fun StatusChip(
     contentDescription: String,
     modifier: Modifier = Modifier,
     secondary: String? = null,
+    /** З'єднання є, інтернету немає: тло `errorSoft`, значок і текст `error` (поки немає фокуса). */
+    warn: Boolean = false,
 ) {
     val c = TvShotTheme.colors
     TvFocusSurface(
@@ -162,11 +166,11 @@ private fun StatusChip(
         contentDescription = contentDescription,
         modifier = modifier.height(56.dp),
         radius = PillRadius,
-        restColor = if (filled) c.strong else c.surfaceMuted,
+        restColor = if (warn) c.errorSoft else if (filled) c.strong else c.surfaceMuted,
         restBorder = null,
         contentAlignment = Alignment.Center,
     ) { focused ->
-        val fg = if (filled || focused) c.onStrong else c.text
+        val fg = if (focused) c.onStrong else if (warn) c.error else if (filled) c.onStrong else c.text
         Row(
             modifier = Modifier.padding(start = 16.dp, end = 22.dp),
             verticalAlignment = Alignment.CenterVertically,

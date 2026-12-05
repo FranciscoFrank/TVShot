@@ -55,7 +55,7 @@ import com.tvshot.launcher.core.design.isOkKeyCode
 import kotlinx.coroutines.launch
 
 /** Дії головного екрана (лямбди стабільні: не захоплюють змінного стану). */
-internal class HomeActions(
+internal data class HomeActions(
     val onTile: (HomeTile) -> Unit,
     val onApp: (AppEntry) -> Unit,
     /** OK на плитці «Закріпити» в сітці: лише підказка, як закріпити (див. [HomeScreen]). */

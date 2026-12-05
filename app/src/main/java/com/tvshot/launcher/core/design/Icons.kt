@@ -46,6 +46,19 @@ object TvIcons {
     val WiFiOff: ImageVector by lazy {
         svgIcon("WiFiOff", "M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0", "M3 3l18 18")
     }
+    // Wi-Fi з рівнем сигналу 0..3: на нижчих рівнях лишається менше дуг (повний набір = [WiFi]).
+    private val WiFiLevel0: ImageVector by lazy { svgIcon("WiFiLevel0", "M12 19.5h.01") }
+    private val WiFiLevel1: ImageVector by lazy { svgIcon("WiFiLevel1", "M8.5 16a5 5 0 0 1 7 0", "M12 19.5h.01") }
+    private val WiFiLevel2: ImageVector by lazy { svgIcon("WiFiLevel2", "M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0", "M12 19.5h.01") }
+
+    /** Значок Wi-Fi для рівня сигналу 0..3 (`null` або 3 = повний). */
+    fun wifiAtLevel(level: Int?): ImageVector = when (level) {
+        0 -> WiFiLevel0
+        1 -> WiFiLevel1
+        2 -> WiFiLevel2
+        else -> WiFi
+    }
+
     val Usb: ImageVector by lazy {
         svgIcon("Usb", "M9 3h6v6H9z", "M7 9h10v8a4 4 0 0 1-4 4h-2a4 4 0 0 1-4-4z")
     }
