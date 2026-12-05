@@ -45,3 +45,12 @@ object StoragePermission {
         ActivityCompat.requestPermissions(activity, arrayOf(PERMISSION), REQUEST_CODE)
     }
 }
+
+/** Що робить кнопка пояснення на екрані Медіа. */
+enum class StoragePermissionAction { Request, OpenSettings, None }
+
+fun StoragePermissionState.action(): StoragePermissionAction = when (this) {
+    StoragePermissionState.Granted -> StoragePermissionAction.None
+    StoragePermissionState.NotAsked, StoragePermissionState.DeniedCanAsk -> StoragePermissionAction.Request
+    StoragePermissionState.DeniedPermanently -> StoragePermissionAction.OpenSettings
+}

@@ -18,6 +18,7 @@ import com.tvshot.launcher.core.nav.Navigator
 import com.tvshot.launcher.core.nav.Screen
 import com.tvshot.launcher.core.nav.ScreenHost
 import com.tvshot.launcher.core.nav.SettingsPage
+import com.tvshot.launcher.core.system.storage.StoragePermissionController
 import com.tvshot.launcher.feature.cast.CastScreen
 import com.tvshot.launcher.feature.cast.fakeCastState
 import com.tvshot.launcher.feature.home.HomeActions
@@ -75,6 +76,7 @@ internal class PlatformActions(
     val openAirScreen: () -> Unit,
     val openAndroidSetting: (action: String) -> Unit,
     val openHomePicker: () -> Unit,
+    val storagePermission: StoragePermissionController,
 )
 
 /**
