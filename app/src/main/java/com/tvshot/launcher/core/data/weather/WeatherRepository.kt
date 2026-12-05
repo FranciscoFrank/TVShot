@@ -30,6 +30,13 @@ class WeatherRepository(
     /** Останнє збережене значення (для показу без мережі, незалежно від свіжості). */
     val lastReading: Flow<WeatherReading?> get() = storage.lastReading
 
+    /** Віджет погоди ввімкнено. */
+    val enabled: Flow<Boolean> get() = storage.enabled
+    val fahrenheit: Flow<Boolean> get() = storage.fahrenheit
+
+    suspend fun setEnabled(enabled: Boolean) = storage.setEnabled(enabled)
+    suspend fun setFahrenheit(fahrenheit: Boolean) = storage.setFahrenheit(fahrenheit)
+
     suspend fun setCity(city: GeoCity) {
         storage.saveCity(city)
         mutex.withLock {

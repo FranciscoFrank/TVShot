@@ -76,6 +76,12 @@ class WeatherRepositoryTest {
         val readingFlow = MutableStateFlow<WeatherReading?>(null)
         override val city = cityFlow
         override val lastReading = readingFlow
+        val enabledFlow = MutableStateFlow(true)
+        val fahrenheitFlow = MutableStateFlow(false)
+        override val enabled = enabledFlow
+        override val fahrenheit = fahrenheitFlow
+        override suspend fun setEnabled(enabled: Boolean) { enabledFlow.value = enabled }
+        override suspend fun setFahrenheit(fahrenheit: Boolean) { fahrenheitFlow.value = fahrenheit }
         override suspend fun saveCity(city: GeoCity) { cityFlow.value = city }
         override suspend fun saveReading(reading: WeatherReading) { readingFlow.value = reading }
     }

@@ -2,6 +2,7 @@ package com.tvshot.launcher.core.data.weather
 
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.doublePreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
@@ -14,7 +15,12 @@ import kotlinx.coroutines.flow.map
 interface WeatherStorage {
     val city: Flow<GeoCity?>
     val lastReading: Flow<WeatherReading?>
+    /** Віджет погоди ввімкнено (типово так). */
+    val enabled: Flow<Boolean>
+    val fahrenheit: Flow<Boolean>
     suspend fun saveCity(city: GeoCity)
+    suspend fun setEnabled(enabled: Boolean)
+    suspend fun setFahrenheit(fahrenheit: Boolean)
     suspend fun saveReading(reading: WeatherReading)
 }
 
@@ -30,6 +36,8 @@ class DataStoreWeatherStorage(private val dataStore: DataStore<Preferences>) : W
         val code = intPreferencesKey("weather_last_code")
         val day = intPreferencesKey("weather_last_day")
         val at = longPreferencesKey("weather_last_at")
+        val enabled = booleanPreferencesKey("weather_enabled")
+        val fahrenheit = booleanPreferencesKey("weather_fahrenheit")
     }
 
     override val city: Flow<GeoCity?> = dataStore.data.map { p ->
@@ -46,6 +54,17 @@ class DataStoreWeatherStorage(private val dataStore: DataStore<Preferences>) : W
             isDay = (p[K.day] ?: 1) != 0,
             fetchedAtMillis = p[K.at] ?: return@map null,
         )
+    }
+
+    override val enabled: Flow<Boolean> = dataStore.data.map { it[K.enabled] ?: true }
+    override val fahrenheit: Flow<Boolean> = dataStore.data.map { it[K.fahrenheit] ?: false }
+
+    override suspend fun setEnabled(enabled: Boolean) {
+        dataStore.edit { it[K.enabled] = enabled }
+    }
+
+    override suspend fun setFahrenheit(fahrenheit: Boolean) {
+        dataStore.edit { it[K.fahrenheit] = fahrenheit }
     }
 
     override suspend fun saveCity(city: GeoCity) {
