@@ -64,4 +64,10 @@ class BackupPreviewTest {
         assertEquals("°C → °F", c["Градуси"])
         assertEquals(2, c.size)
     }
+
+    @Test
+    fun dateLabel_usesGenitiveMonth() {
+        val millis = java.time.LocalDateTime.of(2026, 12, 5, 9, 7).atZone(java.time.ZoneOffset.UTC).toInstant().toEpochMilli()
+        assertEquals("5 грудня, 09:07", backupDateLabel(millis, java.time.ZoneOffset.UTC))
+    }
 }

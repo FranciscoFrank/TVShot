@@ -72,7 +72,7 @@ import com.tvshot.launcher.feature.player.fakeMusicPlayerState
 import com.tvshot.launcher.feature.player.fakePhotoViewerState
 import com.tvshot.launcher.feature.player.fakeVideoPlayerState
 import com.tvshot.launcher.feature.settings.AndroidSettingItem
-import com.tvshot.launcher.feature.settings.BackupSettingsDemo
+import com.tvshot.launcher.feature.settings.BackupEntry
 import com.tvshot.launcher.feature.settings.ClockSettingsDemo
 import com.tvshot.launcher.feature.settings.FtpSettingsDemo
 import com.tvshot.launcher.feature.settings.HiddenAppsScreen
@@ -160,7 +160,10 @@ internal fun AppNavHost(
                         navigator.push(Screen.Pin)
                     },
                 )
-                SettingsPage.Backup -> BackupSettingsDemo(nav)
+                SettingsPage.Backup -> {
+                    val topBar by vm.topBar.collectAsStateWithLifecycle()
+                    BackupEntry(graph, nav, topBar.clock.time)
+                }
                 SettingsPage.Ftp -> FtpSettingsDemo(nav)
               }
             }

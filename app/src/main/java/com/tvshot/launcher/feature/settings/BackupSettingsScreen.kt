@@ -49,15 +49,21 @@ data class BackupUiState(
     /** Що входить у копію (чипи). */
     val included: List<String>,
     val pinNote: String,
+    val status: ExportStatus = ExportStatus.Idle,
+    /** Є змонтована флешка (тоді доступна «Інша папка»). */
+    val hasUsb: Boolean = true,
     val files: List<BackupFile>,
     /** Попередній перегляд змін для вибраного файлу (LN-16.2). */
     val changes: List<BackupChange>,
+    /** Результат імпорту або причина відмови (помилка показується кольором `error`). */
+    val message: BackupMessage? = null,
 )
 
 @Immutable
 class BackupActions(
     val nav: SettingsNavActions,
     val onExport: () -> Unit,
+    val onChangeFolder: () -> Unit = {},
     val onSelectFile: (id: String) -> Unit,
     val onApply: () -> Unit,
     val onCancel: () -> Unit,
@@ -86,6 +92,11 @@ fun BackupSettingsScreen(
     ) { first ->
         SectionList(Modifier.weight(1f)) {
             item(key = "export") { ExportCard(state, actions.onExport, first) }
+            if (state.hasUsb) {
+                item(key = "folder") {
+                    TvButton("Інша папка на флешці", actions.onChangeFolder, leadingIcon = TvIcons.Check)
+                }
+            }
             item(key = "import-title") {
                 Row(
                     modifier = Modifier.padding(start = 4.dp, top = TvShotTheme.spacing.l),
@@ -96,9 +107,20 @@ fun BackupSettingsScreen(
                     TvText("Відновити з USB", style = TvShotTheme.typography.heading)
                 }
             }
+            if (state.files.isEmpty()) {
+                item(key = "no-files") {
+                    TvText(
+                        "Копій не знайдено. Підключіть флешку, на якій збережено копію TV-Shot.",
+                        modifier = Modifier.padding(start = 4.dp),
+                        style = TvShotTheme.typography.bodyS,
+                        color = TvShotTheme.colors.textMuted,
+                    )
+                }
+            }
             items(state.files, key = { it.id }) { file ->
                 BackupFileRow(file) { actions.onSelectFile(file.id) }
             }
+            state.message?.let { m -> item(key = "message") { MessageBanner(m.text, m.isError) } }
             if (state.changes.isNotEmpty()) {
                 item(key = "changes") { ChangesCard(state.changes) }
                 item(key = "buttons") {
@@ -154,8 +176,37 @@ private fun ExportCard(
                 }
             }
             TvText(state.pinNote, style = TvShotTheme.typography.bodyXS, color = c.textMuted)
+            StatusLine(state.status)
         }
     }
+}
+
+/** Рядок стану експорту: звичайний на `textMuted`, помилка на `errorSoft` із текстом `error`. */
+@Composable
+private fun StatusLine(status: ExportStatus) {
+    val text = when (status) {
+        ExportStatus.Idle -> return
+        ExportStatus.NoUsb -> "Флешку не підключено: копія збережеться в папку Download."
+        ExportStatus.Picking -> "Оберіть папку на флешці в системному вікні."
+        ExportStatus.Exporting -> "Зберігаю…"
+        is ExportStatus.Done -> "Збережено: ${status.where} / ${status.name}"
+        is ExportStatus.Error -> status.message
+    }
+    MessageBanner(text, isError = status is ExportStatus.Error)
+}
+
+@Composable
+private fun MessageBanner(text: String, isError: Boolean) {
+    val c = TvShotTheme.colors
+    TvText(
+        text,
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(if (isError) c.errorSoft else c.panel, RoundedCornerShape(Radii.chip))
+            .padding(horizontal = TvShotTheme.spacing.l, vertical = TvShotTheme.spacing.m),
+        style = TvShotTheme.typography.bodyS,
+        color = if (isError) c.error else c.text,
+    )
 }
 
 @Composable
@@ -206,11 +257,11 @@ private fun ChangesCard(changes: List<BackupChange>) {
 fun fakeBackupState() = BackupUiState(
     header = SettingsHeaderState("09:52"),
     exportPath = "USB / TV-Shot / ${backupFileName(LocalDateTime.of(2026, 12, 3, 9, 52))}",
-    included = listOf("«Головне» і порядок", "приховані", "тема й акцент", "місто погоди", "режим і PIN*"),
-    pinNote = "* PIN зберігається лише як хеш.",
+    included = listOf("«Головне» і порядок", "приховані", "тема й акцент", "місто погоди", "режим"),
+    pinNote = "PIN у копію не потрапляє: на новій приставці його задають заново.",
     files = listOf(
-        BackupFile("2026-11-20", "tv-shot-2026-11-20.json", "20 листопада", selected = true),
-        BackupFile("2026-10-02", "tv-shot-2026-10-02.json", "2 жовтня", selected = false),
+        BackupFile("2026-11-20", "tvshot-backup-20261120-1015.json", "20 листопада", selected = true),
+        BackupFile("2026-10-02", "tvshot-backup-20261002-0830.json", "2 жовтня", selected = false),
     ),
     changes = BackupDiff.summary(
         listOf(

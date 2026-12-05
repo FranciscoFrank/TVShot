@@ -37,3 +37,33 @@ object BackupDiff {
 
     fun summary(changes: List<BackupChange?>): List<BackupChange> = changes.filterNotNull()
 }
+
+/** Стан експорту (LN-16.1). */
+@Immutable
+sealed interface ExportStatus {
+    /** Нічого не відбувається. */
+    data object Idle : ExportStatus
+
+    /** Флешки немає й папку не вибрано: копія піде у `Download`. */
+    data object NoUsb : ExportStatus
+
+    /** Відкрито системний вибір папки. */
+    data object Picking : ExportStatus
+    data object Exporting : ExportStatus
+    data class Done(val where: String, val name: String) : ExportStatus
+    data class Error(val message: String) : ExportStatus
+}
+
+/** Повідомлення в розділі імпорту: помилка (колір `error`) або пояснення. */
+@Immutable
+data class BackupMessage(val text: String, val isError: Boolean)
+
+/** «5 грудня, 10:30» для списку файлів (без `java.text`, щоб не залежати від локалі пристрою). */
+fun backupDateLabel(millis: Long, zone: java.time.ZoneId = java.time.ZoneId.systemDefault()): String {
+    val t = java.time.Instant.ofEpochMilli(millis).atZone(zone)
+    val months = listOf(
+        "січня", "лютого", "березня", "квітня", "травня", "червня",
+        "липня", "серпня", "вересня", "жовтня", "листопада", "грудня",
+    )
+    return "%d %s, %02d:%02d".format(t.dayOfMonth, months[t.monthValue - 1], t.hour, t.minute)
+}
