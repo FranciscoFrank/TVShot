@@ -1,6 +1,14 @@
 package com.tvshot.launcher.feature.media
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.focusGroup
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.focus.focusProperties
+import com.tvshot.launcher.core.design.RequestInitialFocus
+import com.tvshot.launcher.core.design.TvButton
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -84,6 +92,64 @@ internal fun SourceCard(
                         fillColor = if (on) c.soft else c.mid,
                     )
                 }
+            }
+        }
+    }
+}
+
+/** Кнопка «Безпечне вилучення» під списком накопичувачів: прозора з рамкою `soft`. */
+@Composable
+internal fun EjectButton(onClick: () -> Unit, modifier: Modifier = Modifier, focusRequester: FocusRequester? = null) {
+    val c = TvShotTheme.colors
+    val t = TvShotTheme.typography
+    TvFocusSurface(
+        onClick = onClick,
+        contentDescription = EjectHelp.TITLE,
+        modifier = modifier.fillMaxWidth().height(56.dp),
+        radius = Radii.chip,
+        restColor = Color.Transparent,
+        restBorder = c.soft,
+        shadowElevation = 12.dp,
+        focusRequester = focusRequester,
+        contentAlignment = Alignment.Center,
+    ) { focused ->
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            TvIcon(TvIcons.Usb, if (focused) c.onStrong else c.text, size = 18.dp)
+            TvText(EjectHelp.TITLE, style = t.bodyStrong, color = if (focused) c.onStrong else c.text, maxLines = 1)
+        }
+    }
+}
+
+/** Пояснення «Безпечного вилучення»: `scrim`, панель, дві кнопки; фокус не виходить за панель. */
+@Composable
+@OptIn(ExperimentalComposeUiApi::class)
+internal fun EjectDialog(
+    sourceName: String,
+    onOpenSettings: () -> Unit,
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val c = TvShotTheme.colors
+    val t = TvShotTheme.typography
+    val first = remember { FocusRequester() }
+    RequestInitialFocus(first)
+    BackHandler(onBack = onDismiss)
+    Box(modifier.fillMaxSize().background(c.scrim), contentAlignment = Alignment.Center) {
+        Column(
+            Modifier
+                .width(760.dp)
+                .background(c.surface, RoundedCornerShape(Radii.panel))
+                .border(2.dp, c.outline, RoundedCornerShape(Radii.panel))
+                .padding(36.dp)
+                .focusProperties { onExit = { cancelFocusChange() } }
+                .focusGroup(),
+            verticalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.xl),
+        ) {
+            TvText(EjectHelp.TITLE, style = t.title)
+            TvText(EjectHelp.body(sourceName), style = t.body, color = c.textMuted)
+            Row(horizontalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.m)) {
+                TvButton(text = "Відкрити налаштування", onClick = onOpenSettings, primary = true, focusRequester = first)
+                TvButton(text = "Скасувати", onClick = onDismiss)
             }
         }
     }

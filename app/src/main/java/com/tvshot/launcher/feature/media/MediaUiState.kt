@@ -18,6 +18,8 @@ data class MediaSource(
     val usedFraction: Float? = null,
     /** Мало вільного місця (внутрішня пам'ять, LN-9.6). */
     val lowSpace: Boolean = false,
+    /** Знімний том (USB/SD): для нього доступне «Безпечне вилучення» (LN-8.3). */
+    val removable: Boolean = false,
 )
 
 @Immutable
@@ -76,6 +78,8 @@ class MediaActions(
     val onItem: (String) -> Unit = {},
     /** Довге OK на картці: меню дій. */
     val onItemMenu: (String) -> Unit = {},
+    /** «Безпечне вилучення»: відкрити системний екран сховища цією `Settings.ACTION_*`. */
+    val onOpenSystemStorage: (action: String) -> Unit = {},
     val onMiniPlayPause: () -> Unit = {},
     val onMiniNext: () -> Unit = {},
 ) {

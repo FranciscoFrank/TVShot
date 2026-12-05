@@ -350,6 +350,7 @@ private fun MediaEntry(navigator: Navigator, graph: AppGraph, platform: Platform
             onSort = vm::nextSort,
             onSource = vm::selectSource,
             onPermission = { platform.storagePermission.perform(platform.storagePermission.state.value.action()) },
+            onOpenSystemStorage = platform.openAndroidSetting,
             onMiniPlayPause = graph.audio::toggle,
             onMiniNext = graph.audio::next,
             onItem = { path ->
