@@ -44,6 +44,16 @@ object SettingsSections {
         SettingsSection(FTP, "FTP-сервер", "Файли приставки з компʼютера в домашній мережі — у «Розширеному» режимі."),
     )
 
+    /** Розділ сайдбара для сторінки налаштувань. */
+    fun idOf(page: com.tvshot.launcher.core.nav.SettingsPage): String = when (page) {
+        com.tvshot.launcher.core.nav.SettingsPage.Appearance -> APPEARANCE
+        com.tvshot.launcher.core.nav.SettingsPage.Clock,
+        com.tvshot.launcher.core.nav.SettingsPage.IdleTab -> CLOCK
+        com.tvshot.launcher.core.nav.SettingsPage.Parental -> PARENTAL
+        com.tvshot.launcher.core.nav.SettingsPage.Backup -> BACKUP
+        com.tvshot.launcher.core.nav.SettingsPage.Ftp -> FTP
+    }
+
     fun find(id: String, sections: List<SettingsSection> = launcher): SettingsSection =
         sections.firstOrNull { it.id == id } ?: sections.first()
 

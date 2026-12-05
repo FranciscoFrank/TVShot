@@ -37,7 +37,13 @@ fun availableActions(
     isPinned: Boolean,
     isSystem: Boolean,
     pinnedCount: Int,
+    advanced: Boolean = true,
 ): List<TileAction> = buildList {
+    // «Простий» режим (LN-3.2): лише «Про застосунок», вбудовані плитки меню не мають.
+    if (!advanced) {
+        if (!isBuiltin) add(TileAction.Info)
+        return@buildList
+    }
     add(TileAction.Open)
     add(if (isPinned) TileAction.Unpin else TileAction.Pin)
     if (origin == TileOrigin.PinnedRow && pinnedCount > 1) add(TileAction.Move)
@@ -49,7 +55,7 @@ fun availableActions(
 }
 
 /** Дії меню для [target] за поточним списком закріплених. */
-fun actionsFor(target: MenuTarget, pinned: List<HomeTile>): List<TileAction> {
+fun actionsFor(target: MenuTarget, pinned: List<HomeTile>, advanced: Boolean = true): List<TileAction> {
     val tile = target.tile
     return availableActions(
         origin = target.origin,
@@ -57,5 +63,6 @@ fun actionsFor(target: MenuTarget, pinned: List<HomeTile>): List<TileAction> {
         isPinned = pinned.any { it.key == tile.key },
         isSystem = tile is HomeTile.App && tile.entry.isSystem,
         pinnedCount = pinned.size,
+        advanced = advanced,
     )
 }

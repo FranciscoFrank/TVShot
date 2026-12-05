@@ -86,7 +86,9 @@ internal fun SettingsScaffold(
     val sp = TvShotTheme.spacing
     val first = remember { FocusRequester() }
     val selectedItem = remember { FocusRequester() }
-    val section = SettingsSections.find(selectedSectionId, sections)
+    val mode = LocalUiMode.current
+    val visible = remember(sections, mode) { ModeVisibility.sections(mode, sections) }
+    val section = SettingsSections.find(selectedSectionId, visible)
 
     LaunchedEffect(Unit) {
         repeat(5) {
@@ -110,7 +112,7 @@ internal fun SettingsScaffold(
             horizontalArrangement = Arrangement.spacedBy(ColumnGap),
         ) {
             SettingsSidebar(
-                sections = sections,
+                sections = visible,
                 selectedId = section.id,
                 androidItems = androidItems,
                 selectedItem = selectedItem,
