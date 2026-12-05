@@ -27,6 +27,8 @@ import com.tvshot.launcher.core.nav.Screen
 import com.tvshot.launcher.feature.home.HomeTile
 import com.tvshot.launcher.feature.home.HomeActions
 import com.tvshot.launcher.feature.home.HomeViewModel
+import com.tvshot.launcher.core.system.storage.StoragePermission
+import com.tvshot.launcher.core.system.storage.StoragePermissionController
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.launch
 
@@ -37,6 +39,9 @@ class MainActivity : ComponentActivity() {
     private val graph get() = (application as TvShotApp).graph
     private val vm: HomeViewModel by viewModels { HomeViewModel.factory(graph) }
     private val navVm: NavViewModel by viewModels()
+    private val storagePermission by lazy {
+        StoragePermissionController(this, graph.storagePermissionPrefs, lifecycleScope) { openAppInfo(packageName) }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -81,12 +86,23 @@ class MainActivity : ComponentActivity() {
                     openAirScreen = { vm.intentFor(HomeTile.Builtin(BuiltinId.Cast))?.let(::launch) },
                     openAndroidSetting = ::openSettings,
                     openHomePicker = { openSettings(Settings.ACTION_HOME_SETTINGS) },
+                    storagePermission = storagePermission,
                 )
             }
             TvShotTheme(mode = themeMode, accent = settings.accent, animationMode = settings.animationMode) {
                 AppNavHost(navigator, vm, graph, actions, platform, backgroundPattern = settings.backgroundPattern)
             }
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        storagePermission.refresh()
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == StoragePermission.REQUEST_CODE) storagePermission.refresh()
     }
 
     override fun onNewIntent(intent: Intent) {

@@ -1,6 +1,7 @@
 package com.tvshot.launcher.feature.media
 
 import androidx.compose.runtime.Immutable
+import com.tvshot.launcher.core.system.storage.StoragePermissionState
 import com.tvshot.launcher.feature.player.MiniPlayerState
 import com.tvshot.launcher.feature.player.fakeMiniPlayerState
 
@@ -15,6 +16,8 @@ data class MediaSource(
     val meta: String,
     /** Частка зайнятого місця для смужки; `null` = смужки немає. */
     val usedFraction: Float? = null,
+    /** Мало вільного місця (внутрішня пам'ять, LN-9.6). */
+    val lowSpace: Boolean = false,
 )
 
 @Immutable
@@ -28,7 +31,12 @@ data class MediaItem(
     val meta: String,
     val kind: MediaKind,
     val progress: Float? = null,
+    /** Формат, який Android 6 не відтворює (HEIC): показуємо, але не відкриваємо. */
+    val unsupported: Boolean = false,
 )
+
+/** Що показувати в області вмісту. */
+enum class MediaContent { Items, Loading, Empty, Error, NoSource, NeedsPermission }
 
 @Immutable
 data class MediaUiState(
@@ -43,6 +51,16 @@ data class MediaUiState(
     val items: List<MediaItem>,
     val emptyText: String = "Тут порожньо",
     val miniPlayer: MiniPlayerState? = null,
+    val content: MediaContent = MediaContent.Items,
+    val sort: SortOrder = SortOrder.DateDesc,
+    /** Стан дозволу для пояснення, коли [content] = [MediaContent.NeedsPermission]. */
+    val permission: StoragePermissionState = StoragePermissionState.Granted,
+    /** Банер над сіткою: мало місця, формат не підтримується тощо. */
+    val warning: String? = null,
+    /** Картка, на яку повернути фокус (папка, з якої піднялися), або `null` = перша. */
+    val focusItemId: String? = null,
+    /** Збільшується при переході між папками: екран заново ставить фокус. */
+    val focusTick: Int = 0,
 )
 
 /** Дії екрана; лямбди стабільні, ідентифікатори замість об'єктів. */
@@ -50,6 +68,8 @@ data class MediaUiState(
 class MediaActions(
     val onBack: () -> Unit = {},
     val onFilter: (MediaFilter) -> Unit = {},
+    val onSort: () -> Unit = {},
+    val onPermission: () -> Unit = {},
     val onSource: (String) -> Unit = {},
     val onNetworkSource: (String) -> Unit = {},
     val onAddNetwork: () -> Unit = {},

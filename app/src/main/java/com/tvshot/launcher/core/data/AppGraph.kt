@@ -5,6 +5,9 @@ import androidx.datastore.preferences.preferencesDataStore
 import com.tvshot.launcher.core.data.apps.AppRepository
 import com.tvshot.launcher.core.data.apps.HiddenAppsStore
 import com.tvshot.launcher.core.data.image.AppImageLoader
+import com.tvshot.launcher.core.data.media.MediaBrowser
+import com.tvshot.launcher.core.data.media.StoragePermissionPrefs
+import com.tvshot.launcher.core.system.storage.StorageMonitor
 import com.tvshot.launcher.core.data.pins.PinnedStore
 import com.tvshot.launcher.core.data.settings.LauncherSettings
 
@@ -31,6 +34,9 @@ class AppGraph(context: Context) {
     val pinnedStore = PinnedStore(appContext.settingsDataStore)
     val hiddenAppsStore = HiddenAppsStore(appContext.settingsDataStore)
     val launcherSettings = LauncherSettings(appContext.settingsDataStore)
+    val storagePermissionPrefs = StoragePermissionPrefs(appContext.settingsDataStore)
+    val storageMonitor = StorageMonitor(appContext)
+    val mediaBrowser = MediaBrowser()
 
     // TLS-фабрика (парсинг PEM) створюється лише при першому запиті до мережі.
     val weatherRepository by lazy {
