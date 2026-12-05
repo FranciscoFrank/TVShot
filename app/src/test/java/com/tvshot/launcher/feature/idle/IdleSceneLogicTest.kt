@@ -1,0 +1,76 @@
+package com.tvshot.launcher.feature.idle
+
+import com.tvshot.launcher.core.data.media.MediaEntry
+import com.tvshot.launcher.core.data.media.MediaType
+import com.tvshot.launcher.feature.settings.IdleClockContent
+import com.tvshot.launcher.feature.settings.IdleMode
+import java.time.LocalDateTime
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class IdleSceneLogicTest {
+    private fun entry(name: String, type: MediaType = MediaType.Photo, dir: Boolean = false, unsupported: Boolean = false) =
+        MediaEntry(name, "/s/$name", dir, 1, 0, type, unsupported)
+
+    @Test
+    fun clockModeFollowsContent() {
+        val p = IdleSceneLogic.plan(IdleMode.Clock, IdleClockContent.TimeOnly, hasPhoto = true)
+        assertEquals(IdleScenePlan(IdleSceneKind.Clock, showClock = true, showDate = false), p)
+        assertFalse(IdleSceneLogic.plan(IdleMode.Clock, IdleClockContent.None, true).showClock)
+    }
+
+    @Test
+    fun photoModesNeedAPhoto() {
+        val photoOnly = IdleSceneLogic.plan(IdleMode.Photo, IdleClockContent.TimeAndDate, hasPhoto = true)
+        assertEquals(IdleSceneKind.Photo, photoOnly.kind)
+        assertFalse(photoOnly.showClock)
+        val both = IdleSceneLogic.plan(IdleMode.PhotoClock, IdleClockContent.TimeAndDate, hasPhoto = true)
+        assertTrue(both.showClock && both.showDate)
+        assertFalse(IdleSceneLogic.plan(IdleMode.PhotoClock, IdleClockContent.None, true).showClock)
+    }
+
+    @Test
+    fun missingPhotosFallBackToClock() {
+        for (mode in listOf(IdleMode.Photo, IdleMode.PhotoClock)) {
+            val p = IdleSceneLogic.plan(mode, IdleClockContent.None, hasPhoto = false)
+            assertEquals(IdleSceneKind.Clock, p.kind)
+            assertTrue(p.showClock)
+        }
+    }
+
+    @Test
+    fun timeFormat() {
+        val t = LocalDateTime.of(2026, 12, 3, 9, 5, 7)
+        assertEquals("09:05", IdleSceneLogic.time(t, seconds = false))
+        assertEquals("09:05:07", IdleSceneLogic.time(t, seconds = true))
+        assertEquals("ЧЕТВЕР · 3 ГРУДНЯ", IdleSceneLogic.date(t))
+    }
+
+    @Test
+    fun photosFilterAndSort() {
+        val list = listOf(
+            entry("b.JPG"), entry("a.png"), entry("clip.mp4", MediaType.Video),
+            entry("sub", MediaType.Other, dir = true), entry("c.heic", unsupported = true),
+        )
+        assertEquals(listOf("a.png", "b.JPG"), IdleSceneLogic.photos(list).map { it.name })
+    }
+
+    @Test
+    fun indexAndCaption() {
+        assertEquals(1, IdleSceneLogic.nextIndex(0, 3))
+        assertEquals(0, IdleSceneLogic.nextIndex(2, 3))
+        assertEquals(0, IdleSceneLogic.nextIndex(5, 0))
+        assertEquals("Карпати · 2 / 48", IdleSceneLogic.caption("Карпати.jpg", 1, 48))
+        assertEquals("noext · 1 / 1", IdleSceneLogic.caption("noext", 0, 1))
+    }
+
+    @Test
+    fun folderLabel() {
+        assertEquals("Photos", IdleSceneLogic.folderLabel("/storage/AB12/Photos/"))
+        assertNull(IdleSceneLogic.folderLabel(null))
+        assertNull(IdleSceneLogic.folderLabel("/"))
+    }
+}
