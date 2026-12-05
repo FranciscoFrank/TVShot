@@ -47,6 +47,7 @@ import com.tvshot.launcher.core.design.TvIcon
 import com.tvshot.launcher.core.design.TvIcons
 import com.tvshot.launcher.core.design.TvShotTheme
 import com.tvshot.launcher.core.design.TvText
+import com.tvshot.launcher.core.system.NetworkState
 
 /**
  * Шар сповіщень поверх головного (макет Notify). Банер «Немає інтернету» зверху по центру
@@ -258,5 +259,5 @@ private fun NoticesPreviewBody() {
     }
 }
 
-fun fakeNoInternet() = Notices.noInternet(viaWifi = false, nowMs = 0L)
+fun fakeNoInternet() = Notices.noInternet(NetworkState(), nowMs = 0L)
 fun fakeUsbFound() = Notices.usbFound("32 ГБ", videos = 214, tracks = 1380, nowMs = 0L)

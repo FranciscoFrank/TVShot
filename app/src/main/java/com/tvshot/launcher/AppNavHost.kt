@@ -1,5 +1,6 @@
 package com.tvshot.launcher
 
+import android.os.SystemClock
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -38,6 +39,8 @@ import com.tvshot.launcher.feature.home.HomeActions
 import com.tvshot.launcher.feature.home.HomeBackground
 import com.tvshot.launcher.feature.home.HomeScreen
 import com.tvshot.launcher.feature.home.HomeViewModel
+import com.tvshot.launcher.feature.home.NoticeLayer
+import com.tvshot.launcher.feature.home.Notices
 import com.tvshot.launcher.feature.home.QuickAction
 import com.tvshot.launcher.feature.home.QuickMenu
 import com.tvshot.launcher.feature.home.QuickMenuState
@@ -212,6 +215,8 @@ private fun HomeEntry(
     val state by vm.state.collectAsStateWithLifecycle()
     val topBar by vm.topBar.collectAsStateWithLifecycle()
     val weatherWidget by rememberWeatherWidget(graph.weatherRepository, graph.inputActivity)
+    val noInternet by vm.noInternet.collectAsStateWithLifecycle(initialValue = null)
+    val banner = remember(noInternet) { noInternet?.let { Notices.noInternet(it, SystemClock.elapsedRealtime()) } }
     var quick by remember { mutableStateOf<QuickMenuState?>(null) }
     var restoreTick by remember { mutableIntStateOf(0) }
     // Фокус повертається на елемент, що мав його перед відкриттям екрана чи меню.
@@ -243,6 +248,8 @@ private fun HomeEntry(
                 }
             },
         )
+        // Банер лише інформує й не бере фокус; дію виконує чип мережі (↑ з першого ряду).
+        NoticeLayer(banner = banner, toast = null, onOpenMedia = {}, onLater = {}, onToastExpired = {})
         quick?.let { menu ->
             QuickMenu(
                 state = menu,

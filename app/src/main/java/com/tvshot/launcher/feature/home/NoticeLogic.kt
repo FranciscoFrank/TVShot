@@ -1,6 +1,14 @@
 package com.tvshot.launcher.feature.home
 
 import androidx.compose.runtime.Immutable
+import com.tvshot.launcher.core.system.NetworkKind
+import com.tvshot.launcher.core.system.NetworkState
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.transformLatest
 
 enum class NoticeKind {
     /** Банер «Немає інтернету»: не бере фокус, живе, поки немає мережі. */
@@ -57,12 +65,22 @@ object Notices {
     fun nextExpiryInMs(list: List<Notice>, nowMs: Long): Long? =
         list.mapNotNull { it.remainingMs(nowMs) }.minOrNull()
 
-    fun noInternet(viaWifi: Boolean, nowMs: Long) = Notice(
+    /** Скільки мережа має бути без інтернету, перш ніж показати банер (коротким збоям не дзвонимо). */
+    const val NO_INTERNET_GRACE_MS = 5_000L
+
+    /** Підказка залежить від того, що в нас є: нічого, кабель чи Wi-Fi без виходу в інтернет. */
+    fun noInternetHint(state: NetworkState): String = when (state.kind) {
+        NetworkKind.None -> "Перевірте кабель Ethernet або Wi-Fi."
+        NetworkKind.Ethernet -> "Кабель підключено, але інтернету немає. Перевірте роутер."
+        NetworkKind.WiFi -> "Wi-Fi підключено, але інтернету немає. Перевірте роутер."
+        NetworkKind.Other -> "Мережу підключено, але інтернету немає. Перевірте роутер."
+    }
+
+    fun noInternet(state: NetworkState, nowMs: Long) = Notice(
         id = ID_NO_INTERNET,
         kind = NoticeKind.NoInternet,
         title = "Немає інтернету",
-        message = (if (viaWifi) "Перевірте Wi-Fi і роутер." else "Перевірте, чи вставлений кабель у роутер.") +
-            " YouTube і Netflix не працюватимуть.",
+        message = noInternetHint(state) + " YouTube і Netflix не працюватимуть.",
         shownAtMs = nowMs,
     )
 
@@ -108,3 +126,22 @@ object Notices {
         return s.reversed().chunked(3).joinToString(" ").reversed()
     }
 }
+
+/**
+ * Стан мережі, що лишається без інтернету довше за [graceMs]; `null`, поки інтернет є або ще йде
+ * пільговий час. Будь-яка зміна типу мережі чи її стану перезапускає відлік.
+ */
+@OptIn(ExperimentalCoroutinesApi::class)
+fun Flow<NetworkState>.noInternetAfterGrace(graceMs: Long = Notices.NO_INTERNET_GRACE_MS): Flow<NetworkState?> =
+    map { it.copy(wifiLevel = null) }
+        .distinctUntilChanged()
+        .transformLatest { state ->
+            if (state.hasInternet) {
+                emit(null)
+            } else {
+                emit(null)
+                delay(graceMs)
+                emit(state)
+            }
+        }
+        .distinctUntilChanged()
