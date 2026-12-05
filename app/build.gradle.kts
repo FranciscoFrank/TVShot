@@ -15,6 +15,9 @@ android {
         versionCode = 1
         versionName = "0.1.0"
 
+        // Повна назва компонента для `android:settingsActivity` заставки (xml не підставляє applicationId).
+        resValue("string", "dream_settings_activity", "com.tvshot.launcher/com.tvshot.launcher.IdleSettingsEntry")
+
         ndk {
             abiFilters += "armeabi-v7a"
         }
@@ -23,6 +26,7 @@ android {
     buildTypes {
         debug {
             applicationIdSuffix = ".debug"
+            resValue("string", "dream_settings_activity", "com.tvshot.launcher.debug/com.tvshot.launcher.IdleSettingsEntry")
         }
         release {
             isMinifyEnabled = true
@@ -46,6 +50,7 @@ android {
     buildFeatures {
         compose = true
         buildConfig = true
+        resValues = true
     }
 
     lint {

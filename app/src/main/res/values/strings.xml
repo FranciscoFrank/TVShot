@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">TV-Shot</string>
+    <!-- Назва заставки в системному виборі (Налаштування → Екран → Заставка). -->
+    <string name="dream_label">TV-Shot: годинник і фото</string>
 </resources>
