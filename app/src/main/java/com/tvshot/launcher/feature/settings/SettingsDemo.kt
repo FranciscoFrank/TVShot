@@ -80,6 +80,7 @@ internal fun IdleSettingsDemo(
             onOpenHomeTab = onOpenHomeTab,
             onMode = { s = s.copy(mode = it) },
             onInterval = { s = s.copy(photoInterval = it) },
+            onPhotoSource = { s = s.copy(photoSource = it) },
             onPickFolder = {},
             onClockContent = { s = s.copy(clockContent = it) },
             onSeconds = { s = s.copy(seconds = it) },

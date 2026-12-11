@@ -3,6 +3,10 @@ package com.tvshot.launcher.feature.settings
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.produceState
+import com.tvshot.launcher.core.design.label
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -31,11 +35,19 @@ private fun previewMoment(now: LocalDateTime) = PreviewMoment(
 )
 
 /** Стан екрана налаштувань із збережених налаштувань заставки. */
-internal fun IdleSettingsState.toUi(header: SettingsHeaderState, now: LocalDateTime, accent: Accent) =
+internal fun IdleSettingsState.toUi(
+    header: SettingsHeaderState,
+    now: LocalDateTime,
+    accent: Accent,
+    /** Скільки фото в колекції акценту; `null` = ще рахується. */
+    collectionCount: Int?,
+) =
     IdleUiState(
         header = header,
         mode = mode,
         photoInterval = photoInterval,
+        photoSource = photoSource,
+        collectionLabel = collectionLabel(accent, collectionCount),
         folderLabel = IdleSceneLogic.folderLabel(photoFolder),
         clockContent = clockContent,
         seconds = seconds,
@@ -46,6 +58,13 @@ internal fun IdleSettingsState.toUi(header: SettingsHeaderState, now: LocalDateT
         sampleTemperature = "+2 °C",
         accent = accent,
     )
+
+/** «Хакі · 16 фото»; порожня колекція = фото ще не залили на приставку (LN-12.5). */
+internal fun collectionLabel(accent: Accent, count: Int?): String = when {
+    count == null -> accent.label()
+    count == 0 -> "${accent.label()} · фото не завантажено"
+    else -> "${accent.label()} · $count фото"
+}
 
 /** «Заставка» на справжніх налаштуваннях: зміни одразу пишуться в DataStore, заставка їх читає. */
 @Composable
@@ -72,6 +91,7 @@ internal fun IdleSettingsEntry(
             onOpenHomeTab = onOpenHomeTab,
             onMode = { m -> vm.update { it.copy(mode = m) } },
             onInterval = { v -> vm.update { it.copy(photoInterval = v) } },
+            onPhotoSource = { v -> vm.update { it.copy(photoSource = v) } },
             onPickFolder = vm::openPicker,
             onClockContent = { v -> vm.update { it.copy(clockContent = v) } },
             onSeconds = { v -> vm.update { it.copy(seconds = v) } },
@@ -97,7 +117,11 @@ internal fun IdleSettingsEntry(
         SideEffect { wasPicking = true }
         IdleFolderPickerScreen(p.copy(needsPermission = !granted), clockText, pickerActions)
     } else {
-        val state = saved.toUi(SettingsHeaderState(clockText), LocalDateTime.now(), TvShotTheme.colors.accent)
+        val accent = TvShotTheme.colors.accent
+        val count by produceState<Int?>(null, accent) {
+            value = withContext(Dispatchers.IO) { graph.idleCollections.count(accent) }
+        }
+        val state = saved.toUi(SettingsHeaderState(clockText), LocalDateTime.now(), accent, count)
         IdleSettingsScreen(state, actions, focusFolderRow = wasPicking)
     }
 }

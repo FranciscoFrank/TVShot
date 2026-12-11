@@ -31,12 +31,14 @@ import com.tvshot.launcher.core.design.ThemeMode
 import com.tvshot.launcher.core.design.TvShotTheme
 import com.tvshot.launcher.core.design.SettingValueRow
 import com.tvshot.launcher.feature.idle.IdlePhotoInterval
+import com.tvshot.launcher.feature.idle.IdlePhotoSource
 import com.tvshot.launcher.core.design.TvText
 import com.tvshot.launcher.core.design.neutralColors
 import com.tvshot.launcher.core.design.tvShotColors
 
 private val idleModeOptions = IdleMode.entries.map { it.label }
 private val idleClockOptions = IdleClockContent.entries.map { it.label }
+private val idleSourceOptions = IdlePhotoSource.entries.map { it.label }
 private val idleIntervalOptions = IdlePhotoInterval.entries.map { it.label }
 
 /** «Годинник і заставка → Заставка» (макет IdleSettings, LN-12.4). */
@@ -89,14 +91,34 @@ fun IdleSettingsScreen(
                         onSelect = { actions.onInterval(IdlePhotoInterval.entries[it]) },
                     )
                 }
-                item(key = "folder") {
-                    SettingValueRow(
-                        title = "Папка з фото",
-                        value = state.folderLabel ?: "Не вибрано",
-                        subtitle = "на флешці або SD-картці",
-                        onClick = actions.onPickFolder,
-                        focusRequester = folderRequester,
+                item(key = "source") {
+                    SegmentedSettingRow(
+                        title = "Звідки фото",
+                        options = idleSourceOptions,
+                        selectedIndex = state.photoSource.ordinal,
+                        onSelect = { actions.onPhotoSource(IdlePhotoSource.entries[it]) },
                     )
+                }
+                if (state.photoSource == IdlePhotoSource.Accent) {
+                    // Лише колекція поточного акценту (LN-12.5): змінити її можна тільки разом з акцентом.
+                    item(key = "collection") {
+                        SettingValueRow(
+                            title = "Колекція",
+                            value = state.collectionLabel,
+                            subtitle = "за акцентом теми · змінюється у «Вигляд і анімації»",
+                            onClick = { actions.nav.onSelectSection(SettingsSections.APPEARANCE) },
+                        )
+                    }
+                } else {
+                    item(key = "folder") {
+                        SettingValueRow(
+                            title = "Папка з фото",
+                            value = state.folderLabel ?: "Не вибрано",
+                            subtitle = "на флешці або SD-картці",
+                            onClick = actions.onPickFolder,
+                            focusRequester = folderRequester,
+                        )
+                    }
                 }
             }
             if (clock) {

@@ -25,6 +25,7 @@ class IdleSettingsCodecTest {
             weather = false,
             music = false,
             photoInterval = IdlePhotoInterval.Seconds30,
+            photoSource = IdlePhotoSource.Usb,
             photoFolder = "/storage/AB12-CD34/Photos",
             tint = true,
         )

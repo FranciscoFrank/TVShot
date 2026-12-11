@@ -6,6 +6,7 @@ import androidx.compose.runtime.Immutable
 import com.tvshot.launcher.core.design.Accent
 import com.tvshot.launcher.core.design.AnimationMode
 import com.tvshot.launcher.feature.idle.IdlePhotoInterval
+import com.tvshot.launcher.feature.idle.IdlePhotoSource
 
 /** Рядок «ключ — значення» картки «Про пристрій». */
 @Immutable
@@ -64,6 +65,9 @@ data class IdleUiState(
     val header: SettingsHeaderState,
     val mode: IdleMode,
     val photoInterval: IdlePhotoInterval,
+    val photoSource: IdlePhotoSource,
+    /** «Хакі · 16 фото»: колекція поточного акценту (LN-12.5). */
+    val collectionLabel: String,
     /** Назва вибраної папки з фото; `null` = не вибрано. */
     val folderLabel: String?,
     val clockContent: IdleClockContent,
@@ -126,6 +130,7 @@ class IdleSettingsActions(
     val onOpenHomeTab: () -> Unit,
     val onMode: (IdleMode) -> Unit,
     val onInterval: (IdlePhotoInterval) -> Unit,
+    val onPhotoSource: (IdlePhotoSource) -> Unit,
     /** Відкриває вибір папки з фото. */
     val onPickFolder: () -> Unit,
     val onClockContent: (IdleClockContent) -> Unit,
@@ -185,6 +190,8 @@ fun fakeIdleState() = IdleUiState(
     header = SettingsHeaderState("09:52"),
     mode = IdleMode.PhotoClock,
     photoInterval = IdlePhotoInterval.Minute1,
+    photoSource = IdlePhotoSource.Accent,
+    collectionLabel = "Олива · 21 фото",
     folderLabel = "Карпати",
     clockContent = IdleClockContent.TimeAndDate,
     seconds = false,

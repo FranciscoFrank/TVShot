@@ -4,6 +4,7 @@ import android.os.SystemClock
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxSize
@@ -24,16 +25,20 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.tvshot.launcher.core.data.AppGraph
 import com.tvshot.launcher.core.design.AnimationMode
 import com.tvshot.launcher.core.design.LocalAnimationMode
+import com.tvshot.launcher.core.design.ThemeMode
 import com.tvshot.launcher.core.design.TvShotTheme
+import com.tvshot.launcher.core.design.label
 import com.tvshot.launcher.feature.player.MiniPlayerState
 import com.tvshot.launcher.feature.settings.IdleMode
 import com.tvshot.launcher.feature.weather.WeatherDisplay
 import com.tvshot.launcher.feature.weather.WeatherFormat
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withContext
 
 /**
  * Заставка на справжніх даних: одна сцена для `Screen.Idle` у лаунчері й для `DreamService`.
@@ -54,13 +59,22 @@ fun IdleSceneHost(graph: AppGraph, onDismiss: () -> Unit, modifier: Modifier = M
     val playing by rememberIdleNowPlaying(graph, settings.music)
 
     val slideshow = remember { IdleSlideshow(graph.mediaBrowser) }
-    val folder = settings.photoFolder
-    val wantsPhoto = settings.mode != IdleMode.Clock && folder != null
+    val accent = TvShotTheme.colors.accent
+    val fromAccent = settings.photoSource == IdlePhotoSource.Accent
+    val usbFolder = settings.photoFolder.takeUnless { fromAccent }
+    val wantsPhoto = settings.mode != IdleMode.Clock && (fromAccent || usbFolder != null)
     val lifecycle = LocalLifecycleOwner.current.lifecycle
-    LaunchedEffect(slideshow, wantsPhoto, folder, settings.photoInterval, lifecycle) {
-        if (!wantsPhoto || folder == null) return@LaunchedEffect
+    LaunchedEffect(slideshow, wantsPhoto, fromAccent, usbFolder, accent, settings.photoInterval, lifecycle) {
+        if (!wantsPhoto) return@LaunchedEffect
+        // Колекція лише під поточний акцент (LN-12.5); тека шукається з IO.
+        val folder = if (fromAccent) {
+            withContext(Dispatchers.IO) { graph.idleCollections.folder(accent)?.path }
+        } else {
+            usbFolder
+        } ?: return@LaunchedEffect
+        val collection = if (fromAccent) "${accent.label()} · Unsplash" else null
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
-            slideshow.run(folder, settings.photoInterval.seconds * 1_000L)
+            slideshow.run(folder, settings.photoInterval.seconds * 1_000L, collection)
         }
     }
 
@@ -102,8 +116,15 @@ private fun BoxScope.SlideshowLayers(slideshow: IdleSlideshow, tint: ColorMatrix
     Box(Modifier.fillMaxSize()) {
         slideshow.previous?.let { PhotoLayer(it, filter, fadeIn = false) }
         slideshow.current?.let { PhotoLayer(it, filter, fadeIn = animate) }
+        // У темній темі фото притемнюються (LN-12.5), щоб уночі екран не сліпив.
+        val c = TvShotTheme.colors
+        if (c.mode == ThemeMode.Dark) {
+            Box(Modifier.fillMaxSize().background(c.idleBg.copy(alpha = DARK_DIM_ALPHA)))
+        }
     }
 }
+
+private const val DARK_DIM_ALPHA = 0.35f
 
 /** Кадр на весь екран. Поява: лише альфа через `graphicsLayer` (без layout), у режимі «Вимкнені» одразу. */
 @Composable

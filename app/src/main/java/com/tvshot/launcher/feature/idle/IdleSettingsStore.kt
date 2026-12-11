@@ -21,6 +21,12 @@ enum class IdlePhotoInterval(val label: String, val seconds: Int) {
     Minutes5("5 хв", 300),
 }
 
+/** Звідки фото: колекція поточного акценту (LN-12.5) чи папка на флешці (LN-12.7). */
+enum class IdlePhotoSource(val label: String) {
+    Accent("Під акцент"),
+    Usb("З флешки"),
+}
+
 /** Налаштування заставки (LN-12.4). Їх читають і екран налаштувань, і сама заставка. */
 @Immutable
 data class IdleSettingsState(
@@ -30,6 +36,7 @@ data class IdleSettingsState(
     val weather: Boolean = true,
     val music: Boolean = true,
     val photoInterval: IdlePhotoInterval = IdlePhotoInterval.Minute1,
+    val photoSource: IdlePhotoSource = IdlePhotoSource.Accent,
     /** Абсолютний шлях до папки з фото на USB/SD; `null` = не вибрано. */
     val photoFolder: String? = null,
     /** «Тонувати»: фото підфарбовується під акцент (LN-12.6). */
@@ -45,6 +52,7 @@ object IdleSettingsCodec {
     val MusicKey = booleanPreferencesKey("idle_music")
     val IntervalKey = stringPreferencesKey("idle_photo_interval")
     val FolderKey = stringPreferencesKey("idle_photo_folder")
+    val SourceKey = stringPreferencesKey("idle_photo_source")
     val TintKey = booleanPreferencesKey("idle_tint")
 
     fun decode(prefs: Preferences): IdleSettingsState {
@@ -56,6 +64,7 @@ object IdleSettingsCodec {
             weather = prefs[WeatherKey] ?: d.weather,
             music = prefs[MusicKey] ?: d.music,
             photoInterval = enumOrDefault(prefs[IntervalKey], d.photoInterval),
+            photoSource = enumOrDefault(prefs[SourceKey], d.photoSource),
             photoFolder = prefs[FolderKey]?.takeIf { it.isNotBlank() },
             tint = prefs[TintKey] ?: d.tint,
         )
@@ -68,6 +77,7 @@ object IdleSettingsCodec {
         prefs[WeatherKey] = state.weather
         prefs[MusicKey] = state.music
         prefs[IntervalKey] = state.photoInterval.name
+        prefs[SourceKey] = state.photoSource.name
         val folder = state.photoFolder
         if (folder == null) prefs.remove(FolderKey) else prefs[FolderKey] = folder
         prefs[TintKey] = state.tint
