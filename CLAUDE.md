@@ -307,6 +307,11 @@ adb -s $TV_HOST shell dumpsys meminfo com.tvshot.launcher
 - Поки на приставці два HOME без вибору за замовчуванням, `KEYCODE_HOME` відкриває діалог
   вибору. Після замірів повертаємо стоковий лаунчер явно (`scripts/common.sh`).
 
+Системна збірка (LN-14): `./gradlew assembleSystem` → `app/build/outputs/apk/system/app-system.apk`,
+підписана платформним ключем AOSP test-keys. Потрібен локальний ключ:
+`tvshot.platformKeystore=<шлях до .p12>` у `local.properties` (пароль і alias за замовчуванням
+`android` / `platform`). Ключ ніколи не комітити.
+
 Скрипти для цього живуть у `scripts/` (LN-1.6): `deploy.sh`, `mem.sh`, `start-time.sh`.
 
 ## 10. Готово (Definition of Done)

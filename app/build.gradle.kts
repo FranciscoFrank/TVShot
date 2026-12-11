@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -23,6 +25,23 @@ android {
         }
     }
 
+    // Платформний ключ AOSP test-keys (LN-14.2): прошивка приставки підписана саме ним, тож APK
+    // з цим підписом отримує signature-дозволи (REBOOT, DEVICE_POWER, HDMI_CEC, WRITE_SECURE_SETTINGS).
+    // Ключ лише локально, поза репозиторієм: `tvshot.platformKeystore` у local.properties.
+    val localProps = Properties().apply {
+        rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
+    }
+    val platformKeystore = localProps.getProperty("tvshot.platformKeystore")?.let { file(it) }
+    if (platformKeystore != null && platformKeystore.exists()) {
+        signingConfigs.create("platform") {
+            storeFile = platformKeystore
+            storeType = "pkcs12"
+            storePassword = localProps.getProperty("tvshot.platformKeystorePassword", "android")
+            keyAlias = localProps.getProperty("tvshot.platformKeyAlias", "platform")
+            keyPassword = localProps.getProperty("tvshot.platformKeystorePassword", "android")
+        }
+    }
+
     buildTypes {
         debug {
             applicationIdSuffix = ".debug"
@@ -38,6 +57,13 @@ android {
             // Release-підпис налаштовується в LN-17.1; до того release підписується debug-ключем,
             // щоб його можна було встановити й заміряти бюджет (CLAUDE.md §6).
             signingConfig = signingConfigs.getByName("debug")
+        }
+        // Системна збірка (CLAUDE.md §11: лише окремо від звичайної): як release, але з платформним
+        // підписом. Без ключа в local.properties лишається непідписаною і не встановиться.
+        create("system") {
+            initWith(getByName("release"))
+            matchingFallbacks += "release"
+            signingConfig = signingConfigs.findByName("platform")
         }
     }
 
