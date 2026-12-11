@@ -54,7 +54,7 @@ object IdleSceneLogic {
         return "$name · ${index + 1} / $total"
     }
 
-    /** Назва папки для рядка налаштувань: останній сегмент шляху. */
+    /** Назва папки для рядка налаштувань: корінь тому — «USB-накопичувач», інакше ім'я папки. */
     fun folderLabel(path: String?): String? =
-        path?.trimEnd('/', '\\')?.substringAfterLast('/')?.substringAfterLast('\\')?.takeIf { it.isNotEmpty() }
+        com.tvshot.launcher.feature.player.folderLabel(path).takeIf { it.isNotEmpty() }
 }

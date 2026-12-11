@@ -78,6 +78,7 @@ class IdleSceneLogicTest {
     @Test
     fun folderLabel() {
         assertEquals("Photos", IdleSceneLogic.folderLabel("/storage/AB12/Photos/"))
+        assertEquals("USB-накопичувач", IdleSceneLogic.folderLabel("/storage/E830D36D30D3416C"))
         assertNull(IdleSceneLogic.folderLabel(null))
         assertNull(IdleSceneLogic.folderLabel("/"))
     }

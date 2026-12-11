@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -44,7 +45,10 @@ fun IdleSettingsScreen(
     state: IdleUiState,
     actions: IdleSettingsActions,
     modifier: Modifier = Modifier,
+    /** `true` після виходу з вибору папки: фокус повертається на «Папка з фото», а не на перший рядок. */
+    focusFolderRow: Boolean = false,
 ) {
+    val folderRequester = remember { FocusRequester() }
     val photo = IdlePreviewLogic.photoSettingsVisible(state.mode)
     val clock = IdlePreviewLogic.clockSettingsVisible(state.mode)
     SettingsScaffold(
@@ -52,6 +56,7 @@ fun IdleSettingsScreen(
         selectedSectionId = SettingsSections.CLOCK,
         nav = actions.nav,
         modifier = modifier,
+        initialFocus = if (focusFolderRow) folderRequester else null,
         aside = {
             PreviewCard { IdlePreviewPanel(state) }
             HintCard(
@@ -90,6 +95,7 @@ fun IdleSettingsScreen(
                         value = state.folderLabel ?: "Не вибрано",
                         subtitle = "на флешці або SD-картці",
                         onClick = actions.onPickFolder,
+                        focusRequester = folderRequester,
                     )
                 }
             }

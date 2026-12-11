@@ -3,8 +3,11 @@ package com.tvshot.launcher.feature.settings
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.tvshot.launcher.core.data.AppGraph
@@ -88,10 +91,13 @@ internal fun IdleSettingsEntry(
         )
     }
     val p = picker
+    // Вибір папки підміняє екран, тож після нього фокус ставимо на «Папка з фото» явно.
+    var wasPicking by remember { mutableStateOf(false) }
     if (p != null) {
+        SideEffect { wasPicking = true }
         IdleFolderPickerScreen(p.copy(needsPermission = !granted), clockText, pickerActions)
     } else {
         val state = saved.toUi(SettingsHeaderState(clockText), LocalDateTime.now(), TvShotTheme.colors.accent)
-        IdleSettingsScreen(state, actions)
+        IdleSettingsScreen(state, actions, focusFolderRow = wasPicking)
     }
 }

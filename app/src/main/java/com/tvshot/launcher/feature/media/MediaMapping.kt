@@ -12,6 +12,7 @@ import com.tvshot.launcher.core.system.storage.StoragePermissionState
 import com.tvshot.launcher.core.system.storage.StorageVolume
 import com.tvshot.launcher.core.system.storage.VolumeKind
 import com.tvshot.launcher.core.system.storage.isLowSpace
+import com.tvshot.launcher.core.system.storage.volumeDisplayNames
 import java.io.File
 
 const val INTERNAL_SOURCE_ID = "internal"
@@ -99,12 +100,7 @@ private fun volumeSource(v: StorageVolume, name: String) = MediaSource(
 )
 
 internal fun MediaModel.sources(): List<MediaSource> {
-    val byKind = volumes.groupBy { it.kind }
-    val out = volumes.map { v ->
-        val base = if (v.kind == VolumeKind.Sd) "SD-картка" else "USB-накопичувач"
-        val peers = byKind.getValue(v.kind)
-        volumeSource(v, if (peers.size > 1) "$base ${peers.indexOf(v) + 1}" else base)
-    }.toMutableList()
+    val out = volumes.zip(volumeDisplayNames(volumes)) { v, name -> volumeSource(v, name) }.toMutableList()
     internal?.let {
         val low = isLowSpace(it.freeBytes)
         out += MediaSource(

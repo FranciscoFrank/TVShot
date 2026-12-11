@@ -3,6 +3,7 @@ package com.tvshot.launcher.feature.settings
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -37,10 +38,14 @@ data class FolderRow(val title: String, val value: String, val path: String)
 @Immutable
 data class FolderPickerState(
     val currentPath: String? = null,
+    /** [currentPath] для людини: «USB-накопичувач / Фото» замість `/storage/<UUID>/Фото`. */
+    val currentLabel: String? = null,
     val rows: List<FolderRow> = emptyList(),
     val loading: Boolean = false,
     /** Читання USB/SD ще не дозволено (Android 6: рантайм-дозвіл). */
     val needsPermission: Boolean = false,
+    /** Рядок, на який стає фокус (папка, з якої повернулися кнопкою Back); інакше перший. */
+    val focusPath: String? = null,
 )
 
 @Immutable
@@ -71,7 +76,7 @@ fun IdleFolderPickerScreen(
             TvText(clockText, style = TvShotTheme.typography.clockM, maxLines = 1)
         }
         TvText(
-            state.currentPath ?: "Оберіть накопичувач",
+            state.currentLabel ?: state.currentPath ?: "Оберіть накопичувач",
             style = TvShotTheme.typography.meta,
             color = c.textMuted,
             maxLines = 1,
@@ -112,19 +117,24 @@ private fun FolderList(state: FolderPickerState, actions: FolderPickerActions, f
         )
         return
     }
-    LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    val focusRow = state.rows.firstOrNull { it.path == state.focusPath }
+    // Відступ 8 dp, як у SectionList: інакше край списку обрізає кільце фокуса.
+    LazyColumn(
+        contentPadding = PaddingValues(8.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
         if (!atVolumes) {
             item(key = "choose") {
                 SettingRow(
                     title = "Обрати цю папку",
                     onClick = actions.onChoose,
-                    focusRequester = first,
+                    focusRequester = if (focusRow == null) first else null,
                     trailing = { _ -> TvIcon(TvIcons.Check, TvShotTheme.colors.text, size = 28.dp) },
                 )
             }
         }
         items(state.rows, key = { it.path }) { row ->
-            val isFirst = atVolumes && row == state.rows.first()
+            val isFirst = if (focusRow != null) row == focusRow else atVolumes && row == state.rows.first()
             SettingValueRow(
                 title = row.title,
                 value = row.value,

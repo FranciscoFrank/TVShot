@@ -28,3 +28,34 @@ internal fun mergeRoots(mounts: List<MountEntry>, filesDirRoots: List<File>): Li
     }
     return out.values.toList()
 }
+
+/**
+ * Людські назви томів: «USB-накопичувач» чи «SD-картка», а кілька однакових — із номером
+ * («USB-накопичувач 2»). Ім'я кореня тому — UUID (`E830D36D30D3416C`), його не показуємо.
+ */
+fun volumeDisplayNames(volumes: List<StorageVolume>): List<String> {
+    val byKind = volumes.groupBy { it.kind }
+    return volumes.map { v ->
+        val base = if (v.kind == VolumeKind.Sd) "SD-картка" else "USB-накопичувач"
+        val peers = byKind.getValue(v.kind)
+        if (peers.size > 1) "$base ${peers.indexOf(v) + 1}" else base
+    }
+}
+
+/**
+ * Шлях для людини: корінь тому замінюється його назвою з [rootNames] (шлях кореня → назва),
+ * сегменти через « / ». `/storage/E830…/Фото/Літо` → «USB-накопичувач / Фото / Літо».
+ * Шлях поза відомими томами повертається як є.
+ */
+fun volumePathLabel(path: String, rootNames: Map<String, String>): String {
+    val norm = path.replace('\\', '/').trimEnd('/')
+    for ((root, name) in rootNames) {
+        val r = root.replace('\\', '/').trimEnd('/')
+        if (norm == r) return name
+        if (norm.startsWith("$r/")) {
+            val rest = norm.removePrefix("$r/").split('/').filter { it.isNotEmpty() }
+            return (listOf(name) + rest).joinToString(" / ")
+        }
+    }
+    return norm
+}

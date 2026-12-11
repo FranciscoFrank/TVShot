@@ -95,6 +95,8 @@ internal fun SettingsScaffold(
     sections: List<SettingsSection> = SettingsSections.launcher,
     androidItems: List<AndroidSettingItem> = AndroidSettingsLinks.items,
     aside: @Composable ColumnScope.() -> Unit,
+    /** Куди поставити фокус на вході замість першого рядка (наприклад, повернення з вибору папки). */
+    initialFocus: FocusRequester? = null,
     content: @Composable ColumnScope.(first: FocusRequester) -> Unit,
 ) {
     val c = TvShotTheme.colors
@@ -106,9 +108,11 @@ internal fun SettingsScaffold(
     val section = SettingsSections.find(selectedSectionId, visible)
 
     LaunchedEffect(Unit) {
-        repeat(5) {
-            if (runCatching { first.requestFocus() }.getOrDefault(false)) return@LaunchedEffect
-            withFrameNanos { }
+        for (target in listOfNotNull(initialFocus, first)) {
+            repeat(5) {
+                if (runCatching { target.requestFocus() }.getOrDefault(false)) return@LaunchedEffect
+                withFrameNanos { }
+            }
         }
     }
 
@@ -140,7 +144,9 @@ internal fun SettingsScaffold(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxHeight()
-                    .focusRestorer(first),
+                    // Без збереженого елемента focusRestorer веде на свій запасний вузол навіть
+                    // при requestFocus на інший рядок групи, тож запасним стає initialFocus.
+                    .focusRestorer(initialFocus ?: first),
                 verticalArrangement = Arrangement.spacedBy(sp.m),
             ) {
                 SectionHeader(section)
