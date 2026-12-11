@@ -1,0 +1,430 @@
+package com.tvshot.launcher.feature.home
+
+import android.view.KeyEvent as AndroidKeyEvent
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyGridState
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRestorer
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.unit.dp
+import com.tvshot.launcher.core.data.apps.AppEntry
+import com.tvshot.launcher.core.data.image.AppImageLoader
+import com.tvshot.launcher.core.design.EdgeFocusScroll
+import com.tvshot.launcher.core.design.TvShotTheme
+import com.tvshot.launcher.core.design.TvText
+import com.tvshot.launcher.core.design.isOkKeyCode
+import kotlinx.coroutines.launch
+
+/** Дії головного екрана (лямбди стабільні: не захоплюють змінного стану). */
+internal class HomeActions(
+    val onTile: (HomeTile) -> Unit,
+    val onApp: (AppEntry) -> Unit,
+    /** OK на плитці «Закріпити» в сітці: лише підказка, як закріпити (див. [HomeScreen]). */
+    val onPinHint: () -> Unit,
+    val onPin: (HomeTile) -> Unit,
+    val onUnpin: (HomeTile) -> Unit,
+    /** Зсув плитки рядка «Головне»: -1 вліво, +1 вправо. */
+    val onMove: (HomeTile, Int) -> Unit,
+    val onHide: (AppEntry) -> Unit,
+    val onInfo: (String) -> Unit,
+    val onUninstall: (String) -> Unit,
+    val onNetwork: () -> Unit,
+    val onUsb: () -> Unit,
+    val onSettings: () -> Unit,
+    val onFocusKey: (String) -> Unit,
+)
+
+private val SidePadding = 72.dp
+
+/** Поле під кільце фокуса, масштаб і тінь: списки обрізають вміст за своїми межами. */
+private val FocusMargin = 28.dp
+
+/**
+ * `FocusRequester`-и плиток за ключем. Перші плитки рядка й сітки мають постійні [firstPinned] і
+ * [firstGrid] (стартовий фокус, `focusRestorer`); решта отримують свій запитувач на вимогу. Так
+ * фокус можна повернути на плитку, з якої відкрито меню.
+ */
+@Stable
+internal class TileRequesters(val firstPinned: FocusRequester, val firstGrid: FocusRequester) {
+    var firstPinnedKey: String? = null
+    var firstGridKey: String? = null
+    private val others = HashMap<String, FocusRequester>()
+
+    fun forKey(key: String): FocusRequester = when (key) {
+        firstPinnedKey -> firstPinned
+        firstGridKey -> firstGrid
+        else -> others.getOrPut(key) { FocusRequester() }
+    }
+}
+
+/** Плитка, що зникла після дії меню (відкріплення, приховування): куди перевести фокус. */
+private class Removal(val key: String, val index: Int, val fromGrid: Boolean)
+
+/**
+ * Головний екран (LN-2.3–2.7): верхня панель, рядок «Головне», сітка «Усі застосунки», меню дій
+ * на довге OK й режим переміщення плиток. Знизу зарезервовано місце під рядок стану (LN-2.9).
+ *
+ * Фокус детермінований: кожна група (панель, рядок, сітка) має `focusRestorer`. Меню дій
+ * запам'ятовує плитку-джерело й після закриття повертає на неї фокус; якщо плитка зникла
+ * (відкріплено, приховано), фокус переходить на сусідню.
+ */
+@Composable
+internal fun HomeScreen(
+    state: HomeUiState,
+    topBar: TopBarState,
+    loader: AppImageLoader,
+    actions: HomeActions,
+    modifier: Modifier = Modifier,
+    /** `true` після повернення з екрана, відкритого кнопкою налаштувань: фокус на шестерні. */
+    focusSettingsFirst: Boolean = false,
+    /** Точка монтування LN-2.8 (HomeBackground): повноекранний шар під усім вмістом. */
+    background: @Composable BoxScope.() -> Unit = {},
+    /** Точка монтування LN-2.9 (StatusBar): рядок стану 76 dp, по центру, не фокусується. */
+    statusRow: @Composable BoxScope.() -> Unit = {},
+) {
+    val c = TvShotTheme.colors
+    val sp = TvShotTheme.spacing
+    val networkRequester = remember { FocusRequester() }
+    val settingsRequester = remember { FocusRequester() }
+    val requesters = remember { TileRequesters(FocusRequester(), FocusRequester()) }
+    requesters.firstPinnedKey = state.pinned.firstOrNull()?.key
+    requesters.firstGridKey = state.apps.firstOrNull()?.let { gridKey(it.packageName) }
+    var initialDone by rememberSaveable { mutableStateOf(false) }
+
+    // Стартовий фокус: шестерня після повернення з її екрана; інакше перша закріплена плитка,
+    // інакше перший застосунок сітки (CLAUDE.md §5).
+    val target = when {
+        focusSettingsFirst -> settingsRequester
+        state.pinned.isNotEmpty() -> requesters.firstPinned
+        state.apps.isNotEmpty() -> requesters.firstGrid
+        else -> null
+    }
+    val ready = state.loaded && state.pinsReady
+    LaunchedEffect(ready, target != null) {
+        if (ready && !initialDone && target != null) {
+            repeat(5) {
+                if (runCatching { target.requestFocus() }.getOrDefault(false)) {
+                    initialDone = true
+                    return@LaunchedEffect
+                }
+                withFrameNanos { }
+            }
+        }
+    }
+
+    val gridState = rememberLazyGridState()
+    val pinnedState = rememberLazyListState()
+    val scope = rememberCoroutineScope()
+    // Коли фокус повертається в «Головне», сітка показується з першого ряду.
+    val onPinnedFocused = remember(gridState, scope) {
+        { scope.launch { gridState.scrollToItem(0) }; Unit }
+    }
+
+    // --- Меню дій і режим переміщення ---
+    var menu by remember { mutableStateOf<MenuTarget?>(null) }
+    var movingKey by remember { mutableStateOf<String?>(null) }
+    var removal by remember { mutableStateOf<Removal?>(null) }
+
+    fun focusKey(key: String) {
+        scope.launch {
+            repeat(3) {
+                if (runCatching { requesters.forKey(key).requestFocus() }.getOrDefault(false)) return@launch
+                withFrameNanos { }
+            }
+        }
+    }
+
+    val openMenu = remember { { target: MenuTarget -> menu = target } }
+    val closeMenu: () -> Unit = {
+        menu?.let { focusKey(it.focusKey) }
+        menu = null
+    }
+    val runAction: (TileAction) -> Unit = { action ->
+        val target = menu
+        if (target != null) {
+            val tile = target.tile
+            val entry = (tile as? HomeTile.App)?.entry
+            val pinnedIndex = state.pinned.indexOfFirst { it.key == tile.key }
+            when (action) {
+                TileAction.Open -> { closeMenu(); actions.onTile(tile) }
+                TileAction.Pin -> { closeMenu(); actions.onPin(tile) }
+                TileAction.Move -> { closeMenu(); movingKey = tile.key }
+                TileAction.Info -> { closeMenu(); entry?.let { actions.onInfo(it.packageName) } }
+                TileAction.Uninstall -> { closeMenu(); entry?.let { actions.onUninstall(it.packageName) } }
+                TileAction.Unpin -> {
+                    // Плитка рядка зникне: фокус піде на сусідню. З сітки плитка лишається.
+                    if (target.origin == TileOrigin.PinnedRow) {
+                        removal = Removal(tile.key, pinnedIndex.coerceAtLeast(0), fromGrid = false)
+                        menu = null
+                    } else {
+                        closeMenu()
+                    }
+                    actions.onUnpin(tile)
+                }
+                TileAction.Hide -> {
+                    val index = state.apps.indexOfFirst { it.packageName == entry?.packageName }
+                    removal = Removal(
+                        key = gridKey(entry?.packageName.orEmpty()),
+                        index = index.coerceAtLeast(0),
+                        fromGrid = true,
+                    )
+                    menu = null
+                    entry?.let { actions.onHide(it) }
+                }
+            }
+        }
+    }
+    // Після зникнення плитки переводимо фокус на сусідню (або в сітку, якщо рядок порожній).
+    LaunchedEffect(state.pinned, state.apps) {
+        val r = removal ?: return@LaunchedEffect
+        val gone = if (r.fromGrid) state.apps.none { gridKey(it.packageName) == r.key }
+        else state.pinned.none { it.key == r.key }
+        if (!gone) return@LaunchedEffect
+        removal = null
+        val nextKey = if (r.fromGrid) {
+            state.apps.getOrNull(r.index.coerceAtMost(state.apps.lastIndex))?.let { gridKey(it.packageName) }
+        } else {
+            state.pinned.getOrNull(r.index.coerceAtMost(state.pinned.lastIndex))?.key
+        } ?: state.pinned.firstOrNull()?.key ?: state.apps.firstOrNull()?.let { gridKey(it.packageName) }
+        if (nextKey != null) focusKey(nextKey)
+    }
+
+    BackHandler(enabled = menu != null) { closeMenu() }
+    BackHandler(enabled = movingKey != null) { movingKey = null }
+
+    // Тримаємо зсунуту плитку в полі зору.
+    val moving = movingKey
+    LaunchedEffect(moving, state.pinned) {
+        if (moving == null) return@LaunchedEffect
+        val index = state.pinned.indexOfFirst { it.key == moving }
+        if (index >= 0 && pinnedState.layoutInfo.visibleItemsInfo.none { it.index == index }) {
+            pinnedState.animateScrollToItem(index)
+        }
+    }
+
+    EdgeFocusScroll(margin = FocusMargin) {
+        Box(
+            modifier = modifier
+                .fillMaxSize()
+                .background(c.bg)
+                .onPreviewKeyEvent { e -> handleMoveKey(e, movingKey, state.pinned, actions) { movingKey = null } },
+        ) {
+            background()
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(top = sp.safeVertical),
+            ) {
+                Box(Modifier.padding(horizontal = SidePadding)) {
+                    TopBar(
+                        state = topBar,
+                        networkRequester = networkRequester,
+                        settingsRequester = settingsRequester,
+                        onFocusKey = actions.onFocusKey,
+                        onNetwork = actions.onNetwork,
+                        onUsb = actions.onUsb,
+                        onSettings = actions.onSettings,
+                    )
+                }
+                Spacer(Modifier.height(12.dp))
+                SectionLabel("Головне")
+                Spacer(Modifier.height(18.dp))
+                PinnedRow(state.pinned, loader, requesters, pinnedState, actions, openMenu, onPinnedFocused)
+                Spacer(Modifier.height(12.dp))
+                SectionLabel("Усі застосунки")
+                AppGrid(state.apps, loader, requesters, gridState, actions, openMenu, Modifier.weight(1f))
+                Spacer(Modifier.height(sp.m))
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(76.dp)
+                        .padding(horizontal = SidePadding),
+                    content = statusRow,
+                )
+                Spacer(Modifier.height(sp.safeVertical))
+            }
+            if (movingKey != null) {
+                KeyHints(
+                    hints = listOf("◀ ▶" to "перемістити", "OK" to "готово"),
+                    modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 40.dp),
+                )
+            }
+            menu?.let { target ->
+                ActionMenu(
+                    target = target,
+                    actions = actionsFor(target, state.pinned),
+                    isPinned = state.pinned.any { it.key == target.tile.key },
+                    loader = loader,
+                    onSelect = runAction,
+                )
+            }
+        }
+    }
+}
+
+/**
+ * Клавіші в режимі переміщення: ◀/▶ зсувають плитку, OK завершує (на відпусканні, щоб плитка не
+ * отримала клік), ▲/▼ ігноруються. Повертає `true`, якщо подію спожито. Back обробляє `BackHandler`.
+ */
+private fun handleMoveKey(
+    event: androidx.compose.ui.input.key.KeyEvent,
+    movingKey: String?,
+    pinned: List<HomeTile>,
+    actions: HomeActions,
+    finish: () -> Unit,
+): Boolean {
+    if (movingKey == null) return false
+    val code = event.nativeKeyEvent.keyCode
+    return when {
+        code == AndroidKeyEvent.KEYCODE_DPAD_LEFT || code == AndroidKeyEvent.KEYCODE_DPAD_RIGHT -> {
+            if (event.type == KeyEventType.KeyDown) {
+                val delta = if (code == AndroidKeyEvent.KEYCODE_DPAD_LEFT) -1 else 1
+                pinned.firstOrNull { it.key == movingKey }?.let { actions.onMove(it, delta) }
+            }
+            true
+        }
+        code == AndroidKeyEvent.KEYCODE_DPAD_UP || code == AndroidKeyEvent.KEYCODE_DPAD_DOWN -> true
+        isOkKeyCode(code) -> {
+            if (event.type == KeyEventType.KeyUp) finish()
+            true
+        }
+        else -> false
+    }
+}
+
+@Composable
+private fun SectionLabel(text: String) {
+    TvText(
+        text,
+        modifier = Modifier.padding(horizontal = SidePadding),
+        style = TvShotTheme.typography.label,
+        color = TvShotTheme.colors.textMuted,
+        uppercase = true,
+    )
+}
+
+@Composable
+private fun PinnedRow(
+    pinned: List<HomeTile>,
+    loader: AppImageLoader,
+    requesters: TileRequesters,
+    state: LazyListState,
+    actions: HomeActions,
+    onMenu: (MenuTarget) -> Unit,
+    onFocused: () -> Unit,
+) {
+    // Вертикальний відступ дає місце кільцю, scale і тіні (список обрізає вміст за межами).
+    LazyRow(
+        state = state,
+        modifier = Modifier
+            .fillMaxWidth()
+            .focusRestorer(requesters.firstPinned)
+            .onFocusChanged { if (it.hasFocus) onFocused() },
+        contentPadding = PaddingValues(horizontal = SidePadding, vertical = FocusMargin),
+        horizontalArrangement = Arrangement.spacedBy(24.dp),
+    ) {
+        items(pinned, key = { it.key }) { tile ->
+            val requester = requesters.forKey(tile.key)
+            val focusMod = Modifier.onFocusChanged { if (it.hasFocus) actions.onFocusKey(tile.key) }
+            val openMenu = { onMenu(MenuTarget(TileOrigin.PinnedRow, tile)) }
+            when (tile) {
+                is HomeTile.App -> AppTile(
+                    entryIn = tile.entry,
+                    large = true,
+                    loader = loader,
+                    onClick = { actions.onTile(tile) },
+                    onLongClick = openMenu,
+                    modifier = focusMod,
+                    focusRequester = requester,
+                )
+                is HomeTile.Builtin -> BuiltinTile(
+                    id = tile.id,
+                    onClick = { actions.onTile(tile) },
+                    onLongClick = openMenu,
+                    modifier = focusMod,
+                    focusRequester = requester,
+                )
+            }
+        }
+    }
+}
+
+/**
+ * Сітка 8 колонок. Ледача: застосунків десятки, а видно ~2 ряди; ледача сітка компонує й
+ * вантажить зображення лише для видимих рядків (ключі за пакетом).
+ */
+@Composable
+private fun AppGrid(
+    apps: List<AppEntry>,
+    loader: AppImageLoader,
+    requesters: TileRequesters,
+    state: LazyGridState,
+    actions: HomeActions,
+    onMenu: (MenuTarget) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    LazyVerticalGrid(
+        columns = GridCells.Fixed(8),
+        state = state,
+        modifier = modifier
+            .fillMaxWidth()
+            .focusRestorer(requesters.firstGrid),
+        contentPadding = PaddingValues(horizontal = SidePadding, vertical = FocusMargin),
+        horizontalArrangement = Arrangement.spacedBy(20.dp),
+        verticalArrangement = Arrangement.spacedBy(20.dp),
+    ) {
+        items(apps, key = { it.packageName }) { app ->
+            val key = gridKey(app.packageName)
+            AppTile(
+                entryIn = app,
+                large = false,
+                loader = loader,
+                onClick = { actions.onApp(app) },
+                onLongClick = { onMenu(MenuTarget(TileOrigin.Grid, HomeTile.App(app))) },
+                modifier = Modifier.onFocusChanged { if (it.hasFocus) actions.onFocusKey(key) },
+                focusRequester = requesters.forKey(key),
+            )
+        }
+        item(key = "pin-tile", span = { GridItemSpan(1) }) {
+            PinTile(
+                onClick = actions.onPinHint,
+                modifier = Modifier.onFocusChanged { if (it.hasFocus) actions.onFocusKey("grid:pin") },
+            )
+        }
+    }
+}

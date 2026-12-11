@@ -1,0 +1,33 @@
+package com.tvshot.launcher.core.data
+
+import android.content.Context
+import androidx.datastore.preferences.preferencesDataStore
+import com.tvshot.launcher.core.data.apps.AppRepository
+import com.tvshot.launcher.core.data.apps.HiddenAppsStore
+import com.tvshot.launcher.core.data.image.AppImageLoader
+import com.tvshot.launcher.core.data.pins.PinnedStore
+import com.tvshot.launcher.core.system.ClockMonitor
+import com.tvshot.launcher.core.system.InputActivity
+import com.tvshot.launcher.core.system.NetworkMonitor
+import com.tvshot.launcher.core.system.SystemMonitor
+import com.tvshot.launcher.core.system.UsbMonitor
+
+private val Context.settingsDataStore by preferencesDataStore(name = "settings")
+
+/**
+ * Ручний DI: усі довгоживучі сервіси застосунку. Створюється в [com.tvshot.launcher.TvShotApp];
+ * монітори нічого не роблять, доки їх не викликали `start()` (на `Lifecycle.STARTED`).
+ */
+class AppGraph(context: Context) {
+    private val appContext = context.applicationContext
+    val appRepository = AppRepository(appContext)
+    val imageLoader = AppImageLoader(appContext)
+    val pinnedStore = PinnedStore(appContext.settingsDataStore)
+    val hiddenAppsStore = HiddenAppsStore(appContext.settingsDataStore)
+    val networkMonitor = NetworkMonitor(appContext)
+    val usbMonitor = UsbMonitor(appContext)
+    val clockMonitor = ClockMonitor(appContext)
+    // Холодний потік: опитує /proc, лише поки його збирають (рядок стану на STARTED).
+    val systemMonitor = SystemMonitor()
+    val inputActivity = InputActivity()
+}

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Збирає APK, встановлює його на приставку та запускає лаунчер.
 # Використання: scripts/deploy.sh [release|debug]   (за замовчуванням release)
-# TV_HOST — адреса приставки (за замовчуванням 192.168.0.111:5555).
+# TV_HOST — адреса приставки (за замовчуванням 192.168.0.241:5555).
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
