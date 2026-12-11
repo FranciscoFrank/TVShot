@@ -143,9 +143,8 @@ class HomeViewModel(private val graph: AppGraph) : ViewModel() {
     fun intentFor(tile: HomeTile): Intent? = when (tile) {
         is HomeTile.App -> launchIntent(tile.entry)
         is HomeTile.Builtin -> when (tile.id) {
-            // Тимчасово до LN-11: Трансляція відкриває AirScreen, якщо він встановлений.
-            BuiltinId.Cast -> repo.apps.value.firstOrNull { it.packageName == DefaultPins.AIRSCREEN }
-                ?.let(::launchIntent)
+            // Відкриває власний екран «Трансляція» (LN-11), а не застосунок.
+            BuiltinId.Cast -> null
             // Заглушка до LN-9.
             BuiltinId.Media -> null
         }

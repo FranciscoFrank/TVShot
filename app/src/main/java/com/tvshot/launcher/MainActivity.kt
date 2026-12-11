@@ -40,6 +40,8 @@ import com.tvshot.launcher.core.nav.NavViewModel
 import com.tvshot.launcher.core.nav.Screen
 import com.tvshot.launcher.core.nav.SettingsPage
 import com.tvshot.launcher.feature.home.HomeTile
+import com.tvshot.launcher.feature.cast.CastLogic
+import com.tvshot.launcher.feature.cast.CastReceiver
 import com.tvshot.launcher.feature.home.HomeActions
 import com.tvshot.launcher.feature.home.HomeViewModel
 import com.tvshot.launcher.core.system.storage.StoragePermission
@@ -146,7 +148,7 @@ class MainActivity : ComponentActivity() {
             }
             val platform = remember {
                 PlatformActions(
-                    openAirScreen = { vm.intentFor(HomeTile.Builtin(BuiltinId.Cast))?.let(::launchGated) },
+                    openCastReceiver = ::openCastReceiver,
                     openAndroidSetting = ::openSettings,
                     openHomePicker = { openSettings(Settings.ACTION_HOME_SETTINGS) },
                     storagePermission = storagePermission,
@@ -301,6 +303,25 @@ class MainActivity : ComponentActivity() {
     }
 
     /** Після правильного PIN: запускає застосунок без повторної перевірки. */
+    /**
+     * Кнопка екрана «Трансляція» (LN-11.1): приймач запускається через батьківський контроль,
+     * а якщо приймача немає, відкривається AirScreen у Play Маркеті.
+     */
+    private fun openCastReceiver(receiver: CastReceiver) {
+        val pkg = when (receiver) {
+            CastReceiver.AirScreen -> CastLogic.AIRSCREEN
+            CastReceiver.Miracast -> CastLogic.MIRACAST
+            CastReceiver.None -> {
+                launch(Intent(Intent.ACTION_VIEW, "market://details?id=${CastLogic.AIRSCREEN}".toUri()))
+                return
+            }
+        }
+        val intent = packageManager.getLaunchIntentForPackage(pkg)
+            ?: packageManager.getLeanbackLaunchIntentForPackage(pkg)
+            ?: return
+        launchGated(intent)
+    }
+
     private fun launchAfterUnlock(packageName: String) {
         graph.appRepository.apps.value.firstOrNull { it.packageName == packageName }
             ?.let { launch(launchIntent(it)) }

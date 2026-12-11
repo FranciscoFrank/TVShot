@@ -34,8 +34,8 @@ import com.tvshot.launcher.core.nav.Screen
 import com.tvshot.launcher.core.nav.ScreenHost
 import com.tvshot.launcher.core.nav.SettingsPage
 import com.tvshot.launcher.core.system.storage.StoragePermissionController
-import com.tvshot.launcher.feature.cast.CastScreen
-import com.tvshot.launcher.feature.cast.fakeCastState
+import com.tvshot.launcher.feature.cast.CastReceiver
+import com.tvshot.launcher.feature.cast.CastRoute
 import com.tvshot.launcher.feature.home.HomeActions
 import com.tvshot.launcher.feature.home.HomeBackground
 import com.tvshot.launcher.feature.home.HomeLayoutSpec
@@ -89,7 +89,8 @@ import com.tvshot.launcher.feature.weather.rememberWeatherWidget
 
 /** Дії платформи (Intent-и), які навігація не знає: їх надає Activity. */
 internal class PlatformActions(
-    val openAirScreen: () -> Unit,
+    /** Запускає приймач трансляції (через PIN) або відкриває AirScreen у Play Маркеті. */
+    val openCastReceiver: (CastReceiver) -> Unit,
     val openAndroidSetting: (action: String) -> Unit,
     val openHomePicker: () -> Unit,
     val storagePermission: StoragePermissionController,
@@ -207,7 +208,7 @@ internal fun AppNavHost(
                 WeatherRoute(graph.weatherRepository, clockText = topBar.clock.headerTime, onBack = pop)
             }
             Screen.Media -> MediaEntry(navigator, graph, platform, pop)
-            Screen.Cast -> CastScreen(remember { fakeCastState() }, onBack = pop, onOpenAirScreen = platform.openAirScreen)
+            Screen.Cast -> CastRoute(onBack = pop, onOpenReceiver = platform.openCastReceiver)
             is Screen.VideoPlayer -> VideoPlayerRoute(screen.path, screen.sort, graph, pop)
             is Screen.MusicPlayer -> MusicPlayerRoute(screen.path, screen.sort, graph, pop)
             is Screen.PhotoViewer -> PhotoViewerRoute(screen.path, screen.sort, graph, pop)

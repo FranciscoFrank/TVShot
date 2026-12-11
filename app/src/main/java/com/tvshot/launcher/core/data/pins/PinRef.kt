@@ -53,7 +53,7 @@ object DefaultPins {
     const val SWEET_TV = "tv.sweet.player"
     const val NETFLIX = "com.netflix.mediaclient"
 
-    /** Пакет, який запускає плитка «Трансляція», поки LN-11 не зробить її як слід. */
+    /** AirScreen: приймач AirPlay / Cast / Miracast, який запускає екран «Трансляція» (LN-11). */
     const val AIRSCREEN = "com.ionitech.airscreen"
 
     /**

@@ -38,7 +38,6 @@ import com.tvshot.launcher.core.design.TvIcons
 import com.tvshot.launcher.core.design.TvShotTheme
 import com.tvshot.launcher.core.design.TvText
 import com.tvshot.launcher.core.design.ScreenHeader
-import com.tvshot.launcher.feature.home.ShellIcons
 
 /** Один спосіб трансляції: картка з трьома кроками (макет Cast). */
 @Immutable
@@ -51,25 +50,38 @@ class CastPlatform(
 
 @Immutable
 class CastUiState(
+    val receiver: CastReceiver,
     /** Назва приставки в мережі: її користувач шукає на телефоні чи ПК. */
     val deviceName: String,
     val platforms: List<CastPlatform>,
-    /** `true`: чекаємо підключення; `false`: сеанс трансляції триває. */
-    val waiting: Boolean = true,
-    val footnote: String = "Телефон і приставка мають бути в одній домашній мережі.",
+    val footnote: String,
 )
+
+/** Підпис у пігулці: який приймач працює (стан сеансу система не повідомляє). */
+internal fun CastReceiver.statusLabel(): String = when (this) {
+    CastReceiver.AirScreen -> "Приймач: AirScreen"
+    CastReceiver.Miracast -> "Приймач: Miracast"
+    CastReceiver.None -> "Немає приймача"
+}
+
+/** Головна кнопка: запустити приймач або встановити AirScreen. */
+internal fun CastReceiver.actionLabel(): String = when (this) {
+    CastReceiver.AirScreen -> "Відкрити AirScreen"
+    CastReceiver.Miracast -> "Увімкнути Miracast"
+    CastReceiver.None -> "Встановити AirScreen"
+}
 
 /**
  * Екран-інструкція «Трансляція» (LN-11.2, макет Cast). Три картки показано одразу, як у макеті:
  * D-pad-перемикання між ними не потрібне, бо вміст статичний. Фокусних елементів два: «Назад» і
- * «Відкрити AirScreen» (стартовий фокус). QR-коду в макеті немає, тому заглушки немає.
+ * кнопка приймача (стартовий фокус: «Відкрити AirScreen», «Увімкнути Miracast» або «Встановити AirScreen»). QR-коду в макеті немає, тому заглушки немає.
  * Back закриває екран ([onBack]).
  */
 @Composable
 fun CastScreen(
     state: CastUiState,
     onBack: () -> Unit,
-    onOpenAirScreen: () -> Unit,
+    onOpenReceiver: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val c = TvShotTheme.colors
@@ -87,9 +99,9 @@ fun CastScreen(
         verticalArrangement = Arrangement.spacedBy(sp.xxl),
     ) {
         ScreenHeader(title = "Трансляція", onBack = onBack) {
-            StatusPill(if (state.waiting) "Чекаю на підключення" else "Транслюється")
+            StatusPill(state.receiver.statusLabel())
         }
-        DeviceBanner(state.deviceName, onOpenAirScreen, start)
+        DeviceBanner(state.deviceName, state.receiver.actionLabel(), onOpenReceiver, start)
         Row(horizontalArrangement = Arrangement.spacedBy(28.dp), modifier = Modifier.fillMaxWidth()) {
             state.platforms.forEach { PlatformCard(it, Modifier.weight(1f)) }
         }
@@ -114,7 +126,12 @@ private fun StatusPill(text: String) {
 }
 
 @Composable
-private fun DeviceBanner(deviceName: String, onOpenAirScreen: () -> Unit, requester: FocusRequester) {
+private fun DeviceBanner(
+    deviceName: String,
+    actionLabel: String,
+    onAction: () -> Unit,
+    requester: FocusRequester,
+) {
     val c = TvShotTheme.colors
     val t = TvShotTheme.typography
     Row(
@@ -137,8 +154,8 @@ private fun DeviceBanner(deviceName: String, onOpenAirScreen: () -> Unit, reques
         }
         // Інвертована кнопка: фон onStrong, текст strong (видно в обох темах).
         TvFocusSurface(
-            onClick = onOpenAirScreen,
-            contentDescription = "Відкрити AirScreen",
+            onClick = onAction,
+            contentDescription = actionLabel,
             modifier = Modifier.height(68.dp),
             radius = PillRadius,
             restColor = c.onStrong,
@@ -154,7 +171,7 @@ private fun DeviceBanner(deviceName: String, onOpenAirScreen: () -> Unit, reques
                 horizontalArrangement = Arrangement.spacedBy(14.dp),
             ) {
                 TvIcon(TvIcons.Cast, c.strong, size = 26.dp)
-                TvText("Відкрити AirScreen", style = t.titleM, color = c.strong, maxLines = 1)
+                TvText(actionLabel, style = t.titleM, color = c.strong, maxLines = 1)
             }
         }
     }
@@ -182,6 +199,11 @@ private fun PlatformCard(platform: CastPlatform, modifier: Modifier = Modifier) 
                 TvText(platform.protocol, style = t.meta, color = c.textMuted, maxLines = 1)
             }
         }
+        // Один пункт — це примітка («Потрібен AirScreen»), а не крок: без номера.
+        if (platform.steps.size == 1) {
+            TvText(platform.steps[0], style = t.bodyM, color = c.textMuted)
+            return@Column
+        }
         Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
             platform.steps.forEachIndexed { i, step ->
                 Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.Top) {
@@ -200,27 +222,9 @@ private fun PlatformCard(platform: CastPlatform, modifier: Modifier = Modifier) 
     }
 }
 
-/** Зразок даних із макета для превʼю й тестових екранів. */
-fun fakeCastState(deviceName: String = "MXQ Pro · вітальня"): CastUiState {
-    val pick = "Оберіть «$deviceName»"
-    return CastUiState(
-        deviceName = deviceName,
-        platforms = listOf(
-            CastPlatform(
-                "iPhone / iPad", "AirPlay", ShellIcons.Smartphone,
-                listOf("Відкрийте Пункт керування", "Натисніть «Повтор екрана»", pick),
-            ),
-            CastPlatform(
-                "Android", "Cast · Miracast", ShellIcons.Smartphone,
-                listOf("Відкрийте шторку швидких налаштувань", "Натисніть «Трансляція» або Smart View", pick),
-            ),
-            CastPlatform(
-                "Ноутбук", "Windows · Chrome", TvIcons.Laptop,
-                listOf("Windows: натисніть Win + K", "Chrome: меню ⋮ → «Транслювати»", pick),
-            ),
-        ),
-    )
-}
+/** Зразок даних для превʼю. */
+fun fakeCastState(receiver: CastReceiver = CastReceiver.Miracast): CastUiState =
+    CastLogic.state(receiver, "MXQ Pro", "SamsungDisplay[Miracast]")
 
 @Preview(name = "Cast light", widthDp = 1920, heightDp = 1080)
 @Composable
