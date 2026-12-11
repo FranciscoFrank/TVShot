@@ -1,6 +1,8 @@
 package com.tvshot.launcher.feature.input
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
@@ -15,6 +17,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.tvshot.launcher.core.data.settings.UiMode
 import com.tvshot.launcher.core.design.HintKind
+import com.tvshot.launcher.core.design.HintPlacement
 import com.tvshot.launcher.core.design.HintSink
 import com.tvshot.launcher.core.design.KeyHintsBar
 import kotlinx.coroutines.delay
@@ -50,7 +53,7 @@ fun InputOverlay(
         }
     }
     Box(modifier.fillMaxSize()) {
-        if (HintMapping.visible(uiMode, showHints)) HintBarHost(sink, mode, canGoBack, Modifier.align(Alignment.BottomCenter))
+        if (HintMapping.visible(uiMode, showHints)) HintBarHost(sink, mode, canGoBack)
         MouseConnectedNotice(noticeVisible, Modifier.align(Alignment.TopCenter).padding(top = 164.dp))
         if (mode.showsCursor && uiMode == UiMode.Advanced) {
             CursorDot(cursorKindFor(sink.hovered), position = { controller.pointer })
@@ -60,7 +63,7 @@ fun InputOverlay(
 
 /** Єдиний читач стану [HintSink]: лише ця функція рекомпонується при зміні фокуса. */
 @Composable
-private fun HintBarHost(sink: HintSink, mode: InputMode, canGoBack: Boolean, modifier: Modifier) {
+private fun BoxScope.HintBarHost(sink: HintSink, mode: InputMode, canGoBack: Boolean) {
     if (sink.suppressed > 0) return
     val override = sink.override
     val hints = when {
@@ -70,5 +73,16 @@ private fun HintBarHost(sink: HintSink, mode: InputMode, canGoBack: Boolean, mod
             HintMapping.hints(kind, mode).let { if (canGoBack) it else HintMapping.withoutBack(it) }
         }
     }
-    KeyHintsBar(hints, modifier.padding(bottom = 6.dp), compact = true)
+    val placement = if (override != null) sink.overridePlacement else HintPlacement.Screen
+    when (placement.side) {
+        HintPlacement.Side.Screen ->
+            KeyHintsBar(hints, Modifier.align(Alignment.BottomCenter).padding(bottom = 6.dp), compact = true)
+        HintPlacement.Side.Start, HintPlacement.Side.End -> Box(
+            Modifier
+                .align(if (placement.side == HintPlacement.Side.Start) Alignment.BottomStart else Alignment.BottomEnd)
+                .width(placement.width)
+                .padding(bottom = 28.dp),
+            contentAlignment = Alignment.Center,
+        ) { KeyHintsBar(hints, compact = true) }
+    }
 }

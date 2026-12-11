@@ -1,6 +1,7 @@
 package com.tvshot.launcher.core.design
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
@@ -9,6 +10,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.Dp
 
 /** Тип фокусованого елемента: від нього залежить, які підказки показати внизу (LN-4.2). */
 enum class HintKind {
@@ -57,6 +59,19 @@ internal fun resolveHintKind(
 }
 
 /**
+ * Де малювати підказки, які задав екран: унизу по центру екрана або внизу бічної панелі
+ * шириною [width] (швидке меню справа, панель мережі зліва), як на макеті.
+ */
+@Immutable
+data class HintPlacement(val side: Side = Side.Screen, val width: Dp = Dp.Unspecified) {
+    enum class Side { Screen, Start, End }
+
+    companion object {
+        val Screen = HintPlacement()
+    }
+}
+
+/**
  * Хто зараз має фокус: найновіший власник. Зняття фокуса діє лише від поточного власника,
  * тож порядок «новий отримав, старий втратив» не стирає свіже значення. Чиста логіка.
  */
@@ -98,6 +113,10 @@ class HintSink {
     var override: List<KeyHint>? by mutableStateOf(null)
         internal set
 
+    /** Де малювати [override]. */
+    var overridePlacement: HintPlacement by mutableStateOf(HintPlacement.Screen)
+        internal set
+
     /** Скільки екранів показують власну панель підказок; доки більше 0, загальна мовчить. */
     var suppressed: Int by mutableIntStateOf(0)
         internal set
@@ -124,11 +143,17 @@ val LocalHintSink = staticCompositionLocalOf<HintSink?> { null }
 
 /** Поки в композиції, замінює підказки елемента фокуса своїми [hints] (режим переміщення, меню). */
 @Composable
-fun HintOverride(hints: List<KeyHint>) {
+fun HintOverride(hints: List<KeyHint>, placement: HintPlacement = HintPlacement.Screen) {
     val sink = LocalHintSink.current ?: return
-    DisposableEffect(sink, hints) {
+    DisposableEffect(sink, hints, placement) {
         sink.override = hints
-        onDispose { if (sink.override === hints) sink.override = null }
+        sink.overridePlacement = placement
+        onDispose {
+            if (sink.override === hints) {
+                sink.override = null
+                sink.overridePlacement = HintPlacement.Screen
+            }
+        }
     }
 }
 

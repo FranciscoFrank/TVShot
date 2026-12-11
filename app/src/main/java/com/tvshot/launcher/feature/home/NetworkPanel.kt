@@ -34,6 +34,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import com.tvshot.launcher.core.design.KeyHint
 import com.tvshot.launcher.core.design.HintOverride
+import com.tvshot.launcher.core.design.HintPlacement
 import com.tvshot.launcher.core.design.Radii
 import com.tvshot.launcher.core.design.SectionLabel
 import com.tvshot.launcher.core.design.TvButton
@@ -129,7 +130,7 @@ internal fun NetworkPanel(
                 focusRequester = button,
                 modifier = Modifier.fillMaxWidth(),
             )
-            HintOverride(PanelHints)
+            HintOverride(PanelHints, HintPlacement(HintPlacement.Side.Start, PanelWidth))
         }
     }
 }
