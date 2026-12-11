@@ -110,7 +110,11 @@ fun BackupSettingsScreen(
             if (state.files.isEmpty()) {
                 item(key = "no-files") {
                     TvText(
-                        "Копій не знайдено. Підключіть флешку, на якій збережено копію TV-Shot.",
+                        if (state.hasUsb) {
+                            "Копій не знайдено. Якщо копія лежить в іншій папці, оберіть її кнопкою «Інша папка на флешці»."
+                        } else {
+                            "Копій не знайдено. Підключіть флешку, на якій збережено копію TV-Shot."
+                        },
                         modifier = Modifier.padding(start = 4.dp),
                         style = TvShotTheme.typography.bodyS,
                         color = TvShotTheme.colors.textMuted,
