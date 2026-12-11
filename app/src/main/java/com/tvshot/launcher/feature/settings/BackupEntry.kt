@@ -2,7 +2,6 @@ package com.tvshot.launcher.feature.settings
 
 import android.content.ActivityNotFoundException
 import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -18,7 +17,7 @@ import java.time.LocalDateTime
 internal fun BackupEntry(graph: AppGraph, nav: SettingsNavActions, clockText: String) {
     val vm: BackupViewModel = viewModel(factory = BackupViewModel.factory(graph))
     val s by vm.state.collectAsStateWithLifecycle()
-    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { vm.onFolderPicked(it) }
+    val picker = rememberLauncherForActivityResult(OpenTreeShowingUsb()) { vm.onFolderPicked(it) }
     LaunchedEffect(s.pickRequested) {
         if (!s.pickRequested) return@LaunchedEffect
         vm.pickLaunched()
