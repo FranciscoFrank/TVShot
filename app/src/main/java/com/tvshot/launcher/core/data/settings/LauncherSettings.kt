@@ -43,6 +43,8 @@ data class LauncherSettingsState(
     val dateFormat: DateFormatChoice = DateFormatChoice.Long,
     /** «Показувати підказки» (LN-4.3); у «Простому» режимі підказки є завжди. */
     val showHints: Boolean = true,
+    /** «Швидкий відгук процесора» (LN-14.6): governor `interactive`; діє лише в збірці `system`. */
+    val fastCpu: Boolean = true,
 ) {
     /** Параметри годинника головного екрана. */
     val clockOptions: ClockOptions
@@ -86,11 +88,12 @@ object LauncherSettingsCodec {
     val ClockSecondsKey = booleanPreferencesKey("settings_clock_seconds")
     val DateFormatKey = stringPreferencesKey("settings_date_format")
     val HintsKey = booleanPreferencesKey("settings_show_hints")
+    val FastCpuKey = booleanPreferencesKey("settings_fast_cpu")
 
     /** Усі ключі налаштувань лаунчера (для скидання). */
     val allKeys: List<Preferences.Key<*>> = listOf(
         ThemeKey, AccentKey, AnimationKey, PatternKey, UiModeKey, TileSizeKey, StatusBarKey,
-        ClockContentKey, ClockHour24Key, ClockSecondsKey, DateFormatKey, HintsKey,
+        ClockContentKey, ClockHour24Key, ClockSecondsKey, DateFormatKey, HintsKey, FastCpuKey,
     )
 
     fun decode(prefs: Preferences): LauncherSettingsState {
@@ -108,6 +111,7 @@ object LauncherSettingsCodec {
             clockSeconds = prefs[ClockSecondsKey] ?: d.clockSeconds,
             dateFormat = enumOrDefault(prefs[DateFormatKey], d.dateFormat),
             showHints = prefs[HintsKey] ?: d.showHints,
+            fastCpu = prefs[FastCpuKey] ?: d.fastCpu,
         )
     }
 
@@ -124,6 +128,7 @@ object LauncherSettingsCodec {
         prefs[ClockSecondsKey] = state.clockSeconds
         prefs[DateFormatKey] = state.dateFormat.name
         prefs[HintsKey] = state.showHints
+        prefs[FastCpuKey] = state.fastCpu
     }
 
     private inline fun <reified E : Enum<E>> enumOrDefault(raw: String?, default: E): E =
@@ -154,4 +159,5 @@ class LauncherSettings(private val dataStore: DataStore<Preferences>) {
     suspend fun setClockSeconds(value: Boolean) = update { it.copy(clockSeconds = value) }
     suspend fun setDateFormat(value: DateFormatChoice) = update { it.copy(dateFormat = value) }
     suspend fun setShowHints(value: Boolean) = update { it.copy(showHints = value) }
+    suspend fun setFastCpu(value: Boolean) = update { it.copy(fastCpu = value) }
 }

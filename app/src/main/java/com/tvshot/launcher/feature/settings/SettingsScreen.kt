@@ -115,6 +115,16 @@ fun SettingsScreen(
                         onCheckedChange = actions.onStatusBar,
                     )
                 }
+                if (state.cpuTunable) {
+                    item(key = "fastCpu") {
+                        SettingToggleRow(
+                            title = "Швидкий відгук процесора",
+                            subtitle = "плавніший фокус · ядра не засинають",
+                            checked = state.fastCpu,
+                            onCheckedChange = actions.onFastCpu,
+                        )
+                    }
+                }
             }
             item(key = "onboarding") {
                 SelectableRow(

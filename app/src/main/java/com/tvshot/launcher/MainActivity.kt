@@ -51,7 +51,10 @@ import com.tvshot.launcher.feature.settings.AndroidSettingsLinks
 import com.tvshot.launcher.feature.settings.SettingsViewModel
 import com.tvshot.launcher.core.data.settings.UiMode
 import com.tvshot.launcher.core.system.NetworkKind
+import com.tvshot.launcher.core.system.cpu.CpuTuner
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
@@ -98,6 +101,14 @@ class MainActivity : ComponentActivity() {
         }
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) { watchAdvancedTimeout() }
+        }
+        // «Швидкий відгук процесора» (LN-14.6): при кожному поверненні, бо система може скинути governor.
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                graph.launcherSettings.settings.map { it.fastCpu }.distinctUntilChanged().collect { fast ->
+                    withContext(Dispatchers.IO) { CpuTuner.apply(applicationContext, fast) }
+                }
+            }
         }
         // Перший запуск: Home малюється одразу, майстер зверху лише після асинхронного читання
         // DataStore, тож холодний старт не чекає на нього. Позначка ставиться до показу (раз).

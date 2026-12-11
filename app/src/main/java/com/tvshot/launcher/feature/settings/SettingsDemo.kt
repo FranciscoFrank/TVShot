@@ -5,6 +5,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.platform.LocalContext
+import com.tvshot.launcher.core.system.cpu.CpuTuner
 import com.tvshot.launcher.core.data.AppGraph
 import com.tvshot.launcher.core.data.autostart.AutostartConfig
 import com.tvshot.launcher.core.data.pins.PinOps
@@ -102,11 +104,13 @@ internal fun AppearanceEntry(
 ) {
     val saved by vm.settings.collectAsStateWithLifecycle()
     val device by vm.device.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    val cpuTunable = remember(context) { CpuTuner.isAvailable(context) }
     val base = fakeSettingsState()
     val state = base.copy(
         header = SettingsHeaderState(clockText),
         device = device ?: base.device.copy(specs = emptyList()),
-    ).withSettings(saved)
+    ).withSettings(saved).copy(cpuTunable = cpuTunable)
     val actions = remember(vm, nav, onOnboarding) {
         SettingsActions(
             nav = nav,
@@ -118,6 +122,7 @@ internal fun AppearanceEntry(
             onPatterns = vm::setPatterns,
             onShowHints = vm::setShowHints,
             onStatusBar = vm::setStatusBar,
+            onFastCpu = vm::setFastCpu,
             onAdb = onAdb,
             onOnboarding = onOnboarding,
         )

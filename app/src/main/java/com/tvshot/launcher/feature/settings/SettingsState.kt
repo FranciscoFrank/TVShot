@@ -38,6 +38,10 @@ data class AppearanceUiState(
     val device: DeviceInfoUiState,
     /** «Показувати підказки» (LN-4.3). */
     val showHints: Boolean = true,
+    /** «Швидкий відгук процесора» (LN-14.6). */
+    val fastCpu: Boolean = true,
+    /** Чи можна керувати процесором (лише збірка `system`); інакше рядка немає. */
+    val cpuTunable: Boolean = false,
 )
 
 /** «Годинник і заставка → Головний екран» (LN-7.6). */
@@ -98,6 +102,7 @@ class SettingsActions(
     /** Повторно показати майстер першого запуску (LN-20.2). */
     val onOnboarding: () -> Unit = {},
     val onShowHints: (Boolean) -> Unit = {},
+    val onFastCpu: (Boolean) -> Unit = {},
 )
 
 @Immutable

@@ -21,6 +21,9 @@
     <!-- Автозапуск вибраного застосунку після ввімкнення приставки (LN-13). -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
+    <!-- Сервіс Amlogic system_control (лише збірка system, платформний підпис): частота CPU, LN-14.6. -->
+    <uses-permission android:name="droidlogic.permission.SYSTEM_CONTROL" />
+
     <uses-feature
         android:name="android.hardware.touchscreen"
         android:required="false" />
