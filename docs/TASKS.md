@@ -137,6 +137,9 @@
 - [x] **LN-11.2** Екран-інструкція: назва приставки в мережі, 3 кроки для iPhone/Android/ПК.
   Для Miracast назва — ім'я Wi-Fi Direct (на MXQ Pro «SamsungDisplay[Miracast]»); без AirScreen
   картка iPhone каже, що він потрібен.
+- [ ] **LN-11.3** Перевірити з iPhone вбудований AirPlayer Медіацентру (`com.droidlogic.mediacenter`,
+  hpplay, 2015): якщо повтор екрана з сучасною iOS працює, картка iPhone без AirScreen має вести
+  туди, а не казати «Потрібен AirScreen». Потрібен iPhone власника.
 
 ---
 
