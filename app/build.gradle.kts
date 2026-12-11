@@ -1,6 +1,7 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.kotlin.serialization)
 }
 
 android {
@@ -14,6 +15,9 @@ android {
         versionCode = 1
         versionName = "0.1.0"
 
+        // Повна назва компонента для `android:settingsActivity` заставки (xml не підставляє applicationId).
+        resValue("string", "dream_settings_activity", "com.tvshot.launcher/com.tvshot.launcher.IdleSettingsEntry")
+
         ndk {
             abiFilters += "armeabi-v7a"
         }
@@ -22,6 +26,7 @@ android {
     buildTypes {
         debug {
             applicationIdSuffix = ".debug"
+            resValue("string", "dream_settings_activity", "com.tvshot.launcher.debug/com.tvshot.launcher.IdleSettingsEntry")
         }
         release {
             isMinifyEnabled = true
@@ -45,6 +50,7 @@ android {
     buildFeatures {
         compose = true
         buildConfig = true
+        resValues = true
     }
 
     lint {
@@ -61,6 +67,10 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.datastore.preferences)
+    implementation(libs.kotlinx.serialization.json)
+    implementation(libs.androidx.exifinterface)
+    implementation(libs.media3.exoplayer)
+    implementation(libs.media3.session)
 
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.runtime)

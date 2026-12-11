@@ -5,7 +5,7 @@ import com.tvshot.launcher.core.data.apps.AppEntry
 import com.tvshot.launcher.core.data.pins.BuiltinId
 import com.tvshot.launcher.core.data.pins.PinRef
 import com.tvshot.launcher.core.system.ClockText
-import com.tvshot.launcher.core.system.NetworkKind
+import com.tvshot.launcher.core.system.NetworkState
 
 /** Плитка рядка «Головне»: застосунок або вбудована. [key] стабільний для списків і фокуса. */
 @Immutable
@@ -39,7 +39,7 @@ data class HomeUiState(
 
 @Immutable
 data class TopBarState(
-    val network: NetworkKind = NetworkKind.None,
+    val network: NetworkState = NetworkState(),
     /** `null` = накопичувача немає, чип USB прихований. */
     val usb: UsbChipState? = null,
     val clock: ClockText = ClockText("--:--", ""),

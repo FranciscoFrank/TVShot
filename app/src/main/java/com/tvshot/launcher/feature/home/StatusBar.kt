@@ -23,6 +23,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
+import com.tvshot.launcher.core.design.Radii
 import com.tvshot.launcher.core.design.TvIcon
 import com.tvshot.launcher.core.design.TvShotTheme
 import com.tvshot.launcher.core.design.TvText
@@ -96,7 +97,7 @@ fun StatusBar(snapshot: SystemSnapshot?, modifier: Modifier = Modifier) {
     }
 }
 
-private val PanelShape = RoundedCornerShape(24.dp)
+private val PanelShape = RoundedCornerShape(Radii.panel)
 
 @Composable
 private fun MetricDivider() {

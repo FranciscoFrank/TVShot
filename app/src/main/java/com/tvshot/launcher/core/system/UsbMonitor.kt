@@ -4,9 +4,9 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
-import android.os.Environment
+
 import androidx.core.content.ContextCompat
-import java.io.File
+import com.tvshot.launcher.core.system.storage.StorageMonitor
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -26,11 +26,12 @@ fun formatVolumeSize(totalBytes: Long): String? = when {
 }
 
 /**
- * Проста версія (повний StorageMonitor буде в LN-8): початкова перевірка через
- * `getExternalFilesDirs` + broadcast-и MEDIA_MOUNTED/UNMOUNTED/EJECT, лише між [start] і [stop].
+ * Чип USB: перший том зі [StorageMonitor] (`getExternalFilesDirs` + `/proc/mounts`) і
+ * broadcast-и MEDIA_MOUNTED/UNMOUNTED/EJECT, лише між [start] і [stop].
  */
 class UsbMonitor(context: Context) {
     private val appContext = context.applicationContext
+    private val storage = StorageMonitor(appContext)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val _volume = MutableStateFlow<UsbVolume?>(null)
     val volume: StateFlow<UsbVolume?> = _volume.asStateFlow()
@@ -63,16 +64,6 @@ class UsbMonitor(context: Context) {
         scope.launch { _volume.value = findRemovable() }
     }
 
-    private fun findRemovable(): UsbVolume? {
-        val dirs: Array<File?> = runCatching { appContext.getExternalFilesDirs(null) }.getOrNull() ?: return null
-        for (dir in dirs) {
-            if (dir == null) continue
-            val removable = runCatching {
-                Environment.isExternalStorageRemovable(dir) &&
-                    Environment.getExternalStorageState(dir) == Environment.MEDIA_MOUNTED
-            }.getOrDefault(false)
-            if (removable) return UsbVolume(StorageReader.read(dir)?.totalBytes ?: 0L)
-        }
-        return null
-    }
+    private fun findRemovable(): UsbVolume? =
+        storage.snapshot().firstOrNull()?.let { UsbVolume(it.totalBytes) }
 }

@@ -1,0 +1,126 @@
+package com.tvshot.launcher.feature.media
+
+import androidx.compose.runtime.Immutable
+import com.tvshot.launcher.core.system.storage.StoragePermissionState
+import com.tvshot.launcher.feature.player.MiniPlayerState
+import com.tvshot.launcher.feature.player.fakeMiniPlayerState
+
+@Immutable
+data class MediaSource(
+    val id: String,
+    /** Скорочена мітка у значку, якщо [usb] = false (`SD`, `Вн`). */
+    val mono: String,
+    val usb: Boolean,
+    val name: String,
+    /** `32 ГБ · 18,7 ГБ вільно` або `не вставлено`. */
+    val meta: String,
+    /** Частка зайнятого місця для смужки; `null` = смужки немає. */
+    val usedFraction: Float? = null,
+    /** Мало вільного місця (внутрішня пам'ять, LN-9.6). */
+    val lowSpace: Boolean = false,
+    /** Знімний том (USB/SD): для нього доступне «Безпечне вилучення» (LN-8.3). */
+    val removable: Boolean = false,
+)
+
+@Immutable
+data class NetworkSource(val id: String, val name: String, val protocol: String)
+
+/** Картка файлу чи папки. [meta] готовий (`1080p · HEVC · 1:12:40`); [progress] 0..1 для «Продовжити». */
+@Immutable
+data class MediaItem(
+    val id: String,
+    val name: String,
+    val meta: String,
+    val kind: MediaKind,
+    val progress: Float? = null,
+    /** Формат, який Android 6 не відтворює (HEIC): показуємо, але не відкриваємо. */
+    val unsupported: Boolean = false,
+)
+
+/** Що показувати в області вмісту. */
+enum class MediaContent { Items, Loading, Empty, Error, NoSource, NeedsPermission }
+
+@Immutable
+data class MediaUiState(
+    val sources: List<MediaSource>,
+    val selectedSourceId: String,
+    val network: List<NetworkSource>,
+    val filter: MediaFilter,
+    /** Хлібні крихти, готові до показу (див. [buildBreadcrumbs]). */
+    val breadcrumbs: List<String>,
+    /** `8 елементів · за датою ↓` (див. [itemsSummary]). */
+    val summary: String,
+    val items: List<MediaItem>,
+    val emptyText: String = "Тут порожньо",
+    val miniPlayer: MiniPlayerState? = null,
+    val content: MediaContent = MediaContent.Items,
+    val sort: SortOrder = SortOrder.DateDesc,
+    /** Стан дозволу для пояснення, коли [content] = [MediaContent.NeedsPermission]. */
+    val permission: StoragePermissionState = StoragePermissionState.Granted,
+    /** Банер над сіткою: мало місця, формат не підтримується тощо. */
+    val warning: String? = null,
+    /** Картка, на яку повернути фокус (папка, з якої піднялися), або `null` = перша. */
+    val focusItemId: String? = null,
+    /** Збільшується при переході між папками: екран заново ставить фокус. */
+    val focusTick: Int = 0,
+)
+
+/** Дії екрана; лямбди стабільні, ідентифікатори замість об'єктів. */
+@Immutable
+class MediaActions(
+    val onBack: () -> Unit = {},
+    val onFilter: (MediaFilter) -> Unit = {},
+    val onSort: () -> Unit = {},
+    val onPermission: () -> Unit = {},
+    val onSource: (String) -> Unit = {},
+    val onNetworkSource: (String) -> Unit = {},
+    val onAddNetwork: () -> Unit = {},
+    val onItem: (String) -> Unit = {},
+    /** Довге OK на картці: меню дій. */
+    val onItemMenu: (String) -> Unit = {},
+    /** «Безпечне вилучення»: відкрити системний екран сховища цією `Settings.ACTION_*`. */
+    val onOpenSystemStorage: (action: String) -> Unit = {},
+    val onMiniPlayPause: () -> Unit = {},
+    val onMiniNext: () -> Unit = {},
+) {
+    companion object {
+        val Noop = MediaActions()
+    }
+}
+
+fun fakeMediaState(
+    filter: MediaFilter = MediaFilter.Video,
+    withMiniPlayer: Boolean = true,
+): MediaUiState {
+    val gib = 1024L * 1024 * 1024
+    val all = listOf(
+        MediaItem("v1", "Відпустка 2025.mkv", "1080p · HEVC · 1:12:40", MediaKind.Video, progress = 0.47f),
+        MediaItem("f1", "Фільми", "14 файлів", MediaKind.Folder),
+        MediaItem("f2", "Серіали", "3 папки", MediaKind.Folder),
+        MediaItem("v2", "Концерт.mp4", "1080p · H.264 · 58:03", MediaKind.Video),
+        MediaItem("v3", "Таймлапс.mp4", "4K → 1080p · 03:20", MediaKind.Video),
+        MediaItem("v4", "Інтервʼю.avi", "720p · MPEG-4 · 24:10", MediaKind.Video),
+        MediaItem("f3", "Мультфільми", "22 файли", MediaKind.Folder),
+        MediaItem("v5", "Запис екрана.ts", "1080p · H.264 · 12:47", MediaKind.Video),
+        MediaItem("a1", "Трек 04.flac", "FLAC · 04:05", MediaKind.Audio),
+        MediaItem("p1", "Карпати 12.jpg", "4032×3024", MediaKind.Photo),
+    )
+    val items = filterItems(all, filter)
+    return MediaUiState(
+        sources = listOf(
+            MediaSource("usb", "USB", true, "USB-накопичувач", storageMeta(32 * gib, (18.7 * gib).toLong()), usedFraction(32 * gib, (18.7 * gib).toLong())),
+            MediaSource("sd", "SD", false, "SD-картка", "не вставлено"),
+            MediaSource("int", "Вн", false, "Внутрішня памʼять", "2,4 ГБ вільно"),
+        ),
+        selectedSourceId = "usb",
+        network = listOf(
+            NetworkSource("dlna1", "Медіасервер ПК", "DLNA"),
+            NetworkSource("smb1", "NAS · Фільми", "SMB"),
+        ),
+        filter = filter,
+        breadcrumbs = buildBreadcrumbs("USB", emptyList(), filter),
+        summary = itemsSummary(items.size, SortOrder.DateDesc),
+        items = items,
+        miniPlayer = if (withMiniPlayer) fakeMiniPlayerState() else null,
+    )
+}

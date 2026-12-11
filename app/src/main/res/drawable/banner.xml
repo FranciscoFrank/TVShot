@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Банер Leanback: 320×180 px на xhdpi = 160×90 dp. -->
+<!-- Банер Leanback 320×180 px на xhdpi = 160×90 dp: знак «Хвиля» по центру на cream. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="160dp"
     android:height="90dp"
@@ -8,10 +8,21 @@
     <path
         android:fillColor="@color/cream"
         android:pathData="M0,0h320v180h-320z" />
-    <path
-        android:fillColor="@color/olive_dark"
-        android:pathData="M120,50h80a10,10 0 0,1 10,10v48a10,10 0 0,1 -10,10h-80a10,10 0 0,1 -10,-10v-48a10,10 0 0,1 10,-10zM140,126h40v6h-40z" />
-    <path
-        android:fillColor="@color/sage"
-        android:pathData="M130,66h60v36h-60z" />
+    <group
+        android:translateX="110"
+        android:translateY="40"
+        android:scaleX="0.8333"
+        android:scaleY="0.8333">
+        <path
+            android:fillColor="@color/olive_dark"
+            android:pathData="M36,6h48a30,30 0 0,1 30,30v48a30,30 0 0,1 -30,30h-48a30,30 0 0,1 -30,-30v-48a30,30 0 0,1 30,-30z" />
+        <path
+            android:strokeColor="@color/cream"
+            android:strokeWidth="8"
+            android:strokeLineCap="round"
+            android:pathData="M18,78c14,-16 28,-16 42,0s28,16 42,0" />
+        <path
+            android:fillColor="@color/sage"
+            android:pathData="M69,42a11,11 0 1,0 22,0a11,11 0 1,0 -22,0z" />
+    </group>
 </vector>

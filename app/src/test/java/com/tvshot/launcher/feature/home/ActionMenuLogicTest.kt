@@ -83,3 +83,21 @@ class ActionMenuLogicTest {
         assertEquals("grid:x", MenuTarget(TileOrigin.Grid, tile).focusKey)
     }
 }
+
+class SimpleModeActionMenuTest {
+    @Test
+    fun simpleModeKeepsOnlyInfoForApps() {
+        assertEquals(
+            listOf(TileAction.Info),
+            availableActions(TileOrigin.Grid, false, false, false, 3, advanced = false),
+        )
+    }
+
+    @Test
+    fun simpleModeHasNoActionsForBuiltins() {
+        assertEquals(
+            emptyList<TileAction>(),
+            availableActions(TileOrigin.PinnedRow, true, true, false, 3, advanced = false),
+        )
+    }
+}

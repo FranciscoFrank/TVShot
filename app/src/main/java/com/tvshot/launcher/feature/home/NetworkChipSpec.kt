@@ -1,0 +1,41 @@
+package com.tvshot.launcher.feature.home
+
+import androidx.compose.runtime.Immutable
+import com.tvshot.launcher.core.system.NetworkKind
+import com.tvshot.launcher.core.system.NetworkState
+
+/** Який значок малювати на чипі мережі. */
+enum class NetworkChipIcon { Ethernet, WiFi, Off }
+
+/**
+ * Вигляд чипа мережі за станом: значок, підпис, другий рядок і ознака «з'єднання є, інтернету немає»
+ * ([warn]: чип у кольорі помилки). Чисте відображення, без Android.
+ */
+@Immutable
+data class NetworkChipSpec(
+    val icon: NetworkChipIcon,
+    val label: String,
+    val secondary: String?,
+    val warn: Boolean,
+    val wifiLevel: Int?,
+    val description: String,
+)
+
+fun networkChipSpec(state: NetworkState): NetworkChipSpec {
+    val kind = state.kind
+    val label = networkLabel(kind)
+    val icon = when (kind) {
+        NetworkKind.Ethernet -> NetworkChipIcon.Ethernet
+        NetworkKind.WiFi, NetworkKind.Other -> NetworkChipIcon.WiFi
+        NetworkKind.None -> NetworkChipIcon.Off
+    }
+    val warn = state.connectedWithoutInternet
+    val secondary = if (warn) "без інтернету" else null
+    val level = if (kind == NetworkKind.WiFi) state.wifiLevel else null
+    val description = buildString {
+        append("Мережа: ").append(label)
+        if (warn) append(", без інтернету")
+        if (level != null) append(", сигнал ").append(level).append(" з 3")
+    }
+    return NetworkChipSpec(icon, label, secondary, warn, level, description)
+}

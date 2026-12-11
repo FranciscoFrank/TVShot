@@ -1,0 +1,57 @@
+package com.tvshot.launcher.core.nav
+
+import androidx.compose.runtime.Immutable
+import com.tvshot.launcher.feature.settings.SettingsSections
+
+/** Сторінки налаштувань лаунчера; [IdleTab] — друга вкладка розділу «Годинник і заставка». */
+enum class SettingsPage { Appearance, Home, Clock, IdleTab, Parental, Backup, Ftp }
+
+/**
+ * Пункти призначення власного стека екранів (CLAUDE.md §2). [Home] — корінь стека: його
+ * ніколи не знімають. Екрани лише з ідентифікаторами, без важких об'єктів.
+ */
+@Immutable
+sealed interface Screen {
+    data object Home : Screen
+    data class Settings(val page: SettingsPage = SettingsPage.Appearance) : Screen
+    data object WeatherSettings : Screen
+    data object HiddenApps : Screen
+    data object Media : Screen
+    data object Cast : Screen
+    /** [path] — абсолютний шлях до файлу з браузера медіа. */
+    data class VideoPlayer(val path: String) : Screen
+    data class MusicPlayer(val path: String) : Screen
+    data class PhotoViewer(val path: String) : Screen
+    data object Idle : Screen
+    data object Pin : Screen
+    data object Onboarding : Screen
+
+    companion object {
+        /**
+         * Екран для запису сайдбара налаштувань або `null`, якщо розділ ще без екрана
+         * («Медіа і плеєр»).
+         */
+        fun forSection(sectionId: String): Screen? = when (sectionId) {
+            SettingsSections.APPEARANCE -> Settings(SettingsPage.Appearance)
+            SettingsSections.HOME -> Settings(SettingsPage.Home)
+            SettingsSections.CLOCK -> Settings(SettingsPage.Clock)
+            SettingsSections.PARENTAL -> Settings(SettingsPage.Parental)
+            SettingsSections.BACKUP -> Settings(SettingsPage.Backup)
+            SettingsSections.FTP -> Settings(SettingsPage.Ftp)
+            else -> null
+        }
+
+        /** Екран для налагоджувального extra `screen` (лише debug-збірка), `null` = невідомо. */
+        fun forDebugName(name: String?): Screen? = when (name?.lowercase()) {
+            "settings" -> Settings()
+            "weather" -> WeatherSettings
+            "hidden" -> HiddenApps
+            "media" -> Media
+            "cast" -> Cast
+            "idle" -> Idle
+            "pin" -> Pin
+            "onboarding" -> Onboarding
+            else -> null
+        }
+    }
+}

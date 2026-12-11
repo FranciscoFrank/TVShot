@@ -1,0 +1,54 @@
+package com.tvshot.launcher.feature.home
+
+import androidx.compose.runtime.Immutable
+
+enum class QuickAction { FreeMemory, Sleep, Restart, Settings, ToggleMode }
+
+/**
+ * Стан швидкого меню (LN-14.1). Числа лише для показу: справжні заміри й закриття застосунків
+ * робить власник стану. [freedMb] `null` до першої дії «Звільнити памʼять».
+ */
+@Immutable
+data class QuickMenuState(
+    val memUsedMb: Int,
+    val memTotalMb: Int,
+    /** `null`: список ще не відомий (справжній збір фонових застосунків — LN-14.1), рядок не показується. */
+    val backgroundApps: List<String>?,
+    val estimatedFreeMb: Int,
+    val freedMb: Int? = null,
+    /** «Розширений» режим: інакше «Перезавантажити» позначене «розшир.» і потребує режиму/PIN. */
+    val advancedMode: Boolean = false,
+)
+
+object QuickMenuLogic {
+    /** Памʼять після «звільнення»: не менше нуля, [freedMb] до 0 приводиться без мінуса. */
+    fun usedAfterFree(state: QuickMenuState): Int =
+        (state.memUsedMb - (state.freedMb ?: 0).coerceAtLeast(0)).coerceAtLeast(0)
+
+    fun memoryText(usedMb: Int, totalMb: Int): String = "$usedMb / $totalMb МБ"
+
+    fun memoryFraction(usedMb: Int, totalMb: Int): Float =
+        if (totalMb <= 0) 0f else (usedMb.toFloat() / totalMb).coerceIn(0f, 1f)
+
+    /** `У фоні: YouTube, Chrome, Netflix`; понад [limit] скорочується до «і ще N». */
+    fun backgroundText(apps: List<String>, limit: Int = 3): String = when {
+        apps.isEmpty() -> "У фоні нічого немає"
+        apps.size <= limit -> "У фоні: ${apps.joinToString(", ")}"
+        else -> "У фоні: ${apps.take(limit).joinToString(", ")} і ще ${apps.size - limit}"
+    }
+
+    fun estimateText(mb: Int): String = "~$mb МБ"
+
+    fun freedText(mb: Int): String = "Звільнено $mb МБ"
+
+    /** «PIN» лише на вході в «Розширений»: повернення в «Простий» PIN не потребує. */
+    fun modeTag(advanced: Boolean): String? = if (advanced) null else "PIN"
+
+    fun modeLabel(advanced: Boolean): String = if (advanced) "Режим: Розширений" else "Режим: Простий"
+
+    /** Після успіху друга дія не потрібна: повторне звільнення без змін памʼяті безглузде. */
+    fun freeMemoryDone(state: QuickMenuState): Boolean = state.freedMb != null
+
+    /** Чи закривати меню після [action]: «Звільнити памʼять» лишає його відкритим, щоб показати результат. */
+    fun closesMenu(action: QuickAction): Boolean = action != QuickAction.FreeMemory
+}

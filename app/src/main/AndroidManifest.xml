@@ -1,14 +1,35 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <!-- Тип мережі для чипа у верхній панелі (registerNetworkCallback). -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- SSID, сила сигналу й швидкість Wi-Fi для чипа мережі й панелі «Розширеного» режиму. -->
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+
+    <!-- Читання медіа з USB/SD (рантайм-запит з поясненням, LN-8.4). -->
+    <!-- Цільовий пристрій — Android 6 (API 23): там читання USB/SD іде саме через цей дозвіл. -->
+    <uses-permission
+        android:name="android.permission.READ_EXTERNAL_STORAGE"
+        tools:ignore="ScopedStorage" />
+
+    <!-- Музика грає поза екраном плеєра: сервіс MediaSession у foreground (LN-10.2). -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+
+    <!-- Автозапуск вибраного застосунку після ввімкнення приставки (LN-13). -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <uses-feature
         android:name="android.hardware.touchscreen"
         android:required="false" />
     <uses-feature
         android:name="android.software.leanback"
+        android:required="false" />
+    <!-- Wi-Fi не обов'язковий: приставка часто працює лише по Ethernet. -->
+    <uses-feature
+        android:name="android.hardware.wifi"
         android:required="false" />
 
     <!-- Видимість пакетів для списку застосунків (API 30+; на API 23 не впливає). -->
@@ -50,5 +71,46 @@
                 <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <receiver
+            android:name=".core.system.autostart.BootReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+        <receiver
+            android:name=".core.system.autostart.AutostartLaunchReceiver"
+            android:exported="false" />
+        <!-- Системна заставка (LN-12.1): вибирається в Налаштування → Екран → Заставка. -->
+        <service
+            android:name=".feature.idle.IdleDreamService"
+            android:exported="true"
+            android:label="@string/dream_label"
+            android:permission="android.permission.BIND_DREAM_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.dreams.DreamService" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.dream"
+                android:resource="@xml/idle_dream" />
+        </service>
+
+        <!-- Кнопка налаштувань заставки в системному виборі: MainActivity відкриває вкладку «Заставка». -->
+        <activity-alias
+            android:name=".IdleSettingsEntry"
+            android:exported="true"
+            android:label="@string/dream_label"
+            android:targetActivity=".MainActivity" />
+
+        <service
+            android:name=".feature.player.MusicService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback">
+            <intent-filter>
+                <action android:name="androidx.media3.session.MediaSessionService" />
+            </intent-filter>
+        </service>
     </application>
 </manifest>

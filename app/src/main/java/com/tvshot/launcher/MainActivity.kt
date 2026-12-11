@@ -2,34 +2,61 @@ package com.tvshot.launcher
 
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.content.pm.ApplicationInfo
 import androidx.core.net.toUri
 import android.os.Bundle
 import android.provider.Settings
 import android.util.Log
 import android.widget.Toast
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
+import android.view.MotionEvent
+import androidx.compose.runtime.CompositionLocalProvider
+import com.tvshot.launcher.core.design.HintSink
+import com.tvshot.launcher.core.design.LocalHintSink
+import com.tvshot.launcher.feature.input.InputController
+import com.tvshot.launcher.feature.input.InputOverlay
+import com.tvshot.launcher.feature.input.LocalTypeTargets
 import androidx.activity.viewModels
+import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.runtime.remember
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import com.tvshot.launcher.core.data.settings.LauncherSettingsState
+import com.tvshot.launcher.core.data.settings.resolve
 import com.tvshot.launcher.core.design.TvShotTheme
-import com.tvshot.launcher.feature.home.HomeBackground
+import com.tvshot.launcher.core.data.pins.BuiltinId
+import java.time.LocalDateTime
+import java.time.LocalTime
+import com.tvshot.launcher.core.data.apps.launchIntent
+import com.tvshot.launcher.feature.lock.AppGate
+import com.tvshot.launcher.feature.lock.GateDecision
+import com.tvshot.launcher.core.nav.NavViewModel
+import com.tvshot.launcher.core.nav.Screen
+import com.tvshot.launcher.core.nav.SettingsPage
+import com.tvshot.launcher.feature.home.HomeTile
 import com.tvshot.launcher.feature.home.HomeActions
-import com.tvshot.launcher.feature.home.HomeScreen
 import com.tvshot.launcher.feature.home.HomeViewModel
-import com.tvshot.launcher.feature.home.StatusBar
-import com.tvshot.launcher.feature.home.rememberSystemSnapshot
-import com.tvshot.launcher.feature.settings.HiddenAppsScreen
+import com.tvshot.launcher.core.system.storage.StoragePermission
+import com.tvshot.launcher.core.system.storage.StoragePermissionController
+
+import com.tvshot.launcher.feature.lock.LockViewModel
+import com.tvshot.launcher.feature.lock.PinPurpose
+import com.tvshot.launcher.feature.settings.AndroidSettingsLinks
+import com.tvshot.launcher.feature.settings.SettingsViewModel
+import com.tvshot.launcher.core.data.settings.UiMode
+import com.tvshot.launcher.core.system.NetworkKind
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
 /**
@@ -38,6 +65,23 @@ import kotlinx.coroutines.launch
 class MainActivity : ComponentActivity() {
     private val graph get() = (application as TvShotApp).graph
     private val vm: HomeViewModel by viewModels { HomeViewModel.factory(graph) }
+    private val navVm: NavViewModel by viewModels()
+    private val storagePermission by lazy {
+        StoragePermissionController(this, graph.storagePermissionPrefs, lifecycleScope) { openAppInfo(packageName) }
+    }
+
+    private val lockVm: LockViewModel by viewModels { LockViewModel.factory(graph) }
+    private val settingsVm: SettingsViewModel by viewModels { SettingsViewModel.factory(graph) }
+
+    /** Тип елемента у фокусі для панелі підказок (LN-4). */
+    private val hintSink = HintSink()
+
+    /** Режим вводу (пульт / миша / клавіатура), Esc як Back і друк у поле (LN-19). */
+    private val input = InputController(
+        onBack = { onBackPressedDispatcher.onBackPressed() },
+        // Повтор клавіші після переведення фокуса на поле: вдруге вона вже проходить повз.
+        replay = { e -> window.decorView.post { window.decorView.dispatchKeyEvent(e) } },
+    )
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -52,17 +96,30 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) { watchAdvancedTimeout() }
+        }
+        // Перший запуск: Home малюється одразу, майстер зверху лише після асинхронного читання
+        // DataStore, тож холодний старт не чекає на нього. Позначка ставиться до показу (раз).
+        lifecycleScope.launch {
+            if (!graph.onboardingStore.isDone()) {
+                graph.onboardingStore.markDone()
+                navVm.navigator.push(Screen.Onboarding)
+            }
+        }
+        openDebugScreen(intent)
+        if (savedInstanceState == null) openIdleSettingsIfRequested(intent)
         setContent {
-            BackHandler(enabled = true) { /* HOME: нікуди повертатися */ }
-            val state by vm.state.collectAsStateWithLifecycle()
-            val topBar by vm.topBar.collectAsStateWithLifecycle()
-            // Тимчасово (до LN-7) шестерня відкриває «Приховані застосунки»; Back повертає на шестерню.
-            var showHidden by remember { mutableStateOf(false) }
-            var focusGear by remember { mutableStateOf(false) }
+            val navigator = navVm.navigator
+            val settings by graph.launcherSettings.settings
+                .collectAsStateWithLifecycle(initialValue = LauncherSettingsState())
+            // Хвилинний тик годинника перераховує автотему (світла/темна за часом доби).
+            val clockTick by graph.clockMonitor.text.collectAsStateWithLifecycle()
+            val themeMode = remember(settings.theme, clockTick) { settings.theme.resolve(LocalTime.now()) }
             val actions = remember {
                 HomeActions(
-                    onTile = { tile -> vm.intentFor(tile)?.let(::launch) },
-                    onApp = { entry -> launch(com.tvshot.launcher.core.data.apps.launchIntent(entry)) },
+                    onTile = ::openTile,
+                    onApp = { entry -> launchGated(launchIntent(entry)) },
                     onPinHint = ::showPinHint,
                     onPin = vm::pin,
                     onUnpin = vm::unpin,
@@ -70,37 +127,172 @@ class MainActivity : ComponentActivity() {
                     onHide = { vm.hide(it.packageName) },
                     onInfo = ::openAppInfo,
                     onUninstall = ::uninstall,
-                    onNetwork = { openSettings(Settings.ACTION_WIFI_SETTINGS) },
+                    onNetwork = ::openNetworkSettings,
                     onUsb = { openSettings(Settings.ACTION_INTERNAL_STORAGE_SETTINGS) },
-                    onSettings = { showHidden = true },
+                    onSettings = { navigator.push(Screen.Settings()) },
                     onFocusKey = { vm.focusedKey = it },
                 )
             }
-            TvShotTheme {
-                if (showHidden) {
-                    HiddenAppsScreen(
-                        hidden = state.hiddenApps,
-                        totalApps = state.totalApps,
-                        loader = graph.imageLoader,
-                        onShow = vm::unhide,
-                        onBack = { showHidden = false; focusGear = true },
-                    )
-                } else HomeScreen(
-                    state = state,
-                    topBar = topBar,
-                    loader = graph.imageLoader,
-                    actions = actions,
-                    focusSettingsFirst = focusGear,
-                    // Кожна кнопка пульта відкладає фонові оновлення UI (InputActivity).
-                    modifier = Modifier.onPreviewKeyEvent { graph.inputActivity.onInput(); false },
-                    background = { HomeBackground(enabled = true) },
-                    statusRow = {
-                        val snapshot by rememberSystemSnapshot(graph.systemMonitor, graph.inputActivity)
-                        StatusBar(snapshot)
-                    },
+            val platform = remember {
+                PlatformActions(
+                    openAirScreen = { vm.intentFor(HomeTile.Builtin(BuiltinId.Cast))?.let(::launchGated) },
+                    openAndroidSetting = ::openSettings,
+                    openHomePicker = { openSettings(Settings.ACTION_HOME_SETTINGS) },
+                    storagePermission = storagePermission,
+                    launchPackage = ::launchAfterUnlock,
                 )
             }
+            TvShotTheme(mode = themeMode, accent = settings.accent, animationMode = settings.animationMode) {
+                // Кожна кнопка на будь-якому екрані відкладає автоповернення з «Розширеного» (LN-3.4).
+                CompositionLocalProvider(
+                    LocalHintSink provides hintSink,
+                    LocalTypeTargets provides input.typeTargets,
+                ) {
+                Box(
+                    Modifier.onPreviewKeyEvent {
+                        graph.advancedTimeout.onInput()
+                        input.onKey(it.nativeKeyEvent)
+                    },
+                ) {
+                AppNavHost(
+                    navigator, vm, graph, actions, platform,
+                    backgroundPattern = settings.backgroundPattern,
+                    uiMode = settings.uiMode,
+                    settingsVm = settingsVm,
+                    lockVm = lockVm,
+                )
+                InputOverlay(input, hintSink, settings.uiMode, settings.showHints, canGoBack = navigator.canPop)
+                }
+                }
+            }
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        input.start(this)
+    }
+
+    override fun onStop() {
+        input.stop()
+        super.onStop()
+    }
+
+    override fun dispatchGenericMotionEvent(ev: MotionEvent): Boolean {
+        input.onMotion(ev)
+        return super.dispatchGenericMotionEvent(ev)
+    }
+
+    override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+        input.onMotion(ev)
+        return super.dispatchTouchEvent(ev)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        storagePermission.refresh()
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == StoragePermission.REQUEST_CODE) storagePermission.refresh()
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        openDebugScreen(intent)
+        openIdleSettingsIfRequested(intent)
+    }
+
+    /**
+     * Поки екран видимий і режим «Розширений», чекає кінця тайм-ауту й повертає «Простий».
+     * Режим, збережений до перезапуску процесу, теж отримує відлік. Поза STARTED не працює.
+     */
+    private suspend fun watchAdvancedTimeout() {
+        val timeout = graph.advancedTimeout
+        graph.launcherSettings.settings.map { it.uiMode }.distinctUntilChanged().collectLatest { mode ->
+            if (mode != UiMode.Advanced) {
+                timeout.onSimpleEntered()
+                return@collectLatest
+            }
+            if (!timeout.isActive) timeout.onAdvancedEntered()
+            while (true) {
+                val wait = timeout.remainingMs() ?: break
+                delay(wait.coerceAtLeast(1_000L))
+                if (timeout.shouldReturnToSimple()) {
+                    graph.launcherSettings.setUiMode(UiMode.Simple)
+                    break
+                }
+            }
+        }
+    }
+
+    /** Кнопка налаштувань системної заставки запускає activity-alias: відкриваємо вкладку «Заставка». */
+    private fun openIdleSettingsIfRequested(intent: Intent?) {
+        if (intent?.component?.className == IDLE_SETTINGS_ALIAS) {
+            navVm.navigator.push(Screen.Settings(SettingsPage.IdleTab))
+        }
+    }
+
+    /** Плитки «Медіа» й «Трансляція» відкривають власні екрани, решта запускає застосунок. */
+    private fun openTile(tile: HomeTile) {
+        when ((tile as? HomeTile.Builtin)?.id) {
+            BuiltinId.Media -> navVm.navigator.push(Screen.Media)
+            BuiltinId.Cast -> navVm.navigator.push(Screen.Cast)
+            null -> vm.intentFor(tile)?.let(::launchGated)
+        }
+    }
+
+    /**
+     * Лише debug-збірка: `adb shell am start -n <pkg>/.MainActivity --es screen idle|pin|onboarding|weather|…`
+     * відкриває екран без пункту меню (заставка, PIN, майстер, погода).
+     */
+    private fun openDebugScreen(intent: Intent?) {
+        if (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE == 0) return
+        Screen.forDebugName(intent?.getStringExtra("screen"))?.let {
+            if (it == Screen.Pin) lockVm.begin(PinPurpose.EnterAdvanced)
+            navVm.navigator.push(it)
+        }
+    }
+
+    /**
+     * Запуск застосунку з лаунчера через ворота батьківського контролю (LN-15): заблокований
+     * застосунок спершу просить PIN. Це зручність, а не захист: системні налаштування й інші
+     * лаунчери ворота обходять.
+     */
+    private fun launchGated(intent: Intent) {
+        val pkg = intent.component?.packageName
+        if (pkg == null) {
+            launch(intent)
+            return
+        }
+        lifecycleScope.launch {
+            val now = LocalDateTime.now()
+            val decision = AppGate.decide(
+                config = graph.parentalStore.config.first(),
+                pinSet = graph.pinStore.isSet.first(),
+                packageName = pkg,
+                now = now,
+                graceActive = graph.unlockGrace.isActive(),
+            )
+            when (decision) {
+                GateDecision.Allow -> launch(intent)
+                GateDecision.NeedPin -> {
+                    lockVm.beginUnlock(pkg)
+                    navVm.navigator.push(Screen.Pin)
+                }
+                is GateDecision.Unavailable -> {
+                    lockVm.beginUnlock(pkg, decision.message)
+                    navVm.navigator.push(Screen.Pin)
+                }
+            }
+        }
+    }
+
+    /** Після правильного PIN: запускає застосунок без повторної перевірки. */
+    private fun launchAfterUnlock(packageName: String) {
+        graph.appRepository.apps.value.firstOrNull { it.packageName == packageName }
+            ?.let { launch(launchIntent(it)) }
     }
 
     private fun launch(intent: Intent) {
@@ -115,10 +307,25 @@ class MainActivity : ComponentActivity() {
 
     /** Відкриває екран налаштувань Android; фолбек — загальні налаштування (CLAUDE.md §7). */
     private fun openSettings(action: String) {
-        val intent = Intent(action).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        val target = if (intent.resolveActivity(packageManager) != null) intent
-        else Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        launch(target)
+        val resolved = AndroidSettingsLinks.resolve(action) { a ->
+            Intent(a).resolveActivity(packageManager) != null
+        }
+        launch(Intent(resolved).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    }
+
+    /**
+     * Налаштування мережі: для Ethernet спершу `ETHERNET_SETTINGS` (є не на всіх прошивках), потім Wi-Fi,
+     * потім загальні налаштування; береться перший, що має обробник.
+     */
+    private fun openNetworkSettings() {
+        val candidates = buildList {
+            if (vm.topBar.value.network.kind == NetworkKind.Ethernet) add(ETHERNET_SETTINGS_ACTION)
+            add(Settings.ACTION_WIFI_SETTINGS)
+        }
+        val intent = candidates.map { Intent(it).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) }
+            .firstOrNull { it.resolveActivity(packageManager) != null }
+            ?: Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        launch(intent)
     }
 
     /** «Закріпити» в сітці лише підказує, як закріпити (повний потік: меню дій на довге OK). */
@@ -143,5 +350,7 @@ class MainActivity : ComponentActivity() {
 
     private companion object {
         const val TAG = "TvShotHome"
+        const val IDLE_SETTINGS_ALIAS = "com.tvshot.launcher.IdleSettingsEntry"
+        const val ETHERNET_SETTINGS_ACTION = "android.settings.ETHERNET_SETTINGS"
     }
 }

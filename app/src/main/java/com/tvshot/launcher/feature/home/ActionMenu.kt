@@ -39,6 +39,9 @@ import androidx.compose.ui.unit.dp
 import com.tvshot.launcher.core.data.image.AppImageLoader
 import com.tvshot.launcher.core.data.pins.BuiltinId
 import com.tvshot.launcher.core.data.image.rememberAppImage
+import com.tvshot.launcher.core.design.Radii
+import com.tvshot.launcher.core.design.KeyHint
+import com.tvshot.launcher.core.design.HintOverride
 import com.tvshot.launcher.core.design.FocusPolicy
 import com.tvshot.launcher.core.design.LocalAnimationMode
 import com.tvshot.launcher.core.design.TvFocusSurface
@@ -139,13 +142,11 @@ internal fun ActionMenu(
                 MenuRow(item, onSelect, if (index == 0) first else null)
             }
         }
-        // Підказка кнопок внизу (макет): LN-4 замінить її загальним компонентом.
-        KeyHints(
-            hints = listOf("OK" to "вибрати", "◀" to "назад — закрити меню"),
-            modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 40.dp),
-        )
+        HintOverride(MenuHints)
     }
 }
+
+private val MenuHints = listOf(KeyHint("OK", "вибрати"), KeyHint("Back", "закрити меню"))
 
 @Composable
 private fun MenuHeader(target: MenuTarget, isPinned: Boolean, loader: AppImageLoader) {
@@ -165,7 +166,7 @@ private fun MenuHeader(target: MenuTarget, isPinned: Boolean, loader: AppImageLo
         horizontalArrangement = Arrangement.spacedBy(MenuSpec.rowGap),
     ) {
         Box(
-            modifier = Modifier.size(MenuSpec.plate).background(c.surfaceMuted, RoundedCornerShape(16.dp)),
+            modifier = Modifier.size(MenuSpec.plate).background(c.surfaceMuted, RoundedCornerShape(Radii.plate)),
             contentAlignment = Alignment.Center,
         ) {
             when (tile) {
@@ -241,33 +242,3 @@ private fun MenuRow(item: MenuItemSpec, onSelect: (TileAction) -> Unit, requeste
     }
 }
 
-/** Підказка кнопок: «клавіша + дія» у пілюлі (макет ActionMenu, низ екрана). */
-@Composable
-internal fun KeyHints(hints: List<Pair<String, String>>, modifier: Modifier = Modifier) {
-    val c = TvShotTheme.colors
-    Row(
-        modifier = modifier
-            .background(c.surface, RoundedCornerShape(24.dp))
-            .padding(horizontal = 26.dp, vertical = TvShotTheme.spacing.m),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(28.dp),
-    ) {
-        for ((key, text) in hints) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                Box(
-                    modifier = Modifier
-                        .height(30.dp)
-                        .border(2.dp, c.outline, RoundedCornerShape(8.dp))
-                        .padding(horizontal = 8.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    TvText(key, style = TvShotTheme.typography.meta, color = c.text, maxLines = 1)
-                }
-                TvText(text, style = TvShotTheme.typography.meta, color = c.textMuted, maxLines = 1)
-            }
-        }
-    }
-}

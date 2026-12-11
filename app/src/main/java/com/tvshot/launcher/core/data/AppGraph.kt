@@ -1,18 +1,46 @@
 package com.tvshot.launcher.core.data
 
 import android.content.Context
+import android.os.SystemClock
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import androidx.datastore.preferences.preferencesDataStore
+import com.tvshot.launcher.BuildConfig
 import com.tvshot.launcher.core.data.apps.AppRepository
+import com.tvshot.launcher.core.data.backup.BackupRepository
 import com.tvshot.launcher.core.data.apps.HiddenAppsStore
 import com.tvshot.launcher.core.data.image.AppImageLoader
+import com.tvshot.launcher.core.data.media.MediaBrowser
+import com.tvshot.launcher.core.data.media.PlaybackPositionStore
+import com.tvshot.launcher.core.data.media.StoragePermissionPrefs
+import com.tvshot.launcher.feature.player.AudioPlayback
+import com.tvshot.launcher.core.system.storage.StorageMonitor
 import com.tvshot.launcher.core.data.pins.PinnedStore
+import com.tvshot.launcher.core.data.lock.AdvancedModeTimeout
+import com.tvshot.launcher.core.data.lock.ParentalStore
+import com.tvshot.launcher.core.data.lock.PinStore
+import com.tvshot.launcher.core.data.lock.PinThrottle
+import com.tvshot.launcher.core.data.lock.UnlockGrace
+import com.tvshot.launcher.core.data.autostart.AutostartStore
+import com.tvshot.launcher.core.data.settings.LauncherReset
+import com.tvshot.launcher.core.data.settings.LauncherSettings
+import com.tvshot.launcher.core.data.settings.OnboardingStore
+import com.tvshot.launcher.feature.idle.IdleSettingsStore
+
+import com.tvshot.launcher.core.data.weather.DataStoreWeatherStorage
+import com.tvshot.launcher.core.data.weather.UrlConnectionFetcher
+import com.tvshot.launcher.core.data.weather.WeatherRepository
+import com.tvshot.launcher.core.system.net.TlsConfig
 import com.tvshot.launcher.core.system.ClockMonitor
 import com.tvshot.launcher.core.system.InputActivity
 import com.tvshot.launcher.core.system.NetworkMonitor
 import com.tvshot.launcher.core.system.SystemMonitor
 import com.tvshot.launcher.core.system.UsbMonitor
 
-private val Context.settingsDataStore by preferencesDataStore(name = "settings")
+/** Єдиний екземпляр DataStore: його ж читає й ресивер автозапуску. */
+internal val Context.settingsDataStore by preferencesDataStore(name = "settings")
 
 /**
  * Ручний DI: усі довгоживучі сервіси застосунку. Створюється в [com.tvshot.launcher.TvShotApp];
@@ -22,8 +50,46 @@ class AppGraph(context: Context) {
     private val appContext = context.applicationContext
     val appRepository = AppRepository(appContext)
     val imageLoader = AppImageLoader(appContext)
+    val deviceInfoReader = com.tvshot.launcher.core.system.DeviceInfoReader(appContext)
     val pinnedStore = PinnedStore(appContext.settingsDataStore)
     val hiddenAppsStore = HiddenAppsStore(appContext.settingsDataStore)
+    val launcherSettings = LauncherSettings(appContext.settingsDataStore)
+    val onboardingStore = OnboardingStore(appContext.settingsDataStore)
+    val autostartStore = AutostartStore(appContext.settingsDataStore)
+    /** Скидання даних лаунчера (LN-20.2). */
+    fun resetLauncher() {
+        // Власний scope: екран, що викликав скидання, одразу закривається.
+        resetScope.launch { LauncherReset.reset(appContext.settingsDataStore) }
+    }
+    private val resetScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    val idleSettings = IdleSettingsStore(appContext.settingsDataStore)
+    val backupRepository = BackupRepository(appContext, appContext.settingsDataStore, BuildConfig.VERSION_NAME)
+    val storagePermissionPrefs = StoragePermissionPrefs(appContext.settingsDataStore)
+    val storageMonitor = StorageMonitor(appContext)
+    val mediaBrowser = MediaBrowser()
+    /** Том, який відкрити в Медіа при наступному вході (з тоста флешки); читається один раз. */
+    @Volatile var pendingMediaSource: String? = null
+    val playbackPositions = PlaybackPositionStore(appContext.settingsDataStore)
+    /** Аудіосесія, що переживає екран плеєра (MediaSession у [com.tvshot.launcher.feature.player.MusicService]). */
+    val audio = AudioPlayback(appContext, mediaBrowser)
+
+    val pinStore = PinStore(appContext.settingsDataStore, PinThrottle(now = SystemClock::elapsedRealtime))
+
+    val parentalStore = ParentalStore(appContext.settingsDataStore)
+
+    /** Після PIN заблоковані застосунки відкриваються без запиту 5 хв (LN-15.1). */
+    val unlockGrace = UnlockGrace(durationMs = 5 * 60_000L, now = SystemClock::elapsedRealtime)
+
+    /** «Розширений» повертається в «Простий» після 10 хв без кнопок (LN-3.4). */
+    val advancedTimeout = AdvancedModeTimeout(timeoutMs = 10 * 60_000L, now = SystemClock::elapsedRealtime)
+
+    // TLS-фабрика (парсинг PEM) створюється лише при першому запиті до мережі.
+    val weatherRepository by lazy {
+        WeatherRepository(
+            fetcher = UrlConnectionFetcher(TlsConfig.socketFactory(appContext)),
+            storage = DataStoreWeatherStorage(appContext.settingsDataStore),
+        )
+    }
     val networkMonitor = NetworkMonitor(appContext)
     val usbMonitor = UsbMonitor(appContext)
     val clockMonitor = ClockMonitor(appContext)

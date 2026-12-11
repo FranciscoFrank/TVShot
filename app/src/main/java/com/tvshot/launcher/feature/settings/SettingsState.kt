@@ -1,0 +1,192 @@
+package com.tvshot.launcher.feature.settings
+
+import com.tvshot.launcher.core.system.ClockContent
+import com.tvshot.launcher.core.system.DateFormatChoice
+import androidx.compose.runtime.Immutable
+import com.tvshot.launcher.core.design.Accent
+import com.tvshot.launcher.core.design.AnimationMode
+import com.tvshot.launcher.feature.idle.IdlePhotoInterval
+
+/** Рядок «ключ — значення» картки «Про пристрій». */
+@Immutable
+data class SpecRow(val key: String, val value: String)
+
+/** Права колонка: «Про пристрій» і мережевий ADB (лише читання, зміна через Intent). */
+@Immutable
+data class DeviceInfoUiState(
+    val model: String,
+    val specs: List<SpecRow>,
+    val adbEnabled: Boolean,
+    val adbHint: String,
+)
+
+/** Шапка екрана: годинник у куті. */
+@Immutable
+data class SettingsHeaderState(val clockText: String)
+
+/** «Вигляд і анімації» (LN-7.5). */
+@Immutable
+data class AppearanceUiState(
+    val header: SettingsHeaderState,
+    val animation: AnimationMode,
+    val accent: Accent,
+    val theme: ThemeChoice,
+    val tileSize: TileSize,
+    val clock24: Boolean,
+    val patterns: Boolean,
+    val statusBar: Boolean,
+    val device: DeviceInfoUiState,
+    /** «Показувати підказки» (LN-4.3). */
+    val showHints: Boolean = true,
+)
+
+/** «Годинник і заставка → Головний екран» (LN-7.6). */
+@Immutable
+data class ClockUiState(
+    val header: SettingsHeaderState,
+    val content: ClockContent,
+    val hour24: Boolean,
+    val seconds: Boolean,
+    val dateFormat: DateFormatChoice,
+    val weather: Boolean,
+    /** Зразок для живого перегляду. */
+    val sample: PreviewMoment,
+    val sampleTemperature: String,
+)
+
+/** «Годинник і заставка → Заставка» (LN-12.4). */
+@Immutable
+data class IdleUiState(
+    val header: SettingsHeaderState,
+    val mode: IdleMode,
+    val photoInterval: IdlePhotoInterval,
+    /** Назва вибраної папки з фото; `null` = не вибрано. */
+    val folderLabel: String?,
+    val clockContent: IdleClockContent,
+    val seconds: Boolean,
+    val weather: Boolean,
+    val music: Boolean,
+    /** «Тонувати»: фото підфарбовується в кольори теми. */
+    val tint: Boolean,
+    val sample: PreviewMoment,
+    val sampleTemperature: String,
+    /** Акцент теми: «Під акцент» малює відповідне фото. */
+    val accent: Accent,
+)
+
+/** Дії спільні для всіх екранів налаштувань (шапка, сайдбар, блок Android). */
+@Immutable
+class SettingsNavActions(
+    val onBack: () -> Unit,
+    val onSelectSection: (sectionId: String) -> Unit,
+    val onAndroidItem: (AndroidSettingItem) -> Unit,
+    val onAllAndroid: () -> Unit,
+)
+
+@Immutable
+class SettingsActions(
+    val nav: SettingsNavActions,
+    val onAnimation: (AnimationMode) -> Unit,
+    val onAccent: (Accent) -> Unit,
+    val onTheme: (ThemeChoice) -> Unit,
+    val onTileSize: (TileSize) -> Unit,
+    val onClock24: (Boolean) -> Unit,
+    val onPatterns: (Boolean) -> Unit,
+    val onStatusBar: (Boolean) -> Unit,
+    /** Перехід у параметри розробника (ADB лише читається). */
+    val onAdb: () -> Unit,
+    /** Повторно показати майстер першого запуску (LN-20.2). */
+    val onOnboarding: () -> Unit = {},
+    val onShowHints: (Boolean) -> Unit = {},
+)
+
+@Immutable
+class ClockSettingsActions(
+    val nav: SettingsNavActions,
+    /** Перехід на вкладку «Заставка». */
+    val onOpenIdleTab: () -> Unit,
+    val onContent: (ClockContent) -> Unit,
+    val onHour24: (Boolean) -> Unit,
+    val onSeconds: (Boolean) -> Unit,
+    val onDateFormat: (DateFormatChoice) -> Unit,
+    val onWeather: (Boolean) -> Unit,
+    /** Відкриває екран вибору міста погоди (LN-6.2). */
+    val onOpenWeather: () -> Unit = {},
+)
+
+@Immutable
+class IdleSettingsActions(
+    val nav: SettingsNavActions,
+    /** Перехід на вкладку «Головний екран». */
+    val onOpenHomeTab: () -> Unit,
+    val onMode: (IdleMode) -> Unit,
+    val onInterval: (IdlePhotoInterval) -> Unit,
+    /** Відкриває вибір папки з фото. */
+    val onPickFolder: () -> Unit,
+    val onClockContent: (IdleClockContent) -> Unit,
+    val onSeconds: (Boolean) -> Unit,
+    val onWeather: (Boolean) -> Unit,
+    val onMusic: (Boolean) -> Unit,
+    val onTint: (Boolean) -> Unit,
+    /** Системний вибір заставки (LN-12.3). */
+    val onSystemScreensaver: () -> Unit,
+    /** Системний тайм-аут екрана: через скільки вмикається заставка (LN-12.3). */
+    val onDisplayTimeout: () -> Unit,
+)
+
+// Зразки для превʼю й демо: статичні дані з макета.
+
+private val sampleMoment = PreviewMoment(hour = 9, minute = 52, second = 0, dayOfWeek = 4, day = 3, month = 12)
+
+fun fakeDeviceInfo() = DeviceInfoUiState(
+    model = "MXQ Pro",
+    specs = listOf(
+        SpecRow("Процесор", "S905X · 4×A53"),
+        SpecRow("Частота", "1,5 ГГц"),
+        SpecRow("Памʼять", "1 ГБ (818 МБ)"),
+        SpecRow("Сховище", "8 ГБ NAND"),
+        SpecRow("Android", "6.0.1 · 32-біт"),
+        SpecRow("Патч безпеки", "2016-08-01"),
+        SpecRow("Wi-Fi", "SSV6051 · 2,4 ГГц"),
+    ),
+    adbEnabled = true,
+    adbHint = "порт 5555 · вимкни після налагодження",
+)
+
+fun fakeSettingsState() = AppearanceUiState(
+    header = SettingsHeaderState("09:52"),
+    animation = AnimationMode.Light,
+    accent = Accent.Olive,
+    theme = ThemeChoice.Light,
+    tileSize = TileSize.Regular,
+    clock24 = true,
+    patterns = true,
+    statusBar = true,
+    device = fakeDeviceInfo(),
+)
+
+fun fakeClockState() = ClockUiState(
+    header = SettingsHeaderState("09:52"),
+    content = ClockContent.TimeAndDate,
+    hour24 = true,
+    seconds = false,
+    dateFormat = DateFormatChoice.Long,
+    weather = true,
+    sample = sampleMoment,
+    sampleTemperature = "+2 °C",
+)
+
+fun fakeIdleState() = IdleUiState(
+    header = SettingsHeaderState("09:52"),
+    mode = IdleMode.PhotoClock,
+    photoInterval = IdlePhotoInterval.Minute1,
+    folderLabel = "Карпати",
+    clockContent = IdleClockContent.TimeAndDate,
+    seconds = false,
+    weather = true,
+    music = true,
+    tint = true,
+    sample = sampleMoment,
+    sampleTemperature = "+2 °C",
+    accent = Accent.Olive,
+)

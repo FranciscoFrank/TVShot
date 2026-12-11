@@ -22,6 +22,34 @@ class ClockAndNetworkTest {
     }
 
     @Test
+    fun twelveHourClockWithSeconds() {
+        val noon = LocalDateTime.of(2026, 12, 3, 12, 5, 9)
+        assertEquals("12:05 PM", ClockFormat.time(noon, hour24 = false, seconds = false))
+        assertEquals("12:05:09 PM", ClockFormat.time(noon, hour24 = false, seconds = true))
+        assertEquals("12:00 AM", ClockFormat.time(LocalDateTime.of(2026, 12, 3, 0, 0), false, false))
+        assertEquals("9:52 AM", ClockFormat.time(LocalDateTime.of(2026, 12, 3, 9, 52), false, false))
+        assertEquals("21:07:03", ClockFormat.time(LocalDateTime.of(2026, 12, 3, 21, 7, 3), true, true))
+    }
+
+    @Test
+    fun contentHidesTimeOrDate() {
+        val now = LocalDateTime.of(2026, 12, 3, 9, 52)
+        val dateOnly = ClockFormat.format(now, ClockOptions(content = ClockContent.DateOnly))
+        assertEquals("", dateOnly.time)
+        assertEquals("ЧЕТВЕР · 3 ГРУДНЯ", dateOnly.date)
+        val timeOnly = ClockFormat.format(now, ClockOptions(content = ClockContent.TimeOnly))
+        assertEquals("09:52", timeOnly.time)
+        assertEquals("", timeOnly.date)
+    }
+
+    @Test
+    fun dateFormats() {
+        val now = LocalDateTime.of(2026, 12, 3, 9, 52)
+        assertEquals("ЧТ, 3 ГРУД.", ClockFormat.format(now, ClockOptions(dateFormat = DateFormatChoice.Short)).date)
+        assertEquals("03.12", ClockFormat.format(now, ClockOptions(dateFormat = DateFormatChoice.Numeric)).date)
+    }
+
+    @Test
     fun networkKindMapping() {
         assertEquals(NetworkKind.Ethernet, networkKindOf(ethernet = true, wifi = true))
         assertEquals(NetworkKind.WiFi, networkKindOf(ethernet = false, wifi = true))
