@@ -49,6 +49,9 @@ class MediaViewModel(
     private var awaitingFirstVolumes = true
     private var preferredSourceId: String? = null
 
+    /** Відкрито файл у плеєрі: наступний [open] — це повернення з плеєра, а не новий вхід. */
+    private var returningFromPlayer = false
+
     val state: StateFlow<MediaUiState> = model
         .map(::buildMediaUiState)
         .flowOn(Dispatchers.Default)
@@ -59,6 +62,14 @@ class MediaViewModel(
      * (флешка з тоста), інакше перший знімний том.
      */
     fun open(preferredSourceId: String? = null) {
+        if (returningFromPlayer && preferredSourceId == null) {
+            // Після плеєра лишаємося в тій самій папці з тим самим фільтром і сортуванням,
+            // а фокус повертається на картку відкритого файлу (CLAUDE.md §5).
+            returningFromPlayer = false
+            model.update { it.copy(focusTick = it.focusTick + 1) }
+            return
+        }
+        returningFromPlayer = false
         listJob?.cancel()
         awaitingFirstVolumes = true
         this.preferredSourceId = preferredSourceId
@@ -124,6 +135,8 @@ class MediaViewModel(
             return null
         }
         val kind = entry.toKind() ?: return null
+        returningFromPlayer = true
+        model.update { it.copy(nav = it.nav.copy(focusPath = path)) }
         return MediaOpenTarget(kind, path, m.sort.toEntrySort())
     }
 
