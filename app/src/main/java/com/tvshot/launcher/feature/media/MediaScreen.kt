@@ -23,6 +23,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import com.tvshot.launcher.core.data.media.MediaThumbnails
 import androidx.compose.runtime.setValue
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
@@ -77,6 +78,7 @@ fun MediaScreen(
     var ejectOpen by remember { mutableStateOf(false) }
     val ejectTarget = EjectHelp.target(state.sources, state.selectedSourceId)
     var handledTick by remember { mutableIntStateOf(-1) }
+    val thumbnails = rememberMediaThumbnails()
 
     BackHandler(onBack = actions.onBack)
     // Стартовий фокус і фокус після переходу між папками: картка (папка, з якої піднялися, чи перша),
@@ -134,7 +136,7 @@ fun MediaScreen(
                 state.warning?.let { WarningBanner(it, Modifier.padding(horizontal = GridMargin)) }
                 Box(Modifier.weight(1f).fillMaxWidth()) {
                     when (state.content) {
-                        MediaContent.Items -> ItemGrid(state, actions, targetItem, gridState)
+                        MediaContent.Items -> ItemGrid(state, actions, targetItem, gridState, thumbnails)
                         MediaContent.NeedsPermission -> PermissionPanel(state.permission, actions.onPermission, Modifier.align(Alignment.Center))
                         MediaContent.Loading -> TvText("Завантаження…", Modifier.align(Alignment.Center), style = t.title, color = c.textMuted)
                         MediaContent.Error -> TvText("Не вдалося прочитати папку", Modifier.align(Alignment.Center), style = t.title, color = c.error)
@@ -229,6 +231,7 @@ private fun ItemGrid(
     actions: MediaActions,
     targetItem: FocusRequester,
     gridState: LazyGridState,
+    thumbnails: MediaThumbnails?,
 ) {
     val targetId = state.items.firstOrNull { it.id == state.focusItemId }?.id ?: state.items.first().id
     EdgeFocusScroll(margin = GridMargin) {
@@ -246,6 +249,7 @@ private fun ItemGrid(
                     onClick = { actions.onItem(item.id) },
                     onLongClick = { actions.onItemMenu(item.id) },
                     focusRequester = if (item.id == targetId) targetItem else null,
+                    thumbnails = thumbnails,
                 )
             }
         }
