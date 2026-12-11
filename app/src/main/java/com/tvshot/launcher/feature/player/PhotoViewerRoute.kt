@@ -23,6 +23,7 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
+import com.tvshot.launcher.core.data.media.EntrySort
 import com.tvshot.launcher.core.data.AppGraph
 import java.io.File
 import kotlinx.coroutines.delay
@@ -35,9 +36,9 @@ private const val ChromeHideMs = 6_000L
  * Декодування йде поза головним потоком; у пам'яті не більше двох кадрів ≤ 1920×1080.
  */
 @Composable
-internal fun PhotoViewerRoute(path: String, graph: AppGraph, onBack: () -> Unit) {
+internal fun PhotoViewerRoute(path: String, sort: EntrySort, graph: AppGraph, onBack: () -> Unit) {
     val scope = rememberCoroutineScope()
-    val session = remember(path) { PhotoSession(graph.mediaBrowser, scope, path) }
+    val session = remember(path) { PhotoSession(graph.mediaBrowser, scope, path, sort) }
     LaunchedEffect(session) { session.load() }
     DisposableEffect(session) { onDispose(session::release) }
 

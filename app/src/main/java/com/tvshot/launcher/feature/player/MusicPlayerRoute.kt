@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
+import com.tvshot.launcher.core.data.media.EntrySort
 import com.tvshot.launcher.core.data.AppGraph
 import com.tvshot.launcher.core.design.TvShotTheme
 import java.io.File
@@ -25,9 +26,9 @@ private const val PollMs = 500L
  * (Back) не зупиняє музику. Позиція опитується раз на 0,5 с лише на STARTED.
  */
 @Composable
-internal fun MusicPlayerRoute(path: String, graph: AppGraph, onBack: () -> Unit) {
+internal fun MusicPlayerRoute(path: String, sort: EntrySort, graph: AppGraph, onBack: () -> Unit) {
     val audio = graph.audio
-    LaunchedEffect(path) { audio.open(path) }
+    LaunchedEffect(path) { audio.open(path, sort) }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val snapshot by produceState<AudioSnapshot?>(null, audio, lifecycle) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {

@@ -1,6 +1,7 @@
 package com.tvshot.launcher.core.nav
 
 import androidx.compose.runtime.Immutable
+import com.tvshot.launcher.core.data.media.EntrySort
 import com.tvshot.launcher.feature.settings.SettingsSections
 
 /** Сторінки налаштувань лаунчера; [IdleTab] — друга вкладка розділу «Годинник і заставка». */
@@ -19,9 +20,9 @@ sealed interface Screen {
     data object Media : Screen
     data object Cast : Screen
     /** [path] — абсолютний шлях до файлу з браузера медіа. */
-    data class VideoPlayer(val path: String) : Screen
-    data class MusicPlayer(val path: String) : Screen
-    data class PhotoViewer(val path: String) : Screen
+    data class VideoPlayer(val path: String, val sort: EntrySort = EntrySort.NameAsc) : Screen
+    data class MusicPlayer(val path: String, val sort: EntrySort = EntrySort.NameAsc) : Screen
+    data class PhotoViewer(val path: String, val sort: EntrySort = EntrySort.NameAsc) : Screen
     data object Idle : Screen
     data object Pin : Screen
     data object Onboarding : Screen

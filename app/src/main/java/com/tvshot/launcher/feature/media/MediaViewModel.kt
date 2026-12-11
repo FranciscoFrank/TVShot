@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.tvshot.launcher.core.data.AppGraph
+import com.tvshot.launcher.core.data.media.EntrySort
 import com.tvshot.launcher.core.data.media.MediaBrowser
 import com.tvshot.launcher.core.data.media.PositionBook
 import com.tvshot.launcher.core.system.StorageReader
@@ -30,7 +31,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /** Файл, який треба відкрити у плеєрі. */
-data class MediaOpenTarget(val kind: MediaKind, val path: String)
+data class MediaOpenTarget(val kind: MediaKind, val path: String, val sort: EntrySort = EntrySort.NameAsc)
 
 /**
  * Браузер медіа: томи (збираються лише в [observeVolumes], тобто на STARTED), лінива листинг
@@ -123,7 +124,7 @@ class MediaViewModel(
             return null
         }
         val kind = entry.toKind() ?: return null
-        return MediaOpenTarget(kind, path)
+        return MediaOpenTarget(kind, path, m.sort.toEntrySort())
     }
 
     /** Повертає `true`, якщо треба вийти з Медіа. */

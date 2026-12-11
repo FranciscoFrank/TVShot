@@ -208,9 +208,9 @@ internal fun AppNavHost(
             }
             Screen.Media -> MediaEntry(navigator, graph, platform, pop)
             Screen.Cast -> CastScreen(remember { fakeCastState() }, onBack = pop, onOpenAirScreen = platform.openAirScreen)
-            is Screen.VideoPlayer -> VideoPlayerRoute(screen.path, graph, pop)
-            is Screen.MusicPlayer -> MusicPlayerRoute(screen.path, graph, pop)
-            is Screen.PhotoViewer -> PhotoViewerRoute(screen.path, graph, pop)
+            is Screen.VideoPlayer -> VideoPlayerRoute(screen.path, screen.sort, graph, pop)
+            is Screen.MusicPlayer -> MusicPlayerRoute(screen.path, screen.sort, graph, pop)
+            is Screen.PhotoViewer -> PhotoViewerRoute(screen.path, screen.sort, graph, pop)
             Screen.Idle -> IdleSceneHost(graph, onDismiss = pop)
             Screen.Pin -> PinEntry(lockVm, uiMode, pop, platform.launchPackage)
             Screen.Onboarding -> OnboardingEntry(navigator, graph, pop, platform)
@@ -382,9 +382,9 @@ private fun MediaEntry(navigator: Navigator, graph: AppGraph, platform: Platform
             onItem = { path ->
                 vm.onItem(path)?.let { target ->
                     when (target.kind) {
-                        MediaKind.Video -> navigator.push(Screen.VideoPlayer(target.path))
-                        MediaKind.Audio -> navigator.push(Screen.MusicPlayer(target.path))
-                        MediaKind.Photo -> navigator.push(Screen.PhotoViewer(target.path))
+                        MediaKind.Video -> navigator.push(Screen.VideoPlayer(target.path, target.sort))
+                        MediaKind.Audio -> navigator.push(Screen.MusicPlayer(target.path, target.sort))
+                        MediaKind.Photo -> navigator.push(Screen.PhotoViewer(target.path, target.sort))
                         MediaKind.Folder -> Unit
                     }
                 }

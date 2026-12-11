@@ -21,6 +21,7 @@ import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.SeekParameters
+import com.tvshot.launcher.core.data.media.EntrySort
 import com.tvshot.launcher.core.data.media.MediaBrowser
 import com.tvshot.launcher.core.data.media.MediaEntry
 import com.tvshot.launcher.core.data.media.MediaType
@@ -57,6 +58,7 @@ internal class VideoPlayback(
     private val browser: MediaBrowser,
     private val scope: CoroutineScope,
     initialPath: String,
+    private val sort: EntrySort = EntrySort.NameAsc,
 ) {
     var ui by mutableStateOf(initialState(initialPath))
         private set
@@ -170,7 +172,7 @@ internal class VideoPlayback(
     }
 
     private suspend fun listSiblings(file: File) =
-        siblingsOfType(file.parentFile?.let { browser.list(it) }.orEmpty(), MediaType.Video, file.path)
+        siblingsOfType(file.parentFile?.let { browser.list(it) }.orEmpty(), MediaType.Video, file.path, sort)
 
     @androidx.annotation.OptIn(UnstableApi::class)
     private fun buildPlayer(): ExoPlayer =

@@ -5,6 +5,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import com.tvshot.launcher.core.data.media.EntrySort
 import com.tvshot.launcher.core.data.media.MediaBrowser
 import com.tvshot.launcher.core.data.media.MediaEntry
 import com.tvshot.launcher.core.data.media.MediaType
@@ -32,6 +33,7 @@ internal class PhotoSession(
     private val browser: MediaBrowser,
     private val scope: CoroutineScope,
     private val openedPath: String,
+    private val sort: EntrySort = EntrySort.NameAsc,
 ) {
     var entries by mutableStateOf<List<MediaEntry>>(emptyList())
         private set
@@ -50,7 +52,7 @@ internal class PhotoSession(
 
     suspend fun load() {
         val file = File(openedPath)
-        val list = siblingsOfType(file.parentFile?.let { browser.list(it) }.orEmpty(), MediaType.Photo, openedPath)
+        val list = siblingsOfType(file.parentFile?.let { browser.list(it) }.orEmpty(), MediaType.Photo, openedPath, sort)
         entries = list.entries.ifEmpty { listOf(MediaEntry(file.name, openedPath, false, file.length(), 0, MediaType.Photo)) }
         show(list.index, 1, immediate = true)
     }

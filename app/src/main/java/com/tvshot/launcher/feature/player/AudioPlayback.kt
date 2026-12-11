@@ -13,6 +13,7 @@ import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
+import com.tvshot.launcher.core.data.media.EntrySort
 import com.tvshot.launcher.core.data.media.MediaBrowser
 import com.tvshot.launcher.core.data.media.MediaEntry
 import com.tvshot.launcher.core.data.media.MediaType
@@ -65,14 +66,14 @@ class AudioPlayback(
         private set
 
     /**
-     * Відкриває [path] з усіма піснями цієї папки в черзі. Якщо цей файл уже грає, нічого не
+     * Відкриває [path] з усіма піснями цієї папки в черзі (порядок [sort], як у сітці). Якщо цей файл уже грає, нічого не
      * змінює. Читання папки йде з IO-пулу браузера.
      */
-    suspend fun open(path: String) {
+    suspend fun open(path: String, sort: EntrySort = EntrySort.NameAsc) {
         val current = player
         if (current != null && queuePaths.getOrNull(current.currentMediaItemIndex) == path && current.mediaItemCount > 0) return
         val file = File(path)
-        val list = siblingsOfType(file.parentFile?.let { browser.list(it) }.orEmpty(), MediaType.Music, path)
+        val list = siblingsOfType(file.parentFile?.let { browser.list(it) }.orEmpty(), MediaType.Music, path, sort)
         val entries = list.entries.ifEmpty { listOf(MediaEntry(file.name, path, false, 0, 0, MediaType.Music)) }
         error = null
         queuePaths = entries.map { it.path }
