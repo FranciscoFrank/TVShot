@@ -152,7 +152,7 @@ internal class VideoPlayback(
         p.playWhenReady = true
         ui = initialState(path).copy(
             title = titleFromFileName(file.name),
-            meta = file.parentFile?.name.orEmpty(),
+            meta = folderLabel(file.parentFile),
             positionMs = resume ?: 0L,
             resumeFromMs = resume,
             speedValue = formatSpeed(speed),
@@ -385,7 +385,7 @@ internal class VideoPlayback(
             val audio = audioGroups.getOrNull(audioIdx)?.getTrackFormat(0)
             audioChannels = audio?.channelCount?.takeIf { it > 0 } ?: 0
             val textIdx = textGroups.indexOfFirst { it.isSelected }
-            val folder = File(path).parentFile?.name
+            val folder = folderLabelOf(path)
             ui = ui.copy(
                 meta = videoMeta(folder, videoHeight, videoMime, audioChannels),
                 audioValue = if (audio == null) "—" else audioValue(trackLabel(audio.language, audioIdx + 1), audioChannels),

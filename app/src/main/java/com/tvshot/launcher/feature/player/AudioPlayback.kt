@@ -157,7 +157,7 @@ class AudioPlayback(
                 index + 1,
                 queue.size,
             ),
-            folder = File(queuePaths[index]).parentFile?.name.orEmpty(),
+            folder = folderLabelOf(queuePaths[index]),
             positionMs = p.currentPosition.coerceAtLeast(0L),
             durationMs = dur,
             playing = p.playWhenReady && p.playbackState != Player.STATE_ENDED,

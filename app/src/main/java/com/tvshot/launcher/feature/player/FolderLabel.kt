@@ -1,0 +1,28 @@
+package com.tvshot.launcher.feature.player
+
+import java.io.File
+
+/**
+ * Підпис папки [dirPath] для плеєрів (LN-8.5). Корінь знімного тому (`/storage/E830D36D30D3416C`)
+ * має ім'я-UUID, яке людині нічого не каже, тож замість нього «USB-накопичувач»; корінь
+ * внутрішньої пам'яті (`/storage/emulated/0`) — «Внутрішня пам'ять». Інші папки
+ * показуються своїм іменем.
+ */
+internal fun folderLabel(dirPath: String?): String {
+    if (dirPath.isNullOrEmpty()) return ""
+    val path = dirPath.replace('\\', '/').trimEnd('/')
+    val parent = path.substringBeforeLast('/', "")
+    return when {
+        InternalRoot.matches(path) -> "Внутрішня пам'ять"
+        parent == "/storage" || parent == "/mnt/media_rw" -> "USB-накопичувач"
+        else -> path.substringAfterLast('/')
+    }
+}
+
+internal fun folderLabel(dir: File?): String = folderLabel(dir?.path)
+
+/** Підпис папки, у якій лежить файл [filePath]. */
+internal fun folderLabelOf(filePath: String): String =
+    folderLabel(filePath.replace('\\', '/').substringBeforeLast('/', ""))
+
+private val InternalRoot = Regex("/storage/emulated/\\d+")

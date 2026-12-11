@@ -61,7 +61,7 @@ internal fun PhotoViewerRoute(path: String, graph: AppGraph, onBack: () -> Unit)
         }
     }
 
-    val folder = File(path).parentFile?.name.orEmpty()
+    val folder = folderLabelOf(path)
     val title = if (showFileName) session.entries.getOrNull(session.index)?.name.orEmpty() else folder
     val thumbs = remember(session.entries) { session.entries.mapIndexed { i, e -> PhotoThumb(e.path, i % 5) } }
     val state = remember(thumbs, session.index, image, slideshow, chrome, title) {

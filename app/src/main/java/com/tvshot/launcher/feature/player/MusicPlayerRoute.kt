@@ -79,7 +79,7 @@ private fun AudioSnapshot.toUiState() = MusicPlayerUiState(
 private fun loadingState(path: String): MusicPlayerUiState {
     val file = File(path)
     return MusicPlayerUiState(
-        pathLabel = file.parentFile?.name.orEmpty(),
+        pathLabel = folderLabel(file.parentFile),
         title = titleFromFileName(file.name),
         artist = "",
         techMeta = "",
