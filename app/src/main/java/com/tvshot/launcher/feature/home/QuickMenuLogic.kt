@@ -52,3 +52,23 @@ object QuickMenuLogic {
     /** Чи закривати меню після [action]: «Звільнити памʼять» лишає його відкритим, щоб показати результат. */
     fun closesMenu(action: QuickAction): Boolean = action != QuickAction.FreeMemory
 }
+
+/**
+ * Закриття меню кнопкою Menu. Меню відкривається на KeyDown, тож KeyUp того самого натискання
+ * приходить уже в меню і закривав би його одразу. Закриваємо лише на KeyUp після власного
+ * першого KeyDown (повтори утримання, `repeatCount > 0`, не рахуються).
+ */
+class MenuKeyToggle {
+    private var armed = false
+
+    /** Повертає `true`, якщо меню треба закрити. */
+    fun onMenuKey(down: Boolean, repeatCount: Int): Boolean {
+        if (down) {
+            if (repeatCount == 0) armed = true
+            return false
+        }
+        val close = armed
+        armed = false
+        return close
+    }
+}

@@ -75,6 +75,7 @@ fun QuickMenu(
 ) {
     val c = TvShotTheme.colors
     val first = remember { FocusRequester() }
+    val menuKey = remember { MenuKeyToggle() }
     val mode = LocalAnimationMode.current
     val spec = remember(mode) { FocusPolicy.animationSpec(mode) }
     val enter = remember { Animatable(if (spec == null) 1f else 0f) }
@@ -88,7 +89,8 @@ fun QuickMenu(
             .background(c.scrim)
             .onPreviewKeyEvent { e ->
                 if (e.nativeKeyEvent.keyCode != KEYCODE_MENU) return@onPreviewKeyEvent false
-                if (e.type == KeyEventType.KeyUp) onDismiss()
+                val down = e.type == KeyEventType.KeyDown
+                if (menuKey.onMenuKey(down, e.nativeKeyEvent.repeatCount)) onDismiss()
                 true
             },
     ) {

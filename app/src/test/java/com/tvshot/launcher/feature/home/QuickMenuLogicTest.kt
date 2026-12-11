@@ -47,3 +47,26 @@ class QuickMenuLogicTest {
         assertEquals(null, QuickMenuLogic.modeTag(advanced = true))
     }
 }
+
+class MenuKeyToggleTest {
+    @Test
+    fun keyUpOfOpeningPressDoesNotClose() {
+        val t = MenuKeyToggle()
+        assertFalse(t.onMenuKey(down = false, repeatCount = 0))
+    }
+
+    @Test
+    fun heldOpeningPressDoesNotArm() {
+        val t = MenuKeyToggle()
+        assertFalse(t.onMenuKey(down = true, repeatCount = 3))
+        assertFalse(t.onMenuKey(down = false, repeatCount = 0))
+    }
+
+    @Test
+    fun secondPressCloses() {
+        val t = MenuKeyToggle()
+        t.onMenuKey(down = false, repeatCount = 0)
+        assertFalse(t.onMenuKey(down = true, repeatCount = 0))
+        assertTrue(t.onMenuKey(down = false, repeatCount = 0))
+    }
+}
