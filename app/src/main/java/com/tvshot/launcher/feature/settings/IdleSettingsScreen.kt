@@ -24,6 +24,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.tvshot.launcher.core.design.ClockText
 import com.tvshot.launcher.core.design.Radii
 import com.tvshot.launcher.core.design.HintCard
 import com.tvshot.launcher.core.design.Accent
@@ -226,7 +227,7 @@ private fun IdlePreviewPanel(state: IdleUiState) {
                     .padding(horizontal = 14.dp, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.s),
             ) {
-                TvText(time, style = TvShotTheme.typography.clockS, color = light.bg)
+                ClockText(time, style = TvShotTheme.typography.clockS, color = light.bg)
                 if (caption.isNotEmpty()) {
                     TvText(
                         caption,

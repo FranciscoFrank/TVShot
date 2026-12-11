@@ -22,6 +22,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.tvshot.launcher.core.design.ClockText
 import com.tvshot.launcher.core.design.Radii
 import com.tvshot.launcher.core.design.TvIcons
 import com.tvshot.launcher.core.design.ThemeMode
@@ -61,7 +62,7 @@ fun IdlePhotoScreen(
                 .padding(horizontal = 40.dp, vertical = 34.dp),
             verticalArrangement = Arrangement.spacedBy(22.dp),
         ) {
-            TvText(state.time, style = timeStyle, color = p.primary, maxLines = 1)
+            ClockText(state.time, style = timeStyle, color = p.primary)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(20.dp)) {
                 if (state.date.isNotEmpty()) {
                     TvText(state.date, style = dateStyle, color = p.accent, uppercase = true, maxLines = 1)
