@@ -33,6 +33,7 @@ import com.tvshot.launcher.core.design.TvShotTheme
 import com.tvshot.launcher.core.design.SettingValueRow
 import com.tvshot.launcher.feature.idle.IdlePhotoInterval
 import com.tvshot.launcher.feature.idle.IdlePhotoSource
+import com.tvshot.launcher.feature.idle.IdleBlur
 import com.tvshot.launcher.core.system.IdleTimeout
 import com.tvshot.launcher.core.design.TvText
 import com.tvshot.launcher.core.design.neutralColors
@@ -65,8 +66,14 @@ fun IdleSettingsScreen(
         aside = {
             PreviewCard { IdlePreviewPanel(state) }
             HintCard(
-                title = "«Тонувати» = під акцент",
-                paragraphs = listOf("Будь-яке фото, і з флешки теж, злегка підфарбовується в кольори теми."),
+                title = if (state.photoSource == IdlePhotoSource.Usb) "«Тонувати» = під акцент" else "Фото під акцент",
+                paragraphs = listOf(
+                    if (state.photoSource == IdlePhotoSource.Usb) {
+                        "Фото з флешки злегка підфарбовується в кольори теми."
+                    } else {
+                        "Добірка підібрана під акцент теми: зміниш акцент — зміниться й добірка."
+                    },
+                ),
                 footer = {
                     HintLink("Яка заставка — системне налаштування ↗", actions.onSystemScreensaver)
                 },
@@ -147,15 +154,26 @@ fun IdleSettingsScreen(
                     if (clock) CompactToggleCard("Секунди", state.seconds, actions.onSeconds, Modifier.weight(1f))
                     CompactToggleCard("Погода", state.weather, actions.onWeather, Modifier.weight(1f))
                     CompactToggleCard("Музика", state.music, actions.onMusic, Modifier.weight(1f))
+                    // Колекції вже під акцент, тож «Тонувати» лише для фото з флешки (LN-12.15).
+                    if (photo && state.photoSource == IdlePhotoSource.Usb) {
+                        CompactToggleCard("Тонувати", state.tint, actions.onTint, Modifier.weight(1f))
+                    }
                 }
             }
             if (photo) {
-                // Обробка фото окремим рядом: пʼять карток у один ряд не вміщаються.
-                item(key = "photoToggles") {
-                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        CompactToggleCard("Тонувати", state.tint, actions.onTint, Modifier.weight(1f))
-                        CompactToggleCard("Розмиття", state.blur, actions.onBlur, Modifier.weight(1f))
-                    }
+                // Один рядок замість перемикача й повзунка: крайнє ліве положення = вимкнено (LN-12.14).
+                item(key = "blur") {
+                    val level = if (state.blur) state.blurStrength else 0
+                    SliderSettingRow(
+                        title = "Розмиття",
+                        value = level,
+                        range = 0..IdleBlur.STRENGTH_RANGE.last,
+                        valueLabel = if (level == 0) "вимк" else "$level",
+                        onChange = { v ->
+                            if (v == 0) actions.onBlur(false) else { actions.onBlurStrength(v); actions.onBlur(true) }
+                        },
+                        subtitle = "◄ ► сила, ліворуч до кінця = вимкнено",
+                    )
                 }
             }
         }

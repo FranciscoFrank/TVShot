@@ -8,15 +8,16 @@ import android.graphics.Bitmap
  * розтягується з білінійною фільтрацією. Блокує потік: викликати з IO.
  */
 internal object IdleBlur {
-    /** Радіус у пікселях зменшеного кадру; на екрані 1080p це ≈ удвічі більше. */
-    const val RADIUS = 2
+    /** Сила = радіус у пікселях зменшеного кадру; на екрані 1080p це ≈ удвічі більше (LN-12.14). */
+    val STRENGTH_RANGE = 1..5
+    const val DEFAULT_STRENGTH = 2
     private const val PASSES = 2
 
     /**
      * Повертає новий розмитий бітмап удвічі меншого розміру й переробляє [src]. Якщо пам'яті
      * забракло, повертає [src] як є: краще фото без розмиття, ніж жодного.
      */
-    fun blurred(src: Bitmap): Bitmap {
+    fun blurred(src: Bitmap, radius: Int = DEFAULT_STRENGTH): Bitmap {
         val w = (src.width / 2).coerceAtLeast(1)
         val h = (src.height / 2).coerceAtLeast(1)
         var small: Bitmap? = null
@@ -26,7 +27,7 @@ internal object IdleBlur {
             }
             val pixels = IntArray(w * h)
             small.getPixels(pixels, 0, w, 0, 0, w, h)
-            blur(pixels, w, h, RADIUS)
+            blur(pixels, w, h, radius)
             small.setPixels(pixels, 0, w, 0, 0, w, h)
             if (small !== src) src.recycle()
             small

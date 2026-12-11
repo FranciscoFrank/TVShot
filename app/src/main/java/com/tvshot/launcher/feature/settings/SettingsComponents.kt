@@ -397,7 +397,7 @@ internal fun FocusWithinRow(
 }
 
 @Composable
-private fun RowTitle(title: String, subtitle: String?, modifier: Modifier = Modifier) {
+internal fun RowTitle(title: String, subtitle: String?, modifier: Modifier = Modifier) {
     Column(
         modifier = modifier,
         verticalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.stackGap),

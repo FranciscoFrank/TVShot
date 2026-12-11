@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.tvshot.launcher.feature.settings.IdleClockContent
 import com.tvshot.launcher.feature.settings.IdleMode
@@ -43,6 +44,8 @@ data class IdleSettingsState(
     val tint: Boolean = false,
     /** Легке розмиття фото (LN-12.11). */
     val blur: Boolean = true,
+    /** Сила розмиття 1..5 = радіус у пікселях зменшеного кадру (LN-12.14). */
+    val blurStrength: Int = IdleBlur.DEFAULT_STRENGTH,
 )
 
 /** Чисте відображення Preferences ↔ модель; невідомі значення дають типові. */
@@ -57,6 +60,7 @@ object IdleSettingsCodec {
     val SourceKey = stringPreferencesKey("idle_photo_source")
     val TintKey = booleanPreferencesKey("idle_tint")
     val BlurKey = booleanPreferencesKey("idle_blur")
+    val BlurStrengthKey = intPreferencesKey("idle_blur_strength")
 
     fun decode(prefs: Preferences): IdleSettingsState {
         val d = IdleSettingsState()
@@ -71,6 +75,7 @@ object IdleSettingsCodec {
             photoFolder = prefs[FolderKey]?.takeIf { it.isNotBlank() },
             tint = prefs[TintKey] ?: d.tint,
             blur = prefs[BlurKey] ?: d.blur,
+            blurStrength = (prefs[BlurStrengthKey] ?: d.blurStrength).coerceIn(IdleBlur.STRENGTH_RANGE),
         )
     }
 
@@ -86,6 +91,7 @@ object IdleSettingsCodec {
         if (folder == null) prefs.remove(FolderKey) else prefs[FolderKey] = folder
         prefs[TintKey] = state.tint
         prefs[BlurKey] = state.blur
+        prefs[BlurStrengthKey] = state.blurStrength
     }
 
     private inline fun <reified E : Enum<E>> enumOrDefault(raw: String?, default: E): E =

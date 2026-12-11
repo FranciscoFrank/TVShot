@@ -38,10 +38,10 @@ class IdleSlideshow(private val browser: MediaBrowser) {
     /**
      * Показує фото папки [folder] по колу, кожне [intervalMs] мс. З [collection] (назва колекції під
      * акцент) порядок випадковий, а в підписі замість імені файлу стоїть ця назва.
-     * [blur] = легке розмиття кожного кадру (LN-12.11). Повертається, коли показувати
+     * [blurRadius] > 0 = розмиття кожного кадру з цим радіусом (LN-12.11, LN-12.14). Повертається, коли показувати
      * нічого (порожня папка чи всі файли не декодуються); при скасуванні звільняє кадри.
      */
-    suspend fun run(folder: String, intervalMs: Long, collection: String? = null, blur: Boolean = false) {
+    suspend fun run(folder: String, intervalMs: Long, collection: String? = null, blurRadius: Int = 0) {
         try {
             val sorted = IdleSceneLogic.photos(browser.list(File(folder)))
             val list = if (collection != null) sorted.shuffled() else sorted
@@ -51,7 +51,7 @@ class IdleSlideshow(private val browser: MediaBrowser) {
             while (true) {
                 val entry = list[index]
                 val photo = withContext(Dispatchers.IO) {
-                    PhotoDecoder.decode(entry.path)?.let { if (blur) IdleBlur.blurred(it.bitmap) else it.bitmap }
+                    PhotoDecoder.decode(entry.path)?.let { if (blurRadius > 0) IdleBlur.blurred(it.bitmap, blurRadius) else it.bitmap }
                 }
                 if (photo != null) {
                     failures = 0

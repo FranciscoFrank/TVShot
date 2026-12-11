@@ -58,6 +58,7 @@ internal fun IdleSettingsState.toUi(
         music = music,
         tint = tint,
         blur = blur,
+        blurStrength = blurStrength,
         sample = previewMoment(now),
         sampleTemperature = "+2 °C",
         accent = accent,
@@ -105,6 +106,7 @@ internal fun IdleSettingsEntry(
             onMusic = { v -> vm.update { it.copy(music = v) } },
             onTint = { v -> vm.update { it.copy(tint = v) } },
             onBlur = { v -> vm.update { it.copy(blur = v) } },
+            onBlurStrength = { v -> vm.update { it.copy(blurStrength = v) } },
             onSystemScreensaver = onSystemScreensaver,
             onDisplayTimeout = onDisplayTimeout,
         )

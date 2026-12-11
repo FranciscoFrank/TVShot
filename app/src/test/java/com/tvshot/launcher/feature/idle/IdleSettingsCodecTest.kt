@@ -29,6 +29,7 @@ class IdleSettingsCodecTest {
             photoFolder = "/storage/AB12-CD34/Photos",
             tint = true,
             blur = false,
+            blurStrength = 4,
         )
         val prefs = mutablePreferencesOf()
         IdleSettingsCodec.encode(state, prefs)
@@ -43,6 +44,12 @@ class IdleSettingsCodecTest {
             IdleSettingsCodec.FolderKey to " ",
         )
         assertEquals(IdleSettingsState(), IdleSettingsCodec.decode(prefs))
+    }
+
+    @Test
+    fun blurStrengthIsClamped() {
+        val prefs = mutablePreferencesOf(IdleSettingsCodec.BlurStrengthKey to 42)
+        assertEquals(5, IdleSettingsCodec.decode(prefs).blurStrength)
     }
 
     @Test
