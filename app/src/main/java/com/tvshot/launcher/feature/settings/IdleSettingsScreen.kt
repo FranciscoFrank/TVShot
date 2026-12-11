@@ -65,40 +65,52 @@ fun IdleSettingsScreen(
         },
     ) { first ->
         ClockTabs(selectedIndex = 1, onOpenHome = actions.onOpenHomeTab)
-        SegmentedSettingRow(
-            title = "Що показувати",
-            options = idleModeOptions,
-            selectedIndex = state.mode.ordinal,
-            onSelect = { actions.onMode(IdleMode.entries[it]) },
-            focusRequester = first,
-        )
-        if (photo) {
-            SegmentedSettingRow(
-                title = "Змінювати фото",
-                options = idleIntervalOptions,
-                selectedIndex = state.photoInterval.ordinal,
-                onSelect = { actions.onInterval(IdlePhotoInterval.entries[it]) },
-            )
-            SettingValueRow(
-                title = "Папка з фото",
-                value = state.folderLabel ?: "Не вибрано",
-                subtitle = "на флешці або SD-картці",
-                onClick = actions.onPickFolder,
-            )
-        }
-        if (clock) {
-            SegmentedSettingRow(
-                title = "Годинник",
-                options = idleClockOptions,
-                selectedIndex = state.clockContent.ordinal,
-                onSelect = { actions.onClockContent(IdleClockContent.entries[it]) },
-            )
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            if (clock) CompactToggleCard("Секунди", state.seconds, actions.onSeconds, Modifier.weight(1f))
-            CompactToggleCard("Погода", state.weather, actions.onWeather, Modifier.weight(1f))
-            CompactToggleCard("Музика", state.music, actions.onMusic, Modifier.weight(1f))
-            if (photo) CompactToggleCard("Тонувати", state.tint, actions.onTint, Modifier.weight(1f))
+        SectionList(Modifier.weight(1f)) {
+            item(key = "mode") {
+                SegmentedSettingRow(
+                    title = "Що показувати",
+                    options = idleModeOptions,
+                    selectedIndex = state.mode.ordinal,
+                    onSelect = { actions.onMode(IdleMode.entries[it]) },
+                    focusRequester = first,
+                )
+            }
+            if (photo) {
+                item(key = "interval") {
+                    SegmentedSettingRow(
+                        title = "Змінювати фото",
+                        options = idleIntervalOptions,
+                        selectedIndex = state.photoInterval.ordinal,
+                        onSelect = { actions.onInterval(IdlePhotoInterval.entries[it]) },
+                    )
+                }
+                item(key = "folder") {
+                    SettingValueRow(
+                        title = "Папка з фото",
+                        value = state.folderLabel ?: "Не вибрано",
+                        subtitle = "на флешці або SD-картці",
+                        onClick = actions.onPickFolder,
+                    )
+                }
+            }
+            if (clock) {
+                item(key = "clock") {
+                    SegmentedSettingRow(
+                        title = "Годинник",
+                        options = idleClockOptions,
+                        selectedIndex = state.clockContent.ordinal,
+                        onSelect = { actions.onClockContent(IdleClockContent.entries[it]) },
+                    )
+                }
+            }
+            item(key = "toggles") {
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    if (clock) CompactToggleCard("Секунди", state.seconds, actions.onSeconds, Modifier.weight(1f))
+                    CompactToggleCard("Погода", state.weather, actions.onWeather, Modifier.weight(1f))
+                    CompactToggleCard("Музика", state.music, actions.onMusic, Modifier.weight(1f))
+                    if (photo) CompactToggleCard("Тонувати", state.tint, actions.onTint, Modifier.weight(1f))
+                }
+            }
         }
     }
 }

@@ -50,63 +50,81 @@ fun SettingsScreen(
             }
         },
     ) { first ->
-        SegmentedSettingRow(
-            title = "Анімації",
-            subtitle = state.animation.hint(),
-            options = animationOptions,
-            selectedIndex = state.animation.ordinal,
-            onSelect = { actions.onAnimation(AnimationMode.entries[it]) },
-            focusRequester = first,
-        )
-        AccentSettingRow("Акцентний колір", state.accent, actions.onAccent)
-        SegmentedSettingRow(
-            title = "Тема",
-            subtitle = "або автоматично за часом доби",
-            options = themeOptions,
-            selectedIndex = state.theme.ordinal,
-            onSelect = { actions.onTheme(ThemeChoice.entries[it]) },
-        )
-        SegmentedSettingRow(
-            title = "Розмір плиток",
-            subtitle = state.tileSize.hint,
-            options = tileOptions,
-            selectedIndex = state.tileSize.ordinal,
-            onSelect = { actions.onTileSize(TileSize.entries[it]) },
-        )
-        SettingToggleRow(
-            title = "Годинник у форматі 24 год",
-            subtitle = "09:52 · дата під годинником",
-            checked = state.clock24,
-            onCheckedChange = actions.onClock24,
-        )
-        SettingToggleRow(
-            title = "Фонові візерунки",
-            subtitle = "Статичні, без живих шпалер",
-            checked = state.patterns,
-            onCheckedChange = actions.onPatterns,
-        )
-        if (technical) {
-            SettingToggleRow(
-                title = "Показувати підказки",
-                subtitle = "кнопки внизу екрана; у простому режимі завжди",
-                checked = state.showHints,
-                onCheckedChange = actions.onShowHints,
-            )
-        }
-        if (technical) {
-            SettingToggleRow(
-                title = "Рядок стану внизу",
-                subtitle = "CPU · RAM · сховище · температура",
-                checked = state.statusBar,
-                onCheckedChange = actions.onStatusBar,
-            )
-        }
-        SelectableRow(
-            onClick = actions.onOnboarding,
-            contentDescription = "Показати майстер першого запуску",
-        ) {
-            TvText("Майстер першого запуску", style = TvShotTheme.typography.title)
-            TvText("показати знову", style = TvShotTheme.typography.meta, color = TvShotTheme.colors.textMuted)
+        // У «Розширеному» режимі рядків більше, ніж уміщається: без прокрутки нижні були
+        // недосяжні, а ↓ з «Акцентного кольору» повертав фокус угору.
+        SectionList(Modifier.weight(1f)) {
+            item(key = "animation") {
+                SegmentedSettingRow(
+                    title = "Анімації",
+                    subtitle = state.animation.hint(),
+                    options = animationOptions,
+                    selectedIndex = state.animation.ordinal,
+                    onSelect = { actions.onAnimation(AnimationMode.entries[it]) },
+                    focusRequester = first,
+                )
+            }
+            item(key = "accent") { AccentSettingRow("Акцентний колір", state.accent, actions.onAccent) }
+            item(key = "theme") {
+                SegmentedSettingRow(
+                    title = "Тема",
+                    subtitle = "або автоматично за часом доби",
+                    options = themeOptions,
+                    selectedIndex = state.theme.ordinal,
+                    onSelect = { actions.onTheme(ThemeChoice.entries[it]) },
+                )
+            }
+            item(key = "tiles") {
+                SegmentedSettingRow(
+                    title = "Розмір плиток",
+                    subtitle = state.tileSize.hint,
+                    options = tileOptions,
+                    selectedIndex = state.tileSize.ordinal,
+                    onSelect = { actions.onTileSize(TileSize.entries[it]) },
+                )
+            }
+            item(key = "clock24") {
+                SettingToggleRow(
+                    title = "Годинник у форматі 24 год",
+                    subtitle = "09:52 · дата під годинником",
+                    checked = state.clock24,
+                    onCheckedChange = actions.onClock24,
+                )
+            }
+            item(key = "patterns") {
+                SettingToggleRow(
+                    title = "Фонові візерунки",
+                    subtitle = "Статичні, без живих шпалер",
+                    checked = state.patterns,
+                    onCheckedChange = actions.onPatterns,
+                )
+            }
+            if (technical) {
+                item(key = "hints") {
+                    SettingToggleRow(
+                        title = "Показувати підказки",
+                        subtitle = "кнопки внизу екрана; у простому режимі завжди",
+                        checked = state.showHints,
+                        onCheckedChange = actions.onShowHints,
+                    )
+                }
+                item(key = "statusBar") {
+                    SettingToggleRow(
+                        title = "Рядок стану внизу",
+                        subtitle = "CPU · RAM · сховище · температура",
+                        checked = state.statusBar,
+                        onCheckedChange = actions.onStatusBar,
+                    )
+                }
+            }
+            item(key = "onboarding") {
+                SelectableRow(
+                    onClick = actions.onOnboarding,
+                    contentDescription = "Показати майстер першого запуску",
+                ) {
+                    TvText("Майстер першого запуску", style = TvShotTheme.typography.title)
+                    TvText("показати знову", style = TvShotTheme.typography.meta, color = TvShotTheme.colors.textMuted)
+                }
+            }
         }
     }
 }

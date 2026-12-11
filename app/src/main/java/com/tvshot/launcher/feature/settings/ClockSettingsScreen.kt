@@ -58,42 +58,58 @@ fun ClockSettingsScreen(
         },
     ) { first ->
         ClockTabs(selectedIndex = 0, onOpenIdle = actions.onOpenIdleTab)
-        SegmentedSettingRow(
-            title = "Що показувати",
-            options = contentOptions,
-            selectedIndex = state.content.ordinal,
-            onSelect = { actions.onContent(ClockContent.entries[it]) },
-            focusRequester = first,
-        )
-        SegmentedSettingRow(
-            title = "Формат часу",
-            options = hourOptions,
-            selectedIndex = if (state.hour24) 0 else 1,
-            onSelect = { actions.onHour24(it == 0) },
-        )
-        SettingToggleRow(
-            title = "Секунди",
-            subtitle = "оновлення щосекунди — трохи більше роботи",
-            checked = state.seconds,
-            onCheckedChange = actions.onSeconds,
-        )
-        SegmentedSettingRow(
-            title = "Формат дати",
-            options = dateOptions,
-            selectedIndex = state.dateFormat.ordinal,
-            onSelect = { actions.onDateFormat(DateFormatChoice.entries[it]) },
-        )
-        SettingToggleRow(
-            title = "Погода біля годинника",
-            subtitle = "місто: Головний екран › Погода",
-            checked = state.weather,
-            onCheckedChange = actions.onWeather,
-        )
-        SettingRow(
-            title = "Місто для погоди",
-            subtitle = "вибір зі списку або пошук",
-            onClick = actions.onOpenWeather,
-        )
+        // Рядки в LazyColumn, як в інших розділах: у звичайному Column ↓ з «Секунд»
+        // повертав фокус на перший рядок замість «Формату дати».
+        SectionList(Modifier.weight(1f)) {
+            item(key = "content") {
+                SegmentedSettingRow(
+                    title = "Що показувати",
+                    options = contentOptions,
+                    selectedIndex = state.content.ordinal,
+                    onSelect = { actions.onContent(ClockContent.entries[it]) },
+                    focusRequester = first,
+                )
+            }
+            item(key = "hour") {
+                SegmentedSettingRow(
+                    title = "Формат часу",
+                    options = hourOptions,
+                    selectedIndex = if (state.hour24) 0 else 1,
+                    onSelect = { actions.onHour24(it == 0) },
+                )
+            }
+            item(key = "seconds") {
+                SettingToggleRow(
+                    title = "Секунди",
+                    subtitle = "оновлення щосекунди — трохи більше роботи",
+                    checked = state.seconds,
+                    onCheckedChange = actions.onSeconds,
+                )
+            }
+            item(key = "date") {
+                SegmentedSettingRow(
+                    title = "Формат дати",
+                    options = dateOptions,
+                    selectedIndex = state.dateFormat.ordinal,
+                    onSelect = { actions.onDateFormat(DateFormatChoice.entries[it]) },
+                )
+            }
+            item(key = "weather") {
+                SettingToggleRow(
+                    title = "Погода біля годинника",
+                    subtitle = "місто: Головний екран › Погода",
+                    checked = state.weather,
+                    onCheckedChange = actions.onWeather,
+                )
+            }
+            item(key = "city") {
+                SettingRow(
+                    title = "Місто для погоди",
+                    subtitle = "вибір зі списку або пошук",
+                    onClick = actions.onOpenWeather,
+                )
+            }
+        }
     }
 }
 
