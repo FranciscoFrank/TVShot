@@ -37,10 +37,11 @@ class IdleSlideshow(private val browser: MediaBrowser) {
 
     /**
      * Показує фото папки [folder] по колу, кожне [intervalMs] мс. З [collection] (назва колекції під
-     * акцент) порядок випадковий, а в підписі замість імені файлу стоїть ця назва. Повертається, коли показувати
+     * акцент) порядок випадковий, а в підписі замість імені файлу стоїть ця назва.
+     * [blur] = легке розмиття кожного кадру (LN-12.11). Повертається, коли показувати
      * нічого (порожня папка чи всі файли не декодуються); при скасуванні звільняє кадри.
      */
-    suspend fun run(folder: String, intervalMs: Long, collection: String? = null) {
+    suspend fun run(folder: String, intervalMs: Long, collection: String? = null, blur: Boolean = false) {
         try {
             val sorted = IdleSceneLogic.photos(browser.list(File(folder)))
             val list = if (collection != null) sorted.shuffled() else sorted
@@ -49,10 +50,12 @@ class IdleSlideshow(private val browser: MediaBrowser) {
             var failures = 0
             while (true) {
                 val entry = list[index]
-                val photo = withContext(Dispatchers.IO) { PhotoDecoder.decode(entry.path) }
+                val photo = withContext(Dispatchers.IO) {
+                    PhotoDecoder.decode(entry.path)?.let { if (blur) IdleBlur.blurred(it.bitmap) else it.bitmap }
+                }
                 if (photo != null) {
                     failures = 0
-                    show(SlideshowFrame(photo.bitmap, IdleSceneLogic.caption(collection ?: entry.name, index, list.size)))
+                    show(SlideshowFrame(photo, IdleSceneLogic.caption(collection ?: entry.name, index, list.size)))
                 } else if (++failures >= list.size) {
                     return
                 }

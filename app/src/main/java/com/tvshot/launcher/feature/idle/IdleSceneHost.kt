@@ -64,7 +64,7 @@ fun IdleSceneHost(graph: AppGraph, onDismiss: () -> Unit, modifier: Modifier = M
     val usbFolder = settings.photoFolder.takeUnless { fromAccent }
     val wantsPhoto = settings.mode != IdleMode.Clock && (fromAccent || usbFolder != null)
     val lifecycle = LocalLifecycleOwner.current.lifecycle
-    LaunchedEffect(slideshow, wantsPhoto, fromAccent, usbFolder, accent, settings.photoInterval, lifecycle) {
+    LaunchedEffect(slideshow, wantsPhoto, fromAccent, usbFolder, accent, settings.photoInterval, settings.blur, lifecycle) {
         if (!wantsPhoto) return@LaunchedEffect
         // Колекція лише під поточний акцент (LN-12.5); тека шукається з IO.
         val folder = if (fromAccent) {
@@ -74,7 +74,7 @@ fun IdleSceneHost(graph: AppGraph, onDismiss: () -> Unit, modifier: Modifier = M
         } ?: return@LaunchedEffect
         val collection = if (fromAccent) "${accent.label()} · Unsplash" else null
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
-            slideshow.run(folder, settings.photoInterval.seconds * 1_000L, collection)
+            slideshow.run(folder, settings.photoInterval.seconds * 1_000L, collection, settings.blur)
         }
     }
 

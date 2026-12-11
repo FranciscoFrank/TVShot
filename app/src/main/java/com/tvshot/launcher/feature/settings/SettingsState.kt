@@ -76,6 +76,8 @@ data class IdleUiState(
     val music: Boolean,
     /** «Тонувати»: фото підфарбовується в кольори теми. */
     val tint: Boolean,
+    /** Легке розмиття фото (LN-12.11). */
+    val blur: Boolean,
     val sample: PreviewMoment,
     val sampleTemperature: String,
     /** Акцент теми: «Під акцент» малює відповідне фото. */
@@ -138,6 +140,7 @@ class IdleSettingsActions(
     val onWeather: (Boolean) -> Unit,
     val onMusic: (Boolean) -> Unit,
     val onTint: (Boolean) -> Unit,
+    val onBlur: (Boolean) -> Unit,
     /** Системний вибір заставки (LN-12.3). */
     val onSystemScreensaver: () -> Unit,
     /** Системний тайм-аут екрана: через скільки вмикається заставка (LN-12.3). */
@@ -198,6 +201,7 @@ fun fakeIdleState() = IdleUiState(
     weather = true,
     music = true,
     tint = true,
+    blur = true,
     sample = sampleMoment,
     sampleTemperature = "+2 °C",
     accent = Accent.Olive,

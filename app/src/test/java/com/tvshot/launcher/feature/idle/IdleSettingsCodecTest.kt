@@ -28,6 +28,7 @@ class IdleSettingsCodecTest {
             photoSource = IdlePhotoSource.Usb,
             photoFolder = "/storage/AB12-CD34/Photos",
             tint = true,
+            blur = false,
         )
         val prefs = mutablePreferencesOf()
         IdleSettingsCodec.encode(state, prefs)

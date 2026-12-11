@@ -41,6 +41,8 @@ data class IdleSettingsState(
     val photoFolder: String? = null,
     /** «Тонувати»: фото підфарбовується під акцент (LN-12.6). */
     val tint: Boolean = false,
+    /** Легке розмиття фото (LN-12.11). */
+    val blur: Boolean = true,
 )
 
 /** Чисте відображення Preferences ↔ модель; невідомі значення дають типові. */
@@ -54,6 +56,7 @@ object IdleSettingsCodec {
     val FolderKey = stringPreferencesKey("idle_photo_folder")
     val SourceKey = stringPreferencesKey("idle_photo_source")
     val TintKey = booleanPreferencesKey("idle_tint")
+    val BlurKey = booleanPreferencesKey("idle_blur")
 
     fun decode(prefs: Preferences): IdleSettingsState {
         val d = IdleSettingsState()
@@ -67,6 +70,7 @@ object IdleSettingsCodec {
             photoSource = enumOrDefault(prefs[SourceKey], d.photoSource),
             photoFolder = prefs[FolderKey]?.takeIf { it.isNotBlank() },
             tint = prefs[TintKey] ?: d.tint,
+            blur = prefs[BlurKey] ?: d.blur,
         )
     }
 
@@ -81,6 +85,7 @@ object IdleSettingsCodec {
         val folder = state.photoFolder
         if (folder == null) prefs.remove(FolderKey) else prefs[FolderKey] = folder
         prefs[TintKey] = state.tint
+        prefs[BlurKey] = state.blur
     }
 
     private inline fun <reified E : Enum<E>> enumOrDefault(raw: String?, default: E): E =

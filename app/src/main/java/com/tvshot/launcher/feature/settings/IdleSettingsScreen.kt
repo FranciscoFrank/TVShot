@@ -136,7 +136,15 @@ fun IdleSettingsScreen(
                     if (clock) CompactToggleCard("Секунди", state.seconds, actions.onSeconds, Modifier.weight(1f))
                     CompactToggleCard("Погода", state.weather, actions.onWeather, Modifier.weight(1f))
                     CompactToggleCard("Музика", state.music, actions.onMusic, Modifier.weight(1f))
-                    if (photo) CompactToggleCard("Тонувати", state.tint, actions.onTint, Modifier.weight(1f))
+                }
+            }
+            if (photo) {
+                // Обробка фото окремим рядом: пʼять карток у один ряд не вміщаються.
+                item(key = "photoToggles") {
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        CompactToggleCard("Тонувати", state.tint, actions.onTint, Modifier.weight(1f))
+                        CompactToggleCard("Розмиття", state.blur, actions.onBlur, Modifier.weight(1f))
+                    }
                 }
             }
         }

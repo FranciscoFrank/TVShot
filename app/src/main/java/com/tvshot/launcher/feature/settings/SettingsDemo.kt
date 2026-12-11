@@ -87,6 +87,7 @@ internal fun IdleSettingsDemo(
             onWeather = { s = s.copy(weather = it) },
             onMusic = { s = s.copy(music = it) },
             onTint = { s = s.copy(tint = it) },
+            onBlur = { s = s.copy(blur = it) },
             onSystemScreensaver = onSystemScreensaver,
             onDisplayTimeout = {},
         )
