@@ -11,6 +11,12 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
@@ -38,11 +44,16 @@ fun SettingsScreen(
     modifier: Modifier = Modifier,
 ) {
     val technical = ModeVisibility.showTechnicalCards(LocalUiMode.current)
+    // Майстер підміняє екран; після повернення список прокручено донизу, тож фокус ставимо
+    // на рядок, з якого його відкрили (§5), а не на перший (LN-7.9).
+    var fromWizard by rememberSaveable { mutableStateOf(false) }
+    val wizardRequester = remember { FocusRequester() }
     SettingsScaffold(
         header = state.header,
         selectedSectionId = SettingsSections.APPEARANCE,
         nav = actions.nav,
         modifier = modifier,
+        initialFocus = if (fromWizard) wizardRequester else null,
         aside = {
             if (technical) {
                 DeviceCard(state.device)
@@ -128,8 +139,12 @@ fun SettingsScreen(
             }
             item(key = "onboarding") {
                 SelectableRow(
-                    onClick = actions.onOnboarding,
+                    onClick = {
+                        fromWizard = true
+                        actions.onOnboarding()
+                    },
                     contentDescription = "Показати майстер першого запуску",
+                    focusRequester = wizardRequester,
                 ) {
                     TvText("Майстер першого запуску", style = TvShotTheme.typography.title)
                     TvText("показати знову", style = TvShotTheme.typography.meta, color = TvShotTheme.colors.textMuted)
