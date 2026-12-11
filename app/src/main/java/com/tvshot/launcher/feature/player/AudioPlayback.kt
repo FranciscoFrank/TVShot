@@ -72,9 +72,13 @@ class AudioPlayback(
     suspend fun open(path: String, sort: EntrySort = EntrySort.NameAsc) {
         val current = player
         if (current != null && queuePaths.getOrNull(current.currentMediaItemIndex) == path && current.mediaItemCount > 0) return
+        // Зовнішній `VIEW` (LN-10.8): content:// чи http(s):// дають чергу з одного елемента.
         val file = File(path)
-        val list = siblingsOfType(file.parentFile?.let { browser.list(it) }.orEmpty(), MediaType.Music, path, sort)
-        val entries = list.entries.ifEmpty { listOf(MediaEntry(file.name, path, false, 0, 0, MediaType.Music)) }
+        val list = if (isUriSource(path)) null else {
+            siblingsOfType(file.parentFile?.let { browser.list(it) }.orEmpty(), MediaType.Music, path, sort)
+        }
+        val entries = list?.entries.orEmpty()
+            .ifEmpty { listOf(MediaEntry(sourceName(path), path, false, 0, 0, MediaType.Music)) }
         error = null
         queuePaths = entries.map { it.path }
         queue = entries.mapIndexed { i, e ->
@@ -84,11 +88,11 @@ class AudioPlayback(
         p.setMediaItems(
             entries.map { e ->
                 MediaItem.Builder()
-                    .setUri(Uri.fromFile(File(e.path)))
+                    .setUri(if (isUriSource(e.path)) Uri.parse(e.path) else Uri.fromFile(File(e.path)))
                     .setMediaMetadata(MediaMetadata.Builder().setTitle(titleFromFileName(e.name)).build())
                     .build()
             },
-            list.index.coerceAtMost(entries.size - 1),
+            (list?.index ?: 0).coerceAtMost(entries.size - 1),
             0L,
         )
         p.prepare()
@@ -153,12 +157,12 @@ class AudioPlayback(
             title = meta.title?.toString()?.takeIf { it.isNotBlank() } ?: fileTitle,
             artist = (meta.artist ?: meta.albumArtist)?.toString()?.takeIf { it.isNotBlank() } ?: "Невідомий виконавець",
             techMeta = audioTechMeta(
-                codecLabel(format?.sampleMimeType) ?: File(queuePaths[index]).extension.uppercase(),
+                codecLabel(format?.sampleMimeType) ?: sourceName(queuePaths[index]).substringAfterLast('.', "").uppercase(),
                 format?.sampleRate ?: 0,
                 index + 1,
                 queue.size,
             ),
-            folder = folderLabelOf(queuePaths[index]),
+            folder = sourceFolderLabel(queuePaths[index]),
             positionMs = p.currentPosition.coerceAtLeast(0L),
             durationMs = dur,
             playing = p.playWhenReady && p.playbackState != Player.STATE_ENDED,

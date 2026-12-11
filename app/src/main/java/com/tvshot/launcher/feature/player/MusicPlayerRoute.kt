@@ -16,7 +16,6 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.tvshot.launcher.core.data.media.EntrySort
 import com.tvshot.launcher.core.data.AppGraph
 import com.tvshot.launcher.core.design.TvShotTheme
-import java.io.File
 import kotlinx.coroutines.delay
 
 private const val PollMs = 500L
@@ -78,10 +77,9 @@ private fun AudioSnapshot.toUiState() = MusicPlayerUiState(
 
 /** Поки черга читається з диска: назва файлу без черги й без заглушки обкладинки-підпису. */
 private fun loadingState(path: String): MusicPlayerUiState {
-    val file = File(path)
     return MusicPlayerUiState(
-        pathLabel = folderLabel(file.parentFile),
-        title = titleFromFileName(file.name),
+        pathLabel = sourceFolderLabel(path),
+        title = titleFromFileName(sourceName(path)),
         artist = "",
         techMeta = "",
         positionMs = 0L,
