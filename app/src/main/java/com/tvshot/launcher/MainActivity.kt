@@ -153,6 +153,7 @@ class MainActivity : ComponentActivity() {
                     openHomePicker = { openSettings(Settings.ACTION_HOME_SETTINGS) },
                     storagePermission = storagePermission,
                     launchPackage = ::launchAfterUnlock,
+                    openAppGated = ::openAppGated,
                 )
             }
             TvShotTheme(mode = themeMode, accent = settings.accent, animationMode = settings.animationMode) {
@@ -316,6 +317,11 @@ class MainActivity : ComponentActivity() {
                 return
             }
         }
+        openAppGated(pkg)
+    }
+
+    /** Запускає застосунок за пакетом через батьківський контроль. */
+    private fun openAppGated(pkg: String) {
         val intent = packageManager.getLaunchIntentForPackage(pkg)
             ?: packageManager.getLeanbackLaunchIntentForPackage(pkg)
             ?: return

@@ -65,6 +65,11 @@ import com.tvshot.launcher.feature.lock.PinPurpose
 import com.tvshot.launcher.feature.lock.PinScreen
 import com.tvshot.launcher.feature.lock.PinUiState
 import com.tvshot.launcher.feature.media.MediaActions
+import com.tvshot.launcher.feature.media.NetworkSource
+import com.tvshot.launcher.feature.media.NetworkSources
+import com.tvshot.launcher.core.data.apps.installedOf
+import androidx.compose.runtime.produceState
+import androidx.compose.ui.platform.LocalContext
 import com.tvshot.launcher.feature.media.MediaKind
 import com.tvshot.launcher.feature.media.MediaScreen
 import com.tvshot.launcher.feature.media.MediaViewModel
@@ -96,6 +101,8 @@ internal class PlatformActions(
     val storagePermission: StoragePermissionController,
     /** Запускає застосунок за пакетом після PIN (батьківський контроль). */
     val launchPackage: (packageName: String) -> Unit = {},
+    /** Запускає застосунок за пакетом через батьківський контроль (PIN, розклад). */
+    val openAppGated: (packageName: String) -> Unit = {},
 )
 
 /**
@@ -358,7 +365,11 @@ private fun MediaEntry(navigator: Navigator, graph: AppGraph, platform: Platform
     val vm: MediaViewModel = viewModel(factory = MediaViewModel.factory(graph))
     val baseState by vm.state.collectAsStateWithLifecycle()
     val mini by graph.audio.miniState.collectAsStateWithLifecycle(initialValue = null)
-    val state = remember(baseState, mini) { baseState.copy(miniPlayer = mini) }
+    val context = LocalContext.current.applicationContext
+    val network by produceState(emptyList<NetworkSource>()) {
+        value = withContext(Dispatchers.IO) { NetworkSources.list(context.packageManager.installedOf(NetworkSources.MEDIA_CENTER)) }
+    }
+    val state = remember(baseState, mini, network) { baseState.copy(miniPlayer = mini, network = network) }
     val permission by platform.storagePermission.state.collectAsStateWithLifecycle()
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     LaunchedEffect(vm) {
@@ -378,6 +389,7 @@ private fun MediaEntry(navigator: Navigator, graph: AppGraph, platform: Platform
             onSource = vm::selectSource,
             onPermission = { platform.storagePermission.perform(platform.storagePermission.state.value.action()) },
             onOpenSystemStorage = platform.openAndroidSetting,
+            onNetworkSource = { id -> NetworkSources.packageOf(id)?.let(platform.openAppGated) },
             onMiniPlayPause = graph.audio::toggle,
             onMiniNext = graph.audio::next,
             onItem = { path ->

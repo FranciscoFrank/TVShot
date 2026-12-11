@@ -213,12 +213,12 @@ private fun Sidebar(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 SectionLabel("Мережа", color = c.text)
-                TvText("DLNA · SMB", style = t.meta, color = c.textMuted)
+                TvText(NetworkSources.protocols(state.network), style = t.meta, color = c.textMuted)
             }
             state.network.forEach { n ->
                 NetworkRow(n, onClick = { actions.onNetworkSource(n.id) })
             }
-            AddNetworkButton(actions.onAddNetwork)
+            if (state.canAddNetwork) AddNetworkButton(actions.onAddNetwork)
         }
     }
 }

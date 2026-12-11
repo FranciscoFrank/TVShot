@@ -1,7 +1,7 @@
 package com.tvshot.launcher.feature.cast
 
 import android.content.Context
-import android.content.pm.PackageManager
+import com.tvshot.launcher.core.data.apps.installedOf
 import android.os.Build
 import android.provider.Settings
 
@@ -12,14 +12,7 @@ internal object CastEnvironment {
     private const val P2P_NAME = "wifi_p2p_device_name"
 
     fun read(context: Context): CastUiState {
-        val pm = context.packageManager
-        val installed = listOf(CastLogic.AIRSCREEN, CastLogic.MIRACAST).filterTo(HashSet()) { pkg ->
-            try {
-                pm.getApplicationInfo(pkg, 0).enabled
-            } catch (_: PackageManager.NameNotFoundException) {
-                false
-            }
-        }
+        val installed = context.packageManager.installedOf(CastLogic.AIRSCREEN, CastLogic.MIRACAST)
         val cr = context.contentResolver
         val device = Settings.Global.getString(cr, DEVICE_NAME)?.takeIf { it.isNotBlank() } ?: Build.MODEL
         return CastLogic.state(CastLogic.receiver(installed), device, Settings.Global.getString(cr, P2P_NAME))

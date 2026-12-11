@@ -45,6 +45,8 @@ data class MediaUiState(
     val sources: List<MediaSource>,
     val selectedSourceId: String,
     val network: List<NetworkSource>,
+    /** Кнопка «Додати мережеву папку»: SMB ще немає (LN-9.1, перший етап), тож типово прихована. */
+    val canAddNetwork: Boolean = false,
     val filter: MediaFilter,
     /** Хлібні крихти, готові до показу (див. [buildBreadcrumbs]). */
     val breadcrumbs: List<String>,
@@ -117,7 +119,8 @@ fun fakeMediaState(
             NetworkSource("dlna1", "Медіасервер ПК", "DLNA"),
             NetworkSource("smb1", "NAS · Фільми", "SMB"),
         ),
-        filter = filter,
+
+        canAddNetwork = true,        filter = filter,
         breadcrumbs = buildBreadcrumbs("USB", emptyList(), filter),
         summary = itemsSummary(items.size, SortOrder.DateDesc),
         items = items,
