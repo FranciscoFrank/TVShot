@@ -1,7 +1,7 @@
 #!/bin/bash
-# Завантажує фото з manifest.tsv (акцент, id, photo-path) у <акцент>/<id>.jpg, 1920 px.
+# Завантажує фото з manifest.tsv (акцент, id, photo-path, автор) у <акцент>/<id>.jpg, 1920 px.
 cd "$(dirname "$0")"
-while IFS=$'\t' read -r acc id path; do
+while IFS=$'\t' read -r acc id path _; do
   [ -z "$id" ] && continue
   f="$acc/$id.jpg"; [ -s "$f" ] && continue
   mkdir -p "$acc"

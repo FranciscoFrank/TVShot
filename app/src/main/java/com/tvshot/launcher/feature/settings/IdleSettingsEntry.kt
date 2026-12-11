@@ -22,6 +22,7 @@ import com.tvshot.launcher.core.system.storage.StoragePermissionState
 import com.tvshot.launcher.core.system.storage.action
 import com.tvshot.launcher.feature.idle.IdleSceneLogic
 import com.tvshot.launcher.feature.idle.IdleSettingsState
+import com.tvshot.launcher.feature.idle.CollectionPhoto
 import java.time.LocalDateTime
 
 /** Зразок для перегляду: поточний момент (температура умовна: перегляд не ходить у мережу). */
@@ -89,6 +90,8 @@ internal fun IdleSettingsEntry(
     val granted = permission == StoragePermissionState.Granted
     LaunchedEffect(granted) { if (granted) vm.reloadPicker() }
     BackHandler(enabled = picker != null) { vm.pickerBack() }
+    var showCollection by remember { mutableStateOf(false) }
+    BackHandler(enabled = showCollection) { showCollection = false }
 
     val actions = remember(vm, nav) {
         IdleSettingsActions(
@@ -99,6 +102,7 @@ internal fun IdleSettingsEntry(
             onPhotoSource = { v -> vm.update { it.copy(photoSource = v) } },
             // Без дозволу на системні налаштування відкриваємо системний екран тайм-ауту.
             onTimeout = { v -> vm.setTimeout(v, onDenied = onDisplayTimeout) },
+            onOpenCollection = { showCollection = true },
             onPickFolder = vm::openPicker,
             onClockContent = { v -> vm.update { it.copy(clockContent = v) } },
             onSeconds = { v -> vm.update { it.copy(seconds = v) } },
@@ -120,18 +124,25 @@ internal fun IdleSettingsEntry(
         )
     }
     val p = picker
-    // Вибір папки підміняє екран, тож після нього фокус ставимо на «Папка з фото» явно.
+    val accent = TvShotTheme.colors.accent
+    // Вибір папки й «Колекція» підміняють екран, тож після них фокус повертаємо на свій рядок явно.
     var wasPicking by remember { mutableStateOf(false) }
+    var wasInCollection by remember { mutableStateOf(false) }
     if (p != null) {
         SideEffect { wasPicking = true }
         IdleFolderPickerScreen(p.copy(needsPermission = !granted), clockText, pickerActions)
+    } else if (showCollection) {
+        SideEffect { wasInCollection = true }
+        val photos by produceState<List<CollectionPhoto>?>(null, accent) {
+            value = withContext(Dispatchers.IO) { graph.idleCollections.photos(accent) }
+        }
+        IdleCollectionScreen("Колекція «${accent.label()}»", photos, clockText, onBack = { showCollection = false })
     } else {
-        val accent = TvShotTheme.colors.accent
         val count by produceState<Int?>(null, accent) {
             value = withContext(Dispatchers.IO) { graph.idleCollections.count(accent) }
         }
         val timeout by vm.timeout.collectAsStateWithLifecycle()
         val state = saved.toUi(SettingsHeaderState(clockText), LocalDateTime.now(), accent, count, timeout)
-        IdleSettingsScreen(state, actions, focusFolderRow = wasPicking)
+        IdleSettingsScreen(state, actions, focusFolderRow = wasPicking, focusCollectionRow = wasInCollection)
     }
 }

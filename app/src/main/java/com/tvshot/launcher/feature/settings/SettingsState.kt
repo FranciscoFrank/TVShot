@@ -141,6 +141,8 @@ class IdleSettingsActions(
     val onInterval: (IdlePhotoInterval) -> Unit,
     val onPhotoSource: (IdlePhotoSource) -> Unit,
     val onTimeout: (IdleTimeout) -> Unit,
+    /** Відкриває сторінку «Колекція» (LN-12.15). */
+    val onOpenCollection: () -> Unit,
     /** Відкриває вибір папки з фото. */
     val onPickFolder: () -> Unit,
     val onClockContent: (IdleClockContent) -> Unit,

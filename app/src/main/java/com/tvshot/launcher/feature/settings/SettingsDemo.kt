@@ -82,6 +82,7 @@ internal fun IdleSettingsDemo(
             onInterval = { s = s.copy(photoInterval = it) },
             onPhotoSource = { s = s.copy(photoSource = it) },
             onTimeout = { s = s.copy(timeout = it) },
+            onOpenCollection = {},
             onPickFolder = {},
             onClockContent = { s = s.copy(clockContent = it) },
             onSeconds = { s = s.copy(seconds = it) },

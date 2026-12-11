@@ -53,8 +53,11 @@ fun IdleSettingsScreen(
     modifier: Modifier = Modifier,
     /** `true` після виходу з вибору папки: фокус повертається на «Папка з фото», а не на перший рядок. */
     focusFolderRow: Boolean = false,
+    /** `true` після виходу зі сторінки «Колекція»: фокус повертається на рядок «Колекція». */
+    focusCollectionRow: Boolean = false,
 ) {
     val folderRequester = remember { FocusRequester() }
+    val collectionRequester = remember { FocusRequester() }
     val photo = IdlePreviewLogic.photoSettingsVisible(state.mode)
     val clock = IdlePreviewLogic.clockSettingsVisible(state.mode)
     SettingsScaffold(
@@ -62,7 +65,11 @@ fun IdleSettingsScreen(
         selectedSectionId = SettingsSections.CLOCK,
         nav = actions.nav,
         modifier = modifier,
-        initialFocus = if (focusFolderRow) folderRequester else null,
+        initialFocus = when {
+            focusFolderRow -> folderRequester
+            focusCollectionRow -> collectionRequester
+            else -> null
+        },
         aside = {
             PreviewCard { IdlePreviewPanel(state) }
             HintCard(
@@ -123,8 +130,9 @@ fun IdleSettingsScreen(
                         SettingValueRow(
                             title = "Колекція",
                             value = state.collectionLabel,
-                            subtitle = "за акцентом теми · змінюється у «Вигляд і анімації»",
-                            onClick = { actions.nav.onSelectSection(SettingsSections.APPEARANCE) },
+                            subtitle = "фото й автори · під акцент теми",
+                            onClick = actions.onOpenCollection,
+                            focusRequester = collectionRequester,
                         )
                     }
                 } else {

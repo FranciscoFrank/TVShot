@@ -45,6 +45,11 @@ class IdleSlideshow(private val browser: MediaBrowser) {
         try {
             val sorted = IdleSceneLogic.photos(browser.list(File(folder)))
             val list = if (collection != null) sorted.shuffled() else sorted
+            val authors = if (collection != null) {
+                withContext(Dispatchers.IO) { IdleCollections.credits(File(folder)) }
+            } else {
+                emptyMap()
+            }
             if (list.isEmpty()) return
             var index = 0
             var failures = 0
@@ -55,7 +60,7 @@ class IdleSlideshow(private val browser: MediaBrowser) {
                 }
                 if (photo != null) {
                     failures = 0
-                    show(SlideshowFrame(photo, IdleSceneLogic.caption(collection ?: entry.name, index, list.size)))
+                    show(SlideshowFrame(photo, IdleSceneLogic.caption(captionLabel(entry.path, entry.name, collection, authors), index, list.size, stripExtension = collection == null)))
                 } else if (++failures >= list.size) {
                     return
                 }
@@ -82,6 +87,13 @@ class IdleSlideshow(private val browser: MediaBrowser) {
         previous = null
         delay(RECYCLE_DELAY_MS)
         old.bitmap.recycle()
+    }
+
+    /** «Фото: Mathilde Ro · Unsplash» для колекції з відомим автором, інакше назва колекції чи файлу. */
+    private fun captionLabel(path: String, name: String, collection: String?, authors: Map<String, String>): String {
+        if (collection == null) return name
+        val author = authors[File(path).nameWithoutExtension] ?: return collection
+        return "Фото: $author · Unsplash"
     }
 
     fun release() {

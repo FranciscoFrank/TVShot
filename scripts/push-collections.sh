@@ -32,5 +32,10 @@ for accent in olive moss khaki; do
   tvshot_shell rm -rf "$DEST/$accent"
   tvshot_shell mkdir -p "$DEST/$accent"
   adb -s "$TV_HOST" push "$(local_path "$ASSETS/$accent")/." "$DEST/$accent/" >/dev/null
+  # Автори для сторінки «Колекція» й підпису на заставці (LN-12.15): id<TAB>автор.
+  credits="$(mktemp)"
+  awk -F'\t' -v a="$accent" '$1 == a && $4 != "" { print $2 "\t" $4 }' "$ASSETS/manifest.tsv" > "$credits"
+  adb -s "$TV_HOST" push "$(local_path "$credits")" "$DEST/$accent/credits.tsv" >/dev/null
+  rm -f "$credits"
   echo "$accent: $(tvshot_shell ls "$DEST/$accent" | wc -l) фото"
 done

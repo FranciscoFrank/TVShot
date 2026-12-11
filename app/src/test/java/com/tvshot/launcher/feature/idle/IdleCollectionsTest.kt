@@ -25,6 +25,15 @@ class IdleCollectionsTest {
     }
 
     @Test
+    fun creditsParseIdAndAuthor() {
+        val text = "CWwYdFYKIw0\tMathilde Ro\n\nbad-line\n21Os74crDh0\tMax\r\nempty\t \n"
+        assertEquals(
+            mapOf("CWwYdFYKIw0" to "Mathilde Ro", "21Os74crDh0" to "Max"),
+            IdleCollections.parseCredits(text),
+        )
+    }
+
+    @Test
     fun defaultSourceIsAccentCollection() {
         assertEquals(IdlePhotoSource.Accent, IdleSettingsState().photoSource)
     }
