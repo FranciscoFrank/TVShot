@@ -7,6 +7,7 @@ import com.tvshot.launcher.core.design.Accent
 import com.tvshot.launcher.core.design.AnimationMode
 import com.tvshot.launcher.feature.idle.IdlePhotoInterval
 import com.tvshot.launcher.feature.idle.IdlePhotoSource
+import com.tvshot.launcher.core.system.IdleTimeout
 
 /** Рядок «ключ — значення» картки «Про пристрій». */
 @Immutable
@@ -65,6 +66,10 @@ data class IdleUiState(
     val header: SettingsHeaderState,
     val mode: IdleMode,
     val photoInterval: IdlePhotoInterval,
+    /** «Вмикати через»: системний тайм-аут; `null` = ще не прочитано (LN-12.12). */
+    val timeout: IdleTimeout?,
+    /** `false` = немає дозволу писати системні налаштування: вибір відкриває систему. */
+    val timeoutWritable: Boolean,
     val photoSource: IdlePhotoSource,
     /** «Хакі · 16 фото»: колекція поточного акценту (LN-12.5). */
     val collectionLabel: String,
@@ -133,6 +138,7 @@ class IdleSettingsActions(
     val onMode: (IdleMode) -> Unit,
     val onInterval: (IdlePhotoInterval) -> Unit,
     val onPhotoSource: (IdlePhotoSource) -> Unit,
+    val onTimeout: (IdleTimeout) -> Unit,
     /** Відкриває вибір папки з фото. */
     val onPickFolder: () -> Unit,
     val onClockContent: (IdleClockContent) -> Unit,
@@ -193,6 +199,8 @@ fun fakeIdleState() = IdleUiState(
     header = SettingsHeaderState("09:52"),
     mode = IdleMode.PhotoClock,
     photoInterval = IdlePhotoInterval.Minute1,
+    timeout = IdleTimeout.Minutes15,
+    timeoutWritable = true,
     photoSource = IdlePhotoSource.Accent,
     collectionLabel = "Олива · 21 фото",
     folderLabel = "Карпати",

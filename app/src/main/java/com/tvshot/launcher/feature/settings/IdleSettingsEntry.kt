@@ -41,11 +41,14 @@ internal fun IdleSettingsState.toUi(
     accent: Accent,
     /** Скільки фото в колекції акценту; `null` = ще рахується. */
     collectionCount: Int?,
+    timeout: TimeoutState = TimeoutState(),
 ) =
     IdleUiState(
         header = header,
         mode = mode,
         photoInterval = photoInterval,
+        timeout = timeout.value,
+        timeoutWritable = timeout.writable,
         photoSource = photoSource,
         collectionLabel = collectionLabel(accent, collectionCount),
         folderLabel = IdleSceneLogic.folderLabel(photoFolder),
@@ -93,6 +96,8 @@ internal fun IdleSettingsEntry(
             onMode = { m -> vm.update { it.copy(mode = m) } },
             onInterval = { v -> vm.update { it.copy(photoInterval = v) } },
             onPhotoSource = { v -> vm.update { it.copy(photoSource = v) } },
+            // Без дозволу на системні налаштування відкриваємо системний екран тайм-ауту.
+            onTimeout = { v -> vm.setTimeout(v, onDenied = onDisplayTimeout) },
             onPickFolder = vm::openPicker,
             onClockContent = { v -> vm.update { it.copy(clockContent = v) } },
             onSeconds = { v -> vm.update { it.copy(seconds = v) } },
@@ -123,7 +128,8 @@ internal fun IdleSettingsEntry(
         val count by produceState<Int?>(null, accent) {
             value = withContext(Dispatchers.IO) { graph.idleCollections.count(accent) }
         }
-        val state = saved.toUi(SettingsHeaderState(clockText), LocalDateTime.now(), accent, count)
+        val timeout by vm.timeout.collectAsStateWithLifecycle()
+        val state = saved.toUi(SettingsHeaderState(clockText), LocalDateTime.now(), accent, count, timeout)
         IdleSettingsScreen(state, actions, focusFolderRow = wasPicking)
     }
 }

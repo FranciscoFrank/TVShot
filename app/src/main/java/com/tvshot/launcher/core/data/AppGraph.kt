@@ -68,6 +68,7 @@ class AppGraph(context: Context) {
     val storageMonitor = StorageMonitor(appContext)
     val mediaBrowser = MediaBrowser()
     val idleCollections = com.tvshot.launcher.feature.idle.IdleCollections(appContext)
+    val screensaver = com.tvshot.launcher.core.system.ScreensaverControl(appContext)
     /** Том, який відкрити в Медіа при наступному вході (з тоста флешки); читається один раз. */
     @Volatile var pendingMediaSource: String? = null
     val playbackPositions = PlaybackPositionStore(appContext.settingsDataStore)

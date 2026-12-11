@@ -7,6 +7,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.tvshot.launcher.core.data.AppGraph
 import com.tvshot.launcher.core.data.media.parentWithinRoot
+import com.tvshot.launcher.core.system.IdleTimeout
 import com.tvshot.launcher.core.system.storage.volumeDisplayNames
 import com.tvshot.launcher.core.system.storage.volumePathLabel
 import com.tvshot.launcher.feature.idle.IdleSettingsState
@@ -20,6 +21,9 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+/** Системний тайм-аут заставки: [value] `null` = ще не прочитано; [writable] = є `WRITE_SETTINGS`. */
+data class TimeoutState(val value: IdleTimeout? = null, val writable: Boolean = false)
+
 /** Налаштування заставки (LN-12.4) і вибір папки з фото (LN-12.7). Запис не блокує UI. */
 class IdleSettingsViewModel(private val graph: AppGraph) : ViewModel() {
     private val store = graph.idleSettings
@@ -29,6 +33,29 @@ class IdleSettingsViewModel(private val graph: AppGraph) : ViewModel() {
 
     fun update(transform: (IdleSettingsState) -> IdleSettingsState) {
         viewModelScope.launch { store.update(transform) }
+    }
+
+    // -- «Вмикати через» (LN-12.12) ------------------------------------------------------------
+
+    private val _timeout = MutableStateFlow(TimeoutState())
+
+    /** Системний тайм-аут заставки; читається з IO під час відкриття екрана. */
+    val timeout: StateFlow<TimeoutState> = _timeout
+
+    init {
+        viewModelScope.launch {
+            _timeout.value = withContext(Dispatchers.IO) {
+                TimeoutState(graph.screensaver.timeout(), graph.screensaver.canWrite())
+            }
+        }
+    }
+
+    /** Записує тайм-аут. Повертає через [onDenied], якщо дозволу немає: тоді відкриваємо систему. */
+    fun setTimeout(value: IdleTimeout, onDenied: () -> Unit) {
+        viewModelScope.launch {
+            val ok = withContext(Dispatchers.IO) { graph.screensaver.setTimeout(value) }
+            if (ok) _timeout.value = TimeoutState(value, writable = true) else onDenied()
+        }
     }
 
     // -- вибір папки --------------------------------------------------------------------------

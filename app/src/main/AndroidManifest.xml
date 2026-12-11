@@ -24,6 +24,15 @@
     <!-- Сервіс Amlogic system_control (лише збірка system, платформний підпис): частота CPU, LN-14.6. -->
     <uses-permission android:name="droidlogic.permission.SYSTEM_CONTROL" />
 
+    <!-- «Вмикати через» у налаштуваннях заставки (LN-12.12): screen_off_timeout і вибір нашої
+         заставки системною. Обидва дає платформний підпис (збірка system); інакше лише читання. -->
+    <uses-permission
+        android:name="android.permission.WRITE_SETTINGS"
+        tools:ignore="ProtectedPermissions" />
+    <uses-permission
+        android:name="android.permission.WRITE_SECURE_SETTINGS"
+        tools:ignore="ProtectedPermissions" />
+
     <uses-feature
         android:name="android.hardware.touchscreen"
         android:required="false" />

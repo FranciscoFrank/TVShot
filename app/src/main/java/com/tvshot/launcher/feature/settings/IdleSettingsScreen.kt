@@ -32,6 +32,7 @@ import com.tvshot.launcher.core.design.TvShotTheme
 import com.tvshot.launcher.core.design.SettingValueRow
 import com.tvshot.launcher.feature.idle.IdlePhotoInterval
 import com.tvshot.launcher.feature.idle.IdlePhotoSource
+import com.tvshot.launcher.core.system.IdleTimeout
 import com.tvshot.launcher.core.design.TvText
 import com.tvshot.launcher.core.design.neutralColors
 import com.tvshot.launcher.core.design.tvShotColors
@@ -39,6 +40,7 @@ import com.tvshot.launcher.core.design.tvShotColors
 private val idleModeOptions = IdleMode.entries.map { it.label }
 private val idleClockOptions = IdleClockContent.entries.map { it.label }
 private val idleSourceOptions = IdlePhotoSource.entries.map { it.label }
+private val idleTimeoutOptions = IdleTimeout.entries.map { it.label }
 private val idleIntervalOptions = IdlePhotoInterval.entries.map { it.label }
 
 /** «Годинник і заставка → Заставка» (макет IdleSettings, LN-12.4). */
@@ -66,7 +68,6 @@ fun IdleSettingsScreen(
                 paragraphs = listOf("Будь-яке фото, і з флешки теж, злегка підфарбовується в кольори теми."),
                 footer = {
                     HintLink("Яка заставка — системне налаштування ↗", actions.onSystemScreensaver)
-                    HintLink("Коли вмикається — тайм-аут екрана ↗", actions.onDisplayTimeout)
                 },
             )
         },
@@ -80,6 +81,15 @@ fun IdleSettingsScreen(
                     selectedIndex = state.mode.ordinal,
                     onSelect = { actions.onMode(IdleMode.entries[it]) },
                     focusRequester = first,
+                )
+            }
+            item(key = "timeout") {
+                SegmentedSettingRow(
+                    title = "Вмикати через",
+                    options = idleTimeoutOptions,
+                    selectedIndex = state.timeout?.ordinal ?: -1,
+                    onSelect = { actions.onTimeout(IdleTimeout.entries[it]) },
+                    subtitle = if (state.timeoutWritable) "бездіяльності" else "змінюється в системі ↗",
                 )
             }
             if (photo) {
