@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import com.tvshot.launcher.core.design.ProgressTrack
 import com.tvshot.launcher.core.design.KeyHint
 import com.tvshot.launcher.core.design.HintOverride
+import com.tvshot.launcher.core.design.HintPlacement
 import com.tvshot.launcher.core.design.requestInitialFocus
 import com.tvshot.launcher.core.design.FocusPolicy
 import com.tvshot.launcher.core.design.LocalAnimationMode
@@ -49,6 +50,8 @@ import com.tvshot.launcher.core.design.TvShotTheme
 import com.tvshot.launcher.core.design.TvText
 
 private const val KEYCODE_MENU = android.view.KeyEvent.KEYCODE_MENU
+
+private val QuickHintPlacement = HintPlacement(HintPlacement.Side.End, 600.dp)
 
 private val QuickHints = listOf(KeyHint("☰", "закрити"), KeyHint("OK", "вибрати"))
 
@@ -127,12 +130,13 @@ fun QuickMenu(
                 ) { onAction(QuickAction.Restart) }
                 QuickRow(TvIcons.Gear, "Налаштування", null, "Налаштування", null) { onAction(QuickAction.Settings) }
                 QuickRow(
-                    TvIcons.Home, QuickMenuLogic.modeLabel(state.advancedMode), "PIN",
-                    "${QuickMenuLogic.modeLabel(state.advancedMode)}, змінити режим, потрібен PIN", null,
+                    TvIcons.Home, QuickMenuLogic.modeLabel(state.advancedMode), QuickMenuLogic.modeTag(state.advancedMode),
+                    if (state.advancedMode) "${QuickMenuLogic.modeLabel(state.advancedMode)}, повернутися в простий"
+                    else "${QuickMenuLogic.modeLabel(state.advancedMode)}, змінити режим, потрібен PIN", null,
                 ) { onAction(QuickAction.ToggleMode) }
             }
             Box(Modifier.weight(1f))
-            HintOverride(QuickHints)
+            HintOverride(QuickHints, QuickHintPlacement)
         }
     }
 }
@@ -158,13 +162,15 @@ private fun MemoryCard(state: QuickMenuState) {
             )
         }
         ProgressTrack(fraction = { QuickMenuLogic.memoryFraction(used, state.memTotalMb) }, height = 10.dp)
-        TvText(
-            QuickMenuLogic.backgroundText(state.backgroundApps),
-            style = t.bodyXS,
-            color = c.textMuted,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-        )
+        state.backgroundApps?.let { apps ->
+            TvText(
+                QuickMenuLogic.backgroundText(apps),
+                style = t.bodyXS,
+                color = c.textMuted,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
     }
 }
 

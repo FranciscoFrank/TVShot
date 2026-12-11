@@ -21,7 +21,7 @@ class QuickMenuLogicTest {
     }
 
     @Test fun backgroundList() {
-        assertEquals("У фоні: YouTube, Chrome, Netflix", QuickMenuLogic.backgroundText(base.backgroundApps))
+        assertEquals("У фоні: YouTube, Chrome, Netflix", QuickMenuLogic.backgroundText(base.backgroundApps!!))
         assertEquals("У фоні нічого немає", QuickMenuLogic.backgroundText(emptyList()))
         assertEquals("У фоні: A, B, C і ще 2", QuickMenuLogic.backgroundText(listOf("A", "B", "C", "D", "E")))
     }
@@ -39,5 +39,11 @@ class QuickMenuLogicTest {
         assertFalse(QuickMenuLogic.closesMenu(QuickAction.FreeMemory))
         assertTrue(QuickMenuLogic.closesMenu(QuickAction.Sleep))
         assertTrue(QuickMenuLogic.closesMenu(QuickAction.ToggleMode))
+    }
+
+    @Test
+    fun pinTagOnlyWhenEnteringAdvanced() {
+        assertEquals("PIN", QuickMenuLogic.modeTag(advanced = false))
+        assertEquals(null, QuickMenuLogic.modeTag(advanced = true))
     }
 }

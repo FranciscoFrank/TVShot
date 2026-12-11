@@ -65,7 +65,7 @@ object DeviceInfoFormat {
     /** Номінал (найближчий степінь двійки в ГБ) і те, що бачить система: «1 ГБ (818 МБ)». */
     fun memory(totalBytes: Long?): String? {
         if (totalBytes == null || totalBytes <= 0) return null
-        val mb = totalBytes / (1024 * 1024)
+        val mb = Math.round(totalBytes / (1024.0 * 1024))
         var nominalGb = 1L
         while (nominalGb * 1024 < mb) nominalGb *= 2
         return "$nominalGb ГБ ($mb МБ)"

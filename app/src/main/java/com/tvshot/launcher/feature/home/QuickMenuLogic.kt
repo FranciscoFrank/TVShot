@@ -12,7 +12,8 @@ enum class QuickAction { FreeMemory, Sleep, Restart, Settings, ToggleMode }
 data class QuickMenuState(
     val memUsedMb: Int,
     val memTotalMb: Int,
-    val backgroundApps: List<String>,
+    /** `null`: список ще не відомий (справжній збір фонових застосунків — LN-14.1), рядок не показується. */
+    val backgroundApps: List<String>?,
     val estimatedFreeMb: Int,
     val freedMb: Int? = null,
     /** «Розширений» режим: інакше «Перезавантажити» позначене «розшир.» і потребує режиму/PIN. */
@@ -39,6 +40,9 @@ object QuickMenuLogic {
     fun estimateText(mb: Int): String = "~$mb МБ"
 
     fun freedText(mb: Int): String = "Звільнено $mb МБ"
+
+    /** «PIN» лише на вході в «Розширений»: повернення в «Простий» PIN не потребує. */
+    fun modeTag(advanced: Boolean): String? = if (advanced) null else "PIN"
 
     fun modeLabel(advanced: Boolean): String = if (advanced) "Режим: Розширений" else "Режим: Простий"
 

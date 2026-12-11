@@ -52,6 +52,9 @@ import com.tvshot.launcher.feature.home.QuickMenu
 import com.tvshot.launcher.feature.home.QuickMenuState
 import com.tvshot.launcher.feature.home.StatusBar
 import com.tvshot.launcher.feature.home.fakeQuickMenuState
+import com.tvshot.launcher.core.system.MemInfoParser
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import com.tvshot.launcher.feature.home.rememberSystemSnapshot
 import com.tvshot.launcher.feature.idle.IdleSceneHost
 import com.tvshot.launcher.feature.lock.PinActions
@@ -280,7 +283,7 @@ private fun HomeEntry(
             modifier = Modifier.onPreviewKeyEvent {
                 graph.inputActivity.onInput()
                 if (it.type == KeyEventType.KeyDown && it.key == Key.Menu && quick == null) {
-                    quick = fakeQuickMenuState()
+                    quick = fakeQuickMenuState().copy(backgroundApps = null, advancedMode = advanced)
                     true
                 } else false
             },
@@ -312,6 +315,19 @@ private fun HomeEntry(
             NetworkPanelHost(
                 onOpenSettings = { networkOpen = false; restoreTick++; homeActions.onNetwork() },
                 onClose = { networkOpen = false; restoreTick++ },
+            )
+        }
+        // Справжня памʼять з /proc/meminfo (I/O не в головному потоці); решта меню — LN-14.1.
+        val quickOpen = quick != null
+        LaunchedEffect(quickOpen) {
+            if (!quickOpen) return@LaunchedEffect
+            val mem = withContext(Dispatchers.IO) {
+                runCatching { MemInfoParser.parse(java.io.File("/proc/meminfo").readText()) }.getOrNull()
+            } ?: return@LaunchedEffect
+            val mb = 1024.0 * 1024
+            quick = quick?.copy(
+                memUsedMb = Math.round((mem.totalBytes - mem.availableBytes) / mb).toInt(),
+                memTotalMb = Math.round(mem.totalBytes / mb).toInt(),
             )
         }
         quick?.let { menu ->
