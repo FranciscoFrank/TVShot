@@ -10,3 +10,14 @@ fun treeLabel(documentId: String): String {
     val head = if (volume == "primary") "Пам'ять приставки" else "USB-накопичувач"
     return if (path.isEmpty()) head else "$head / $path"
 }
+
+/**
+ * Список копій без повторів. Той самий файл на флешці видно і через SAF ([fromTree]), і як шлях
+ * тому ([fromFiles]); імена містять час до хвилини, тож повтор визначається за іменем, а запис
+ * із SAF має перевагу (він дозволяє запис). Нові спочатку, не більше [limit].
+ */
+internal fun mergeBackupRefs(fromTree: List<BackupFileRef>, fromFiles: List<BackupFileRef>, limit: Int): List<BackupFileRef> {
+    val out = LinkedHashMap<String, BackupFileRef>()
+    for (ref in fromTree + fromFiles) out.putIfAbsent(ref.name, ref)
+    return out.values.sortedByDescending { it.modifiedMillis }.take(limit)
+}

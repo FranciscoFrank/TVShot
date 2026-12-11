@@ -10,11 +10,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -90,6 +93,19 @@ fun BackupSettingsScreen(
             )
         },
     ) { first ->
+        val applyRequester = remember { FocusRequester() }
+        val rowRequesters = remember { HashMap<String, FocusRequester>() }
+        var lastPicked by remember { mutableStateOf<String?>(null) }
+        val hasChanges = state.changes.isNotEmpty()
+        // Перегляд змін з'явився: фокус на «Застосувати». Зник (застосовано чи скасовано): назад на
+        // рядок копії, інакше фокус губиться й падає на «Назад» угорі.
+        LaunchedEffect(hasChanges) {
+            val target = if (hasChanges) applyRequester else lastPicked?.let { rowRequesters[it] } ?: return@LaunchedEffect
+            repeat(3) {
+                if (runCatching { target.requestFocus() }.getOrDefault(false)) return@LaunchedEffect
+                withFrameNanos { }
+            }
+        }
         SectionList(Modifier.weight(1f)) {
             item(key = "export") { ExportCard(state, actions.onExport, first) }
             if (state.hasUsb) {
@@ -122,14 +138,25 @@ fun BackupSettingsScreen(
                 }
             }
             items(state.files, key = { it.id }) { file ->
-                BackupFileRow(file) { actions.onSelectFile(file.id) }
+                val requester = remember(file.id) { FocusRequester() }
+                DisposableEffect(file.id, requester) {
+                    rowRequesters[file.id] = requester
+                    onDispose { rowRequesters.remove(file.id) }
+                }
+                BackupFileRow(file, requester) {
+                    lastPicked = file.id
+                    actions.onSelectFile(file.id)
+                }
             }
             state.message?.let { m -> item(key = "message") { MessageBanner(m.text, m.isError) } }
             if (state.changes.isNotEmpty()) {
                 item(key = "changes") { ChangesCard(state.changes) }
                 item(key = "buttons") {
                     Row(horizontalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.m)) {
-                        TvButton("Застосувати", actions.onApply, primary = true, leadingIcon = TvIcons.Check)
+                        TvButton(
+                            "Застосувати", actions.onApply, primary = true, leadingIcon = TvIcons.Check,
+                            focusRequester = applyRequester,
+                        )
                         TvButton("Скасувати", actions.onCancel)
                     }
                 }
@@ -214,7 +241,7 @@ private fun MessageBanner(text: String, isError: Boolean) {
 }
 
 @Composable
-private fun BackupFileRow(file: BackupFile, onClick: () -> Unit) {
+private fun BackupFileRow(file: BackupFile, focusRequester: FocusRequester, onClick: () -> Unit) {
     val c = TvShotTheme.colors
     val t = TvShotTheme.typography
     SelectableRow(
@@ -223,6 +250,7 @@ private fun BackupFileRow(file: BackupFile, onClick: () -> Unit) {
         modifier = Modifier.semantics { stateDescription = if (file.selected) "Вибрано" else "" },
         minHeight = 76,
         role = Role.RadioButton,
+        focusRequester = focusRequester,
     ) { _ ->
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             TvIcon(SectionIcons.File, c.text, size = 24.dp)
