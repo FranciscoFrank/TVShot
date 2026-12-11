@@ -43,6 +43,7 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.tvshot.launcher.core.data.apps.AppEntry
 import com.tvshot.launcher.core.data.image.AppImageLoader
@@ -77,6 +78,12 @@ private val SidePadding = 72.dp
 
 /** Поле під кільце фокуса, масштаб і тінь: списки обрізають вміст за своїми межами. */
 private val FocusMargin = 28.dp
+
+/** Висота рядка стану (LN-2.9). */
+private val StatusRowHeight = 76.dp
+
+/** Запас під тінь фокусованої плитки нижнього ряду (тінь 20 dp з відступом униз). */
+private val ShadowAllowance = 48.dp
 
 /**
  * `FocusRequester`-и плиток за ключем. Перші плитки рядка й сітки мають постійні [firstPinned] і
@@ -298,15 +305,26 @@ internal fun HomeScreen(
                 PinnedRow(state.pinned, loader, requesters, pinnedState, actions, openMenu, onPinnedFocused, layout)
                 Spacer(Modifier.height(12.dp))
                 SectionLabel("Усі застосунки", Modifier.padding(horizontal = SidePadding))
-                AppGrid(state.apps, loader, requesters, gridState, actions, openMenu, layout, Modifier.weight(1f))
-                Spacer(Modifier.height(sp.m))
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(76.dp)
-                        .padding(horizontal = SidePadding),
-                    content = statusRow,
-                )
+                // Сітка заходить під рядок стану на ShadowAllowance: інакше межа прокрутки
+                // обрізає тінь фокусованої плитки нижнього ряду рівною лінією. Рядок стану
+                // малюється поверх сітки, тож у спокої вигляд той самий.
+                Box(Modifier.weight(1f).fillMaxWidth()) {
+                    EdgeFocusScroll(margin = FocusMargin, endMargin = FocusMargin + ShadowAllowance) {
+                        AppGrid(
+                            state.apps, loader, requesters, gridState, actions, openMenu, layout,
+                            Modifier.fillMaxSize().padding(bottom = StatusRowHeight + sp.m - ShadowAllowance),
+                            bottomExtra = ShadowAllowance,
+                        )
+                    }
+                    Box(
+                        modifier = Modifier
+                            .align(Alignment.BottomCenter)
+                            .fillMaxWidth()
+                            .height(StatusRowHeight)
+                            .padding(horizontal = SidePadding),
+                        content = statusRow,
+                    )
+                }
                 Spacer(Modifier.height(sp.safeVertical))
             }
             if (movingKey != null) HintOverride(MovingHints)
@@ -435,6 +453,7 @@ private fun AppGrid(
     onMenu: (MenuTarget) -> Unit,
     layout: HomeLayoutSpec,
     modifier: Modifier = Modifier,
+    bottomExtra: Dp = 0.dp,
 ) {
     val compact = layout !== HomeLayoutSpec.Normal
     LazyVerticalGrid(
@@ -443,7 +462,9 @@ private fun AppGrid(
         modifier = modifier
             .fillMaxWidth()
             .focusRestorer(requesters.firstGrid),
-        contentPadding = PaddingValues(horizontal = SidePadding, vertical = FocusMargin),
+        contentPadding = PaddingValues(
+            start = SidePadding, end = SidePadding, top = FocusMargin, bottom = FocusMargin + bottomExtra,
+        ),
         horizontalArrangement = Arrangement.spacedBy(layout.gridGap.dp),
         verticalArrangement = Arrangement.spacedBy(layout.gridGap.dp),
     ) {
