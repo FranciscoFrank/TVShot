@@ -24,6 +24,9 @@ class InputController(
     val tracker = InputModeTracker()
     val typeTargets = TypeTargets()
 
+    /** Лічильник очікування для курсора (LN-19.5). */
+    val busy = CursorBusy()
+
     /** Позиція курсора в px вікна; читає лише `graphicsLayer` курсора. */
     var pointer: Offset by mutableStateOf(Offset.Zero)
         private set

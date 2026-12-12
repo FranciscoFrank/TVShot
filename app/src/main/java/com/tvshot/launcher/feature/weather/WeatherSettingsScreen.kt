@@ -61,6 +61,7 @@ import com.tvshot.launcher.core.design.SettingToggleRow
 import com.tvshot.launcher.core.design.ThemeMode
 import com.tvshot.launcher.core.design.TvIcon
 import com.tvshot.launcher.core.design.TvShotTheme
+import com.tvshot.launcher.feature.input.CursorBusyEffect
 import com.tvshot.launcher.feature.input.typeTarget
 import com.tvshot.launcher.core.design.TvText
 import com.tvshot.launcher.core.design.ScreenHeader
@@ -121,6 +122,7 @@ fun WeatherSettingsScreen(
                     checked = state.enabled,
                     onCheckedChange = onEnabledChange,
                 )
+                CursorBusyEffect(state.status == SearchStatus.Loading)
                 CitySearchField(state.query, onQueryChange, search)
                 SearchStatusLine(state.status)
                 state.results.forEach { city ->

@@ -16,6 +16,7 @@ import com.tvshot.launcher.core.design.HintSink
 import com.tvshot.launcher.core.design.LocalHintSink
 import com.tvshot.launcher.feature.input.InputController
 import com.tvshot.launcher.feature.input.InputOverlay
+import com.tvshot.launcher.feature.input.LocalCursorBusy
 import com.tvshot.launcher.feature.input.LocalTypeTargets
 import androidx.activity.viewModels
 import androidx.compose.foundation.layout.Box
@@ -162,6 +163,7 @@ class MainActivity : ComponentActivity() {
                 CompositionLocalProvider(
                     LocalHintSink provides hintSink,
                     LocalTypeTargets provides input.typeTargets,
+                    LocalCursorBusy provides input.busy,
                 ) {
                 Box(
                     Modifier.onPreviewKeyEvent {

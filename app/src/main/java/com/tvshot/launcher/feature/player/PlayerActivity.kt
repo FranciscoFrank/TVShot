@@ -25,6 +25,7 @@ import com.tvshot.launcher.core.design.LocalHintSink
 import com.tvshot.launcher.core.design.TvShotTheme
 import com.tvshot.launcher.feature.input.InputController
 import com.tvshot.launcher.feature.input.InputOverlay
+import com.tvshot.launcher.feature.input.LocalCursorBusy
 import com.tvshot.launcher.feature.input.LocalTypeTargets
 import java.time.LocalTime
 
@@ -55,6 +56,7 @@ class PlayerActivity : ComponentActivity() {
                 CompositionLocalProvider(
                     LocalHintSink provides hintSink,
                     LocalTypeTargets provides input.typeTargets,
+                    LocalCursorBusy provides input.busy,
                 ) {
                     Box(Modifier.onPreviewKeyEvent { input.onKey(it.nativeKeyEvent) }) {
                         target?.let { t ->
