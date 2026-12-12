@@ -90,13 +90,14 @@ fun IdleSceneHost(graph: AppGraph, onDismiss: () -> Unit, modifier: Modifier = M
             IdlePhotoSource.Own -> withContext(Dispatchers.IO) { OwnScreensaver.ensure()?.path }
             IdlePhotoSource.Scenes -> null
         } ?: return@LaunchedEffect
-        val collection = if (fromAccent) "${accent.label()} · Unsplash" else null
+        val sourceLabel = IdleOverlayText.sourceLabel(source, accent.label(), folder)
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
             slideshow.run(
                 folder,
                 settings.photoInterval.seconds * 1_000L,
-                collection,
-                if (settings.blur) settings.blurStrength else 0,
+                source = sourceLabel,
+                collection = fromAccent,
+                blurRadius = if (settings.blur) settings.blurStrength else 0,
                 withVideos = source == IdlePhotoSource.Own,
                 // «Тонувати» для власних фото: відтінок підбирається з кожного фото (LN-12.9).
                 pickAccent = settings.tint && !fromAccent,
@@ -118,7 +119,7 @@ fun IdleSceneHost(graph: AppGraph, onDismiss: () -> Unit, modifier: Modifier = M
         )
         IdleSceneKind.Photo -> {
             IdlePhotoScreen(
-                IdlePhotoUiState(time, date, weather, slideshow.caption.orEmpty(), shift, showClock = plan.showClock, nowPlaying = playing),
+                IdlePhotoUiState(time, date, weather, slideshow.attribution, shift, showClock = plan.showClock, nowPlaying = playing),
                 actions,
                 modifier,
             ) { SlideshowLayers(slideshow, settings.tint, dim = source != IdlePhotoSource.Scenes) }
@@ -179,12 +180,27 @@ private fun rememberIdleWeather(graph: AppGraph, enabled: Boolean): State<IdleWe
     return flow.collectAsStateWithLifecycle(initialValue = null)
 }
 
+/**
+ * «Зараз грає» з міні-плеєра. Позиція музики округлена до секунди (міні-плеєр і так оновлюється
+ * раз на секунду), у радіо її немає, тож станція перемальовується лише при зміні назви з ICY.
+ */
 @Composable
 private fun rememberIdleNowPlaying(graph: AppGraph, enabled: Boolean): State<IdleNowPlaying?> {
     val flow: Flow<IdleNowPlaying?> = remember(graph, enabled) {
         if (!enabled) flowOf(null) else graph.audio.miniState
-            .map { s: MiniPlayerState? -> s?.takeIf { it.playing }?.let { IdleNowPlaying(it.title, it.subtitle, it.radio?.let { r -> IdleRadio(r.mono, r.station, r.icyTitle) }) } }
+            .map { s: MiniPlayerState? -> s?.takeIf { it.playing }?.let(::toIdleNowPlaying) }
             .distinctUntilChanged()
     }
     return flow.collectAsStateWithLifecycle(initialValue = null)
+}
+
+private fun toIdleNowPlaying(s: MiniPlayerState): IdleNowPlaying {
+    val radio = s.radio?.let { r -> IdleRadio(r.mono, r.station, r.icyTitle) }
+    return IdleNowPlaying(
+        title = s.title,
+        details = s.subtitle,
+        radio = radio,
+        positionMs = if (radio != null) 0L else s.positionMs / 1_000L * 1_000L,
+        durationMs = if (radio != null) 0L else s.durationMs.coerceAtLeast(0L),
+    )
 }

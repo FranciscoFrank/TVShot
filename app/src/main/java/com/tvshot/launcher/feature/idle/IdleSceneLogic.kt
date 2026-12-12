@@ -67,12 +67,6 @@ object IdleSceneLogic {
 
     fun nextIndex(index: Int, size: Int): Int = if (size <= 0) 0 else (index + 1) % size
 
-    /** «Фото Карпати · 12 / 48» (без розширення); номер 1-based. */
-    fun caption(fileName: String, index: Int, total: Int, stripExtension: Boolean = true): String {
-        val name = if (stripExtension) fileName.substringBeforeLast('.', fileName) else fileName
-        return "$name · ${index + 1} / $total"
-    }
-
     /** Назва папки для рядка налаштувань: корінь тому — «USB-накопичувач», інакше ім'я папки. */
     fun folderLabel(path: String?): String? =
         com.tvshot.launcher.feature.player.folderLabel(path).takeIf { it.isNotEmpty() }

@@ -5,12 +5,16 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -33,8 +37,9 @@ import com.tvshot.launcher.core.design.TvText
 private const val DESCRIPTION = "Заставка з фото. Натисніть будь-яку кнопку, щоб повернутися"
 
 /**
- * Заставка «Фото» (IdlePhoto.dc.html): фото на весь екран, у куті картка з годинником і підпис.
- * Картка й підпис зсуваються на [IdlePhotoUiState.shift]; саме фото змінюється слайдшоу.
+ * Заставка «Фото» (IdlePhoto.dc.html, LN-12.18): фото на весь екран; унизу ліворуч картка з
+ * годинником, праворуч у парі з нею картка «зараз грає» (лише коли щось грає), угорі праворуч
+ * чип фото (автор, джерело, «12 / 48»). Усе, крім фото, зсуває [IdlePhotoUiState.shift].
  * [photo] — слот для зображення; за замовчуванням [PhotoPlaceholder].
  */
 @Composable
@@ -53,51 +58,58 @@ fun IdlePhotoScreen(
 
     IdleSurface(actions.onDismiss, DESCRIPTION, modifier) {
         photo()
-        if (state.showClock) Column(
+        state.attribution?.let {
+            AttributionChip(
+                it,
+                p,
+                Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(top = EDGE_V, end = EDGE_H)
+                    .burnInShift(state.shift),
+            )
+        }
+        // Обидві картки в одному ряду з висотою вищої: низ і верх збігаються.
+        Row(
             modifier = Modifier
                 .align(Alignment.BottomStart)
-                .padding(start = 112.dp, bottom = 96.dp)
+                .fillMaxWidth()
+                .padding(start = EDGE_H, end = EDGE_H, bottom = EDGE_V)
                 .burnInShift(state.shift)
-                .background(p.bg, RoundedCornerShape(Radii.circleButton))
-                .padding(horizontal = 40.dp, vertical = 34.dp),
-            verticalArrangement = Arrangement.spacedBy(22.dp),
+                .height(IntrinsicSize.Min),
+            verticalAlignment = Alignment.Bottom,
         ) {
-            ClockText(state.time, style = timeStyle, color = p.primary)
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-                if (state.date.isNotEmpty()) {
-                    TvText(state.date, style = dateStyle, color = p.accent, uppercase = true, maxLines = 1)
-                }
-                if (state.weather != null) {
-                    if (state.date.isNotEmpty()) Box(Modifier.width(2.dp).height(22.dp).background(p.separator))
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        TvIcon(TvIcons.Cloud, p.secondary, size = 26.dp)
-                        TvText(state.weather.temperature, style = tempStyle, color = p.secondary, maxLines = 1)
+            if (state.showClock) Column(
+                modifier = Modifier
+                    .fillMaxHeight()
+                    .background(p.bg, RoundedCornerShape(Radii.circleButton))
+                    .padding(horizontal = IdleCardPaddingH, vertical = IdleCardPaddingV),
+                verticalArrangement = Arrangement.spacedBy(IdleCardGap, Alignment.Bottom),
+            ) {
+                ClockText(state.time, style = timeStyle, color = p.primary)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+                    if (state.date.isNotEmpty()) {
+                        TvText(state.date, style = dateStyle, color = p.accent, uppercase = true, maxLines = 1)
+                    }
+                    if (state.weather != null) {
+                        if (state.date.isNotEmpty()) Box(Modifier.width(2.dp).height(22.dp).background(p.separator))
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            TvIcon(TvIcons.Cloud, p.secondary, size = 26.dp)
+                            TvText(state.weather.temperature, style = tempStyle, color = p.secondary, maxLines = 1)
+                        }
                     }
                 }
             }
-        }
-        // Пілюля «зараз грає» стоїть над підписом і зсувається разом із ним.
-        Column(
-            modifier = Modifier
-                .align(Alignment.BottomEnd)
-                .padding(end = 72.dp, bottom = 72.dp)
-                .burnInShift(state.shift),
-            horizontalAlignment = Alignment.End,
-            verticalArrangement = Arrangement.spacedBy(18.dp),
-        ) {
-            if (state.nowPlaying != null) NowPlaying(state.nowPlaying, p)
-            TvText(
-                state.caption,
-                modifier = Modifier
-                    .background(p.bg, RoundedCornerShape(Radii.plate))
-                    .padding(horizontal = 18.dp, vertical = 12.dp),
-                style = t.meta,
-                color = p.secondary,
-                maxLines = 1,
-            )
+            Spacer(Modifier.weight(1f).widthIn(min = 40.dp))
+            if (state.nowPlaying != null) {
+                NowPlayingCard(state.nowPlaying, p, background = p.bg, labelStyle = dateStyle, modifier = Modifier.fillMaxHeight())
+            }
         }
     }
 }
+
+/** Відступ карток і чипа від країв екрана (у межах безпечної зони навіть зі зсувом проти вигорання). */
+private val EDGE_H = 112.dp
+private val EDGE_V = 96.dp
 
 /**
  * Заглушка фото: пейзаж із макета (небо, сонце, три шари гір, кущі), барви з токенів теми.

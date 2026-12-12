@@ -19,7 +19,7 @@ import kotlinx.coroutines.withContext
 
 /** Кадр слайдшоу: [bitmap] ≤ 1080p; [image] — його обгортка для Compose. */
 @Stable
-class SlideshowFrame(internal val bitmap: Bitmap, val caption: String, val accent: Accent? = null) {
+class SlideshowFrame(internal val bitmap: Bitmap, val attribution: IdleAttribution, val accent: Accent? = null) {
     val image: ImageBitmap = bitmap.asImageBitmap()
     val width: Int get() = bitmap.width
     val height: Int get() = bitmap.height
@@ -31,7 +31,7 @@ class SlideshowFrame(internal val bitmap: Bitmap, val caption: String, val accen
  * викликає [finish] на кінці (`true`) чи на помилці (`false`).
  */
 @Stable
-class VideoSlide(val path: String, val caption: String, val loop: Boolean) {
+class VideoSlide(val path: String, val attribution: IdleAttribution, val loop: Boolean) {
     private val done = CompletableDeferred<Boolean>()
 
     fun finish(played: Boolean) {
@@ -57,12 +57,13 @@ class IdleSlideshow(private val browser: MediaBrowser) {
     var video by mutableStateOf<VideoSlide?>(null)
         private set
 
-    /** Підпис того, що зараз на екрані: фото поверх відео має перевагу. */
-    val caption: String? get() = current?.caption ?: video?.caption
+    /** Підпис того, що зараз на екрані (чип угорі справа): фото поверх відео має перевагу. */
+    val attribution: IdleAttribution? get() = current?.attribution ?: video?.attribution
 
     /**
-     * Показує фото папки [folder] по колу, кожне [intervalMs] мс. З [collection] (назва колекції під
-     * акцент) порядок випадковий, а в підписі замість імені файлу стоїть ця назва.
+     * Показує фото папки [folder] по колу, кожне [intervalMs] мс. [source] — джерело для чипа
+     * («Unsplash · Олива», папка флешки). [collection] = колекція під акцент: порядок випадковий,
+     * а в чипі автор з `credits.tsv` замість імені файлу.
      * [withVideos] = відео папки теж ідуть у чергу (лише «Моя заставка»).
      * [pickAccent] = для кожного фото підбирається акцент за його домінантним кольором (LN-12.9, IO), інакше [fallbackAccent].
      * [blurRadius] > 0 = розмиття кожного кадру з цим радіусом (LN-12.11, LN-12.14). Повертається, коли показувати
@@ -71,7 +72,8 @@ class IdleSlideshow(private val browser: MediaBrowser) {
     suspend fun run(
         folder: String,
         intervalMs: Long,
-        collection: String? = null,
+        source: String? = null,
+        collection: Boolean = false,
         blurRadius: Int = 0,
         withVideos: Boolean = false,
         pickAccent: Boolean = false,
@@ -80,8 +82,8 @@ class IdleSlideshow(private val browser: MediaBrowser) {
         try {
             val entries = browser.list(File(folder))
             val sorted = if (withVideos) IdleSceneLogic.slides(entries) else IdleSceneLogic.photos(entries)
-            val list = if (collection != null) sorted.shuffled() else sorted
-            val authors = if (collection != null) {
+            val list = if (collection) sorted.shuffled() else sorted
+            val authors = if (collection) {
                 withContext(Dispatchers.IO) { IdleCollections.credits(File(folder)) }
             } else {
                 emptyMap()
@@ -91,12 +93,12 @@ class IdleSlideshow(private val browser: MediaBrowser) {
             var failures = 0
             while (true) {
                 val entry = list[index]
-                val caption = IdleSceneLogic.caption(
-                    captionLabel(entry.path, entry.name, collection, authors), index, list.size, stripExtension = collection == null,
+                val attribution = IdleOverlayText.attribution(
+                    entry.name, index, list.size, source, collection, authors[File(entry.path).nameWithoutExtension],
                 )
                 index = IdleSceneLogic.nextIndex(index, list.size)
                 if (entry.type == MediaType.Video) {
-                    val slide = VideoSlide(entry.path, caption, loop = list.size == 1)
+                    val slide = VideoSlide(entry.path, attribution, loop = list.size == 1)
                     video = slide
                     // Фото, що було під відео, більше не видно: його бітмапи звільняються.
                     delay(CROSSFADE_RELEASE_MS)
@@ -122,7 +124,7 @@ class IdleSlideshow(private val browser: MediaBrowser) {
                     continue
                 }
                 failures = 0
-                show(SlideshowFrame(photo, caption, picked))
+                show(SlideshowFrame(photo, attribution, picked))
                 delay(CROSSFADE_RELEASE_MS)
                 // Фото вже накрило відео: плеєр звільняється.
                 video = null
@@ -154,7 +156,8 @@ class IdleSlideshow(private val browser: MediaBrowser) {
                     delay(intervalMs)
                     continue
                 }
-                show(SlideshowFrame(bmp, "Ілюстрація · ${spec.name} · ${idx + 1} / ${IdleScenes.all.size}"))
+                val attribution = IdleAttribution(title = spec.name, source = IdlePhotoSource.Scenes.label, index = idx, total = IdleScenes.all.size)
+                show(SlideshowFrame(bmp, attribution))
                 delay(CROSSFADE_RELEASE_MS)
                 retirePrevious()
                 delay((intervalMs - CROSSFADE_RELEASE_MS).coerceAtLeast(0L))
@@ -187,13 +190,6 @@ class IdleSlideshow(private val browser: MediaBrowser) {
         delay(RECYCLE_DELAY_MS)
         a?.bitmap?.recycle()
         b?.bitmap?.recycle()
-    }
-
-    /** «Фото: Mathilde Ro · Unsplash» для колекції з відомим автором, інакше назва колекції чи файлу. */
-    private fun captionLabel(path: String, name: String, collection: String?, authors: Map<String, String>): String {
-        if (collection == null) return name
-        val author = authors[File(path).nameWithoutExtension] ?: return collection
-        return "Фото: $author · Unsplash"
     }
 
     fun release() {

@@ -59,12 +59,10 @@ class IdleSceneLogicTest {
     }
 
     @Test
-    fun indexAndCaption() {
+    fun nextIndexWraps() {
         assertEquals(1, IdleSceneLogic.nextIndex(0, 3))
         assertEquals(0, IdleSceneLogic.nextIndex(2, 3))
         assertEquals(0, IdleSceneLogic.nextIndex(5, 0))
-        assertEquals("Карпати · 2 / 48", IdleSceneLogic.caption("Карпати.jpg", 1, 48))
-        assertEquals("noext · 1 / 1", IdleSceneLogic.caption("noext", 0, 1))
     }
 
     @Test
