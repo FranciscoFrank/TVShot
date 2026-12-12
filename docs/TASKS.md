@@ -313,8 +313,15 @@
   CEC на приставці ввімкнено, на ТВ це Anynet+). Результат: короткий звіт і рішення, чи робити.
 
 ### LN-27 · Радіоплеєр
-- [ ] **LN-27.1** Дослідити потоки `https://tavr.tvstitch.com/<станція>` (наприклад, `HitFM`,
+- [x] **LN-27.1** Дослідити потоки `https://tavr.tvstitch.com/<станція>` (наприклад, `HitFM`,
   `RadioRelax`): формат і кодек, чи грає Media3 на API 23 (корені HTTPS, §7), чи є назва треку.
+  Результат (2026-12-12): progressive MP3 128 кбіт/с, 44,1 кГц, ICY `icy-metaint 16000` лише з
+  заголовком `Icy-MetaData: 1`; HLS немає. Відповідають `HitFM`, `RadioRelax`, `KissFM`,
+  `NasheRadio`, `RadioBayraktar`, `RadioJazz`, `MelodiaFM` (`RadioRoks` і `Melodia` — 400).
+  TLS: ZeroSSL → Sectigo R46 → USERTrust RSA; корінь USERTrust RSA є в системному сховищі
+  приставки (`35105088.0`, до 2038), тож власний TrustManager не потрібен. `http://` теж працює.
+  `StreamTitle` здебільшого порожній (у KissFM — назва шоу), JSON «зараз грає» не знайдено:
+  показуємо назву станції, а `IcyInfo.title` — якщо є. HLS-модуль Media3 не потрібен.
 - [ ] **LN-27.2** Сторінка радіо за макетом (з'явиться в дизайні), відтворення через наш плеєр і
   MediaSession.
 
