@@ -20,6 +20,8 @@ data class MediaSource(
     val lowSpace: Boolean = false,
     /** Знімний том (USB/SD): для нього доступне «Безпечне вилучення» (LN-8.3). */
     val removable: Boolean = false,
+    /** «Усі фото» (LN-28.2): значок фото замість монограми. */
+    val gallery: Boolean = false,
 )
 
 @Immutable
@@ -67,7 +69,12 @@ data class MediaUiState(
     val focusTick: Int = 0,
     /** Рядок «Продовжити перегляд» над сіткою (LN-10.4); порожній = рядка немає. */
     val continueItems: List<MediaItem> = emptyList(),
+    /** Галерея: групи за місяцем; картки ті самі, що в [items], але з заголовками (LN-28.2). */
+    val gallerySections: List<GalleryUiSection> = emptyList(),
 )
+
+@Immutable
+data class GalleryUiSection(val label: String, val items: List<MediaItem>)
 
 /** Дії екрана; лямбди стабільні, ідентифікатори замість об'єктів. */
 @Immutable

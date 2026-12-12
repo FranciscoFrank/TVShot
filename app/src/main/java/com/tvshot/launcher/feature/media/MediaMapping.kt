@@ -1,6 +1,7 @@
 package com.tvshot.launcher.feature.media
 
 import com.tvshot.launcher.core.data.media.EntrySort
+import com.tvshot.launcher.core.data.media.GallerySection
 import com.tvshot.launcher.core.data.media.MediaEntry
 import com.tvshot.launcher.core.data.media.MediaType
 import com.tvshot.launcher.core.data.media.PlaybackRecord
@@ -18,6 +19,9 @@ import java.io.File
 
 const val INTERNAL_SOURCE_ID = "internal"
 
+/** «Усі фото» (LN-28.2): не том, а зріз фото з усіх томів; шлях дорівнює id. */
+const val GALLERY_SOURCE_ID = "gallery"
+
 /** Внутрішня пам'ять: корінь `getExternalStorageDirectory` і її місце. */
 data class InternalStorage(val root: File, val totalBytes: Long, val freeBytes: Long)
 
@@ -25,6 +29,8 @@ sealed interface MediaListing {
     data object Idle : MediaListing
     data object Loading : MediaListing
     data class Loaded(val entries: List<MediaEntry>) : MediaListing
+    /** Галерея: фото з усіх томів, групи за місяцем зйомки (LN-28.2). */
+    data class Gallery(val sections: List<GallerySection>) : MediaListing
     data object Error : MediaListing
 }
 
@@ -86,11 +92,17 @@ internal fun MediaEntry.toItem(positions: PositionBook = PositionBook.Empty): Me
 internal fun MediaModel.rootPathOf(sourceId: String?): String? = when (sourceId) {
     null -> null
     INTERNAL_SOURCE_ID -> internal?.root?.path
+    GALLERY_SOURCE_ID -> GALLERY_SOURCE_ID.takeIf { hasStorage() }
     else -> volumes.firstOrNull { it.id == sourceId }?.root?.path
 }
 
+internal fun MediaModel.hasStorage(): Boolean = volumes.isNotEmpty() || internal != null
+
 internal fun MediaModel.sourceIds(): Set<String> =
-    volumes.map { it.id }.toSet() + listOfNotNull(internal?.let { INTERNAL_SOURCE_ID })
+    volumes.map { it.id }.toSet() + listOfNotNull(internal?.let { INTERNAL_SOURCE_ID }, GALLERY_SOURCE_ID.takeIf { hasStorage() })
+
+/** Корені, які обходить галерея: усі томи й внутрішня пам'ять. */
+internal fun MediaModel.galleryRoots(): List<File> = volumes.map { it.root } + listOfNotNull(internal?.root)
 
 private fun volumeSource(v: StorageVolume, name: String) = MediaSource(
     id = v.id,
@@ -116,6 +128,16 @@ internal fun MediaModel.sources(): List<MediaSource> {
             lowSpace = low,
         )
     }
+    if (out.isNotEmpty()) {
+        out += MediaSource(
+            id = GALLERY_SOURCE_ID,
+            mono = "",
+            usb = false,
+            name = "Усі фото",
+            meta = "з усіх носіїв · за датою",
+            gallery = true,
+        )
+    }
     return out
 }
 
@@ -123,12 +145,16 @@ fun buildMediaUiState(m: MediaModel): MediaUiState {
     val sources = m.sources()
     val selected = sources.firstOrNull { it.id == m.nav.sourceId }
     val root = m.rootPathOf(m.nav.sourceId)
+    val gallery = m.nav.sourceId == GALLERY_SOURCE_ID
     val breadcrumbs = if (selected == null || root == null || m.nav.path == null) {
         listOf("Накопичувачі")
+    } else if (gallery) {
+        listOf(selected.name)
     } else {
         buildBreadcrumbs(selected.name, relativeSegments(root, m.nav.path), m.filter)
     }
     var items = emptyList<MediaItem>()
+    var sections = emptyList<GalleryUiSection>()
     var warning: String? = m.notice
     var emptyText = "Тут порожньо"
     val content = when {
@@ -148,13 +174,19 @@ fun buildMediaUiState(m: MediaModel): MediaUiState {
                     MediaContent.Empty
                 } else MediaContent.Items
             }
+            is MediaListing.Gallery -> {
+                sections = l.sections.map { s -> GalleryUiSection(s.label, s.photos.mapNotNull { it.toItem() }) }
+                items = sections.flatMap { it.items }
+                emptyText = "Фото не знайдено"
+                if (items.isEmpty()) MediaContent.Empty else MediaContent.Items
+            }
         }
     }
     if (warning == null && selected?.lowSpace == true) {
         warning = "Мало вільного місця: ${selected.meta.substringAfter("· ")}"
     }
     // Рядок «Продовжити» лише в корені накопичувача і там, де видно відео.
-    val atRoot = root != null && m.nav.path == root
+    val atRoot = root != null && m.nav.path == root && !gallery
     val continueItems = if (content == MediaContent.Items && atRoot && (m.filter == MediaFilter.All || m.filter == MediaFilter.Video)) {
         m.continueRecords.mapNotNull { r ->
             MediaEntry(File(r.path).name, r.path, false, r.sizeBytes, r.modifiedMs, MediaType.Video).toItem(m.positions)
@@ -168,7 +200,11 @@ fun buildMediaUiState(m: MediaModel): MediaUiState {
         network = emptyList(),
         filter = m.filter,
         breadcrumbs = breadcrumbs,
-        summary = if (content == MediaContent.Items) itemsSummary(items.size, m.sort) else "",
+        summary = when {
+            content != MediaContent.Items -> ""
+            gallery -> "${items.size} фото · за датою зйомки"
+            else -> itemsSummary(items.size, m.sort)
+        },
         items = items,
         emptyText = emptyText,
         content = content,
@@ -178,5 +214,6 @@ fun buildMediaUiState(m: MediaModel): MediaUiState {
         focusItemId = m.nav.focusPath,
         focusTick = m.focusTick,
         continueItems = continueItems,
+        gallerySections = sections,
     )
 }

@@ -238,7 +238,7 @@ private fun ItemGrid(
     val continueItems = state.continueItems
     EdgeFocusScroll(margin = GridMargin) {
         LazyVerticalGrid(
-            columns = GridCells.Fixed(4),
+            columns = GridCells.Fixed(GridColumns),
             state = gridState,
             modifier = Modifier.fillMaxSize().focusRestorer(targetItem),
             contentPadding = PaddingValues(GridMargin),
@@ -258,7 +258,7 @@ private fun ItemGrid(
                 }
                 item(key = "h:files", span = { GridItemSpan(maxLineSpan) }) { GridSectionLabel("Файли") }
             }
-            items(state.items, key = { it.id }) { item ->
+            val fileCard: @Composable (MediaItem) -> Unit = { item ->
                 MediaCard(
                     item = item,
                     onClick = { actions.onItem(item.id) },
@@ -266,6 +266,15 @@ private fun ItemGrid(
                     focusRequester = if (target == ContinueTarget.Files && item.id == targetId) targetItem else null,
                     thumbnails = thumbnails,
                 )
+            }
+            if (state.gallerySections.isNotEmpty()) {
+                // Галерея: заголовок місяця на всю ширину, далі його фото (LN-28.2).
+                state.gallerySections.forEachIndexed { i, section ->
+                    item(key = "g:$i", span = { GridItemSpan(maxLineSpan) }) { GridSectionLabel(section.label) }
+                    items(section.items, key = { it.id }) { fileCard(it) }
+                }
+            } else {
+                items(state.items, key = { it.id }) { fileCard(it) }
             }
         }
     }
@@ -345,9 +354,23 @@ internal fun continueFocusId(state: MediaUiState): String? {
     return state.continueItems.firstOrNull { it.id == wanted }?.id ?: state.continueItems.firstOrNull()?.id
 }
 
+private const val GridColumns = 4
+
 /** Індекс у сітці для стартового фокуса: заголовки й рядок «Продовжити» стоять перед файлами. */
 internal fun focusGridIndex(state: MediaUiState): Int {
     if (continueFocusTarget(state) == ContinueTarget.Continue) return 0
+    if (state.gallerySections.isNotEmpty()) {
+        // Перед кожною групою стоїть заголовок.
+        var index = 0
+        for (section in state.gallerySections) {
+            index++
+            val at = section.items.indexOfFirst { it.id == state.focusItemId }
+            // Перший ряд групи: гортаємо до заголовка, щоб назва місяця лишалася видимою.
+            if (at >= 0) return if (at < GridColumns) index - 1 else index + at
+            index += section.items.size
+        }
+        return 0
+    }
     val offset = if (state.continueItems.isEmpty()) 0 else state.continueItems.size + 2
     return offset + state.items.indexOfFirst { it.id == state.focusItemId }.coerceAtLeast(0)
 }

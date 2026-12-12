@@ -223,7 +223,7 @@ internal fun AppNavHost(
             Screen.Cast -> CastRoute(onBack = pop, onOpenReceiver = platform.openCastReceiver)
             is Screen.VideoPlayer -> VideoPlayerRoute(screen.path, screen.sort, graph, pop)
             is Screen.MusicPlayer -> MusicPlayerRoute(screen.path, screen.sort, graph, pop)
-            is Screen.PhotoViewer -> PhotoViewerRoute(screen.path, screen.sort, graph, pop)
+            is Screen.PhotoViewer -> PhotoViewerRoute(screen.path, screen.sort, graph, pop, gallery = screen.gallery)
             Screen.Idle -> IdleSceneHost(graph, onDismiss = pop)
             Screen.Pin -> PinEntry(lockVm, uiMode, pop, platform.launchPackage)
             Screen.Onboarding -> OnboardingEntry(navigator, graph, pop, platform)
@@ -402,7 +402,7 @@ private fun MediaEntry(navigator: Navigator, graph: AppGraph, platform: Platform
                     when (target.kind) {
                         MediaKind.Video -> navigator.push(Screen.VideoPlayer(target.path, target.sort))
                         MediaKind.Audio -> navigator.push(Screen.MusicPlayer(target.path, target.sort))
-                        MediaKind.Photo -> navigator.push(Screen.PhotoViewer(target.path, target.sort))
+                        MediaKind.Photo -> navigator.push(Screen.PhotoViewer(target.path, target.sort, target.gallery))
                         MediaKind.Folder -> Unit
                     }
                 }

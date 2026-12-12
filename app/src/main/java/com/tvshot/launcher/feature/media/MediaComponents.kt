@@ -88,6 +88,7 @@ internal fun SourceCard(
                 contentAlignment = Alignment.Center,
             ) {
                 if (source.usb) TvIcon(TvIcons.Usb, if (on) c.onStrong else c.text, size = 26.dp)
+                else if (source.gallery) TvIcon(MediaIcons.Photo, if (on) c.onStrong else c.text, size = 26.dp)
                 else TvText(source.mono, style = monoStyle, color = if (on) c.onStrong else c.text, maxLines = 1)
             }
             Column(

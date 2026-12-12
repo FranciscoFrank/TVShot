@@ -22,7 +22,7 @@ sealed interface Screen {
     /** [path] — абсолютний шлях до файлу з браузера медіа. */
     data class VideoPlayer(val path: String, val sort: EntrySort = EntrySort.NameAsc) : Screen
     data class MusicPlayer(val path: String, val sort: EntrySort = EntrySort.NameAsc) : Screen
-    data class PhotoViewer(val path: String, val sort: EntrySort = EntrySort.NameAsc) : Screen
+    data class PhotoViewer(val path: String, val sort: EntrySort = EntrySort.NameAsc, val gallery: Boolean = false) : Screen
     data object Idle : Screen
     data object Pin : Screen
     data object Onboarding : Screen

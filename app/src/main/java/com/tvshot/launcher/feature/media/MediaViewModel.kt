@@ -9,6 +9,9 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.tvshot.launcher.core.data.AppGraph
 import com.tvshot.launcher.core.data.media.ContinueWatching
 import com.tvshot.launcher.core.data.media.EntrySort
+import com.tvshot.launcher.core.data.media.GalleryLogic
+import com.tvshot.launcher.core.data.media.GalleryPlaylist
+import com.tvshot.launcher.core.data.media.GalleryScanner
 import com.tvshot.launcher.core.data.media.MediaBrowser
 import com.tvshot.launcher.core.data.media.PositionBook
 import com.tvshot.launcher.core.system.StorageReader
@@ -32,7 +35,13 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /** Файл, який треба відкрити у плеєрі. */
-data class MediaOpenTarget(val kind: MediaKind, val path: String, val sort: EntrySort = EntrySort.NameAsc)
+/** [gallery]: ◀/▶ у переглядачі йдуть по всій галереї ([GalleryPlaylist]), а не по папці. */
+data class MediaOpenTarget(
+    val kind: MediaKind,
+    val path: String,
+    val sort: EntrySort = EntrySort.NameAsc,
+    val gallery: Boolean = false,
+)
 
 /**
  * Браузер медіа: томи (збираються лише в [observeVolumes], тобто на STARTED), лінива листинг
@@ -87,7 +96,9 @@ class MediaViewModel(
             }
         }
         refreshInternal()
-        if (model.value.nav.path != null) reload()
+        // Галерею не переобходимо після переглядача: обхід усіх томів довгий.
+        val current = model.value
+        if (current.nav.path != null && current.listing !is MediaListing.Gallery) reload()
         storage.volumes().collect { volumes ->
             refreshInternal()
             browser.retainRoots(volumes.map { it.root } + internalRoot)
@@ -143,6 +154,7 @@ class MediaViewModel(
     /** Папка відкривається всередині; для файлу повертає, що відкрити. HEIC лише пояснює. */
     fun onItem(path: String): MediaOpenTarget? {
         val m = model.value
+        (m.listing as? MediaListing.Gallery)?.let { return openGalleryPhoto(it, path) }
         val entry = (m.listing as? MediaListing.Loaded)?.entries?.firstOrNull { it.path == path } ?: return null
         if (entry.isDirectory) {
             model.update { it.copy(nav = MediaNav.openFolder(it.nav, path), focusTick = it.focusTick + 1, notice = null) }
@@ -159,6 +171,15 @@ class MediaViewModel(
         return MediaOpenTarget(kind, path, m.sort.toEntrySort())
     }
 
+    private fun openGalleryPhoto(listing: MediaListing.Gallery, path: String): MediaOpenTarget? {
+        val photos = listing.sections.flatMap { it.photos }
+        if (photos.none { it.path == path }) return null
+        GalleryPlaylist.paths = photos.map { it.path }
+        returningFromPlayer = true
+        model.update { it.copy(nav = it.nav.copy(focusPath = path)) }
+        return MediaOpenTarget(MediaKind.Photo, path, gallery = true)
+    }
+
     /** Картка «Продовжити перегляд»: відео відкривається з позиції, папка лишається тією ж. */
     fun onContinue(path: String): MediaOpenTarget? {
         val record = model.value.continueRecords.firstOrNull { it.path == path } ?: return null
@@ -172,6 +193,7 @@ class MediaViewModel(
         val m = model.value
         val result = MediaNav.back(m.nav, m.rootPathOf(m.nav.sourceId))
         if (result.leave) return true
+        if (m.nav.sourceId == GALLERY_SOURCE_ID && result.state.sourceId != GALLERY_SOURCE_ID) GalleryPlaylist.paths = emptyList()
         model.update {
             it.copy(
                 nav = result.state,
@@ -195,11 +217,21 @@ class MediaViewModel(
         if (m.permission != StoragePermissionState.Granted) return
         model.update { it.copy(listing = MediaListing.Loading) }
         listJob = viewModelScope.launch {
+            if (m.nav.sourceId == GALLERY_SOURCE_ID) {
+                val roots = m.galleryRoots()
+                val sections = withContext(io) { GalleryLogic.sections(GalleryScanner.scan(roots), java.time.ZoneId.systemDefault()) }
+                model.update { it.copy(listing = MediaListing.Gallery(sections)) }
+                return@launch
+            }
             val dir = File(path)
             val readable = withContext(io) { dir.isDirectory && dir.canRead() }
             val listing = if (readable) MediaListing.Loaded(browser.list(dir)) else MediaListing.Error
             model.update { it.copy(listing = listing) }
         }
+    }
+
+    override fun onCleared() {
+        GalleryPlaylist.paths = emptyList()
     }
 
     companion object {

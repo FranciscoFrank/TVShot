@@ -38,4 +38,16 @@ class ContinueFocusTest {
         assertEquals(ContinueTarget.Files, continueFocusTarget(s))
         assertEquals(1, focusGridIndex(s))
     }
+
+    @Test
+    fun galleryIndexCountsMonthHeaders() {
+        val june = GalleryUiSection("Червень 2026", listOf("j1", "j2").map(::item))
+        val may = GalleryUiSection("Травень 2026", (1..6).map { item("m$it") })
+        val base = fakeMediaState().copy(gallerySections = listOf(june, may))
+        // Перший ряд групи: гортаємо до заголовка місяця.
+        assertEquals(0, focusGridIndex(base.copy(focusItemId = "j2")))
+        assertEquals(3, focusGridIndex(base.copy(focusItemId = "m1")))
+        // Заголовок + 2 + заголовок + індекс 4 у травні.
+        assertEquals(8, focusGridIndex(base.copy(focusItemId = "m5")))
+    }
 }

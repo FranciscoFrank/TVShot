@@ -24,6 +24,7 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import com.tvshot.launcher.core.data.media.EntrySort
+import com.tvshot.launcher.core.data.media.GalleryPlaylist
 import com.tvshot.launcher.core.data.AppGraph
 import java.io.File
 import kotlinx.coroutines.delay
@@ -36,9 +37,11 @@ private const val ChromeHideMs = 6_000L
  * Декодування йде поза головним потоком; у пам'яті не більше двох кадрів ≤ 1920×1080.
  */
 @Composable
-internal fun PhotoViewerRoute(path: String, sort: EntrySort, graph: AppGraph, onBack: () -> Unit) {
+internal fun PhotoViewerRoute(path: String, sort: EntrySort, graph: AppGraph, onBack: () -> Unit, gallery: Boolean = false) {
     val scope = rememberCoroutineScope()
-    val session = remember(path) { PhotoSession(graph.mediaBrowser, scope, path, sort) }
+    val session = remember(path) {
+        PhotoSession(graph.mediaBrowser, scope, path, sort, playlist = if (gallery) GalleryPlaylist.paths else null)
+    }
     LaunchedEffect(session) { session.load() }
     DisposableEffect(session) { onDispose(session::release) }
 
@@ -62,7 +65,7 @@ internal fun PhotoViewerRoute(path: String, sort: EntrySort, graph: AppGraph, on
         }
     }
 
-    val folder = folderLabelOf(path)
+    val folder = if (gallery) "Усі фото" else folderLabelOf(path)
     val title = if (showFileName) session.entries.getOrNull(session.index)?.name.orEmpty() else folder
     val thumbs = remember(session.entries) { session.entries.mapIndexed { i, e -> PhotoThumb(e.path, i % 5) } }
     val state = remember(thumbs, session.index, image, slideshow, chrome, title) {
