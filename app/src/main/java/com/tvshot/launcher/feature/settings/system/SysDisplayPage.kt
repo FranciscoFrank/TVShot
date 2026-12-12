@@ -3,13 +3,12 @@ package com.tvshot.launcher.feature.settings.system
 import androidx.compose.runtime.Composable
 import com.tvshot.launcher.core.data.AppGraph
 import com.tvshot.launcher.core.data.settings.UiMode
-import com.tvshot.launcher.feature.settings.AndroidSettingsLinks
 import com.tvshot.launcher.feature.settings.SettingsNavActions
+import com.tvshot.launcher.feature.settings.system.display.SysDisplayScreen
 
 /**
- * Сторінка «Display» блоку Android (LN-23): поки заглушка з переходом у системний екран екрана.
- * Підпис Entry стабільний, його викликає AppNavHost; решту (стан, рядки, права колонка)
- * сторінка тримає у своєму файлі.
+ * Сторінка «Display» блоку Android (LN-23.4). Підпис Entry стабільний, його викликає AppNavHost;
+ * вміст у `display/SysDisplayScreen.kt`.
  */
 @Composable
 internal fun SysDisplayEntry(
@@ -19,7 +18,5 @@ internal fun SysDisplayEntry(
     uiMode: UiMode,
     openAndroidSetting: (action: String) -> Unit,
 ) {
-    SysPageScaffold(AndroidSettingsLinks.DISPLAY, clockText, nav) { first ->
-        SysOpenInAndroidRow(AndroidSettingsLinks.DISPLAY, openAndroidSetting, focusRequester = first)
-    }
+    SysDisplayScreen(nav, clockText, openAndroidSetting)
 }

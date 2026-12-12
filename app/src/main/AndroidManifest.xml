@@ -9,6 +9,10 @@
     <uses-permission android:name="android.permission.KILL_BACKGROUND_PROCESSES" />
     <!-- SSID, сила сигналу й швидкість Wi-Fi для чипа мережі й панелі «Розширеного» режиму. -->
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <!-- Wi-Fi на сторінці «Мережа» (LN-23.3): увімкнути/вимкнути й підключитися (звичайний дозвіл), а також
+         пошук мереж: на Android 6 список скану віддається лише з дозволом на місцезнаходження (рантайм). -->
+    <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
 
     <!-- Читання медіа з USB/SD (рантайм-запит з поясненням, LN-8.4). -->
     <!-- Цільовий пристрій — Android 6 (API 23): там читання USB/SD іде саме через цей дозвіл. -->
