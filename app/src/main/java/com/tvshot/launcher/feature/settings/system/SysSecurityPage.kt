@@ -3,14 +3,10 @@ package com.tvshot.launcher.feature.settings.system
 import androidx.compose.runtime.Composable
 import com.tvshot.launcher.core.data.AppGraph
 import com.tvshot.launcher.core.data.settings.UiMode
-import com.tvshot.launcher.feature.settings.AndroidSettingsLinks
 import com.tvshot.launcher.feature.settings.SettingsNavActions
+import com.tvshot.launcher.feature.settings.system.security.SysSecurityScreen
 
-/**
- * Сторінка «Security» блоку Android (LN-23): поки заглушка з переходом у системний екран безпеки.
- * Підпис Entry стабільний, його викликає AppNavHost; решту (стан, рядки, права колонка)
- * сторінка тримає у своєму файлі.
- */
+/** Сторінка «Безпека» блоку Android (LN-23.9); вміст у `security/`. Підпис стабільний: його викликає AppNavHost. */
 @Composable
 internal fun SysSecurityEntry(
     graph: AppGraph,
@@ -19,7 +15,5 @@ internal fun SysSecurityEntry(
     uiMode: UiMode,
     openAndroidSetting: (action: String) -> Unit,
 ) {
-    SysPageScaffold(AndroidSettingsLinks.SECURITY, clockText, nav) { first ->
-        SysOpenInAndroidRow(AndroidSettingsLinks.SECURITY, openAndroidSetting, focusRequester = first)
-    }
+    SysSecurityScreen(graph, nav, clockText, uiMode, openAndroidSetting)
 }

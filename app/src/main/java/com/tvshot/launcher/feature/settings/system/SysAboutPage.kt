@@ -3,14 +3,10 @@ package com.tvshot.launcher.feature.settings.system
 import androidx.compose.runtime.Composable
 import com.tvshot.launcher.core.data.AppGraph
 import com.tvshot.launcher.core.data.settings.UiMode
-import com.tvshot.launcher.feature.settings.AndroidSettingsLinks
 import com.tvshot.launcher.feature.settings.SettingsNavActions
+import com.tvshot.launcher.feature.settings.system.about.SysAboutScreen
 
-/**
- * Сторінка «About» блоку Android (LN-23): поки заглушка з переходом у системний екран відомостей про пристрій.
- * Підпис Entry стабільний, його викликає AppNavHost; решту (стан, рядки, права колонка)
- * сторінка тримає у своєму файлі.
- */
+/** Сторінка «Про пристрій» блоку Android (LN-23.10); вміст у `about/`. Підпис стабільний: його викликає AppNavHost. */
 @Composable
 internal fun SysAboutEntry(
     graph: AppGraph,
@@ -19,7 +15,5 @@ internal fun SysAboutEntry(
     uiMode: UiMode,
     openAndroidSetting: (action: String) -> Unit,
 ) {
-    SysPageScaffold(AndroidSettingsLinks.ABOUT, clockText, nav) { first ->
-        SysOpenInAndroidRow(AndroidSettingsLinks.ABOUT, openAndroidSetting, focusRequester = first)
-    }
+    SysAboutScreen(graph, nav, clockText, uiMode, openAndroidSetting)
 }
