@@ -69,7 +69,7 @@ class InputController(
         val down = e.action == KeyEvent.ACTION_DOWN
         if (down && e.repeatCount == 0) {
             val alphabetic = e.device?.keyboardType == InputDevice.KEYBOARD_TYPE_ALPHABETIC
-            tracker.onEvent(e.source, alphabetic)
+            tracker.onKey(e.keyCode, e.source, alphabetic, e.unicodeChar, e.isCtrlPressed, e.isAltPressed, e.isMetaPressed)
         }
         when (RootKeys.action(e.keyCode, e.source)) {
             RootKeyAction.Back -> {

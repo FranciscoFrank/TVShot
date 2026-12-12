@@ -31,6 +31,28 @@ class InputModeTracker(initial: InputMode = InputMode.Remote) {
 
     private var announced = false
 
+    private var lastKeyMode = InputMode.Remote
+
+    /**
+     * Клавіша ([keyCode], [source], [unicodeChar]) від пристрою: відрізняє пульт від USB-клавіатури
+     * за самою клавішею, бо джерело в обох `KEYBOARD | DPAD` (LN-19.6).
+     */
+    fun onKey(
+        keyCode: Int,
+        source: Int,
+        isAlphabeticKeyboard: Boolean,
+        unicodeChar: Int,
+        ctrl: Boolean,
+        alt: Boolean,
+        meta: Boolean,
+    ) {
+        val old = _mode.value
+        val key = classifyKey(keyCode, unicodeChar, ctrl, alt, meta)
+        val new = reduceKeyMode(old, lastKeyMode, source, isAlphabeticKeyboard, key)
+        if (new == InputMode.Keyboard || new == InputMode.Remote) lastKeyMode = new
+        if (new != old) _mode.value = new
+    }
+
     /** Подія вводу з джерелом [source] (`InputEvent.source`). */
     fun onEvent(source: Int, isAlphabeticKeyboard: Boolean) {
         val old = _mode.value
