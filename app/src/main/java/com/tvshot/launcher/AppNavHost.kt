@@ -53,6 +53,7 @@ import com.tvshot.launcher.feature.home.QuickMenuState
 import com.tvshot.launcher.feature.home.StatusBar
 import com.tvshot.launcher.feature.home.fakeQuickMenuState
 import com.tvshot.launcher.core.system.MemInfoParser
+import com.tvshot.launcher.core.system.BackgroundApps
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import com.tvshot.launcher.feature.home.rememberSystemSnapshot
@@ -70,6 +71,8 @@ import com.tvshot.launcher.feature.media.NetworkSources
 import com.tvshot.launcher.core.data.apps.installedOf
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.platform.LocalContext
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.rememberCoroutineScope
 import com.tvshot.launcher.feature.media.MediaKind
 import com.tvshot.launcher.feature.media.MediaScreen
 import com.tvshot.launcher.feature.media.MediaViewModel
@@ -255,6 +258,10 @@ private fun HomeEntry(
     val noInternet by vm.noInternet.collectAsStateWithLifecycle(initialValue = null)
     val banner = remember(noInternet) { noInternet?.let { Notices.noInternet(it, SystemClock.elapsedRealtime()) } }
     var quick by remember { mutableStateOf<QuickMenuState?>(null) }
+    val quickScope = rememberCoroutineScope()
+    val appContext = LocalContext.current.applicationContext
+    val backgroundApps = remember(appContext) { BackgroundApps(appContext) }
+    var closablePackages by remember { mutableStateOf(emptyList<String>()) }
     var usbToast by remember { mutableStateOf<Notice?>(null) }
     // «Розширений»: OK на чипі мережі відкриває бічну панель (LN-5.4), «Простий» одразу веде в налаштування.
     var networkOpen by remember { mutableStateOf(false) }
@@ -298,7 +305,7 @@ private fun HomeEntry(
             modifier = Modifier.onPreviewKeyEvent {
                 graph.inputActivity.onInput()
                 if (it.type == KeyEventType.KeyDown && it.key == Key.Menu && quick == null) {
-                    quick = fakeQuickMenuState().copy(backgroundApps = null, advancedMode = advanced)
+                    quick = fakeQuickMenuState().copy(backgroundApps = null, estimatedFreeMb = 0, advancedMode = advanced)
                     true
                 } else false
             },
@@ -332,7 +339,7 @@ private fun HomeEntry(
                 onClose = { networkOpen = false; restoreTick++ },
             )
         }
-        // Справжня памʼять з /proc/meminfo (I/O не в головному потоці); решта меню — LN-14.1.
+        // Справжня памʼять з /proc/meminfo і фонові застосунки (I/O не в головному потоці, LN-14.1).
         val quickOpen = quick != null
         LaunchedEffect(quickOpen) {
             if (!quickOpen) return@LaunchedEffect
@@ -344,13 +351,21 @@ private fun HomeEntry(
                 memUsedMb = Math.round((mem.totalBytes - mem.availableBytes) / mb).toInt(),
                 memTotalMb = Math.round(mem.totalBytes / mb).toInt(),
             )
+            val apps = withContext(Dispatchers.IO) { runCatching { backgroundApps.snapshot() }.getOrNull() } ?: return@LaunchedEffect
+            closablePackages = apps.packages
+            quick = quick?.copy(backgroundApps = apps.labels, estimatedFreeMb = apps.estimateMb)
         }
         quick?.let { menu ->
             QuickMenu(
                 state = menu,
                 onAction = { action ->
                     if (action == QuickAction.FreeMemory) {
-                        quick = menu.copy(freedMb = menu.estimatedFreeMb)
+                        val packages = closablePackages
+                        quickScope.launch {
+                            val freed = withContext(Dispatchers.IO) { backgroundApps.kill(packages) }
+                            closablePackages = emptyList()
+                            quick = quick?.copy(freedMb = freed, backgroundApps = emptyList())
+                        }
                     } else {
                         quick = null
                         when (action) {
