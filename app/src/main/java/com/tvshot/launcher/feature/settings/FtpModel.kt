@@ -39,3 +39,27 @@ fun ftpStatusText(enabled: Boolean, autoOff: FtpAutoOff, nowMinutes: Int): Strin
     val at = autoOff.offAt(nowMinutes) ?: return "працює · без автовимкнення"
     return "працює · вимкнеться сам о $at"
 }
+
+/** Тривалість підключення: «щойно», «5 хв», «1 год 5 хв». */
+fun ftpDuration(ms: Long): String {
+    val min = (ms / 60_000).coerceAtLeast(0)
+    return when {
+        min < 1 -> "щойно"
+        min < 60 -> "$min хв"
+        else -> "${min / 60} год ${min % 60} хв"
+    }
+}
+
+/** Розмір для «вільно на приставці»: «2,4 ГБ», «850 МБ». */
+fun ftpFreeSpace(bytes: Long?): String = when {
+    bytes == null || bytes < 0 -> "—"
+    bytes >= 1L shl 30 -> String.format(java.util.Locale.forLanguageTag("uk"), "%.1f ГБ", bytes / (1L shl 30).toDouble())
+    else -> "${bytes / (1L shl 20)} МБ"
+}
+
+/** Пояснення під вибором папки, коли з нею щось не так; `null`, якщо все гаразд. */
+fun ftpRootNote(root: FtpRoot, available: Boolean, writable: Boolean): String? = when {
+    !available -> if (root == FtpRoot.Usb) "флешку не знайдено" else "папка недоступна"
+    !writable -> if (root == FtpRoot.Usb) "на флешку запис недоступний: лише читання" else "запис недоступний: лише читання"
+    else -> null
+}
