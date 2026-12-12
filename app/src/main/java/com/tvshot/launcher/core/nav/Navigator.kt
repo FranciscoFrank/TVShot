@@ -34,6 +34,11 @@ class Navigator(root: Screen = Screen.Home) {
         return true
     }
 
+    /** Кнопка HOME: закриває всі екрани над головним. */
+    fun popToRoot() {
+        while (stack.canPop) stack = stack.pop()
+    }
+
     /** Підміна верхнього екрана: перемикання розділів налаштувань, Back веде на Home. */
     fun replace(screen: Screen) {
         if (stack.top.screen == screen) return

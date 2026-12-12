@@ -220,6 +220,11 @@ class MainActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        // HOME на пульті, поки відкрито наш екран (Радіо, Медіа, налаштування): назад на головний.
+        // Відколи MboxLauncher вимкнено, інакше HOME з глибини лаунчера нічого не робив.
+        if (intent.action == Intent.ACTION_MAIN && intent.hasCategory(Intent.CATEGORY_HOME)) {
+            navVm.navigator.popToRoot()
+        }
         openDebugScreen(intent)
         openIdleSettingsIfRequested(intent)
         showIdleIfRequested(intent)
