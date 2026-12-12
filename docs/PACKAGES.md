@@ -30,7 +30,7 @@
 - Якщо вимкнути [В]: зникне діалог схвалення, `su` залишиться; сторонні програми втратять root.
   Вимкнення без видалення `su` ризик не прибирає.
 - Заміна: не потрібна.
-- Вердикт: **вимкнути зараз (за рішенням власника)**; видалення `su` потребує root і ремаунту
+- Вердикт: **рекомендовано вимкнути (чекає рішення власника)**; видалення `su` потребує root і ремаунту
   `/system`, поза цим завданням.
 
 ## Browser (`com.android.browser`)
@@ -49,7 +49,7 @@
 - Якщо вимкнути [В]: втрата PPPoE; на домашньому Ethernet (DHCP) не потрібне. Побічні ефекти
   вимкнення persistent-пакета з uid system не перевіряли.
 - Заміна: не потрібна.
-- Вердикт: **hide only** (вигода мала, ризик є).
+- Вердикт: **лише сховати** (вигода мала, ризик є).
 
 ## Media Center (`com.droidlogic.mediacenter`, `/system/priv-app/DLNA`)
 - Що це [П]: DLNA/AirPlay/Hpplay (Lebo) приймач. Привілейований, `android.uid.mediacenter`.
@@ -88,7 +88,7 @@
   яких немає в TvSettings, відкривати явно в `com.android.settings`. Завжди `resolveActivity`,
   фолбек `ACTION_SETTINGS`.
 - Заміна: сторінки налаштувань TV-Shot лише посилаються в ці екрани.
-- Вердикт: **keep обидва**.
+- Вердикт: **лишити обидва**.
 
 ## UPDATE&BACKUP (`com.droidlogic.otaupgrade`)
 - Що це [П]: Amlogic OTA і резервна копія; активності `MainActivity`, `UpdateActivity`,
@@ -100,7 +100,7 @@
   сервера не перевіряли.
 - Якщо вимкнути [В]: втрачаємо оновлення з локального `update.zip` і бекап.
 - Заміна: немає.
-- Вердикт: **hide only** (локальне оновлення може знадобитися); вимкнути, якщо власник відмовляється
+- Вердикт: **лише сховати** (локальне оновлення може знадобитися); вимкнути, якщо власник відмовляється
   від прошивки з USB.
 
 ## Music (`com.android.music`)
@@ -125,7 +125,7 @@
 - Якщо вимкнути [В]: типовий обробник зображень зникне, поки не вибрано інший.
 - Заміна: переглядач фото TV-Shot (потрібно зробити його обробником `image/*` і скинути
   закріплення).
-- Вердикт: **вимкнути після того, як переглядач фото TV-Shot обробляє `image/*`**; поки що hide only.
+- Вердикт: **вимкнути після того, як переглядач фото TV-Shot обробляє `image/*`**; поки що лише сховати.
 
 ## Gallery (`com.android.gallery3d`)
 - Що це [П]: AOSP Gallery 1.1.40030; обробляє `image/*`, `video/*` (`MovieActivity`),
@@ -133,14 +133,14 @@
 - Залежності [П]: `MboxLauncher` (згадка). Інші застосунки можуть викликати його для вибору
   зображень і обрізання [В].
 - Заміна: галерея LN-28.2 («Усі фото»).
-- Вердикт: **вимкнути після LN-28.2**; до того hide only.
+- Вердикт: **вимкнути після LN-28.2**; до того лише сховати.
 
 ## FileBrowser (`com.droidlogic.FileBrower`)
 - Що це [П]: стоковий файловий менеджер (LAUNCHER + LEANBACK).
 - Залежності [П]: плеєри викликає за implicit-intent (імен компонентів у ньому немає); згадує
   `MboxLauncher`.
 - Заміна: браузер медіа TV-Shot, далі файловий менеджер (LN-28.3) і операції з файлами (LN-28.4).
-- Вердикт: **вимкнути після LN-28.3/28.4**; до того hide only.
+- Вердикт: **вимкнути після LN-28.3/28.4**; до того лише сховати.
 
 ## Play Store і Play Services (`com.android.vending`, `com.google.android.gms`)
 - Версії [П]: Play Store 5.5.12 (versionCode 80351200, `/system/priv-app/Phonesky`);
@@ -153,7 +153,7 @@
 - Висновок [В]: самооновлення Store на API 23 розраховувати не варто. Ручне `adb install -r`
   можливе, але на userdebug/test-keys підпис системного Phonesky може не збігатися
   (`INSTALL_FAILED_UPDATE_INCOMPATIBLE`); ризики: сторонній APK, несумісність із GMS.
-- Вердикт: **keep, не чіпати** (від них залежить решта Google-застосунків); оновлення лише за
+- Вердикт: **лишити, не чіпати** (від них залежить решта Google-застосунків); оновлення лише за
   рішенням власника й з резервною копією.
 - Джерела: [Android Authority](https://www.androidauthority.com/google-android-6-marshmallow-support-ended-3691168/),
   [BGR](https://bgr.com/2225995/why-some-android-phones-no-longer-have-google-play-support/),
@@ -163,18 +163,18 @@
 
 | Пакет | Що це | Залежать | Чим замінюємо | Вердикт |
 |---|---|---|---|---|
-| com.thirdparty.superuser | Superuser, setuid `su` | лише згадка в MboxLauncher | не потрібне | вимкнути зараз (рішення власника) |
+| com.thirdparty.superuser | Superuser, setuid `su` | лише згадка в MboxLauncher | не потрібне | рекомендовано вимкнути (чекає рішення) |
 | com.android.browser | AOSP-браузер, WebView 44 | MboxLauncher, Play (згадка) | Chrome 106 | вимкнути після типового Chrome |
-| com.droidlogic.PPPoE | PPPoE, uid system, persistent | MboxLauncher (згадка) | не потрібне | hide only |
+| com.droidlogic.PPPoE | PPPoE, uid system, persistent | MboxLauncher (згадка) | не потрібне | лише сховати |
 | com.droidlogic.mediacenter | DLNA/AirPlay + телеметрія й реклама | boot-receiver, MboxLauncher | екран трансляції (AirScreen, Miracast) | вимкнути після підтвердження кастингу |
 | com.droidlogic.appinstall | інсталятор APK | MboxLauncher | PackageInstaller + LN-28.3 | вимкнути зараз |
-| com.android.tv.settings | «Settings» на екрані | `SETTINGS`, мережа, екран, звук | сторінки TV-Shot лише посилаються | keep |
-| com.android.settings | телефонні Settings, без іконки | Bluetooth, користувачі, права | — | keep |
-| com.droidlogic.otaupgrade | OTA/бекап, сервер недосяжний | `SYSTEM_UPDATE_SETTINGS`, boot-receiver | немає | hide only |
+| com.android.tv.settings | «Settings» на екрані | `SETTINGS`, мережа, екран, звук | сторінки TV-Shot лише посилаються | лишити |
+| com.android.settings | телефонні Settings, без іконки | Bluetooth, користувачі, права | — | лишити |
+| com.droidlogic.otaupgrade | OTA/бекап, сервер недосяжний | `SYSTEM_UPDATE_SETTINGS`, boot-receiver | немає | лише сховати |
 | com.android.music | стоковий аудіоплеєр | broadcast від плеєрів | плеєр TV-Shot (LN-10.8) | вимкнути (рішення власника) |
 | com.droidlogic.videoplayer | стоковий відеоплеєр | MboxLauncher | плеєр TV-Shot (LN-10.8) | вимкнути (рішення власника) |
 | com.droidlogic.imageplayer | переглядач зображень, типовий `image/*` | MboxLauncher | переглядач фото TV-Shot | вимкнути після переходу `image/*` |
 | com.android.gallery3d | AOSP Gallery | MboxLauncher; crop/pick | галерея LN-28.2 | вимкнути після LN-28.2 |
 | com.droidlogic.FileBrower | файловий менеджер | MboxLauncher | LN-28.3/28.4 | вимкнути після LN-28.3/28.4 |
-| com.android.vending / gms | Play Store 5.5.12, GMS 26.26.34 | усе Google | — | keep |
+| com.android.vending / gms | Play Store 5.5.12, GMS 26.26.34 | усе Google | — | лишити |
 | com.android.launcher | запасний лаунчер | рятує, якщо TV-Shot упаде | — | **ніколи не вимикати** |
