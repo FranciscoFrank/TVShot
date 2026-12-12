@@ -31,8 +31,9 @@
 | Пульт | ІЧ, D-pad + OK + Back + Menu + Home. Сенсорного екрана немає |
 | WebView | 44 (2015) — **не використовувати WebView взагалі** |
 
-На приставці також: YouTube (SmartTube), sweet.tv, Netflix, Chrome, AirScreen, системні
-Miracast і DLNA від `droidlogic`. Стоковий лаунчер: `com.droidlogic.mboxlauncher`. Запасний
+На приставці також: системні Miracast і DLNA від `droidlogic`. Сервіси Google (GMS, Play
+Маркет) вимкнені, Chrome видалено (`docs/INSTALL.md`, розділ 6): застосунки ставляться з APK,
+а лаунчер не може покладатися на GMS. Стоковий лаунчер: `com.droidlogic.mboxlauncher`. Запасний
 лаунчер `com.android.launcher` **не вимикати ніколи**: він рятує, якщо наш упаде.
 
 ## 2. Стек

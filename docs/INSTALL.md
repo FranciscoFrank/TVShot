@@ -207,6 +207,14 @@ adb -s $TV_HOST shell pm enable <пакет>
 `com.droidlogic.otaupgrade`. Лишаються ввімкненими: `com.droidlogic.mediacenter` (DLNA, нашого
 замінника немає), `com.thirdparty.superuser` (потрібен для `su`, LN-21),
 `com.droidlogic.imageplayer` (до того, як наш переглядач обробляє `image/*`, LN-10.10).
+
+**Google вимкнено (2026-12-12, рішення власника):** `com.google.android.gms`, `com.android.vending`
+(Play Маркет без GMS не працює), `com.google.android.gsf`, `gsf.login`, `partnersetup`,
+`syncadapters.calendar`, `syncadapters.contacts`, `onetimeinitializer`, `feedback`,
+`backuptransport`, `tag`. Доступна пам'ять зросла з ~210 до ~465 МБ. TV-Shot GMS не
+використовує. Застосунки ставляться APK-файлом (Медіа → Файли, «Розширений» режим); SmartTube
+працює без GMS. Chrome видалено (`pm uninstall`), sweet.tv на приставці вже не було. Повернути
+Google: `su -c 'pm enable <пакет>'` для кожного пакета зі списку, почати з `gsf` і `gms`.
 3. **Якщо TV-Shot недоступний** (не стартує, видалений): запусти запасний лаунчер
    (розділ 8), відкрий Налаштування → Застосунки, знайди пакет (якщо прошивка показує вимкнені) →
    «Увімкнути». На цій прошивці не перевірено.
