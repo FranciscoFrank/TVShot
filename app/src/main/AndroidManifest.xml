@@ -40,6 +40,19 @@
     <!-- Автозапуск вибраного застосунку після ввімкнення приставки (LN-13). -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
+    <!-- Сторінка «Застосунки» (LN-23.6): розмір пакетів (звичайний дозвіл) і дії над чужими застосунками:
+         зупинка, очищення кешу й даних. Три останні дає лише платформний підпис (збірка system). -->
+    <uses-permission android:name="android.permission.GET_PACKAGE_SIZE" />
+    <uses-permission
+        android:name="android.permission.FORCE_STOP_PACKAGES"
+        tools:ignore="ProtectedPermissions" />
+    <uses-permission
+        android:name="android.permission.DELETE_CACHE_FILES"
+        tools:ignore="ProtectedPermissions" />
+    <uses-permission
+        android:name="android.permission.CLEAR_APP_USER_DATA"
+        tools:ignore="ProtectedPermissions" />
+
     <!-- Сервіс Amlogic system_control (лише збірка system, платформний підпис): частота CPU, LN-14.6. -->
     <uses-permission android:name="droidlogic.permission.SYSTEM_CONTROL" />
 
