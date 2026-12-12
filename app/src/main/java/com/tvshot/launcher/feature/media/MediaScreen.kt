@@ -121,17 +121,30 @@ fun MediaScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
                     Breadcrumbs(state.breadcrumbs, Modifier.weight(1f))
-                    if (state.content == MediaContent.Items) {
+                    if (state.content == MediaContent.Items || state.fileOps.canCreateFolder) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(sp.m)) {
-                            TvText(state.summary, style = t.meta, color = c.textMuted, maxLines = 1)
-                            Chip(
-                                text = "Сортування",
-                                selected = false,
-                                onClick = actions.onSort,
-                                contentDescription = "Сортування ${state.sort.label}, натисніть, щоб змінити",
-                            )
+                            if (state.content == MediaContent.Items) {
+                                TvText(state.summary, style = t.meta, color = c.textMuted, maxLines = 1)
+                                Chip(
+                                    text = "Сортування",
+                                    selected = false,
+                                    onClick = actions.onSort,
+                                    contentDescription = "Сортування ${state.sort.label}, натисніть, щоб змінити",
+                                )
+                            }
+                            if (state.fileOps.canCreateFolder) {
+                                Chip(
+                                    text = "Нова папка",
+                                    selected = false,
+                                    onClick = actions.onNewFolder,
+                                    contentDescription = "Створити нову папку тут",
+                                )
+                            }
                         }
                     }
+                }
+                state.fileOps.clip?.let { clip ->
+                    ClipboardBar(clip, state.fileOps.canPaste, actions.onPaste, actions.onCancelClip, Modifier.padding(horizontal = GridMargin))
                 }
                 state.warning?.let { WarningBanner(it, Modifier.padding(horizontal = GridMargin)) }
                 Box(Modifier.weight(1f).fillMaxWidth()) {
@@ -160,6 +173,7 @@ fun MediaScreen(
             onDismiss = { ejectOpen = false },
         )
     }
+    FileOpsDialogs(state.fileOps, actions)
     }
     // Після закриття пояснення фокус повертається на кнопку.
     var wasOpen by remember { mutableStateOf(false) }

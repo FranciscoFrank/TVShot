@@ -9,6 +9,11 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.tvshot.launcher.core.data.AppGraph
 import com.tvshot.launcher.core.data.media.ContinueWatching
 import com.tvshot.launcher.core.data.media.EntrySort
+import com.tvshot.launcher.core.data.media.FileNames
+import com.tvshot.launcher.core.data.media.FileOpControl
+import com.tvshot.launcher.core.data.media.FileOpException
+import com.tvshot.launcher.core.data.media.FileOperations
+import com.tvshot.launcher.core.data.media.JavaFileOperations
 import com.tvshot.launcher.core.data.media.GalleryLogic
 import com.tvshot.launcher.core.data.media.GalleryPlaylist
 import com.tvshot.launcher.core.data.media.GalleryScanner
@@ -18,6 +23,9 @@ import com.tvshot.launcher.core.system.StorageReader
 import com.tvshot.launcher.core.system.storage.StorageMonitor
 import com.tvshot.launcher.core.system.storage.StoragePermissionState
 import java.io.File
+import java.util.concurrent.atomic.AtomicBoolean
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -53,6 +61,7 @@ class MediaViewModel(
     private val internalRoot: File,
     private val positions: Flow<PositionBook> = emptyFlow(),
     private val io: CoroutineDispatcher = Dispatchers.IO,
+    private val ops: FileOperations = JavaFileOperations(),
 ) : ViewModel() {
     private val model = MutableStateFlow(MediaModel())
     private var listJob: Job? = null
@@ -83,7 +92,14 @@ class MediaViewModel(
         listJob?.cancel()
         awaitingFirstVolumes = true
         this.preferredSourceId = preferredSourceId
-        model.update { MediaModel(volumes = it.volumes, internal = it.internal, permission = it.permission) }
+        model.update {
+            MediaModel(
+                volumes = it.volumes,
+                internal = it.internal,
+                permission = it.permission,
+                fileOps = FileOpsModel(advanced = it.fileOps.advanced),
+            )
+        }
     }
 
     /** Збирати в `repeatOnLifecycle(STARTED)`. */
@@ -238,11 +254,185 @@ class MediaViewModel(
         }
     }
 
+    // ---- Файлові операції (LN-28.4) ----
+
+    private var opJob: Job? = null
+    private val cancelFlag = AtomicBoolean(false)
+
+    private fun updateOps(change: (FileOpsModel) -> FileOpsModel) = model.update { it.copy(fileOps = change(it.fileOps)) }
+
+    fun setAdvanced(advanced: Boolean) = updateOps { it.copy(advanced = advanced) }
+
+    private fun busy() = opJob?.isActive == true
+
+    /** Довге OK на картці: меню дій. Лише для файлів справжньої папки (не галерея). */
+    fun onItemMenu(path: String) {
+        val m = model.value
+        if (busy() || m.fileOps.dialog != null) return
+        val entry = (m.listing as? MediaListing.Loaded)?.entries?.firstOrNull { it.path == path } ?: return
+        updateOps { it.copy(dialog = FileDialog.Menu(path, entry.name, FileOpsLogic.menuActions(it.advanced))) }
+    }
+
+    fun onFileAction(action: FileAction) {
+        val m = model.value
+        val menu = m.fileOps.dialog as? FileDialog.Menu ?: return
+        if (action !in menu.actions) return
+        val entry = (m.listing as? MediaListing.Loaded)?.entries?.firstOrNull { it.path == menu.path } ?: return closeDialog(menu.path)
+        when (action) {
+            FileAction.Copy, FileAction.Move -> {
+                updateOps { it.copy(dialog = null, clip = FileClip(menu.path, menu.name, move = action == FileAction.Move)) }
+                refocus(menu.path)
+            }
+            FileAction.Rename -> updateOps { it.copy(dialog = FileDialog.NameInput(menu.path, menu.name, entry.isDirectory)) }
+            FileAction.Delete -> updateOps { it.copy(dialog = FileDialog.ConfirmDelete(menu.path, menu.name, entry.isDirectory)) }
+        }
+    }
+
+    fun onNewFolder() {
+        val m = model.value
+        if (busy() || m.fileOps.dialog != null || m.listing !is MediaListing.Loaded || m.nav.sourceId == GALLERY_SOURCE_ID) return
+        updateOps { it.copy(dialog = FileDialog.NameInput(null, "Нова папка", folder = true)) }
+    }
+
+    fun dismissDialog() {
+        val d = model.value.fileOps.dialog ?: return
+        if (busy()) return
+        closeDialog(
+            when (d) {
+                is FileDialog.Menu -> d.path
+                is FileDialog.ConfirmDelete -> d.path
+                is FileDialog.NameInput -> d.path
+            },
+        )
+    }
+
+    private fun closeDialog(focusPath: String?) {
+        updateOps { it.copy(dialog = null) }
+        refocus(focusPath)
+    }
+
+    /** Фокус після закриття діалогу: на картці [path], інакше на першій. */
+    private fun refocus(path: String?) =
+        model.update { it.copy(nav = it.nav.copy(focusPath = path ?: it.nav.focusPath), focusTick = it.focusTick + 1) }
+
+    fun cancelClip() {
+        updateOps { it.copy(clip = null) }
+    }
+
+    fun cancelOperation() = cancelFlag.set(true)
+
+    fun confirmDelete() {
+        val d = model.value.fileOps.dialog as? FileDialog.ConfirmDelete ?: return
+        if (!model.value.fileOps.advanced) return
+        val file = File(d.path)
+        val next = FileOpsLogic.neighbor(state.value.items.map { it.id }, d.path)
+        startOp("Видалення", d.name, listOfNotNull(file.parentFile), next, clearClip = model.value.fileOps.clip?.path == d.path) { control ->
+            ops.delete(file, control)
+            null
+        }
+    }
+
+    fun paste() {
+        val m = model.value
+        val clip = m.fileOps.clip ?: return
+        val dirPath = m.nav.path ?: return
+        if (m.listing !is MediaListing.Loaded || m.nav.sourceId == GALLERY_SOURCE_ID) return
+        if (clip.move && !m.fileOps.advanced) return
+        val src = File(clip.path)
+        val dir = File(dirPath)
+        startOp(if (clip.move) "Переміщення" else "Копіювання", clip.name, listOfNotNull(dir, src.parentFile), null, clearClip = true) { control ->
+            if (clip.move) ops.move(src, dir, control) else ops.copy(src, dir, control)
+        }
+    }
+
+    /** Перейменування чи нова папка: швидко, без вікна прогресу; помилка лишається в діалозі. */
+    fun submitName(text: String) {
+        val m = model.value
+        val d = m.fileOps.dialog as? FileDialog.NameInput ?: return
+        if (busy()) return
+        if (d.path != null && !m.fileOps.advanced) return
+        val name = text.trim()
+        FileNames.validate(name)?.let { err -> return updateOps { it.copy(dialog = d.copy(error = err)) } }
+        val dir = File(m.nav.path ?: return)
+        opJob = viewModelScope.launch {
+            val result = runCatching {
+                withContext(io) { if (d.path != null) ops.rename(File(d.path), name) else ops.createFolder(dir, name) }
+            }
+            val failure = result.exceptionOrNull()
+            if (failure is CancellationException) throw failure
+            if (failure != null) {
+                updateOps { it.copy(dialog = d.copy(error = messageOf(failure))) }
+            } else {
+                finishOp(result.getOrThrow().path, listOf(dir), notice = null, clearClip = false)
+            }
+        }
+    }
+
+    private fun startOp(
+        title: String,
+        name: String,
+        dirs: List<File>,
+        focusAfter: String?,
+        clearClip: Boolean,
+        work: (FileOpControl) -> File?,
+    ) {
+        if (busy()) return
+        cancelFlag.set(false)
+        updateOps { it.copy(dialog = null, progress = FileProgress(title, name)) }
+        opJob = viewModelScope.launch {
+            // Коротка операція не мерехтить вікном: воно з'являється, якщо триває довше за 250 мс.
+            val reveal = launch {
+                delay(REVEAL_MS)
+                updateOps { it.copy(progress = it.progress?.copy(visible = true)) }
+            }
+            var lastPush = 0L
+            val control = FileOpControl(
+                isCancelled = { cancelFlag.get() },
+                onProgress = { p ->
+                    val now = System.nanoTime()
+                    if (now - lastPush >= PROGRESS_INTERVAL_NS || (p.totalBytes > 0 && p.doneBytes >= p.totalBytes)) {
+                        lastPush = now
+                        updateOps { it.copy(progress = it.progress?.copy(currentName = p.currentName, doneBytes = p.doneBytes, totalBytes = p.totalBytes)) }
+                    }
+                },
+            )
+            val result = runCatching { withContext(io) { work(control) } }
+            reveal.cancel()
+            val failure = result.exceptionOrNull()
+            if (failure is CancellationException) throw failure
+            finishOp(
+                focusPath = result.getOrNull()?.path ?: focusAfter,
+                dirs = dirs,
+                notice = failure?.let(::messageOf),
+                clearClip = clearClip && failure == null,
+            )
+        }
+    }
+
+    private fun finishOp(focusPath: String?, dirs: List<File>, notice: String?, clearClip: Boolean) {
+        dirs.forEach(browser::invalidate)
+        model.update {
+            it.copy(
+                fileOps = it.fileOps.copy(dialog = null, progress = null, clip = if (clearClip) null else it.fileOps.clip),
+                nav = it.nav.copy(focusPath = focusPath),
+                notice = notice,
+                focusTick = it.focusTick + 1,
+            )
+        }
+        reload()
+    }
+
+    private fun messageOf(e: Throwable): String =
+        (e as? FileOpException)?.message ?: "Не вдалося виконати операцію${e.message?.let { ": $it" }.orEmpty()}"
+
     override fun onCleared() {
         GalleryPlaylist.paths = emptyList()
     }
 
     companion object {
+        private const val REVEAL_MS = 250L
+        private const val PROGRESS_INTERVAL_NS = 250_000_000L
+
         @Suppress("DEPRECATION")
         private fun externalRoot(): File = Environment.getExternalStorageDirectory()
 
