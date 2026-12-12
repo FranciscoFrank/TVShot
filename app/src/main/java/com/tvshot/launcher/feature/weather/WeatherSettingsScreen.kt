@@ -61,6 +61,7 @@ import com.tvshot.launcher.core.design.SettingToggleRow
 import com.tvshot.launcher.core.design.ThemeMode
 import com.tvshot.launcher.core.design.TvIcon
 import com.tvshot.launcher.core.design.TvShotTheme
+import com.tvshot.launcher.feature.input.typeTarget
 import com.tvshot.launcher.core.design.TvText
 import com.tvshot.launcher.core.design.ScreenHeader
 import com.tvshot.launcher.feature.home.ShellIcons
@@ -219,6 +220,7 @@ private fun CitySearchField(query: String, onQueryChange: (String) -> Unit, requ
                     if (ok && it.type == KeyEventType.KeyUp) keyboard?.show()
                     ok
                 }
+                .typeTarget(requester)
                 .focusRequester(requester)
                 .onFocusChanged { focused = it.isFocused }
                 .semantics { contentDescription = "Пошук міста" },
