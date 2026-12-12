@@ -1,5 +1,6 @@
 package com.tvshot.launcher.core.system
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageInfo
@@ -46,7 +47,8 @@ object PermissionCounts {
         return AppPermissions(requested, granted, userVisible = !system)
     }
 
-    /** Блокуючий виклик PackageManager: лише з фонового потоку. */
+    /** Блокуючий виклик PackageManager: лише з фонового потоку. Видимість пакетів (API 30+) не стосується приставки на API 23. */
+    @SuppressLint("QueryPermissionsNeeded")
     fun read(context: Context): Map<PermissionGroup, Int> {
         val packages = runCatching {
             context.packageManager.getInstalledPackages(PackageManager.GET_PERMISSIONS)
