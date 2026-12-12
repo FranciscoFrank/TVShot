@@ -57,6 +57,15 @@
         android:name="android.permission.CHANGE_COMPONENT_ENABLED_STATE"
         tools:ignore="ProtectedPermissions" />
 
+    <!-- Діалог живлення (LN-14.3): сон і перезавантаження. Обидва дозволи дає лише платформний підпис
+         (збірка system); у звичайних збірках діалог показує, що дії недоступні. -->
+    <uses-permission
+        android:name="android.permission.DEVICE_POWER"
+        tools:ignore="ProtectedPermissions" />
+    <uses-permission
+        android:name="android.permission.REBOOT"
+        tools:ignore="ProtectedPermissions" />
+
     <uses-feature
         android:name="android.hardware.touchscreen"
         android:required="false" />

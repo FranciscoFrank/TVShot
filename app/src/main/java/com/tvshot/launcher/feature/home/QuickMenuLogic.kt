@@ -2,7 +2,7 @@ package com.tvshot.launcher.feature.home
 
 import androidx.compose.runtime.Immutable
 
-enum class QuickAction { FreeMemory, Sleep, Restart, Settings, ToggleMode }
+enum class QuickAction { FreeMemory, Sleep, Power, Settings, ToggleMode }
 
 /**
  * Стан швидкого меню (LN-14.1). Числа лише для показу: справжні заміри й закриття застосунків
@@ -16,7 +16,7 @@ data class QuickMenuState(
     val backgroundApps: List<String>?,
     val estimatedFreeMb: Int,
     val freedMb: Int? = null,
-    /** «Розширений» режим: інакше «Перезавантажити» позначене «розшир.» і потребує режиму/PIN. */
+    /** «Розширений» режим: лише в ньому є пункт «Живлення» (LN-14.3). */
     val advancedMode: Boolean = false,
 )
 

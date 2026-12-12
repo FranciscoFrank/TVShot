@@ -48,6 +48,7 @@ import com.tvshot.launcher.core.design.TvIcon
 import com.tvshot.launcher.core.design.TvIcons
 import com.tvshot.launcher.core.design.TvShotTheme
 import com.tvshot.launcher.core.design.TvText
+import com.tvshot.launcher.core.system.PowerLogic
 
 private const val KEYCODE_MENU = android.view.KeyEvent.KEYCODE_MENU
 
@@ -124,12 +125,9 @@ fun QuickMenu(
                     onClick = { onAction(QuickAction.FreeMemory) },
                 )
                 QuickRow(ShellIcons.Moon, "Сон", null, "Сон", null) { onAction(QuickAction.Sleep) }
-                QuickRow(
-                    ShellIcons.Restart, "Перезавантажити",
-                    if (state.advancedMode) null else "розшир.",
-                    if (state.advancedMode) "Перезавантажити" else "Перезавантажити, лише в розширеному режимі",
-                    null,
-                ) { onAction(QuickAction.Restart) }
+                if (PowerLogic.entryVisible(state.advancedMode)) {
+                    QuickRow(ShellIcons.Restart, "Живлення", null, "Живлення, сон і перезавантаження", null) { onAction(QuickAction.Power) }
+                }
                 QuickRow(TvIcons.Gear, "Налаштування", null, "Налаштування", null) { onAction(QuickAction.Settings) }
                 QuickRow(
                     TvIcons.Home, QuickMenuLogic.modeLabel(state.advancedMode), QuickMenuLogic.modeTag(state.advancedMode),
