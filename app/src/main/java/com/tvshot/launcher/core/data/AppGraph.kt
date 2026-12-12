@@ -9,6 +9,10 @@ import kotlinx.coroutines.launch
 import androidx.datastore.preferences.preferencesDataStore
 import com.tvshot.launcher.BuildConfig
 import com.tvshot.launcher.core.data.apps.AppRepository
+import com.tvshot.launcher.core.ftp.FtpController
+import com.tvshot.launcher.core.ftp.FtpRoots
+import com.tvshot.launcher.core.ftp.FtpRuntime
+import com.tvshot.launcher.core.ftp.FtpSettingsStore
 import com.tvshot.launcher.core.data.backup.BackupRepository
 import com.tvshot.launcher.core.data.apps.HiddenAppsStore
 import com.tvshot.launcher.core.data.image.AppImageLoader
@@ -66,6 +70,10 @@ class AppGraph(context: Context) {
     val backupRepository = BackupRepository(appContext, appContext.settingsDataStore, BuildConfig.VERSION_NAME)
     val storagePermissionPrefs = StoragePermissionPrefs(appContext.settingsDataStore)
     val storageMonitor = StorageMonitor(appContext)
+    val ftpStore = FtpSettingsStore(appContext.settingsDataStore)
+    val ftpRuntime = FtpRuntime()
+    val ftpRoots = FtpRoots(storageMonitor)
+    val ftpController = FtpController(appContext)
     val mediaBrowser = MediaBrowser()
     val idleCollections = com.tvshot.launcher.feature.idle.IdleCollections(appContext)
     val screensaver = com.tvshot.launcher.core.system.ScreensaverControl(appContext)
