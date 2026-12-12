@@ -94,6 +94,11 @@ internal fun SettingsScaffold(
     modifier: Modifier = Modifier,
     sections: List<SettingsSection> = SettingsSections.launcher,
     androidItems: List<AndroidSettingItem> = AndroidSettingsLinks.items,
+    /**
+     * Сторінка блоку Android: вибраним у сайдбарі стає цей пункт, жоден розділ лаунчера
+     * не підсвічується, а заголовок і підзаголовок беруться з пункту.
+     */
+    selectedAndroidId: String? = null,
     aside: @Composable ColumnScope.() -> Unit,
     /** Куди поставити фокус на вході замість першого рядка (наприклад, повернення з вибору папки). */
     initialFocus: FocusRequester? = null,
@@ -105,7 +110,12 @@ internal fun SettingsScaffold(
     val selectedItem = remember { FocusRequester() }
     val mode = LocalUiMode.current
     val visible = remember(sections, mode) { ModeVisibility.sections(mode, sections) }
-    val section = SettingsSections.find(selectedSectionId, visible)
+    val androidItem = selectedAndroidId?.let { id -> androidItems.firstOrNull { it.id == id } }
+    val section = if (androidItem != null) {
+        SettingsSection(androidItem.id, androidItem.title, androidItem.subtitle)
+    } else {
+        SettingsSections.find(selectedSectionId, visible)
+    }
 
     LaunchedEffect(Unit) {
         for (target in listOfNotNull(initialFocus, first)) {
@@ -133,8 +143,9 @@ internal fun SettingsScaffold(
         ) {
             SettingsSidebar(
                 sections = visible,
-                selectedId = section.id,
+                selectedId = if (androidItem != null) "" else section.id,
                 androidItems = androidItems,
+                selectedAndroidId = androidItem?.id,
                 selectedItem = selectedItem,
                 nav = nav,
                 modifier = Modifier.width(NavWidth).fillMaxHeight(),
@@ -146,6 +157,17 @@ internal fun SettingsScaffold(
                     .fillMaxHeight()
                     // Без збереженого елемента focusRestorer веде на свій запасний вузол навіть
                     // при requestFocus на інший рядок групи, тож запасним стає initialFocus.
+                    .then(
+                        if (androidItem == null) Modifier else Modifier.focusProperties {
+                            // На сторінках Android обране в блоці, а не в списку: ← веде туди.
+                            onExit = {
+                                if (requestedFocusDirection == FocusDirection.Left) {
+                                    cancelFocusChange()
+                                    selectedItem.requestFocus()
+                                }
+                            }
+                        },
+                    )
                     .focusRestorer(initialFocus ?: first),
                 verticalArrangement = Arrangement.spacedBy(sp.m),
             ) {
@@ -178,6 +200,7 @@ private fun SettingsSidebar(
     sections: List<SettingsSection>,
     selectedId: String,
     androidItems: List<AndroidSettingItem>,
+    selectedAndroidId: String?,
     selectedItem: FocusRequester,
     nav: SettingsNavActions,
     modifier: Modifier = Modifier,
@@ -190,7 +213,7 @@ private fun SettingsSidebar(
         Column(
             modifier = Modifier
                 .weight(1f)
-                .focusRestorer(selectedItem)
+                .then(if (selectedAndroidId == null) Modifier.focusRestorer(selectedItem) else Modifier)
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(gap),
         ) {
@@ -212,7 +235,7 @@ private fun SettingsSidebar(
                 )
             }
         }
-        AndroidBlock(androidItems, nav.onAndroidItem, nav.onAllAndroid)
+        AndroidBlock(androidItems, selectedAndroidId, selectedItem, nav.onAndroidItem, nav.onAllAndroid)
     }
 }
 
@@ -260,6 +283,8 @@ private fun SidebarItem(
 @Composable
 private fun AndroidBlock(
     items: List<AndroidSettingItem>,
+    selectedId: String?,
+    selectedItem: FocusRequester,
     onItem: (AndroidSettingItem) -> Unit,
     onAll: () -> Unit,
 ) {
@@ -284,7 +309,14 @@ private fun AndroidBlock(
             for (pair in items.chunked(2)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.s)) {
                     for (item in pair) {
-                        AndroidChip(item.title, { onItem(item) }, Modifier.weight(1f))
+                        val selected = item.id == selectedId
+                        AndroidChip(
+                            item.title,
+                            { onItem(item) },
+                            Modifier.weight(1f),
+                            selected = selected,
+                            focusRequester = if (selected) selectedItem else null,
+                        )
                     }
                     if (pair.size == 1) Spacer(Modifier.weight(1f))
                 }
@@ -315,15 +347,23 @@ private fun AndroidBlock(
 }
 
 @Composable
-private fun AndroidChip(title: String, onClick: () -> Unit, modifier: Modifier) {
+private fun AndroidChip(
+    title: String,
+    onClick: () -> Unit,
+    modifier: Modifier,
+    selected: Boolean = false,
+    focusRequester: FocusRequester? = null,
+) {
     val c = TvShotTheme.colors
     TvFocusSurface(
         onClick = onClick,
-        contentDescription = "$title, налаштування Android",
+        contentDescription = if (selected) "$title, вибрано" else "$title, налаштування Android",
         modifier = modifier.height(46.dp),
         radius = Radii.chip,
         scale = 1f,
+        restColor = if (selected) c.strong else c.surface,
         restBorder = null,
+        focusRequester = focusRequester,
         ringGap = 2.dp,
         shadowElevation = 0.dp,
         contentAlignment = Alignment.CenterStart,
@@ -332,7 +372,7 @@ private fun AndroidChip(title: String, onClick: () -> Unit, modifier: Modifier) 
             title,
             modifier = Modifier.padding(horizontal = TvShotTheme.spacing.m),
             style = TvShotTheme.typography.bodyS,
-            color = if (focused) c.onStrong else c.text,
+            color = if (focused || selected) c.onStrong else c.text,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )

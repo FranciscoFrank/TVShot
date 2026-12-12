@@ -26,6 +26,9 @@ object SettingsSections {
     const val FTP = "ftp"
     const val STOCK = "stock"
 
+    /** Службовий id сторінок блоку Android: жоден розділ лаунчера не вибраний. */
+    const val ANDROID_PAGE = "android_page"
+
     /** Порядок і назви взято з макета Settings. */
     val launcher: List<SettingsSection> = listOf(
         SettingsSection(
@@ -56,6 +59,14 @@ object SettingsSections {
         com.tvshot.launcher.core.nav.SettingsPage.Backup -> BACKUP
         com.tvshot.launcher.core.nav.SettingsPage.Ftp -> FTP
         com.tvshot.launcher.core.nav.SettingsPage.Stock -> STOCK
+        com.tvshot.launcher.core.nav.SettingsPage.SysNetwork,
+        com.tvshot.launcher.core.nav.SettingsPage.SysDisplay,
+        com.tvshot.launcher.core.nav.SettingsPage.SysSound,
+        com.tvshot.launcher.core.nav.SettingsPage.SysApps,
+        com.tvshot.launcher.core.nav.SettingsPage.SysStorage,
+        com.tvshot.launcher.core.nav.SettingsPage.SysDateLang,
+        com.tvshot.launcher.core.nav.SettingsPage.SysSecurity,
+        com.tvshot.launcher.core.nav.SettingsPage.SysAbout -> ANDROID_PAGE
     }
 
     fun find(id: String, sections: List<SettingsSection> = launcher): SettingsSection =
@@ -66,9 +77,9 @@ object SettingsSections {
         sections.indexOfFirst { it.id == id }.coerceAtLeast(0)
 }
 
-/** Один пункт блоку Android: назва й Intent-action, що відкриває відповідний екран TvSettings. */
+/** Пункт блоку Android: власна сторінка лаунчера (назва, підзаголовок) і Intent-action TvSettings як запасний перехід. */
 @Immutable
-class AndroidSettingItem(val id: String, val title: String, val action: String)
+class AndroidSettingItem(val id: String, val title: String, val action: String, val subtitle: String = "")
 
 /** Чиста логіка Intent-переходів у системні налаштування (без `Context`, тестується в JVM). */
 object AndroidSettingsLinks {
@@ -78,19 +89,28 @@ object AndroidSettingsLinks {
     /** Кнопка «Усі налаштування Android». */
     const val ALL_ACTION = FALLBACK_ACTION
 
-    /** Порядок і назви з макета: два стовпці по п'ять. */
+    const val NETWORK = "network"
+    const val DISPLAY = "display"
+    const val SOUND = "sound"
+    const val APPS = "apps"
+    const val STORAGE = "storage"
+    const val DATE_LANG = "date"
+    const val SECURITY = "security"
+    const val ABOUT = "about"
+
+    /** Порядок, назви й підзаголовки з макетів Sys*: два стовпці по чотири. */
     val items: List<AndroidSettingItem> = listOf(
-        AndroidSettingItem("network", "Мережа", "android.settings.WIRELESS_SETTINGS"),
-        AndroidSettingItem("bluetooth", "Bluetooth", "android.settings.BLUETOOTH_SETTINGS"),
-        AndroidSettingItem("display", "Екран", "android.settings.DISPLAY_SETTINGS"),
-        AndroidSettingItem("sound", "Звук", "android.settings.SOUND_SETTINGS"),
-        AndroidSettingItem("apps", "Застосунки", "android.settings.APPLICATION_SETTINGS"),
-        AndroidSettingItem("storage", "Сховище", "android.settings.INTERNAL_STORAGE_SETTINGS"),
-        AndroidSettingItem("cast", "Трансляція", "android.settings.CAST_SETTINGS"),
-        AndroidSettingItem("date", "Дата і мова", "android.settings.DATE_SETTINGS"),
-        AndroidSettingItem("security", "Безпека", "android.settings.SECURITY_SETTINGS"),
-        AndroidSettingItem("reset", "Скидання", "android.settings.PRIVACY_SETTINGS"),
+        AndroidSettingItem(NETWORK, "Мережа", "android.settings.WIRELESS_SETTINGS", "Як приставка підключається до інтернету."),
+        AndroidSettingItem(DISPLAY, "Екран", "android.settings.DISPLAY_SETTINGS", "Роздільна здатність, HDR і HDMI-CEC."),
+        AndroidSettingItem(SOUND, "Звук", "android.settings.SOUND_SETTINGS", "Гучність і куди йде звук."),
+        AndroidSettingItem(APPS, "Застосунки", "android.settings.APPLICATION_SETTINGS", "Встановлені застосунки, їхній розмір і дозволи."),
+        AndroidSettingItem(STORAGE, "Сховище", "android.settings.INTERNAL_STORAGE_SETTINGS", "Що займає місце і як його звільнити."),
+        AndroidSettingItem(DATE_LANG, "Дата і мова", "android.settings.DATE_SETTINGS", "Мова системи, час і розкладки клавіатури."),
+        AndroidSettingItem(SECURITY, "Безпека", "android.settings.SECURITY_SETTINGS", "Звідки ставити застосунки і хто що може."),
+        AndroidSettingItem(ABOUT, "Про пристрій", "android.settings.DEVICE_INFO_SETTINGS", "Назва, перезавантаження і скидання."),
     )
+
+    fun find(id: String): AndroidSettingItem = items.first { it.id == id }
 
     /** Параметри розробника: для відкриття з картки мережевого ADB (лише перехід). */
     const val DEVELOPER_ACTION = "android.settings.APPLICATION_DEVELOPMENT_SETTINGS"

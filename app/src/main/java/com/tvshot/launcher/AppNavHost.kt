@@ -97,6 +97,14 @@ import com.tvshot.launcher.feature.settings.ParentalEntry
 import com.tvshot.launcher.feature.settings.SettingsSections
 import com.tvshot.launcher.feature.settings.SettingsNavActions
 import com.tvshot.launcher.feature.home.WeatherWidget
+import com.tvshot.launcher.feature.settings.system.SysNetworkEntry
+import com.tvshot.launcher.feature.settings.system.SysDisplayEntry
+import com.tvshot.launcher.feature.settings.system.SysSoundEntry
+import com.tvshot.launcher.feature.settings.system.SysAppsEntry
+import com.tvshot.launcher.feature.settings.system.SysStorageEntry
+import com.tvshot.launcher.feature.settings.system.SysDateLangEntry
+import com.tvshot.launcher.feature.settings.system.SysSecurityEntry
+import com.tvshot.launcher.feature.settings.system.SysAboutEntry
 import com.tvshot.launcher.feature.weather.WeatherRoute
 import com.tvshot.launcher.feature.alerts.AlertSettingsRoute
 import com.tvshot.launcher.feature.island.IslandHost
@@ -147,7 +155,9 @@ internal fun AppNavHost(
         SettingsNavActions(
             onBack = pop,
             onSelectSection = { id -> Screen.forSection(id)?.let(navigator::replace) },
-            onAndroidItem = { item: AndroidSettingItem -> platform.openAndroidSetting(item.action) },
+            onAndroidItem = { item: AndroidSettingItem ->
+                Screen.forAndroidItem(item.id)?.let(navigator::replace) ?: platform.openAndroidSetting(item.action)
+            },
             onAllAndroid = { platform.openAndroidSetting(android.provider.Settings.ACTION_SETTINGS) },
         )
     }
@@ -216,6 +226,38 @@ internal fun AppNavHost(
                 SettingsPage.Stock -> {
                     val topBar by vm.topBar.collectAsStateWithLifecycle()
                     StockAppsEntry(nav, topBar.clock.headerTime)
+                }
+                SettingsPage.SysNetwork -> {
+                    val topBar by vm.topBar.collectAsStateWithLifecycle()
+                    SysNetworkEntry(graph, nav, topBar.clock.headerTime, uiMode, platform.openAndroidSetting)
+                }
+                SettingsPage.SysDisplay -> {
+                    val topBar by vm.topBar.collectAsStateWithLifecycle()
+                    SysDisplayEntry(graph, nav, topBar.clock.headerTime, uiMode, platform.openAndroidSetting)
+                }
+                SettingsPage.SysSound -> {
+                    val topBar by vm.topBar.collectAsStateWithLifecycle()
+                    SysSoundEntry(graph, nav, topBar.clock.headerTime, uiMode, platform.openAndroidSetting)
+                }
+                SettingsPage.SysApps -> {
+                    val topBar by vm.topBar.collectAsStateWithLifecycle()
+                    SysAppsEntry(graph, nav, topBar.clock.headerTime, uiMode, platform.openAndroidSetting)
+                }
+                SettingsPage.SysStorage -> {
+                    val topBar by vm.topBar.collectAsStateWithLifecycle()
+                    SysStorageEntry(graph, nav, topBar.clock.headerTime, uiMode, platform.openAndroidSetting)
+                }
+                SettingsPage.SysDateLang -> {
+                    val topBar by vm.topBar.collectAsStateWithLifecycle()
+                    SysDateLangEntry(graph, nav, topBar.clock.headerTime, uiMode, platform.openAndroidSetting)
+                }
+                SettingsPage.SysSecurity -> {
+                    val topBar by vm.topBar.collectAsStateWithLifecycle()
+                    SysSecurityEntry(graph, nav, topBar.clock.headerTime, uiMode, platform.openAndroidSetting)
+                }
+                SettingsPage.SysAbout -> {
+                    val topBar by vm.topBar.collectAsStateWithLifecycle()
+                    SysAboutEntry(graph, nav, topBar.clock.headerTime, uiMode, platform.openAndroidSetting)
                 }
               }
             }

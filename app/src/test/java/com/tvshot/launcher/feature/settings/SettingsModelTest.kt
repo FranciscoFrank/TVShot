@@ -44,9 +44,11 @@ class SettingsModelTest {
 
     @Test
     fun androidItems_matchMockupAndHaveSettingsActions() {
-        assertEquals(10, AndroidSettingsLinks.items.size)
+        assertEquals(8, AndroidSettingsLinks.items.size)
+        assertTrue(AndroidSettingsLinks.items.all { it.subtitle.isNotBlank() })
+        assertTrue(AndroidSettingsLinks.items.all { com.tvshot.launcher.core.nav.Screen.forAndroidItem(it.id) != null })
         assertEquals("Мережа", AndroidSettingsLinks.items.first().title)
-        assertEquals("Скидання", AndroidSettingsLinks.items.last().title)
+        assertEquals("Про пристрій", AndroidSettingsLinks.items.last().title)
         assertTrue(AndroidSettingsLinks.items.all { it.action.startsWith("android.settings.") })
         val actions = AndroidSettingsLinks.items.map { it.action }
         assertEquals(actions.size, actions.toSet().size)

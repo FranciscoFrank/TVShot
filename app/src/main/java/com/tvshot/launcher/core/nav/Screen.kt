@@ -2,10 +2,13 @@ package com.tvshot.launcher.core.nav
 
 import androidx.compose.runtime.Immutable
 import com.tvshot.launcher.core.data.media.EntrySort
+import com.tvshot.launcher.feature.settings.AndroidSettingsLinks
 import com.tvshot.launcher.feature.settings.SettingsSections
 
 /** Сторінки налаштувань лаунчера; [IdleTab] — друга вкладка розділу «Годинник і заставка». */
-enum class SettingsPage { Appearance, Home, Clock, IdleTab, Parental, Backup, Ftp, Stock }
+enum class SettingsPage { Appearance, Home, Clock, IdleTab, Parental, Backup, Ftp, Stock,
+    SysNetwork, SysDisplay, SysSound, SysApps, SysStorage, SysDateLang, SysSecurity, SysAbout,
+}
 
 /**
  * Пункти призначення власного стека екранів (CLAUDE.md §2). [Home] — корінь стека: його
@@ -45,10 +48,31 @@ sealed interface Screen {
             else -> null
         }
 
+        /** Власна сторінка для пункту блоку Android (`AndroidSettingsLinks.items`). */
+        fun forAndroidItem(id: String): Screen? = when (id) {
+            AndroidSettingsLinks.NETWORK -> Settings(SettingsPage.SysNetwork)
+            AndroidSettingsLinks.DISPLAY -> Settings(SettingsPage.SysDisplay)
+            AndroidSettingsLinks.SOUND -> Settings(SettingsPage.SysSound)
+            AndroidSettingsLinks.APPS -> Settings(SettingsPage.SysApps)
+            AndroidSettingsLinks.STORAGE -> Settings(SettingsPage.SysStorage)
+            AndroidSettingsLinks.DATE_LANG -> Settings(SettingsPage.SysDateLang)
+            AndroidSettingsLinks.SECURITY -> Settings(SettingsPage.SysSecurity)
+            AndroidSettingsLinks.ABOUT -> Settings(SettingsPage.SysAbout)
+            else -> null
+        }
+
         /** Екран для налагоджувального extra `screen` (лише debug-збірка), `null` = невідомо. */
         fun forDebugName(name: String?): Screen? = when (name?.lowercase()) {
             "settings" -> Settings()
             "stock" -> Settings(SettingsPage.Stock)
+            "sysnetwork" -> Settings(SettingsPage.SysNetwork)
+            "sysdisplay" -> Settings(SettingsPage.SysDisplay)
+            "syssound" -> Settings(SettingsPage.SysSound)
+            "sysapps" -> Settings(SettingsPage.SysApps)
+            "sysstorage" -> Settings(SettingsPage.SysStorage)
+            "sysdatelang" -> Settings(SettingsPage.SysDateLang)
+            "syssecurity" -> Settings(SettingsPage.SysSecurity)
+            "sysabout" -> Settings(SettingsPage.SysAbout)
             "weather" -> WeatherSettings
             "alerts" -> AlertSettings
             "hidden" -> HiddenApps
