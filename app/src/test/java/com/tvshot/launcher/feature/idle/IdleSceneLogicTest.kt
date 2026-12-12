@@ -82,4 +82,30 @@ class IdleSceneLogicTest {
         assertNull(IdleSceneLogic.folderLabel(null))
         assertNull(IdleSceneLogic.folderLabel("/"))
     }
+
+    @Test
+    fun ownSlidesKeepPhotosAndVideosByName() {
+        val entries = listOf(
+            entry("b.mp4", MediaType.Video),
+            entry("song.mp3", MediaType.Music),
+            entry("A.jpg"),
+            entry("sub", dir = true),
+            entry("x.heic", unsupported = true),
+            entry("notes.txt", MediaType.Other),
+        )
+        assertEquals(listOf("A.jpg", "b.mp4"), IdleSceneLogic.slides(entries).map { it.name })
+        assertEquals(listOf("A.jpg"), IdleSceneLogic.photos(entries).map { it.name })
+    }
+
+    @Test
+    fun filesLabelUsesUkrainianPlurals() {
+        assertEquals("порожньо", IdleSceneLogic.filesLabel(0))
+        assertEquals("1 файл", IdleSceneLogic.filesLabel(1))
+        assertEquals("3 файли", IdleSceneLogic.filesLabel(3))
+        assertEquals("5 файлів", IdleSceneLogic.filesLabel(5))
+        assertEquals("11 файлів", IdleSceneLogic.filesLabel(11))
+        assertEquals("21 файл", IdleSceneLogic.filesLabel(21))
+        assertEquals("22 файли", IdleSceneLogic.filesLabel(22))
+        assertEquals("112 файлів", IdleSceneLogic.filesLabel(112))
+    }
 }

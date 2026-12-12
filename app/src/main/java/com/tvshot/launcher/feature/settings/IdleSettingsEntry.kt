@@ -9,6 +9,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -20,7 +21,9 @@ import com.tvshot.launcher.core.design.TvShotTheme
 import com.tvshot.launcher.core.system.storage.StoragePermissionController
 import com.tvshot.launcher.core.system.storage.StoragePermissionState
 import com.tvshot.launcher.core.system.storage.action
+import com.tvshot.launcher.feature.idle.IdlePhotoSource
 import com.tvshot.launcher.feature.idle.IdleSceneLogic
+import com.tvshot.launcher.feature.idle.OwnScreensaver
 import com.tvshot.launcher.feature.idle.IdleSettingsState
 import com.tvshot.launcher.feature.idle.CollectionPhoto
 import java.time.LocalDateTime
@@ -43,8 +46,10 @@ internal fun IdleSettingsState.toUi(
     /** Скільки фото в колекції акценту; `null` = ще рахується. */
     collectionCount: Int?,
     timeout: TimeoutState = TimeoutState(),
+    ownFolderLabel: String? = null,
 ) =
     IdleUiState(
+        ownFolderLabel = ownFolderLabel,
         header = header,
         mode = mode,
         photoInterval = photoInterval,
@@ -91,6 +96,7 @@ internal fun IdleSettingsEntry(
     LaunchedEffect(granted) { if (granted) vm.reloadPicker() }
     BackHandler(enabled = picker != null) { vm.pickerBack() }
     var showCollection by remember { mutableStateOf(false) }
+    var ownTick by remember { mutableIntStateOf(0) }
     BackHandler(enabled = showCollection) { showCollection = false }
 
     val actions = remember(vm, nav) {
@@ -113,6 +119,7 @@ internal fun IdleSettingsEntry(
             onBlurStrength = { v -> vm.update { it.copy(blurStrength = v) } },
             onSystemScreensaver = onSystemScreensaver,
             onDisplayTimeout = onDisplayTimeout,
+            onRefreshOwn = { ownTick++ },
         )
     }
     val pickerActions = remember(vm, storagePermission) {
@@ -142,7 +149,14 @@ internal fun IdleSettingsEntry(
             value = withContext(Dispatchers.IO) { graph.idleCollections.count(accent) }
         }
         val timeout by vm.timeout.collectAsStateWithLifecycle()
-        val state = saved.toUi(SettingsHeaderState(clockText), LocalDateTime.now(), accent, count, timeout)
+        val own = saved.photoSource == IdlePhotoSource.Own
+        val ownLabel by produceState<String?>(null, own, ownTick) {
+            if (!own) return@produceState
+            // Папка створюється сама; рахуються лише фото й відео, що їх покаже заставка.
+            val dir = withContext(Dispatchers.IO) { OwnScreensaver.ensure() }
+            value = if (dir == null) "папку не створено" else IdleSceneLogic.filesLabel(IdleSceneLogic.slides(graph.mediaBrowser.list(dir)).size)
+        }
+        val state = saved.toUi(SettingsHeaderState(clockText), LocalDateTime.now(), accent, count, timeout, ownLabel)
         IdleSettingsScreen(state, actions, focusFolderRow = wasPicking, focusCollectionRow = wasInCollection)
     }
 }

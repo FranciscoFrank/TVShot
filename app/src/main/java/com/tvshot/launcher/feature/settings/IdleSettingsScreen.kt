@@ -33,6 +33,7 @@ import com.tvshot.launcher.core.design.TvShotTheme
 import com.tvshot.launcher.core.design.SettingValueRow
 import com.tvshot.launcher.feature.idle.IdlePhotoInterval
 import com.tvshot.launcher.feature.idle.IdlePhotoSource
+import com.tvshot.launcher.feature.idle.OwnScreensaver
 import com.tvshot.launcher.feature.idle.IdleBlur
 import com.tvshot.launcher.core.system.IdleTimeout
 import com.tvshot.launcher.core.design.TvText
@@ -73,14 +74,19 @@ fun IdleSettingsScreen(
         aside = {
             PreviewCard { IdlePreviewPanel(state) }
             HintCard(
-                title = if (state.photoSource == IdlePhotoSource.Usb) "«Тонувати» = під акцент" else "Фото під акцент",
-                paragraphs = listOf(
-                    if (state.photoSource == IdlePhotoSource.Usb) {
-                        "Фото з флешки злегка підфарбовується в кольори теми."
-                    } else {
-                        "Добірка підібрана під акцент теми: зміниш акцент — зміниться й добірка."
-                    },
-                ),
+                title = when (state.photoSource) {
+                    IdlePhotoSource.Accent -> "Фото під акцент"
+                    IdlePhotoSource.Usb -> "«Тонувати» = під акцент"
+                    IdlePhotoSource.Own -> "Моя заставка"
+                },
+                paragraphs = when (state.photoSource) {
+                    IdlePhotoSource.Accent -> listOf("Добірка підібрана під акцент теми: зміниш акцент — зміниться й добірка.")
+                    IdlePhotoSource.Usb -> listOf("Фото з флешки злегка підфарбовується в кольори теми.")
+                    IdlePhotoSource.Own -> listOf(
+                        "Поклади фото й відео в папку ${OwnScreensaver.RELATIVE_PATH} у внутрішній пам'яті: через FTP-сервер лаунчера чи з флешки.",
+                        "Відео грають без звуку до кінця, фото змінюються з вибраним інтервалом.",
+                    )
+                },
                 footer = {
                     HintLink("Яка заставка — системне налаштування ↗", actions.onSystemScreensaver)
                 },
@@ -135,6 +141,15 @@ fun IdleSettingsScreen(
                             focusRequester = collectionRequester,
                         )
                     }
+                } else if (state.photoSource == IdlePhotoSource.Own) {
+                    item(key = "own") {
+                        SettingValueRow(
+                            title = "Папка",
+                            value = state.ownFolderLabel ?: "…",
+                            subtitle = "внутрішня пам'ять › ${OwnScreensaver.RELATIVE_PATH} · OK = перечитати",
+                            onClick = actions.onRefreshOwn,
+                        )
+                    }
                 } else {
                     item(key = "folder") {
                         SettingValueRow(
@@ -162,8 +177,8 @@ fun IdleSettingsScreen(
                     if (clock) CompactToggleCard("Секунди", state.seconds, actions.onSeconds, Modifier.weight(1f))
                     CompactToggleCard("Погода", state.weather, actions.onWeather, Modifier.weight(1f))
                     CompactToggleCard("Музика", state.music, actions.onMusic, Modifier.weight(1f))
-                    // Колекції вже під акцент, тож «Тонувати» лише для фото з флешки (LN-12.15).
-                    if (photo && state.photoSource == IdlePhotoSource.Usb) {
+                    // Колекції вже під акцент, тож «Тонувати» лише для власних фото: з флешки чи «Моєї заставки» (LN-12.15).
+                    if (photo && state.photoSource != IdlePhotoSource.Accent) {
                         CompactToggleCard("Тонувати", state.tint, actions.onTint, Modifier.weight(1f))
                     }
                 }

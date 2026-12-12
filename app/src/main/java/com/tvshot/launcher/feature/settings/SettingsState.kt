@@ -89,6 +89,8 @@ data class IdleUiState(
     val sampleTemperature: String,
     /** Акцент теми: «Під акцент» малює відповідне фото. */
     val accent: Accent,
+    /** «Моя заставка»: «12 файлів», «порожньо»; `null` = ще рахується (LN-12.17). */
+    val ownFolderLabel: String? = null,
 )
 
 /** Дії спільні для всіх екранів налаштувань (шапка, сайдбар, блок Android). */
@@ -156,6 +158,8 @@ class IdleSettingsActions(
     val onSystemScreensaver: () -> Unit,
     /** Системний тайм-аут екрана: через скільки вмикається заставка (LN-12.3). */
     val onDisplayTimeout: () -> Unit,
+    /** Перечитати «Мою заставку»: скільки в папці файлів (LN-12.17). */
+    val onRefreshOwn: () -> Unit = {},
 )
 
 // Зразки для превʼю й демо: статичні дані з макета.

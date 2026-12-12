@@ -8,8 +8,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import com.tvshot.launcher.core.data.media.MediaBrowser
+import com.tvshot.launcher.core.data.media.MediaType
 import com.tvshot.launcher.feature.player.PhotoDecoder
 import java.io.File
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
@@ -23,10 +25,27 @@ class SlideshowFrame(internal val bitmap: Bitmap, val caption: String) {
 }
 
 /**
- * Слайдшоу заставки (LN-12.2, LN-12.7). Одночасно живі не більше двох бітмапів: [current] і,
+ * Відео «Моєї заставки» (LN-12.17): грає без звуку до кінця, потім слайдшоу йде далі.
+ * [loop] = це єдиний файл у папці, тож відео повторюється й не завершується. Шар відео
+ * викликає [finish] на кінці (`true`) чи на помилці (`false`).
+ */
+@Stable
+class VideoSlide(val path: String, val caption: String, val loop: Boolean) {
+    private val done = CompletableDeferred<Boolean>()
+
+    fun finish(played: Boolean) {
+        done.complete(played)
+    }
+
+    internal suspend fun await(): Boolean = done.await()
+}
+
+/**
+ * Слайдшоу заставки (LN-12.2, LN-12.7, LN-12.17). Одночасно живі не більше двох бітмапів: [current] і,
  * лише на час перехрестя, [previous]; наступне фото декодується (з IO) тільки після того, як
- * [previous] перероблено. Опитувань немає: один `delay` на інтервал, корутина живе, поки екран
- * заставки на STARTED (викликач скасовує [run]).
+ * [previous] перероблено. Відео одне на раз ([video]): поки воно грає, бітмапи фото звільнені.
+ * Опитувань немає: один `delay` на інтервал, корутина живе, поки екран заставки на STARTED
+ * (викликач скасовує [run]).
  */
 @Stable
 class IdleSlideshow(private val browser: MediaBrowser) {
@@ -34,16 +53,29 @@ class IdleSlideshow(private val browser: MediaBrowser) {
         private set
     var previous by mutableStateOf<SlideshowFrame?>(null)
         private set
+    var video by mutableStateOf<VideoSlide?>(null)
+        private set
+
+    /** Підпис того, що зараз на екрані: фото поверх відео має перевагу. */
+    val caption: String? get() = current?.caption ?: video?.caption
 
     /**
      * Показує фото папки [folder] по колу, кожне [intervalMs] мс. З [collection] (назва колекції під
      * акцент) порядок випадковий, а в підписі замість імені файлу стоїть ця назва.
+     * [withVideos] = відео папки теж ідуть у чергу (лише «Моя заставка»).
      * [blurRadius] > 0 = розмиття кожного кадру з цим радіусом (LN-12.11, LN-12.14). Повертається, коли показувати
-     * нічого (порожня папка чи всі файли не декодуються); при скасуванні звільняє кадри.
+     * нічого (порожня папка чи всі файли не відкриваються); при скасуванні звільняє кадри.
      */
-    suspend fun run(folder: String, intervalMs: Long, collection: String? = null, blurRadius: Int = 0) {
+    suspend fun run(
+        folder: String,
+        intervalMs: Long,
+        collection: String? = null,
+        blurRadius: Int = 0,
+        withVideos: Boolean = false,
+    ) {
         try {
-            val sorted = IdleSceneLogic.photos(browser.list(File(folder)))
+            val entries = browser.list(File(folder))
+            val sorted = if (withVideos) IdleSceneLogic.slides(entries) else IdleSceneLogic.photos(entries)
             val list = if (collection != null) sorted.shuffled() else sorted
             val authors = if (collection != null) {
                 withContext(Dispatchers.IO) { IdleCollections.credits(File(folder)) }
@@ -55,21 +87,38 @@ class IdleSlideshow(private val browser: MediaBrowser) {
             var failures = 0
             while (true) {
                 val entry = list[index]
+                val caption = IdleSceneLogic.caption(
+                    captionLabel(entry.path, entry.name, collection, authors), index, list.size, stripExtension = collection == null,
+                )
+                index = IdleSceneLogic.nextIndex(index, list.size)
+                if (entry.type == MediaType.Video) {
+                    val slide = VideoSlide(entry.path, caption, loop = list.size == 1)
+                    video = slide
+                    // Фото, що було під відео, більше не видно: його бітмапи звільняються.
+                    delay(CROSSFADE_RELEASE_MS)
+                    releaseFrames()
+                    if (slide.await()) {
+                        failures = 0
+                    } else {
+                        video = null
+                        if (++failures >= list.size) return
+                    }
+                    continue
+                }
                 val photo = withContext(Dispatchers.IO) {
                     PhotoDecoder.decode(entry.path)?.let { if (blurRadius > 0) IdleBlur.blurred(it.bitmap, blurRadius) else it.bitmap }
                 }
-                if (photo != null) {
-                    failures = 0
-                    show(SlideshowFrame(photo, IdleSceneLogic.caption(captionLabel(entry.path, entry.name, collection, authors), index, list.size, stripExtension = collection == null)))
-                } else if (++failures >= list.size) {
-                    return
+                if (photo == null) {
+                    if (++failures >= list.size) return
+                    continue
                 }
-                index = IdleSceneLogic.nextIndex(index, list.size)
-                if (photo != null) {
-                    delay(CROSSFADE_RELEASE_MS)
-                    retirePrevious()
-                    delay((intervalMs - CROSSFADE_RELEASE_MS).coerceAtLeast(0L))
-                }
+                failures = 0
+                show(SlideshowFrame(photo, caption))
+                delay(CROSSFADE_RELEASE_MS)
+                // Фото вже накрило відео: плеєр звільняється.
+                video = null
+                retirePrevious()
+                delay((intervalMs - CROSSFADE_RELEASE_MS).coerceAtLeast(0L))
             }
         } finally {
             release()
@@ -89,6 +138,18 @@ class IdleSlideshow(private val browser: MediaBrowser) {
         old.bitmap.recycle()
     }
 
+    /** Знімає обидва кадри зі сцени (під відео) і переробляє їх, коли Compose їх уже не малює. */
+    private suspend fun releaseFrames() {
+        val a = previous
+        val b = current
+        previous = null
+        current = null
+        if (a == null && b == null) return
+        delay(RECYCLE_DELAY_MS)
+        a?.bitmap?.recycle()
+        b?.bitmap?.recycle()
+    }
+
     /** «Фото: Mathilde Ro · Unsplash» для колекції з відомим автором, інакше назва колекції чи файлу. */
     private fun captionLabel(path: String, name: String, collection: String?, authors: Map<String, String>): String {
         if (collection == null) return name
@@ -101,6 +162,7 @@ class IdleSlideshow(private val browser: MediaBrowser) {
         val b = current
         previous = null
         current = null
+        video = null
         a?.bitmap?.recycle()
         b?.bitmap?.recycle()
     }

@@ -60,26 +60,34 @@ fun IdleSceneHost(graph: AppGraph, onDismiss: () -> Unit, modifier: Modifier = M
 
     val slideshow = remember { IdleSlideshow(graph.mediaBrowser) }
     val accent = TvShotTheme.colors.accent
-    val fromAccent = settings.photoSource == IdlePhotoSource.Accent
-    val usbFolder = settings.photoFolder.takeUnless { fromAccent }
-    val wantsPhoto = settings.mode != IdleMode.Clock && (fromAccent || usbFolder != null)
+    val source = settings.photoSource
+    val fromAccent = source == IdlePhotoSource.Accent
+    val usbFolder = settings.photoFolder.takeIf { source == IdlePhotoSource.Usb }
+    val wantsPhoto = settings.mode != IdleMode.Clock && (source != IdlePhotoSource.Usb || usbFolder != null)
     val lifecycle = LocalLifecycleOwner.current.lifecycle
-    LaunchedEffect(slideshow, wantsPhoto, fromAccent, usbFolder, accent, settings.photoInterval, settings.blur, settings.blurStrength, lifecycle) {
+    LaunchedEffect(slideshow, wantsPhoto, source, usbFolder, accent, settings.photoInterval, settings.blur, settings.blurStrength, lifecycle) {
         if (!wantsPhoto) return@LaunchedEffect
         // Колекція лише під поточний акцент (LN-12.5); тека шукається з IO.
-        val folder = if (fromAccent) {
-            withContext(Dispatchers.IO) { graph.idleCollections.folder(accent)?.path }
-        } else {
-            usbFolder
+        val folder = when (source) {
+            IdlePhotoSource.Accent -> withContext(Dispatchers.IO) { graph.idleCollections.folder(accent)?.path }
+            IdlePhotoSource.Usb -> usbFolder
+            // Власна папка створюється сама (LN-12.17).
+            IdlePhotoSource.Own -> withContext(Dispatchers.IO) { OwnScreensaver.ensure()?.path }
         } ?: return@LaunchedEffect
         val collection = if (fromAccent) "${accent.label()} · Unsplash" else null
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
-            slideshow.run(folder, settings.photoInterval.seconds * 1_000L, collection, if (settings.blur) settings.blurStrength else 0)
+            slideshow.run(
+                folder,
+                settings.photoInterval.seconds * 1_000L,
+                collection,
+                if (settings.blur) settings.blurStrength else 0,
+                withVideos = source == IdlePhotoSource.Own,
+            )
         }
     }
 
     val frame = slideshow.current
-    val plan = IdleSceneLogic.plan(settings.mode, settings.clockContent, hasPhoto = wantsPhoto && frame != null)
+    val plan = IdleSceneLogic.plan(settings.mode, settings.clockContent, hasPhoto = wantsPhoto && (frame != null || slideshow.video != null))
     val time = IdleSceneLogic.time(now, settings.seconds)
     val date = if (plan.showDate) IdleSceneLogic.date(now) else ""
     val actions = remember(onDismiss) { IdleActions(onDismiss) }
@@ -92,7 +100,7 @@ fun IdleSceneHost(graph: AppGraph, onDismiss: () -> Unit, modifier: Modifier = M
         IdleSceneKind.Photo -> {
             val matrix = rememberTintMatrix(settings.tint)
             IdlePhotoScreen(
-                IdlePhotoUiState(time, date, weather, frame?.caption.orEmpty(), shift, showClock = plan.showClock),
+                IdlePhotoUiState(time, date, weather, slideshow.caption.orEmpty(), shift, showClock = plan.showClock),
                 actions,
                 modifier,
             ) { SlideshowLayers(slideshow, matrix) }
@@ -114,6 +122,8 @@ private fun BoxScope.SlideshowLayers(slideshow: IdleSlideshow, tint: ColorMatrix
     val filter = remember(tint) { tint?.let { ColorFilter.colorMatrix(it) } }
     val animate = LocalAnimationMode.current != AnimationMode.Off
     Box(Modifier.fillMaxSize()) {
+        // Відео під фото: наступне фото проступає поверх нього, а вже потім плеєр звільняється.
+        slideshow.video?.let { IdleVideoLayer(it) }
         slideshow.previous?.let { PhotoLayer(it, filter, fadeIn = false) }
         slideshow.current?.let { PhotoLayer(it, filter, fadeIn = animate) }
         // У темній темі фото притемнюються (LN-12.5), щоб уночі екран не сліпив.

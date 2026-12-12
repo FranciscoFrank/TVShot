@@ -13,6 +13,11 @@
     <uses-permission
         android:name="android.permission.READ_EXTERNAL_STORAGE"
         tools:ignore="ScopedStorage" />
+    <!-- Запис у внутрішню пам'ять: папка «Моєї заставки» TVShot/Заставка (LN-12.17). На Android 6 це та сама
+         група «Пам'ять», тож коли читання вже дозволено, запис система дає без діалогу. -->
+    <uses-permission
+        android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        tools:ignore="ScopedStorage" />
 
     <!-- Музика грає поза екраном плеєра: сервіс MediaSession у foreground (LN-10.2). -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
