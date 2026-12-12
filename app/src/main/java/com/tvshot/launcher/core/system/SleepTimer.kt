@@ -1,11 +1,13 @@
 package com.tvshot.launcher.core.system
 
+import android.annotation.SuppressLint
 import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.os.SystemClock
+import androidx.core.content.edit
 import java.io.File
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -172,10 +174,10 @@ private class PrefsSleepTimerStore(context: Context) : SleepTimerStore {
     }
 
     override fun save(deadline: Long?) {
-        prefs.edit().apply {
+        prefs.edit {
             if (deadline == null) remove(KEY_DEADLINE).remove(KEY_BOOT)
             else putLong(KEY_DEADLINE, deadline).putString(KEY_BOOT, bootId())
-        }.apply()
+        }
     }
 
     private fun bootId(): String =
@@ -195,6 +197,8 @@ private class AlarmSleepTimerScheduler(private val context: Context) : SleepTime
         context, 0, Intent(context, SleepTimerReceiver::class.java), flags,
     )
 
+    // SCHEDULE_EXACT_ALARM існує лише з API 31; на API 23 точні будильники дозволені без нього.
+    @SuppressLint("ScheduleExactAlarm", "ExactAlarm")
     override fun schedule(atMs: Long) {
         val pi = intent(PendingIntent.FLAG_UPDATE_CURRENT) ?: return
         alarms.setExactAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, atMs, pi)
