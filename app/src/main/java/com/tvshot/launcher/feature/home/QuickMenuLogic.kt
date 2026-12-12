@@ -18,6 +18,8 @@ data class QuickMenuState(
     val freedMb: Int? = null,
     /** «Розширений» режим: лише в ньому є пункт «Живлення» (LN-14.3). */
     val advancedMode: Boolean = false,
+    /** Залишок таймера сну («ще 42 хв») або `null`; підказка в пункті «Живлення» (LN-14.7). */
+    val sleepTimerText: String? = null,
 )
 
 object QuickMenuLogic {

@@ -126,7 +126,10 @@ fun QuickMenu(
                 )
                 QuickRow(ShellIcons.Moon, "Сон", null, "Сон", null) { onAction(QuickAction.Sleep) }
                 if (PowerLogic.entryVisible(state.advancedMode)) {
-                    QuickRow(ShellIcons.Restart, "Живлення", null, "Живлення, сон і перезавантаження", null) { onAction(QuickAction.Power) }
+                    QuickRow(
+                        ShellIcons.Restart, "Живлення", state.sleepTimerText,
+                        "Живлення, сон і перезавантаження" + (state.sleepTimerText?.let { ", таймер сну: $it" } ?: ""), null,
+                    ) { onAction(QuickAction.Power) }
                 }
                 QuickRow(TvIcons.Gear, "Налаштування", null, "Налаштування", null) { onAction(QuickAction.Settings) }
                 QuickRow(

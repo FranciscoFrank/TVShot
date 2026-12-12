@@ -14,6 +14,7 @@ internal object ShellIcons {
     }
     val Moon: ImageVector by lazy { svgIcon("Moon", "M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z") }
     val Restart: ImageVector by lazy { svgIcon("Restart", "M4 12a8 8 0 1 0 2.3-5.7M4 4v5h5") }
+    val Timer: ImageVector by lazy { svgIcon("Timer", "M20 13a8 8 0 1 1-16 0 8 8 0 0 1 16 0z", "M12 9v4l2.5 2.5M9 2h6") }
     val FreeMemory: ImageVector by lazy { svgIcon("FreeMemory", "M14 4l6 6M12 6l6 6-7 7H6v-5z", "M8 14l3 3") }
     val Search: ImageVector by lazy { svgIcon("Search", "M17.5 11a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0z", "M16 16l5 5") }
     val MapPin: ImageVector by lazy {

@@ -34,24 +34,33 @@ import com.tvshot.launcher.core.system.PowerAction
 import com.tvshot.launcher.core.system.PowerBlock
 import com.tvshot.launcher.core.system.PowerControl
 import com.tvshot.launcher.core.system.PowerLogic
+import com.tvshot.launcher.core.system.SleepTimer
+import com.tvshot.launcher.core.system.SleepTimerLogic
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 
 /**
  * Діалог живлення (LN-14.3, макет DlgPower): «Сон» і «Перезавантажити». Недоступна дія (немає
  * платформного дозволу) лишається в списку з поясненням, OK на ній нічого не робить. Перед
  * перезавантаженням другий крок із підтвердженням; фокус стартує на «Скасувати».
- * «Таймер сну» з макета не входить: це окрема робота (див. LN-14.7).
+ * Третя картка «Таймер сну» (LN-14.7) відкриває крок із вибором 30 / 60 / 90 хв; на активному таймері
+ * показує залишок і дає його вимкнути. Таймер працює й без дозволу на сон: тоді лише глушить звук і
+ * вмикає заставку.
  */
 @Composable
 @OptIn(ExperimentalComposeUiApi::class)
-fun PowerDialog(power: PowerControl, onDismiss: () -> Unit) {
+fun PowerDialog(power: PowerControl, sleepTimer: SleepTimer, onDismiss: () -> Unit) {
     val c = TvShotTheme.colors
     val t = TvShotTheme.typography
     val blocks = remember(power) { PowerAction.values().associateWith { power.availability(it) } }
     var confirm by remember { mutableStateOf(false) }
     var failed by remember { mutableStateOf<PowerAction?>(null) }
-    val first = remember(confirm) { FocusRequester() }
+    var timerStep by remember { mutableStateOf(false) }
+    val timerLeft by sleepTimer.remaining.collectAsState()
+    LaunchedEffect(Unit) { sleepTimer.trackWhileVisible() }
+    val first = remember(confirm, timerStep) { FocusRequester() }
     RequestInitialFocus(first)
-    BackHandler { if (confirm) confirm = false else onDismiss() }
+    BackHandler { if (confirm) confirm = false else if (timerStep) timerStep = false else onDismiss() }
 
     Box(Modifier.fillMaxSize().background(c.scrim), contentAlignment = Alignment.Center) {
         Column(
@@ -64,7 +73,37 @@ fun PowerDialog(power: PowerControl, onDismiss: () -> Unit) {
                 .focusGroup(),
             verticalArrangement = Arrangement.spacedBy(24.dp),
         ) {
-            if (confirm) {
+            if (timerStep) {
+                TvText("Таймер сну", style = t.headline)
+                TvText(
+                    timerLeft?.let { "Приставка засне: ${SleepTimerLogic.label(it)}." }
+                        ?: "Звук вимкнеться, а приставка засне через вибраний час.",
+                    style = t.body,
+                    color = c.textMuted,
+                )
+                if (blocks[PowerAction.Sleep] != null) {
+                    TvText("Без системної збірки лише вимкнеться звук і ввімкнеться заставка", style = t.meta, color = c.textMuted)
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                    SleepTimerLogic.Choices.forEachIndexed { i, minutes ->
+                        TvButton(
+                            "$minutes хв",
+                            onClick = { sleepTimer.start(minutes); timerStep = false },
+                            primary = i == 0,
+                            contentDescription = "Заснути через $minutes хвилин",
+                            focusRequester = if (i == 0) first else null,
+                        )
+                    }
+                    if (timerLeft != null) {
+                        TvButton(
+                            "Вимкнути таймер",
+                            onClick = { sleepTimer.cancel(); timerStep = false },
+                            contentDescription = "Вимкнути таймер сну",
+                        )
+                    }
+                }
+                TvText("Назад: до живлення", style = t.meta, color = c.textMuted)
+            } else if (confirm) {
                 TvText("Перезавантажити приставку?", style = t.headline)
                 TvText(
                     "Усе закриється, увімкнення триває близько хвилини.",
@@ -101,6 +140,14 @@ fun PowerDialog(power: PowerControl, onDismiss: () -> Unit) {
                         requester = null,
                         modifier = Modifier.weight(1f),
                     ) { confirm = true }
+                    PowerCard(
+                        icon = ShellIcons.Timer,
+                        title = "Таймер сну",
+                        subtitle = timerLeft?.let(SleepTimerLogic::label) ?: "30 / 60 / 90 хв",
+                        enabled = true,
+                        requester = null,
+                        modifier = Modifier.weight(1f),
+                    ) { timerStep = true }
                 }
                 TvText("Назад: скасувати", style = t.meta, color = c.textMuted)
             }
