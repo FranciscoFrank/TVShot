@@ -65,10 +65,10 @@ class RadioActions(
 private val CoverSize = 400.dp
 /**
  * Поле навколо смуги станцій для кільця (3 + 6 dp), масштабу 1.06 (до 9 dp по ширині картки) і тіні
- * (20 dp elevation донизу). Смуга виходить за безпечну зону на ці значення (вони менші за 72/56 dp),
+ * (20 dp elevation донизу, з боків розмивається ще на ~30 dp). Смуга виходить за безпечну зону на ці значення (вони менші за 72/56 dp),
  * а розкладка лишається вирівняною за нею: див. [bleed].
  */
-private val StripSide = 28.dp
+private val StripSide = 64.dp
 private val StripTop = 20.dp
 private val StripBottom = 44.dp
 
