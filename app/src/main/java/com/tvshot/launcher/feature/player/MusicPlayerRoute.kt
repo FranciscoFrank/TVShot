@@ -10,15 +10,23 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import com.tvshot.launcher.core.data.media.EntrySort
 import com.tvshot.launcher.core.data.AppGraph
 import com.tvshot.launcher.core.design.TvShotTheme
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 
 private const val PollMs = 500L
+
+/** Обкладинка 560 px макета; декодується не більшою, ніж треба. */
+private const val CoverPx = 560
 
 /**
  * Аудіоплеєр на реальній черзі папки. Екран лише показує й керує [AudioPlayback]; вихід
@@ -58,7 +66,12 @@ internal fun MusicPlayerRoute(path: String, sort: EntrySort, graph: AppGraph, on
         return
     }
     val state = remember(snap, path) { snap?.toUiState() ?: loadingState(path) }
-    MusicPlayerScreen(state, actions)
+    val trackPath = snap?.queue?.getOrNull(snap.currentIndex)?.id ?: path
+    val context = LocalContext.current.applicationContext
+    val cover by produceState<ImageBitmap?>(null, trackPath) {
+        value = withContext(Dispatchers.IO) { loadAudioCover(context, trackPath, CoverPx) }?.asImageBitmap()
+    }
+    MusicPlayerScreen(state, actions, cover = cover)
 }
 
 private fun AudioSnapshot.toUiState() = MusicPlayerUiState(

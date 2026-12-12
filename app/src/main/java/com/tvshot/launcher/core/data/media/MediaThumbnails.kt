@@ -9,6 +9,7 @@ import android.graphics.Rect
 import android.media.MediaMetadataRetriever
 import android.util.LruCache
 import com.tvshot.launcher.core.data.image.decodeSampled
+import com.tvshot.launcher.core.data.image.decodeSampledBytes
 import java.io.File
 import java.io.FileOutputStream
 import java.util.Collections
@@ -78,17 +79,7 @@ class MediaThumbnails(context: Context) {
             r.getFrameAtTime(ThumbnailLogic.frameTimeUs(duration), MediaMetadataRetriever.OPTION_CLOSEST_SYNC)
         }
         MediaType.Music -> retrieve(path) { r ->
-            r.embeddedPicture?.let { bytes ->
-                val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-                BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
-                val opts = BitmapFactory.Options().apply {
-                    inSampleSize = com.tvshot.launcher.core.data.image.calculateInSampleSize(
-                        bounds.outWidth, bounds.outHeight, ThumbnailLogic.WIDTH, ThumbnailLogic.HEIGHT,
-                    )
-                    inPreferredConfig = Bitmap.Config.RGB_565
-                }
-                BitmapFactory.decodeByteArray(bytes, 0, bytes.size, opts)
-            }
+            r.embeddedPicture?.let { decodeSampledBytes(it, ThumbnailLogic.WIDTH, ThumbnailLogic.HEIGHT) }
         }
         MediaType.Other -> null
     }

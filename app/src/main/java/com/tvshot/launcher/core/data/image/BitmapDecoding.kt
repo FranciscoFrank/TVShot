@@ -22,3 +22,20 @@ fun decodeSampled(
     }
     return BitmapFactory.decodeFile(path, opts)
 }
+
+/** Те саме, що [decodeSampled], але з байтів (наприклад, вбудована обкладинка mp3). */
+fun decodeSampledBytes(
+    bytes: ByteArray,
+    reqW: Int,
+    reqH: Int,
+    config: Bitmap.Config = Bitmap.Config.RGB_565,
+): Bitmap? {
+    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+    BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
+    if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
+    val opts = BitmapFactory.Options().apply {
+        inSampleSize = calculateInSampleSize(bounds.outWidth, bounds.outHeight, reqW, reqH)
+        inPreferredConfig = config
+    }
+    return BitmapFactory.decodeByteArray(bytes, 0, bytes.size, opts)
+}
