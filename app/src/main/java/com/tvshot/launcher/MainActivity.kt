@@ -295,7 +295,10 @@ class MainActivity : ComponentActivity() {
      * застосунок спершу просить PIN. Це зручність, а не захист: системні налаштування й інші
      * лаунчери ворота обходять.
      */
-    private fun launchGated(intent: Intent) {
+    private fun launchGated(intent: Intent, resumeAfterPin: Boolean = false) {
+        // Кожен запуск перезаписує intent, що чекає PIN: скасований кліп не має «вистрілити»
+        // пізніше, коли той самий застосунок відкриють із плитки.
+        pendingGated = if (resumeAfterPin) intent else null
         val pkg = intent.component?.packageName ?: intent.`package`
         if (pkg == null) {
             launch(intent)
@@ -311,7 +314,10 @@ class MainActivity : ComponentActivity() {
                 graceActive = graph.unlockGrace.isActive(),
             )
             when (decision) {
-                GateDecision.Allow -> launch(intent)
+                GateDecision.Allow -> {
+                    pendingGated = null
+                    launch(intent)
+                }
                 GateDecision.NeedPin -> {
                     lockVm.beginUnlock(pkg)
                     navVm.navigator.push(Screen.Pin)
@@ -324,7 +330,6 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    /** Після правильного PIN: запускає застосунок без повторної перевірки. */
     /**
      * Кнопка екрана «Трансляція» (LN-11.1): приймач запускається через батьківський контроль,
      * а якщо приймача немає, відкривається AirScreen у Play Маркеті.
@@ -352,11 +357,9 @@ class MainActivity : ComponentActivity() {
     /** Intent, що чекає PIN (кліп з радіо): після розблокування запускаємо саме його, а не головний екран застосунку. */
     private var pendingGated: Intent? = null
 
-    private fun launchClip(intent: Intent) {
-        pendingGated = intent
-        launchGated(intent)
-    }
+    private fun launchClip(intent: Intent) = launchGated(intent, resumeAfterPin = true)
 
+    /** Після правильного PIN: запускає застосунок без повторної перевірки. */
     private fun launchAfterUnlock(packageName: String) {
         pendingGated?.takeIf { it.`package` == packageName }?.let {
             pendingGated = null
