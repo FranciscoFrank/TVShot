@@ -97,7 +97,18 @@ private val ShadowAllowance = 48.dp
 internal class TileRequesters(val firstPinned: FocusRequester, val firstGrid: FocusRequester) {
     var firstPinnedKey: String? = null
     var firstGridKey: String? = null
+    /** Плитка, на яку повертаємо фокус після іншого екрана (див. [restorerFallback]). */
+    var restoreKey: String? = null
     private val others = HashMap<String, FocusRequester>()
+
+    /**
+     * Запасна ціль `focusRestorer` групи з ключами [keys]. Щойно скомпонована група ще не має
+     * збереженого елемента, тож `requestFocus` на будь-якій її плитці `focusRestorer`
+     * перенаправляє на запасну ціль. Тому, поки повертаємо фокус на плитку цієї групи, запасною
+     * ціллю є саме вона, а не перша плитка.
+     */
+    fun restorerFallback(default: FocusRequester, keys: Sequence<String>): FocusRequester =
+        restoreKey?.takeIf { it in keys }?.let(::forKey) ?: default
 
     fun forKey(key: String): FocusRequester = when (key) {
         firstPinnedKey -> firstPinned
@@ -149,6 +160,7 @@ internal fun HomeScreen(
     val requesters = remember { TileRequesters(FocusRequester(), FocusRequester()) }
     requesters.firstPinnedKey = state.pinned.firstOrNull()?.key
     requesters.firstGridKey = state.apps.firstOrNull()?.let { gridKey(it.packageName) }
+    requesters.restoreKey = restoreFocusKey
     var doneTick by remember { mutableIntStateOf(-1) }
 
     // Стартовий фокус: шестерня після повернення з її екрана; інакше перша закріплена плитка,
@@ -169,14 +181,17 @@ internal fun HomeScreen(
                 TopBarKeys.USB -> null
                 else -> requesters.forKey(restoreFocusKey)
             }
-            repeat(5) {
-                for (r in listOfNotNull(restore, target)) {
+            // Спершу кілька кадрів чекаємо саме на збережену плитку: одразу після повернення з
+            // іншого екрана її ряд ще не скомпонований, і requestFocus відмовляє. Лише потім
+            // стартовий фокус, інакше він перехоплює повернення (CLAUDE.md §5).
+            for (r in listOfNotNull(restore, target)) {
+                repeat(5) {
                     if (runCatching { r.requestFocus() }.getOrDefault(false)) {
                         doneTick = restoreFocusTick
                         return@LaunchedEffect
                     }
+                    withFrameNanos { }
                 }
-                withFrameNanos { }
             }
         }
     }
@@ -394,7 +409,12 @@ private fun PinnedRow(
         state = state,
         modifier = Modifier
             .fillMaxWidth()
-            .focusRestorer(requesters.firstPinned)
+            .focusRestorer(
+                requesters.restorerFallback(
+                    requesters.firstPinned,
+                    pinned.asSequence().map { it.key } + listOfNotNull(continueTile?.let { ContinueTile.KEY }),
+                ),
+            )
             .onFocusChanged { if (it.hasFocus) onFocused() },
         contentPadding = PaddingValues(horizontal = SidePadding, vertical = FocusMargin),
         horizontalArrangement = Arrangement.spacedBy(layout.pinnedGap.dp),
@@ -477,7 +497,9 @@ private fun AppGrid(
         state = state,
         modifier = modifier
             .fillMaxWidth()
-            .focusRestorer(requesters.firstGrid),
+            .focusRestorer(
+                requesters.restorerFallback(requesters.firstGrid, apps.asSequence().map { gridKey(it.packageName) }),
+            ),
         contentPadding = PaddingValues(
             start = SidePadding, end = SidePadding, top = FocusMargin, bottom = FocusMargin + bottomExtra,
         ),
