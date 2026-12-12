@@ -3,14 +3,10 @@ package com.tvshot.launcher.feature.settings.system
 import androidx.compose.runtime.Composable
 import com.tvshot.launcher.core.data.AppGraph
 import com.tvshot.launcher.core.data.settings.UiMode
-import com.tvshot.launcher.feature.settings.AndroidSettingsLinks
 import com.tvshot.launcher.feature.settings.SettingsNavActions
+import com.tvshot.launcher.feature.settings.system.datelang.SysDateLangScreen
 
-/**
- * Сторінка «DateLang» блоку Android (LN-23): поки заглушка з переходом у системний екран дати і мови.
- * Підпис Entry стабільний, його викликає AppNavHost; решту (стан, рядки, права колонка)
- * сторінка тримає у своєму файлі.
- */
+/** Сторінка «Дата і мова» блоку Android (LN-23.8); вміст у `datelang/`. Підпис стабільний: його викликає AppNavHost. */
 @Composable
 internal fun SysDateLangEntry(
     graph: AppGraph,
@@ -19,7 +15,5 @@ internal fun SysDateLangEntry(
     uiMode: UiMode,
     openAndroidSetting: (action: String) -> Unit,
 ) {
-    SysPageScaffold(AndroidSettingsLinks.DATE_LANG, clockText, nav) { first ->
-        SysOpenInAndroidRow(AndroidSettingsLinks.DATE_LANG, openAndroidSetting, focusRequester = first)
-    }
+    SysDateLangScreen(nav, clockText, openAndroidSetting)
 }

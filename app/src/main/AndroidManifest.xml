@@ -66,6 +66,18 @@
         android:name="android.permission.REBOOT"
         tools:ignore="ProtectedPermissions" />
 
+    <!-- Дата і мова (LN-23.8): мова системи, часовий пояс і ручний час. Усі три дає лише платформний
+         підпис (збірка system); без них сторінка веде в TvSettings. -->
+    <uses-permission
+        android:name="android.permission.CHANGE_CONFIGURATION"
+        tools:ignore="ProtectedPermissions" />
+    <uses-permission
+        android:name="android.permission.SET_TIME_ZONE"
+        tools:ignore="ProtectedPermissions" />
+    <uses-permission
+        android:name="android.permission.SET_TIME"
+        tools:ignore="ProtectedPermissions" />
+
     <uses-feature
         android:name="android.hardware.touchscreen"
         android:required="false" />
