@@ -49,6 +49,8 @@ data class MediaModel(
     val positions: PositionBook = PositionBook.Empty,
     /** «Продовжити перегляд»: незавершені відео, файли яких на місці (LN-10.4). */
     val continueRecords: List<PlaybackRecord> = emptyList(),
+    /** Файлові операції: діалог, буфер, прогрес (LN-28.4). */
+    val fileOps: FileOpsModel = FileOpsModel(),
 )
 
 internal fun MediaFilter.toTypeFilter(): TypeFilter = when (this) {
@@ -221,5 +223,17 @@ fun buildMediaUiState(m: MediaModel): MediaUiState {
         focusTick = m.focusTick,
         continueItems = continueItems,
         gallerySections = sections,
+        fileOps = buildFileOpsUi(m, gallery),
+    )
+}
+
+private fun buildFileOpsUi(m: MediaModel, gallery: Boolean): FileOpsUi {
+    val inFolder = !gallery && m.permission == StoragePermissionState.Granted && m.listing is MediaListing.Loaded
+    return FileOpsUi(
+        dialog = m.fileOps.dialog,
+        clip = m.fileOps.clip,
+        canPaste = inFolder && m.fileOps.clip != null,
+        canCreateFolder = inFolder,
+        progress = m.fileOps.progress?.takeIf { it.visible },
     )
 }

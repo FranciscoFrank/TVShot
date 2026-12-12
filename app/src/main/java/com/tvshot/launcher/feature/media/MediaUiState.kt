@@ -71,6 +71,8 @@ data class MediaUiState(
     val continueItems: List<MediaItem> = emptyList(),
     /** Галерея: групи за місяцем; картки ті самі, що в [items], але з заголовками (LN-28.2). */
     val gallerySections: List<GalleryUiSection> = emptyList(),
+    /** Файлові операції (LN-28.4). */
+    val fileOps: FileOpsUi = FileOpsUi(),
 )
 
 @Immutable
@@ -93,6 +95,16 @@ class MediaActions(
     val onItemMenu: (String) -> Unit = {},
     /** «Безпечне вилучення»: відкрити системний екран сховища цією `Settings.ACTION_*`. */
     val onOpenSystemStorage: (action: String) -> Unit = {},
+    /** Вибір у меню картки. */
+    val onFileAction: (FileAction) -> Unit = {},
+    val onConfirmDelete: () -> Unit = {},
+    /** «Зберегти» / «Створити» у діалозі назви. */
+    val onSubmitName: (String) -> Unit = {},
+    val onDismissDialog: () -> Unit = {},
+    val onNewFolder: () -> Unit = {},
+    val onPaste: () -> Unit = {},
+    val onCancelClip: () -> Unit = {},
+    val onCancelOperation: () -> Unit = {},
     val onMiniPlayPause: () -> Unit = {},
     val onMiniNext: () -> Unit = {},
 ) {

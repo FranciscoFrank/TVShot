@@ -390,12 +390,22 @@ private fun MediaEntry(
         graph.pendingMediaSource = null
     }
     LaunchedEffect(vm, permission) { vm.setPermission(permission) }
+    LaunchedEffect(vm, advanced) { vm.setAdvanced(advanced) }
     // Томи слухаються лише поки екран видимий (STARTED).
     LaunchedEffect(vm, lifecycle) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { vm.observeVolumes() }
     }
     val actions = remember(vm, navigator, platform, advanced) {
         MediaActions(
+            onItemMenu = vm::onItemMenu,
+            onFileAction = vm::onFileAction,
+            onConfirmDelete = vm::confirmDelete,
+            onSubmitName = vm::submitName,
+            onDismissDialog = vm::dismissDialog,
+            onNewFolder = vm::onNewFolder,
+            onPaste = vm::paste,
+            onCancelClip = vm::cancelClip,
+            onCancelOperation = vm::cancelOperation,
             onBack = { if (vm.onBack()) pop() },
             onFilter = vm::setFilter,
             onSort = vm::nextSort,
