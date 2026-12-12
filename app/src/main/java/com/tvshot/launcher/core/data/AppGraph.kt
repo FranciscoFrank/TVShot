@@ -68,6 +68,11 @@ class AppGraph(context: Context) {
     private val resetScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     val idleSettings = IdleSettingsStore(appContext.settingsDataStore)
     val customStations = com.tvshot.launcher.feature.radio.CustomStationsStore(appContext.settingsDataStore)
+    val radioLists = com.tvshot.launcher.feature.radio.RadioListsStore(appContext.settingsDataStore)
+    /** «Зараз в ефірі» з o.tavr.media (LN-27.3): HTTPS через власний TLS, короткі таймаути. */
+    val tavrMedia by lazy {
+        com.tvshot.launcher.feature.radio.TavrMediaApi(UrlConnectionFetcher(TlsConfig.socketFactory(appContext), 5_000))
+    }
     val backupRepository = BackupRepository(appContext, appContext.settingsDataStore, BuildConfig.VERSION_NAME)
     val storagePermissionPrefs = StoragePermissionPrefs(appContext.settingsDataStore)
     val storageMonitor = StorageMonitor(appContext)

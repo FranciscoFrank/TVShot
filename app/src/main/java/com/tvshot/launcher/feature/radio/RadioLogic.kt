@@ -14,6 +14,8 @@ data class RadioStation(
     val genre: String,
     /** Додана користувачем (LN-27.5): її можна прибрати з меню дій. */
     val custom: Boolean = false,
+    /** Канал API «зараз в ефірі» `o.tavr.media/<канал>` (LN-27.3); `null` — невідомий (власні станції). */
+    val channel: String? = null,
 ) {
     val url: String get() = "$STREAM_BASE$slug"
 
@@ -25,13 +27,13 @@ data class RadioStation(
 /** Станції, що відповідають (LN-27.1); `RadioRoks` і `Melodia` віддають 400, тож їх немає. */
 object RadioStations {
     val all: List<RadioStation> = listOf(
-        RadioStation("HitFM", "Хіт FM", "Хіт", "хіти"),
-        RadioStation("KissFM", "Kiss FM", "KS", "денс"),
-        RadioStation("RadioRelax", "Radio Relax", "Rx", "спокійна"),
-        RadioStation("MelodiaFM", "Мелодія FM", "Мл", "ретро"),
-        RadioStation("NasheRadio", "Наше Радіо", "НР", "поп"),
-        RadioStation("RadioJazz", "Radio Jazz", "Jz", "джаз"),
-        RadioStation("RadioBayraktar", "Радіо Байрактар", "Бк", "українська"),
+        RadioStation("HitFM", "Хіт FM", "Хіт", "хіти", channel = "hit"),
+        RadioStation("KissFM", "Kiss FM", "KS", "денс", channel = "kiss"),
+        RadioStation("RadioRelax", "Radio Relax", "Rx", "спокійна", channel = "relax"),
+        RadioStation("MelodiaFM", "Мелодія FM", "Мл", "ретро", channel = "melodia"),
+        RadioStation("NasheRadio", "Наше Радіо", "НР", "поп", channel = "nasheradio"),
+        RadioStation("RadioJazz", "Radio Jazz", "Jz", "джаз", channel = "jazz"),
+        RadioStation("RadioBayraktar", "Радіо Байрактар", "Бк", "українська", channel = "bayraktar"),
     )
 
     fun bySlug(slug: String?): RadioStation? = all.firstOrNull { it.slug == slug }
