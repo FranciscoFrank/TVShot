@@ -70,7 +70,7 @@ fun AlertSettingsScreen(
     }
 
     val sourceNote: @Composable ColumnScope.() -> Unit = {
-        TvText("Джерело: ubilling.net.ua, раз на хвилину, без ключа.", style = t.metaS, color = c.textMuted)
+        TvText("Джерело: ubilling.net.ua, раз на хвилину, без ключа.", style = t.metaS, color = c.onStrongMuted)
     }
 
     Column(

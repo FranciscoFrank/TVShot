@@ -21,6 +21,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import com.tvshot.launcher.core.design.EdgeFocusScroll
 import com.tvshot.launcher.core.design.SectionLabel
 import com.tvshot.launcher.core.design.Radii
 import com.tvshot.launcher.core.design.TvFocusSurface
@@ -31,18 +32,22 @@ import com.tvshot.launcher.core.design.TvText
 /**
  * Прокручуваний вміст розділу. Відступи 8 dp залишають місце для кільця фокуса, яке
  * виходить за межі рядка; ключі потрібні, щоб фокус не губився при оновленні списку.
+ * [EdgeFocusScroll] прокручує рядок так, щоб і кільце (9 dp за межами рядка) лишалося видимим:
+ * інакше останній рядок упирається в низ списку, а кільце ховається під підказку кнопок.
  */
 @Composable
 internal fun SectionList(
     modifier: Modifier = Modifier,
     content: LazyListScope.() -> Unit,
 ) {
-    LazyColumn(
-        modifier = modifier.fillMaxWidth(),
-        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.m),
-        content = content,
-    )
+    EdgeFocusScroll(margin = 16.dp) {
+        LazyColumn(
+            modifier = modifier.fillMaxWidth(),
+            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.m),
+            content = content,
+        )
+    }
 }
 
 /** Мітка секції зі відступами списку налаштувань (над нею більший проміжок). */
