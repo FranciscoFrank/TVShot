@@ -79,15 +79,18 @@ fun IdleScreen(state: IdleUiState, actions: IdleActions, modifier: Modifier = Mo
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
-                when {
-                    state.nowPlaying?.radio != null -> RadioPill(state.nowPlaying.radio, p)
-                    state.nowPlaying != null -> NowPlayingPill(state.nowPlaying, p)
-                    else -> Spacer(Modifier)
-                }
+                if (state.nowPlaying != null) NowPlaying(state.nowPlaying, p) else Spacer(Modifier)
                 TvText("будь-яка кнопка — повернутися", style = t.meta, color = p.accent, maxLines = 1)
             }
         }
     }
+}
+
+/** Пілюля «зараз грає» на обох заставках: радіо або музика. */
+@Composable
+internal fun NowPlaying(playing: IdleNowPlaying, p: IdlePalette) {
+    val radio = playing.radio
+    if (radio != null) RadioPill(radio, p) else NowPlayingPill(playing, p)
 }
 
 @Composable

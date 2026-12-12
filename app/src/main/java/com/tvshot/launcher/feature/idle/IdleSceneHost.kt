@@ -118,7 +118,7 @@ fun IdleSceneHost(graph: AppGraph, onDismiss: () -> Unit, modifier: Modifier = M
         )
         IdleSceneKind.Photo -> {
             IdlePhotoScreen(
-                IdlePhotoUiState(time, date, weather, slideshow.caption.orEmpty(), shift, showClock = plan.showClock),
+                IdlePhotoUiState(time, date, weather, slideshow.caption.orEmpty(), shift, showClock = plan.showClock, nowPlaying = playing),
                 actions,
                 modifier,
             ) { SlideshowLayers(slideshow, settings.tint, dim = source != IdlePhotoSource.Scenes) }

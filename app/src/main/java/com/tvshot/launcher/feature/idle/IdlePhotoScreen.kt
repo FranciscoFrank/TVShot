@@ -76,18 +76,26 @@ fun IdlePhotoScreen(
                 }
             }
         }
-        TvText(
-            state.caption,
+        // Пілюля «зараз грає» стоїть над підписом і зсувається разом із ним.
+        Column(
             modifier = Modifier
                 .align(Alignment.BottomEnd)
                 .padding(end = 72.dp, bottom = 72.dp)
-                .burnInShift(state.shift)
-                .background(p.bg, RoundedCornerShape(Radii.plate))
-                .padding(horizontal = 18.dp, vertical = 12.dp),
-            style = t.meta,
-            color = p.secondary,
-            maxLines = 1,
-        )
+                .burnInShift(state.shift),
+            horizontalAlignment = Alignment.End,
+            verticalArrangement = Arrangement.spacedBy(18.dp),
+        ) {
+            if (state.nowPlaying != null) NowPlaying(state.nowPlaying, p)
+            TvText(
+                state.caption,
+                modifier = Modifier
+                    .background(p.bg, RoundedCornerShape(Radii.plate))
+                    .padding(horizontal = 18.dp, vertical = 12.dp),
+                style = t.meta,
+                color = p.secondary,
+                maxLines = 1,
+            )
+        }
     }
 }
 

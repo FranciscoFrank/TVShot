@@ -36,6 +36,8 @@ data class IdlePhotoUiState(
     val shift: ShiftOffset = ShiftOffset.Zero,
     /** `false` = режим «Фото»: без картки годинника. */
     val showClock: Boolean = true,
+    /** Що грає (музика чи радіо): пілюля над підписом; `null` — нічого або вимкнено в налаштуваннях. */
+    val nowPlaying: IdleNowPlaying? = null,
 )
 
 @Immutable
