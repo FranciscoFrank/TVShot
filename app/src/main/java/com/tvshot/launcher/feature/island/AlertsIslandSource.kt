@@ -17,23 +17,22 @@ import com.tvshot.launcher.core.data.alerts.AlertsRepository
 import kotlinx.coroutines.delay
 
 /**
- * Стан острівця на головному (LN-25.1/25.2). Тривоги опитуються, лише поки життєвий цикл не
- * нижче STARTED, раз на [AlertsRepository.POLL_MILLIS]; область не вибрана = нічого не робиться.
- * Нові джерела (LN-25.3/25.4) додають свої елементи в цьому ж місці.
+ * Стан острівця на головному (LN-25.1/25.2/25.10). Тривоги опитуються, лише поки життєвий цикл
+ * не нижче STARTED, раз на [AlertsRepository.POLL_MILLIS]; місцевість не вибрана = нічого не
+ * робиться. Нові джерела (LN-25.3/25.4) додають свої елементи в цьому ж місці.
  */
 @Composable
 fun rememberIslandState(graph: AppGraph): State<IslandUiState> {
     val repo = graph.alertsRepository
-    val region by graph.alertsStore.region.collectAsStateWithLifecycle(initialValue = null)
+    val selection by graph.alertsStore.selection.collectAsStateWithLifecycle(initialValue = null)
     val calmDot by graph.alertsStore.calmDot.collectAsStateWithLifecycle(initialValue = true)
     val items = remember { mutableStateOf(emptyList<IslandItem>()) }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
-    LaunchedEffect(region, lifecycle) {
+    LaunchedEffect(selection, lifecycle) {
         items.value = emptyList()
-        val selected = region
+        val selected = selection
         if (selected == null) {
             repo.forget()
-            items.value = emptyList()
             return@LaunchedEffect
         }
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -44,13 +43,18 @@ fun rememberIslandState(graph: AppGraph): State<IslandUiState> {
                     repo.poll(selected)
                     nextPoll = SystemClock.elapsedRealtime() + AlertsRepository.POLL_MILLIS
                 }
-                items.value = listOfNotNull(AlertIsland.item(repo.current(), selected))
+                val area = repo.area()
+                items.value = if (area == null) {
+                    emptyList()
+                } else {
+                    listOfNotNull(AlertIsland.item(repo.current(), area.shortLabel, area.fullLabel))
+                }
                 val untilPoll = nextPoll - SystemClock.elapsedRealtime()
                 delay(minOf(untilPoll, repo.msUntilExpiry() ?: Long.MAX_VALUE).coerceAtLeast(MIN_WAIT_MS))
             }
         }
     }
-    return remember { derivedStateOf { IslandUiState(items.value, showDot = region != null && calmDot) } }
+    return remember { derivedStateOf { IslandUiState(items.value, showDot = selection != null && calmDot) } }
 }
 
 private const val MIN_WAIT_MS = 500L

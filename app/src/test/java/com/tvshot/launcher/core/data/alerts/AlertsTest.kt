@@ -1,9 +1,13 @@
 package com.tvshot.launcher.core.data.alerts
 
+import androidx.datastore.preferences.core.mutablePreferencesOf
 import java.io.File
 import java.io.IOException
+import java.time.Instant
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -11,62 +15,215 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-private fun sample() = File("src/test/resources/alerts/ubilling.json").readText()
+private fun alertsSample() = File("src/test/resources/alerts/siren-alerts.json").readText()
+private fun regionsAsset() = File("src/main/assets/${AlertRegionTree.ASSET}").readText()
+private val tree by lazy { AlertRegionTree.parse(regionsAsset()) }
 
-class AlertsApiTest {
-    @Test fun activeRegionHasElapsedFromServerClock() {
-        // Запис 2026-12-12 14:31:31: Київська область, тривога з 12:54:46 -> 96 хв.
-        val obs = AlertsApi.parse(sample(), "Київська область")!!
+/** Знімок 2026-12-12 ~13:15Z; «зараз» для тестів — 13:30Z. */
+private val NOW = Instant.parse("2026-12-12T13:30:00Z").toEpochMilli()
+
+private fun area(state: String, district: String? = null) = AlertArea.of(tree, AlertSelection(state, district))!!
+private fun observe(state: String, district: String? = null, now: Long = NOW) =
+    SirenApi.observe(SirenApi.parseAir(alertsSample()), area(state, district), now)
+
+class SirenApiTest {
+    @Test fun onlyAirAlertsAreKept() {
+        val air = SirenApi.parseAir(alertsSample())
+        assertFalse("1313: лише артилерія й бої", "1313" in air)
+        assertTrue("1284: AIR поряд з артилерією", "1284" in air)
+    }
+
+    @Test fun inheritedAlertCountsForItsOwnRegion() {
+        // Запис громади 351 містить і тривогу району 47 (regionId усередині alert).
+        val air = SirenApi.parseAir(alertsSample())
+        assertEquals(Instant.parse("2026-12-12T07:52:50.776326Z").toEpochMilli(), air["351"])
+        assertEquals(Instant.parse("2026-12-12T10:07:21.153999Z").toEpochMilli(), air["47"])
+    }
+
+    @Test fun districtAlert() {
+        val obs = observe("17", "98") // Миколаївський район з 12:24:01Z
         assertTrue(obs.active)
-        assertEquals(96, obs.elapsedMinutes)
+        assertEquals(65, obs.elapsedMinutes)
     }
 
-    @Test fun calmRegion() {
-        val obs = AlertsApi.parse(sample(), "Волинська область")!!
-        assertFalse(obs.active)
-    }
-
-    @Test fun cityOfKyivIsSeparateFromOblast() {
-        assertFalse(AlertsApi.parse(sample(), "м. Київ")!!.active)
-        assertTrue(AlertsApi.parse(sample(), "Київська область")!!.active)
-    }
-
-    @Test fun veryOldAlertKeepsLongElapsed() {
-        val obs = AlertsApi.parse(sample(), "Луганська область")!!
+    @Test fun stateAlertCoversEveryDistrict() {
+        val obs = observe("16", "85") // Луганська область, Сватівський район
         assertTrue(obs.active)
-        assertTrue(obs.elapsedMinutes > 365L * 24 * 60)
+        assertTrue(obs.elapsedMinutes > 30L * 24 * 60)
     }
 
-    @Test fun unknownRegionGivesNull() {
-        assertNull(AlertsApi.parse(sample(), "Атлантида"))
+    @Test fun communityAlertCoversItsDistrict() {
+        assertTrue(observe("22", "124").active) // Липецька громада (1284) у Харківському районі
     }
 
-    @Test fun matchIgnoresCaseAndSpaces() {
-        assertNotNull(AlertsApi.parse(sample(), "  волинська ОБЛАСТЬ "))
+    @Test fun nonAirCommunityAlertIsIgnored() {
+        assertFalse(observe("22", "122").active) // Вовчанська громада (1313): лише артилерія
     }
 
-    @Test fun missingTimestampsGiveZeroElapsed() {
-        val body = """{"states":{"Київська область":{"alertnow":true}}}"""
-        val obs = AlertsApi.parse(body, "Київська область")!!
+    @Test fun otherDistrictDoesNotMatch() {
+        assertFalse(observe("17", "96").active) // Баштанський, хоча Миколаївський під тривогою
+        assertFalse(observe("8", "40").active) // Ковельський
+    }
+
+    @Test fun wholeStateMatchesAnyDistrictOrCommunity() {
+        assertTrue(observe("17").active)
+        assertTrue(observe("22").active)
+        assertFalse(observe("8").active)
+    }
+
+    @Test fun durationStartsFromEarliestRelevantAlert() {
+        // Нікопольський район: район з 10:07, громада 351 з 07:52:50 -> 337 хв до 13:30.
+        assertEquals(337, observe("9", "47").elapsedMinutes)
+    }
+
+    @Test fun citiesAreSeparateStates() {
+        assertTrue(observe("926").active) // м. Миколаїв
+        assertFalse(observe("31").active) // м. Київ
+    }
+
+    @Test fun clockBehindStartGivesZero() {
+        val early = Instant.parse("2026-12-12T12:00:00Z").toEpochMilli()
+        val obs = observe("17", "98", now = early)
         assertTrue(obs.active)
         assertEquals(0, obs.elapsedMinutes)
     }
 
+    @Test fun unsyncedClockGivesZero() {
+        val obs = observe("16", now = 0L)
+        assertTrue(obs.active)
+        assertEquals(0, obs.elapsedMinutes)
+    }
+
+    @Test fun missingTimestampsGiveZeroElapsed() {
+        val body = """[{"regionId":"98","activeAlerts":[{"regionId":"98","type":"AIR"}]}]"""
+        val obs = SirenApi.observe(SirenApi.parseAir(body), area("17", "98"), NOW)
+        assertTrue(obs.active)
+        assertEquals(0, obs.elapsedMinutes)
+    }
+
+    @Test fun emptyListIsCalm() {
+        assertFalse(SirenApi.observe(SirenApi.parseAir("[]"), area("17"), NOW).active)
+    }
+
     @Test fun badJsonThrows() {
-        val failed = runCatching { AlertsApi.parse("<html>429</html>", "Київська область") }.isFailure
-        assertTrue(failed)
+        assertTrue(runCatching { SirenApi.parseAir("<html>502</html>") }.isFailure)
     }
 
-    @Test fun everyRegionOfTheListExistsInTheSource() {
-        val keys = AlertRegions.all
-        val body = sample()
-        keys.forEach { assertNotNull("нема в джерелі: $it", AlertsApi.parse(body, it)) }
-        assertEquals(keys.size, keys.toSet().size)
+    @Test fun timestampsWithAnyFraction() {
+        assertNotNull(SirenApi.epochMs("2026-12-12T13:12:44.98Z"))
+        assertNotNull(SirenApi.epochMs("2026-03-10T14:01:38.075992Z"))
+        assertNotNull(SirenApi.epochMs("2022-12-10T22:22:00Z"))
+        assertNull(SirenApi.epochMs("вчора"))
+        assertNull(SirenApi.epochMs(null))
+    }
+}
+
+@Serializable private data class RegionsDto(val states: List<NodeDto>)
+@Serializable private data class NodeDto(
+    val regionId: String,
+    val regionName: String,
+    val regionType: String,
+    val regionChildIds: List<NodeDto>? = null,
+)
+
+class AlertRegionTreeTest {
+    @Test fun assetHasWholeTree() {
+        assertEquals(29, tree.states.size)
+        assertEquals(122, tree.states.sumOf { it.districts.size })
+        assertEquals(1454, tree.states.sumOf { s -> s.districts.sumOf { it.communityIds.size } })
+        assertNull("тестовий регіон відкинуто", tree.state("0"))
+        assertTrue(tree.state("31")!!.districts.isEmpty())
+        val ids = tree.states.flatMap { s -> listOf(s.id) + s.districts.flatMap { listOf(it.id) + it.communityIds } }
+        assertEquals(ids.size, ids.toSet().size)
     }
 
-    @Test fun shortName() {
-        assertEquals("Волинська обл.", AlertRegions.shortName("Волинська область"))
-        assertEquals("м. Київ", AlertRegions.shortName("м. Київ"))
+    @Test fun assetMatchesSirenRegionsSample() {
+        val json = Json { ignoreUnknownKeys = true }
+        val sample = json.decodeFromString<RegionsDto>(File("src/test/resources/alerts/siren-regions.json").readText())
+        for (s in sample.states) {
+            val state = tree.state(s.regionId)
+            if (s.regionId == "0") {
+                assertNull(state)
+                continue
+            }
+            assertNotNull(s.regionName, state)
+            assertEquals(s.regionName, state!!.name)
+            val expected = s.regionChildIds.orEmpty().associate { d ->
+                d.regionId to (d.regionName to d.regionChildIds.orEmpty().map { it.regionId }.toSet())
+            }
+            val actual = state.districts.associate { it.id to (it.name to it.communityIds.toSet()) }
+            assertEquals(expected, actual)
+        }
+    }
+
+    @Test fun statesAreSortedWithCitiesNextToTheirOblast() {
+        val names = tree.states.map { it.name }
+        assertEquals(names.indexOf("Київська область") - 1, names.indexOf("м. Київ"))
+        assertTrue(names.indexOf("Вінницька область") < names.indexOf("Волинська область"))
+    }
+
+    @Test fun settingsCanSkipCommunities() {
+        val light = AlertRegionTree.parse(regionsAsset(), withCommunities = false)
+        assertEquals(122, light.states.sumOf { it.districts.size })
+        assertEquals(0, light.states.sumOf { s -> s.districts.sumOf { it.communityIds.size } })
+    }
+
+    @Test fun districtAreaHasStateDistrictAndCommunities() {
+        val a = area("8", "40")
+        assertTrue("8" in a.ids && "40" in a.ids)
+        assertFalse("39" in a.ids) // Луцький район
+        assertEquals(2 + tree.state("8")!!.districts.first { it.id == "40" }.communityIds.size, a.ids.size)
+    }
+
+    @Test fun unknownIdsGiveNoArea() {
+        assertNull(AlertArea.of(tree, AlertSelection("777")))
+        assertNull(AlertArea.of(tree, AlertSelection("8", "98"))) // район іншої області
+    }
+
+    @Test fun labels() {
+        assertEquals("Ковельський р-н", area("8", "40").shortLabel)
+        assertEquals("Ковельський район, Волинська область", area("8", "40").fullLabel)
+        assertEquals("Волинська обл.", area("8").shortLabel)
+        assertEquals("м. Київ", area("31").shortLabel)
+        assertEquals("м. Харків", area("1293").shortLabel)
+    }
+}
+
+class AlertMigrationTest {
+    @Test fun everyLegacyOblastMapsToTheSameName() {
+        for (name in AlertRegions.legacyNames) {
+            val sel = AlertRegions.migrateLegacy(name)
+            assertNotNull(name, sel)
+            assertNull(sel!!.districtId)
+            assertEquals(name, tree.state(sel.stateId)?.name)
+        }
+    }
+
+    @Test fun legacyMatchIgnoresCaseAndSpaces() {
+        assertEquals(AlertSelection("8"), AlertRegions.migrateLegacy("  волинська ОБЛАСТЬ "))
+    }
+
+    @Test fun sevastopolIsNotMigrated() {
+        assertNull(AlertRegions.migrateLegacy("Севастополь"))
+    }
+
+    @Test fun storeReadsLegacyNameAsState() {
+        val prefs = mutablePreferencesOf(AlertsStore.LegacyRegionKey to "Київська область")
+        assertEquals(AlertSelection("14"), AlertsStore.selectionOf(prefs))
+    }
+
+    @Test fun newKeysWinOverLegacy() {
+        val prefs = mutablePreferencesOf(
+            AlertsStore.LegacyRegionKey to "Київська область",
+            AlertsStore.StateKey to "8",
+            AlertsStore.DistrictKey to "40",
+        )
+        assertEquals(AlertSelection("8", "40"), AlertsStore.selectionOf(prefs))
+    }
+
+    @Test fun nothingSavedIsOff() {
+        assertNull(AlertsStore.selectionOf(mutablePreferencesOf()))
+        assertNull(AlertsStore.selectionOf(mutablePreferencesOf(AlertsStore.LegacyRegionKey to "Атлантида")))
     }
 }
 
@@ -144,32 +301,46 @@ class AlertFormatTest {
 
 class AlertsRepositoryTest {
     private var now = 0L
-    private fun repo(fetcher: (String) -> String) =
-        AlertsRepository({ fetcher(it) }, clock = { now }, io = Dispatchers.Unconfined)
+    private var fetches = 0
+    private fun repo(fetcher: (String) -> String) = AlertsRepository(
+        fetcher = { fetches++; fetcher(it) },
+        regionsText = ::regionsAsset,
+        clock = { now },
+        wallClock = { NOW },
+        io = Dispatchers.Unconfined,
+    )
 
-    @Test fun pollMapsActiveRegion() = runBlocking {
-        val r = repo { sample() }
-        val s = r.poll("Київська область")
-        assertEquals(AlertStatus.Active(96, 1), s)
+    @Test fun pollMapsDistrictAlert() = runBlocking {
+        val r = repo { alertsSample() }
+        assertEquals(AlertStatus.Active(65, 1), r.poll(AlertSelection("17", "98")))
         assertEquals(AlertsLink.Ok, r.link.value)
+        assertEquals("Миколаївський р-н", r.area()?.shortLabel)
     }
 
     @Test fun networkFailureIsSilent() = runBlocking {
-        val r = repo { throw IOException("HTTP 429") }
-        assertEquals(AlertStatus.Calm, r.poll("Київська область"))
+        val r = repo { throw IOException("HTTP 503") }
+        assertEquals(AlertStatus.Calm, r.poll(AlertSelection("17", "98")))
         assertEquals(AlertsLink.Failed, r.link.value)
     }
 
     @Test fun badBodyIsSilent() = runBlocking {
         val r = repo { "not json" }
-        assertEquals(AlertStatus.Calm, r.poll("Київська область"))
+        assertEquals(AlertStatus.Calm, r.poll(AlertSelection("17")))
         assertEquals(AlertsLink.Failed, r.link.value)
     }
 
-    @Test fun changingRegionForgetsPreviousAlert() = runBlocking {
-        val r = repo { sample() }
-        r.poll("Київська область")
+    @Test fun unknownSelectionDoesNotFetch() = runBlocking {
+        val r = repo { alertsSample() }
+        assertEquals(AlertStatus.Calm, r.poll(AlertSelection("777")))
+        assertEquals(0, fetches)
+        assertNull(r.area())
+    }
+
+    @Test fun changingSelectionForgetsPreviousAlert() = runBlocking {
+        val r = repo { alertsSample() }
+        r.poll(AlertSelection("17", "98"))
         now += 1_000
-        assertEquals(AlertStatus.Calm, r.poll("Волинська область"))
+        assertEquals(AlertStatus.Calm, r.poll(AlertSelection("17", "96")))
+        assertEquals("Баштанський р-н", r.area()?.shortLabel)
     }
 }

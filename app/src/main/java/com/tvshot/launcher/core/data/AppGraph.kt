@@ -129,14 +129,21 @@ class AppGraph(context: Context) {
             storage = DataStoreWeatherStorage(appContext.settingsDataStore),
         )
     }
-    // Повітряні тривоги для острівця (LN-25.2): ubilling.net.ua, ланцюг Let's Encrypt -> ISRG Root X1 (TlsConfig).
+    // Повітряні тривоги для острівця (LN-25.2, по районах LN-25.10): siren.pp.ua, ланцюг
+    // Let's Encrypt -> ISRG Root X1 (TlsConfig). Дерево регіонів — asset, читається на IO.
     val alertsStore = com.tvshot.launcher.core.data.alerts.AlertsStore(appContext.settingsDataStore)
     val alertsRepository by lazy {
         com.tvshot.launcher.core.data.alerts.AlertsRepository(
             fetcher = UrlConnectionFetcher(TlsConfig.socketFactory(appContext), timeoutMs = 8_000),
+            regionsText = ::readAlertRegions,
             clock = SystemClock::elapsedRealtime,
         )
     }
+
+    /** Блокуюче читання дерева регіонів тривог (asset ~13 КБ); лише з `Dispatchers.IO`. */
+    fun readAlertRegions(): String =
+        appContext.assets.open(com.tvshot.launcher.core.data.alerts.AlertRegionTree.ASSET)
+            .bufferedReader(Charsets.UTF_8).use { it.readText() }
     val networkMonitor = NetworkMonitor(appContext)
     val usbMonitor = UsbMonitor(appContext)
     val clockMonitor = ClockMonitor(appContext)

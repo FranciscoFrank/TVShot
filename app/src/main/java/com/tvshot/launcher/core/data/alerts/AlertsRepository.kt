@@ -16,25 +16,33 @@ enum class AlertsLink { Unknown, Ok, Failed }
  * [POLL_MILLIS] викликає [poll]. Тримається в [com.tvshot.launcher.core.data.AppGraph], щоб
  * автомат стану [AlertTracker] переживав паузи опитування (повернення на головний не
  * розкриває ту саму тривогу знову).
+ *
+ * Дерево регіонів ([regionsText], вбудований asset) читається лише при зміні вибору: з нього
+ * лишається тільки [AlertArea] (id області, району й громад), саме дерево не тримається.
  */
 class AlertsRepository(
     private val fetcher: HttpFetcher,
+    private val regionsText: () -> String,
     private val clock: () -> Long,
+    private val wallClock: () -> Long = System::currentTimeMillis,
     private val io: CoroutineDispatcher = Dispatchers.IO,
     private val tracker: AlertTracker = AlertTracker(),
 ) {
-    private var bound: String? = null
+    private var bound: AlertSelection? = null
+    private var area: AlertArea? = null
     private val _link = MutableStateFlow(AlertsLink.Unknown)
     val link: StateFlow<AlertsLink> = _link.asStateFlow()
 
-    /** Запит у мережу й новий стан для [region]. Помилки мережі не кидає: `null` у автомат. */
-    suspend fun poll(region: String): AlertStatus {
-        if (region != bound) {
+    /** Запит у мережу й новий стан для [selection]. Помилки мережі не кидає: `null` у автомат. */
+    suspend fun poll(selection: AlertSelection): AlertStatus {
+        if (selection != bound) {
             tracker.reset()
-            bound = region
+            bound = selection
+            area = null
         }
+        val target = area ?: resolve(selection)?.also { area = it } ?: return tracker.current(clock())
         val obs = try {
-            withContext(io) { AlertsApi.parse(fetcher.get(AlertsApi.URL), region) }
+            withContext(io) { SirenApi.observe(SirenApi.parseAir(fetcher.get(SirenApi.URL)), target, wallClock()) }
                 .also { _link.value = AlertsLink.Ok }
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
@@ -45,19 +53,31 @@ class AlertsRepository(
         return tracker.update(obs, clock())
     }
 
+    /** Місцевість останнього [poll] (для підпису на острівці); `null`, поки не визначена. */
+    fun area(): AlertArea? = area
+
     fun current(): AlertStatus = tracker.current(clock())
 
     fun msUntilExpiry(): Long? = tracker.msUntilExpiry(clock())
 
-    /** Область вимкнули: стару тривогу забуваємо. */
+    /** Тривоги вимкнули: стару тривогу забуваємо. */
     fun forget() {
         tracker.reset()
         bound = null
+        area = null
         _link.value = AlertsLink.Unknown
     }
 
+    private suspend fun resolve(selection: AlertSelection): AlertArea? = try {
+        withContext(io) { AlertArea.of(AlertRegionTree.parse(regionsText()), selection) }
+    } catch (e: kotlinx.coroutines.CancellationException) {
+        throw e
+    } catch (e: Exception) { // asset недоступний: мовчимо, як і на збій мережі
+        null
+    }
+
     companion object {
-        /** Джерело кешує відповідь 60 с і віддає 429 на частіші запити. */
+        /** Частіше за раз на хвилину не опитуємо (джерело публічне й безкоштовне). */
         const val POLL_MILLIS = 60_000L
     }
 }

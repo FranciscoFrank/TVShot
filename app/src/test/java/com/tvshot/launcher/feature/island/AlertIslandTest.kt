@@ -9,21 +9,32 @@ import org.junit.Test
 
 class AlertIslandTest {
     @Test fun calmHasNoItem() {
-        assertNull(AlertIsland.item(AlertStatus.Calm, "Волинська область"))
+        assertNull(AlertIsland.item(AlertStatus.Calm, "Волинська обл."))
     }
 
     @Test fun activeItem() {
-        val item = AlertIsland.item(AlertStatus.Active(12, 3), "Волинська область")!!
+        val item = AlertIsland.item(AlertStatus.Active(12, 3), "Волинська обл.", "Волинська область")!!
         assertEquals(IslandTone.Alert, item.tone)
         assertEquals("12′", item.compactLabel)
         assertEquals("Повітряна тривога", item.title)
         assertEquals("Волинська обл. · 12 хв", item.subtitle)
+        assertEquals("Повітряна тривога, Волинська область, 12 хв", item.description)
         assertEquals(6, item.expandToken)
         assertEquals(10_000L, item.expandMillis)
     }
 
+    @Test fun activeItemWithDistrict() {
+        val item = AlertIsland.item(
+            AlertStatus.Active(12, 1),
+            "Ковельський р-н",
+            "Ковельський район, Волинська область",
+        )!!
+        assertEquals("Ковельський р-н · 12 хв", item.subtitle)
+        assertEquals("Повітряна тривога, Ковельський район, Волинська область, 12 хв", item.description)
+    }
+
     @Test fun clearedItem() {
-        val item = AlertIsland.item(AlertStatus.Cleared(47, 3), "Волинська область")!!
+        val item = AlertIsland.item(AlertStatus.Cleared(47, 3), "Волинська обл.")!!
         assertEquals(IslandTone.Accent, item.tone)
         assertEquals("Відбій тривоги", item.title)
         assertEquals("тривала 47 хв", item.subtitle)
@@ -33,8 +44,8 @@ class AlertIslandTest {
 
     @Test fun clearDiffersFromAlertSoItExpandsAgain() {
         val memory = IslandMemory()
-        val alert = AlertIsland.item(AlertStatus.Active(1, 1), "Київ")!!
-        val clear = AlertIsland.item(AlertStatus.Cleared(2, 1), "Київ")!!
+        val alert = AlertIsland.item(AlertStatus.Active(1, 1), "м. Київ")!!
+        val clear = AlertIsland.item(AlertStatus.Cleared(2, 1), "м. Київ")!!
         assertTrue(memory.claimExpansion(alert))
         assertFalse(memory.claimExpansion(alert.copy(subtitle = "оновлено")))
         assertTrue(memory.claimExpansion(clear))
