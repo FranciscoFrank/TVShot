@@ -3,13 +3,12 @@ package com.tvshot.launcher.feature.settings.system
 import androidx.compose.runtime.Composable
 import com.tvshot.launcher.core.data.AppGraph
 import com.tvshot.launcher.core.data.settings.UiMode
-import com.tvshot.launcher.feature.settings.AndroidSettingsLinks
 import com.tvshot.launcher.feature.settings.SettingsNavActions
+import com.tvshot.launcher.feature.settings.system.network.SysNetworkScreen
 
 /**
- * Сторінка «Network» блоку Android (LN-23): поки заглушка з переходом у системний екран мережі.
- * Підпис Entry стабільний, його викликає AppNavHost; решту (стан, рядки, права колонка)
- * сторінка тримає у своєму файлі.
+ * Сторінка «Network» блоку Android (LN-23.3). Підпис Entry стабільний, його викликає AppNavHost;
+ * вміст у `network/SysNetworkScreen.kt`.
  */
 @Composable
 internal fun SysNetworkEntry(
@@ -19,7 +18,5 @@ internal fun SysNetworkEntry(
     uiMode: UiMode,
     openAndroidSetting: (action: String) -> Unit,
 ) {
-    SysPageScaffold(AndroidSettingsLinks.NETWORK, clockText, nav) { first ->
-        SysOpenInAndroidRow(AndroidSettingsLinks.NETWORK, openAndroidSetting, focusRequester = first)
-    }
+    SysNetworkScreen(nav, clockText, openAndroidSetting)
 }
