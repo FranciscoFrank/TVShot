@@ -209,9 +209,24 @@ adb -s $TV_HOST shell pm enable <пакет>
 **Стан на 2026-12-12 (рішення власника):** вимкнені `com.android.music`,
 `com.droidlogic.videoplayer`, `com.android.gallery3d`, `com.droidlogic.FileBrower`,
 `com.droidlogic.appinstall`, `com.android.browser`, `com.droidlogic.PPPoE`,
-`com.droidlogic.otaupgrade`. Лишаються ввімкненими: `com.droidlogic.mediacenter` (DLNA, нашого
-замінника немає), `com.thirdparty.superuser` (потрібен для `su`, LN-21),
+`com.droidlogic.otaupgrade`, `com.thirdparty.superuser`. Лишається ввімкненим
 `com.droidlogic.imageplayer` (до того, як наш переглядач обробляє `image/*`, LN-10.10).
+
+**Superuser вимкнено, але не видаляти (2026-12-12):** `su` пускає `shell` і системні uid без
+застосунку, тож ADB-шлях `su -c` працює й з вимкненим Superuser. Але `su` перевіряє теку
+`/data/data/com.thirdparty.superuser`: без неї відмовляє навіть `shell` (перевірено). Видалення
+APK зітре теку при перезавантаженні, і root зникне без відкату. Повернути: `su -c 'pm enable
+com.thirdparty.superuser'` або «Стокові застосунки» в TV-Shot.
+
+**Media Center видалено (2026-12-12, рішення власника):** `/system/priv-app/DLNA` (DLNA/AirPlay
+Hpplay з телеметрією й рекламою, TV-Shot його не використовує). Копія:
+`TVShot-backup/packages-20261212/DLNA/` на ПК власника. Повернути:
+
+```bash
+adb -s $TV_HOST push DLNA /sdcard/DLNA
+adb -s $TV_HOST shell "su -c 'mount -o remount,rw /system && cp -r /sdcard/DLNA /system/priv-app/ && chmod 755 /system/priv-app/DLNA /system/priv-app/DLNA/lib /system/priv-app/DLNA/lib/arm && chmod 644 /system/priv-app/DLNA/DLNA.apk /system/priv-app/DLNA/lib/arm/* && mount -o remount,ro /system'"
+adb -s $TV_HOST reboot
+```
 
 **Google вимкнено (2026-12-12, рішення власника):** `com.google.android.gms`, `com.android.vending`
 (Play Маркет без GMS не працює), `com.google.android.gsf`, `gsf.login`, `partnersetup`,
