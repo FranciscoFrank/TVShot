@@ -19,6 +19,7 @@ sealed interface Screen {
     data object HiddenApps : Screen
     data object Media : Screen
     data object Cast : Screen
+    data object Radio : Screen
     /** [path] — абсолютний шлях до файлу з браузера медіа. */
     data class VideoPlayer(val path: String, val sort: EntrySort = EntrySort.NameAsc) : Screen
     data class MusicPlayer(val path: String, val sort: EntrySort = EntrySort.NameAsc) : Screen
@@ -51,6 +52,7 @@ sealed interface Screen {
             "hidden" -> HiddenApps
             "media" -> Media
             "cast" -> Cast
+            "radio" -> Radio
             "idle" -> Idle
             "pin" -> Pin
             "onboarding" -> Onboarding

@@ -11,9 +11,9 @@ class PinOpsTest {
 
     @Test
     fun missingBuiltinsListsUnpinnedOnes() {
-        assertEquals(listOf(BuiltinId.Cast, BuiltinId.Media), PinOps.missingBuiltins(listOf(pkg("a"))))
-        assertEquals(listOf(BuiltinId.Media), PinOps.missingBuiltins(listOf(cast)))
-        assertEquals(emptyList<BuiltinId>(), PinOps.missingBuiltins(listOf(cast, media)))
+        assertEquals(listOf(BuiltinId.Cast, BuiltinId.Media, BuiltinId.Radio), PinOps.missingBuiltins(listOf(pkg("a"))))
+        assertEquals(listOf(BuiltinId.Media, BuiltinId.Radio), PinOps.missingBuiltins(listOf(cast)))
+        assertEquals(listOf(BuiltinId.Radio), PinOps.missingBuiltins(listOf(cast, media)))
     }
 
     @Test

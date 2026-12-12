@@ -256,6 +256,7 @@ class MainActivity : ComponentActivity() {
         when ((tile as? HomeTile.Builtin)?.id) {
             BuiltinId.Media -> navVm.navigator.push(Screen.Media)
             BuiltinId.Cast -> navVm.navigator.push(Screen.Cast)
+            BuiltinId.Radio -> navVm.navigator.push(Screen.Radio)
             null -> vm.intentFor(tile)?.let(::launchGated)
         }
     }

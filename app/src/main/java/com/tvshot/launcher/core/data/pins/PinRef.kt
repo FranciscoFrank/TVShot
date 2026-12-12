@@ -3,7 +3,8 @@ package com.tvshot.launcher.core.data.pins
 /** Вбудована плитка лаунчера (не застосунок). */
 enum class BuiltinId(val id: String) {
     Cast("cast"),
-    Media("media");
+    Media("media"),
+    Radio("radio");
 
     companion object {
         fun fromId(id: String): BuiltinId? = entries.firstOrNull { it.id == id }

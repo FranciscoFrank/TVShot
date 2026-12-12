@@ -173,6 +173,7 @@ class HomeViewModel(private val graph: AppGraph) : ViewModel() {
             BuiltinId.Cast -> null
             // Заглушка до LN-9.
             BuiltinId.Media -> null
+            BuiltinId.Radio -> null
         }
     }
 
