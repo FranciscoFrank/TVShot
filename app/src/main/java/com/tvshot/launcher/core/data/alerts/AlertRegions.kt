@@ -2,7 +2,7 @@ package com.tvshot.launcher.core.data.alerts
 
 import androidx.compose.runtime.Immutable
 
-/** Вибір користувача: область і, можливо, район (`null` = уся область). Ідентифікатори siren.pp.ua. */
+/** Вибір користувача: область і, можливо, район (`null` = уся область). Ідентифікатори alerts.in.ua (ті самі в дереві регіонів). */
 @Immutable
 data class AlertSelection(val stateId: String, val districtId: String? = null)
 

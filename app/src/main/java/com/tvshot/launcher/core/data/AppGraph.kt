@@ -129,7 +129,8 @@ class AppGraph(context: Context) {
             storage = DataStoreWeatherStorage(appContext.settingsDataStore),
         )
     }
-    // Повітряні тривоги для острівця (LN-25.2, по районах LN-25.10): siren.pp.ua, ланцюг
+    // Повітряні тривоги для острівця (LN-25.2, по районах LN-25.10/11): alerts.in.ua через
+    // ubilling.net.ua (`?source=aiu&raw`), ланцюг
     // Let's Encrypt -> ISRG Root X1 (TlsConfig). Дерево регіонів — asset, читається на IO.
     val alertsStore = com.tvshot.launcher.core.data.alerts.AlertsStore(appContext.settingsDataStore)
     val alertsRepository by lazy {

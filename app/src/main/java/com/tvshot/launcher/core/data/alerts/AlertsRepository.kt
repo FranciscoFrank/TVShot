@@ -42,7 +42,7 @@ class AlertsRepository(
         }
         val target = area ?: resolve(selection)?.also { area = it } ?: return tracker.current(clock())
         val obs = try {
-            withContext(io) { SirenApi.observe(SirenApi.parseAir(fetcher.get(SirenApi.URL)), target, wallClock()) }
+            withContext(io) { AirAlertsApi.observe(AirAlertsApi.parseAir(fetcher.get(AirAlertsApi.URL)), target, wallClock()) }
                 .also { _link.value = AlertsLink.Ok }
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e

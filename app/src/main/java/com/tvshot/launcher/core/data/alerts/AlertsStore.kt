@@ -10,7 +10,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 
 /**
- * Налаштування тривог: область і район siren.pp.ua (`null` = вимкнено) і крапка «спокій» на
+ * Налаштування тривог: область і район (id alerts.in.ua) (`null` = вимкнено) і крапка «спокій» на
  * острівці. Назва області зі старого LN-25.2 ([LegacyRegionKey]) читається як вибір цієї області,
  * доки користувач не вибере щось нове (тоді старий ключ стирається).
  */

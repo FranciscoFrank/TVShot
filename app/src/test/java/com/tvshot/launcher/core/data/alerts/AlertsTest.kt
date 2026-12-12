@@ -15,7 +15,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-private fun alertsSample() = File("src/test/resources/alerts/siren-alerts.json").readText()
+private fun alertsSample() = File("src/test/resources/alerts/aiu-alerts.json").readText()
 private fun regionsAsset() = File("src/main/assets/${AlertRegionTree.ASSET}").readText()
 private val tree by lazy { AlertRegionTree.parse(regionsAsset()) }
 
@@ -24,18 +24,18 @@ private val NOW = Instant.parse("2026-12-12T13:30:00Z").toEpochMilli()
 
 private fun area(state: String, district: String? = null) = AlertArea.of(tree, AlertSelection(state, district))!!
 private fun observe(state: String, district: String? = null, now: Long = NOW) =
-    SirenApi.observe(SirenApi.parseAir(alertsSample()), area(state, district), now)
+    AirAlertsApi.observe(AirAlertsApi.parseAir(alertsSample()), area(state, district), now)
 
-class SirenApiTest {
+class AirAlertsApiTest {
     @Test fun onlyAirAlertsAreKept() {
-        val air = SirenApi.parseAir(alertsSample())
+        val air = AirAlertsApi.parseAir(alertsSample())
         assertFalse("1313: лише артилерія й бої", "1313" in air)
         assertTrue("1284: AIR поряд з артилерією", "1284" in air)
     }
 
     @Test fun inheritedAlertCountsForItsOwnRegion() {
         // Запис громади 351 містить і тривогу району 47 (regionId усередині alert).
-        val air = SirenApi.parseAir(alertsSample())
+        val air = AirAlertsApi.parseAir(alertsSample())
         assertEquals(Instant.parse("2026-12-12T07:52:50.776326Z").toEpochMilli(), air["351"])
         assertEquals(Instant.parse("2026-12-12T10:07:21.153999Z").toEpochMilli(), air["47"])
     }
@@ -95,26 +95,45 @@ class SirenApiTest {
     }
 
     @Test fun missingTimestampsGiveZeroElapsed() {
-        val body = """[{"regionId":"98","activeAlerts":[{"regionId":"98","type":"AIR"}]}]"""
-        val obs = SirenApi.observe(SirenApi.parseAir(body), area("17", "98"), NOW)
+        val body = """{"raw":[{"location_type":"raion","location_uid":98,"alert_type":"air_raid"}]}"""
+        val obs = AirAlertsApi.observe(AirAlertsApi.parseAir(body), area("17", "98"), NOW)
         assertTrue(obs.active)
         assertEquals(0, obs.elapsedMinutes)
     }
 
+    @Test fun aiuIdsMapToTreeIds() {
+        assertEquals("926", AirAlertsApi.treeId("city", "5926")) // м. Миколаїв
+        assertEquals("564", AirAlertsApi.treeId("city", "5564")) // м. Запоріжжя
+        assertEquals("9999", AirAlertsApi.treeId("oblast", "29")) // Крим
+        assertEquals("48", AirAlertsApi.treeId("raion", "48"))
+        assertEquals("31", AirAlertsApi.treeId("city", "31")) // м. Київ без зсуву
+        assertNull(AirAlertsApi.treeId("raion", "abc"))
+    }
+
+    @Test fun cityAlertCountsForCityState() {
+        assertTrue(observe("926").active) // у зразку м. Миколаїв прийшов як city 5926
+    }
+
+    @Test fun finishedAlertIsIgnored() {
+        val body = """{"raw":[{"location_type":"raion","location_uid":"98","alert_type":"air_raid",""" +
+            """"started_at":"2026-12-12T12:00:00Z","finished_at":"2026-12-12T12:30:00Z"}]}"""
+        assertFalse(AirAlertsApi.observe(AirAlertsApi.parseAir(body), area("17", "98"), NOW).active)
+    }
+
     @Test fun emptyListIsCalm() {
-        assertFalse(SirenApi.observe(SirenApi.parseAir("[]"), area("17"), NOW).active)
+        assertFalse(AirAlertsApi.observe(AirAlertsApi.parseAir("""{"raw":[]}"""), area("17"), NOW).active)
     }
 
     @Test fun badJsonThrows() {
-        assertTrue(runCatching { SirenApi.parseAir("<html>502</html>") }.isFailure)
+        assertTrue(runCatching { AirAlertsApi.parseAir("<html>502</html>") }.isFailure)
     }
 
     @Test fun timestampsWithAnyFraction() {
-        assertNotNull(SirenApi.epochMs("2026-12-12T13:12:44.98Z"))
-        assertNotNull(SirenApi.epochMs("2026-03-10T14:01:38.075992Z"))
-        assertNotNull(SirenApi.epochMs("2022-12-10T22:22:00Z"))
-        assertNull(SirenApi.epochMs("вчора"))
-        assertNull(SirenApi.epochMs(null))
+        assertNotNull(AirAlertsApi.epochMs("2026-12-12T13:12:44.98Z"))
+        assertNotNull(AirAlertsApi.epochMs("2026-03-10T14:01:38.075992Z"))
+        assertNotNull(AirAlertsApi.epochMs("2022-12-10T22:22:00Z"))
+        assertNull(AirAlertsApi.epochMs("вчора"))
+        assertNull(AirAlertsApi.epochMs(null))
     }
 }
 
