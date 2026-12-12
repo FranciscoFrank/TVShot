@@ -5,7 +5,7 @@ import com.tvshot.launcher.core.data.media.EntrySort
 import com.tvshot.launcher.feature.settings.SettingsSections
 
 /** Сторінки налаштувань лаунчера; [IdleTab] — друга вкладка розділу «Годинник і заставка». */
-enum class SettingsPage { Appearance, Home, Clock, IdleTab, Parental, Backup, Ftp }
+enum class SettingsPage { Appearance, Home, Clock, IdleTab, Parental, Backup, Ftp, Stock }
 
 /**
  * Пункти призначення власного стека екранів (CLAUDE.md §2). [Home] — корінь стека: його
@@ -39,12 +39,14 @@ sealed interface Screen {
             SettingsSections.PARENTAL -> Settings(SettingsPage.Parental)
             SettingsSections.BACKUP -> Settings(SettingsPage.Backup)
             SettingsSections.FTP -> Settings(SettingsPage.Ftp)
+            SettingsSections.STOCK -> Settings(SettingsPage.Stock)
             else -> null
         }
 
         /** Екран для налагоджувального extra `screen` (лише debug-збірка), `null` = невідомо. */
         fun forDebugName(name: String?): Screen? = when (name?.lowercase()) {
             "settings" -> Settings()
+            "stock" -> Settings(SettingsPage.Stock)
             "weather" -> WeatherSettings
             "hidden" -> HiddenApps
             "media" -> Media

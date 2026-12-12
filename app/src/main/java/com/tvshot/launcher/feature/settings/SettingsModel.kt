@@ -24,6 +24,7 @@ object SettingsSections {
     const val PARENTAL = "parental"
     const val BACKUP = "backup"
     const val FTP = "ftp"
+    const val STOCK = "stock"
 
     /** Порядок і назви взято з макета Settings. */
     val launcher: List<SettingsSection> = listOf(
@@ -42,6 +43,7 @@ object SettingsSections {
         SettingsSection(PARENTAL, "Батьківський контроль", "Режими та PIN-код."),
         SettingsSection(BACKUP, "Резервна копія", "Збереження й відновлення налаштувань."),
         SettingsSection(FTP, "FTP-сервер", "Файли приставки з компʼютера в домашній мережі — у «Розширеному» режимі."),
+        SettingsSection(STOCK, "Стокові застосунки", "Системні застосунки приставки, які TV-Shot замінює: вимкнути чи повернути."),
     )
 
     /** Розділ сайдбара для сторінки налаштувань. */
@@ -53,6 +55,7 @@ object SettingsSections {
         com.tvshot.launcher.core.nav.SettingsPage.Parental -> PARENTAL
         com.tvshot.launcher.core.nav.SettingsPage.Backup -> BACKUP
         com.tvshot.launcher.core.nav.SettingsPage.Ftp -> FTP
+        com.tvshot.launcher.core.nav.SettingsPage.Stock -> STOCK
     }
 
     fun find(id: String, sections: List<SettingsSection> = launcher): SettingsSection =

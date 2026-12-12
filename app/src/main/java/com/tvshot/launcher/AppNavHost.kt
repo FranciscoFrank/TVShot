@@ -82,6 +82,7 @@ import com.tvshot.launcher.feature.settings.AndroidSettingItem
 import com.tvshot.launcher.feature.settings.BackupEntry
 import com.tvshot.launcher.feature.settings.ClockSettingsEntry
 import com.tvshot.launcher.feature.settings.FtpSettingsDemo
+import com.tvshot.launcher.feature.settings.StockAppsEntry
 import com.tvshot.launcher.feature.settings.HiddenAppsScreen
 import com.tvshot.launcher.feature.settings.HomeSettingsEntry
 import com.tvshot.launcher.feature.settings.IdleSettingsEntry
@@ -198,6 +199,10 @@ internal fun AppNavHost(
                     BackupEntry(graph, nav, topBar.clock.headerTime)
                 }
                 SettingsPage.Ftp -> FtpSettingsDemo(nav)
+                SettingsPage.Stock -> {
+                    val topBar by vm.topBar.collectAsStateWithLifecycle()
+                    StockAppsEntry(nav, topBar.clock.headerTime)
+                }
               }
             }
             Screen.HiddenApps -> {
