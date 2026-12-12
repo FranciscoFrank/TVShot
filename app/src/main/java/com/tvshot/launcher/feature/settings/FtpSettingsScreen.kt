@@ -62,6 +62,10 @@ data class FtpUiState(
     val autoOff: FtpAutoOff,
     val connections: List<FtpConnection>,
     val freeSpace: String,
+    /** Помилка запуску (порт зайнятий) замість рядка стану. */
+    val error: String? = null,
+    /** Підпис під вибором папки: чому флешка недоступна чи лише для читання. */
+    val rootNote: String? = null,
 )
 
 @Immutable
@@ -98,7 +102,7 @@ fun FtpSettingsScreen(
     ) { first ->
         SectionList(Modifier.weight(1f)) {
             item(key = "enabled") {
-                val status = ftpStatusText(state.enabled, state.autoOff, state.nowMinutes)
+                val status = state.error ?: ftpStatusText(state.enabled, state.autoOff, state.nowMinutes)
                 SettingRow(
                     title = "FTP-сервер",
                     subtitle = status,
@@ -116,7 +120,7 @@ fun FtpSettingsScreen(
             item(key = "root") {
                 SegmentedSettingRow(
                     title = "Папка",
-                    subtitle = "що бачить компʼютер",
+                    subtitle = state.rootNote ?: "що бачить компʼютер",
                     options = rootOptions,
                     selectedIndex = state.root.ordinal,
                     onSelect = { actions.onRoot(FtpRoot.entries[it]) },
@@ -238,12 +242,12 @@ private fun ConnectionsCard(connections: List<FtpConnection>, freeSpace: String,
                         TvText("${conn.client} · ${conn.duration}", style = t.bodyXS, color = c.textMuted, maxLines = 1)
                     }
                 }
-                if (conn.transferName != null && conn.progress != null) {
+                if (conn.transferName != null) {
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        TvText("↑ ${conn.transferName}", style = t.bodyS, maxLines = 1, modifier = Modifier.weight(1f))
-                        TvText("${(conn.progress * 100).toInt()}%", style = t.metaL)
+                        TvText(conn.transferName, style = t.bodyS, maxLines = 1, modifier = Modifier.weight(1f))
+                        if (conn.progress != null) TvText("${(conn.progress * 100).toInt()}%", style = t.metaL)
                     }
-                    ProgressBar(conn.progress)
+                    if (conn.progress != null) ProgressBar(conn.progress)
                 }
             }
             TvText("вільно на приставці: $freeSpace", style = t.bodyXS, color = c.textMuted)
@@ -265,7 +269,7 @@ fun fakeFtpState() = FtpUiState(
     readOnly = false,
     autoOff = FtpAutoOff.ThreeHours,
     connections = listOf(
-        FtpConnection("192.168.0.249", "Провідник Windows", "2 хв", "Відпустка 2025.mkv", 0.42f),
+        FtpConnection("192.168.0.249", "Провідник Windows", "2 хв", "↑ Відпустка 2025.mkv", 0.42f),
     ),
     freeSpace = "2,4 ГБ",
 )

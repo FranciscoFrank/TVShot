@@ -83,7 +83,7 @@ import com.tvshot.launcher.feature.player.VideoPlayerRoute
 import com.tvshot.launcher.feature.settings.AndroidSettingItem
 import com.tvshot.launcher.feature.settings.BackupEntry
 import com.tvshot.launcher.feature.settings.ClockSettingsEntry
-import com.tvshot.launcher.feature.settings.FtpSettingsDemo
+import com.tvshot.launcher.feature.settings.FtpEntry
 import com.tvshot.launcher.feature.settings.StockAppsEntry
 import com.tvshot.launcher.feature.settings.HiddenAppsScreen
 import com.tvshot.launcher.feature.settings.HomeSettingsEntry
@@ -200,7 +200,10 @@ internal fun AppNavHost(
                     val topBar by vm.topBar.collectAsStateWithLifecycle()
                     BackupEntry(graph, nav, topBar.clock.headerTime)
                 }
-                SettingsPage.Ftp -> FtpSettingsDemo(nav)
+                SettingsPage.Ftp -> {
+                    val topBar by vm.topBar.collectAsStateWithLifecycle()
+                    FtpEntry(graph, nav, topBar.clock.headerTime)
+                }
                 SettingsPage.Stock -> {
                     val topBar by vm.topBar.collectAsStateWithLifecycle()
                     StockAppsEntry(nav, topBar.clock.headerTime)
