@@ -97,6 +97,9 @@ import com.tvshot.launcher.feature.settings.SettingsSections
 import com.tvshot.launcher.feature.settings.SettingsNavActions
 import com.tvshot.launcher.feature.home.WeatherWidget
 import com.tvshot.launcher.feature.weather.WeatherRoute
+import com.tvshot.launcher.feature.alerts.AlertSettingsRoute
+import com.tvshot.launcher.feature.island.IslandHost
+import com.tvshot.launcher.feature.island.rememberIslandState
 import com.tvshot.launcher.feature.weather.rememberWeatherWidget
 
 /** Дії платформи (Intent-и), які навігація не знає: їх надає Activity. */
@@ -178,6 +181,7 @@ internal fun AppNavHost(
                     settingsVm, graph, nav, topBar.clock.headerTime,
                     onOpenIdleTab = { navigator.replace(Screen.Settings(SettingsPage.IdleTab)) },
                     onOpenWeather = { navigator.push(Screen.WeatherSettings) },
+                    onOpenAlerts = { navigator.push(Screen.AlertSettings) },
                     )
                 }
                 SettingsPage.IdleTab -> {
@@ -228,6 +232,10 @@ internal fun AppNavHost(
                 val topBar by vm.topBar.collectAsStateWithLifecycle()
                 WeatherRoute(graph.weatherRepository, clockText = topBar.clock.headerTime, onBack = pop)
             }
+            Screen.AlertSettings -> {
+                val topBar by vm.topBar.collectAsStateWithLifecycle()
+                AlertSettingsRoute(graph, uiMode, clockText = topBar.clock.headerTime, onBack = pop)
+            }
             Screen.Media -> MediaEntry(navigator, graph, platform, pop, advanced = uiMode == UiMode.Advanced)
             Screen.Cast -> CastRoute(onBack = pop, onOpenReceiver = platform.openCastReceiver)
             Screen.Radio -> RadioRoute(graph, onBack = pop)
@@ -260,6 +268,7 @@ private fun HomeEntry(
         if (homeSettings.tileSize == TileSizePreference.Compact) HomeLayoutSpec.Compact else HomeLayoutSpec.Normal
     }
     val weatherWidget by rememberWeatherWidget(graph.weatherRepository, graph.inputActivity)
+    val islandState by rememberIslandState(graph)
     val noInternet by vm.noInternet.collectAsStateWithLifecycle(initialValue = null)
     val banner = remember(noInternet) { noInternet?.let { Notices.noInternet(it, SystemClock.elapsedRealtime()) } }
     var quick by remember { mutableStateOf<QuickMenuState?>(null) }
@@ -318,6 +327,7 @@ private fun HomeEntry(
             },
             background = { HomeBackground(enabled = backgroundPattern) },
             weather = weatherWidget?.let { w -> { WeatherWidget(w.now, w.fahrenheit) } },
+            island = { IslandHost(islandState, graph.islandMemory) },
             advanced = uiMode == UiMode.Advanced,
             layout = layout,
             statusRow = {

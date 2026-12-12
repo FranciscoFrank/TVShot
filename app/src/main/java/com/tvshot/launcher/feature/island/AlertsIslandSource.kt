@@ -1,0 +1,56 @@
+package com.tvshot.launcher.feature.island
+
+import android.os.SystemClock
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
+import com.tvshot.launcher.core.data.AppGraph
+import com.tvshot.launcher.core.data.alerts.AlertsRepository
+import kotlinx.coroutines.delay
+
+/**
+ * Стан острівця на головному (LN-25.1/25.2). Тривоги опитуються, лише поки життєвий цикл не
+ * нижче STARTED, раз на [AlertsRepository.POLL_MILLIS]; область не вибрана = нічого не робиться.
+ * Нові джерела (LN-25.3/25.4) додають свої елементи в цьому ж місці.
+ */
+@Composable
+fun rememberIslandState(graph: AppGraph): State<IslandUiState> {
+    val repo = graph.alertsRepository
+    val region by graph.alertsStore.region.collectAsStateWithLifecycle(initialValue = null)
+    val calmDot by graph.alertsStore.calmDot.collectAsStateWithLifecycle(initialValue = true)
+    val items = remember { mutableStateOf(emptyList<IslandItem>()) }
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(region, lifecycle) {
+        items.value = emptyList()
+        val selected = region
+        if (selected == null) {
+            repo.forget()
+            items.value = emptyList()
+            return@LaunchedEffect
+        }
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            var nextPoll = 0L
+            while (true) {
+                val now = SystemClock.elapsedRealtime()
+                if (now >= nextPoll) {
+                    repo.poll(selected)
+                    nextPoll = SystemClock.elapsedRealtime() + AlertsRepository.POLL_MILLIS
+                }
+                items.value = listOfNotNull(AlertIsland.item(repo.current(), selected))
+                val untilPoll = nextPoll - SystemClock.elapsedRealtime()
+                delay(minOf(untilPoll, repo.msUntilExpiry() ?: Long.MAX_VALUE).coerceAtLeast(MIN_WAIT_MS))
+            }
+        }
+    }
+    return remember { derivedStateOf { IslandUiState(items.value, showDot = region != null && calmDot) } }
+}
+
+private const val MIN_WAIT_MS = 500L
