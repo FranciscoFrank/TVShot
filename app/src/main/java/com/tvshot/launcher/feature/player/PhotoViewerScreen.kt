@@ -54,7 +54,7 @@ private val ThumbMargin = 14.dp
  * Перегляд фото (макет Photo): плашка з назвою й лічильником, знизу стрічка мініатюр і
  * керування (слайдшоу, повернути, інформація). Стартовий фокус: «Слайдшоу». Фокус на мініатюрі
  * вибирає фото ([PhotoViewerActions.onSelect]). Поки хром схований, ◀/▶ гортають фото,
- * будь-яка інша клавіша показує хром. [background] — шар фото (за замовчуванням заглушка).
+ * Back закриває переглядач, будь-яка інша клавіша показує хром. [background] — шар фото (за замовчуванням заглушка).
  */
 @Composable
 fun PhotoViewerScreen(
@@ -89,6 +89,11 @@ fun PhotoViewerScreen(
                     .fillMaxSize()
                     .focusRequester(catcher)
                     .onPreviewKeyEvent { e ->
+                        // Back закриває переглядач і зі схованим хромом (BackHandler), а не лише показує хром.
+                        val code = e.nativeKeyEvent.keyCode
+                        if (code == android.view.KeyEvent.KEYCODE_BACK || code == android.view.KeyEvent.KEYCODE_ESCAPE) {
+                            return@onPreviewKeyEvent false
+                        }
                         if (e.type == KeyEventType.KeyDown) {
                             when (e.nativeKeyEvent.keyCode) {
                                 android.view.KeyEvent.KEYCODE_DPAD_LEFT ->
