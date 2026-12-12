@@ -97,6 +97,7 @@ dependencies {
     implementation(libs.androidx.exifinterface)
     implementation(libs.media3.exoplayer)
     implementation(libs.media3.session)
+    implementation(libs.androidx.palette)
 
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.runtime)

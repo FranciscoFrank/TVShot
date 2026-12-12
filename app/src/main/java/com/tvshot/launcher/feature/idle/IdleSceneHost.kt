@@ -16,6 +16,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.lifecycle.Lifecycle
@@ -28,6 +29,7 @@ import com.tvshot.launcher.core.design.LocalAnimationMode
 import com.tvshot.launcher.core.design.ThemeMode
 import com.tvshot.launcher.core.design.TvShotTheme
 import com.tvshot.launcher.core.design.label
+import com.tvshot.launcher.core.design.tvShotColors
 import com.tvshot.launcher.feature.player.MiniPlayerState
 import com.tvshot.launcher.feature.settings.IdleMode
 import com.tvshot.launcher.feature.weather.WeatherDisplay
@@ -65,14 +67,28 @@ fun IdleSceneHost(graph: AppGraph, onDismiss: () -> Unit, modifier: Modifier = M
     val usbFolder = settings.photoFolder.takeIf { source == IdlePhotoSource.Usb }
     val wantsPhoto = settings.mode != IdleMode.Clock && (source != IdlePhotoSource.Usb || usbFolder != null)
     val lifecycle = LocalLifecycleOwner.current.lifecycle
-    LaunchedEffect(slideshow, wantsPhoto, source, usbFolder, accent, settings.photoInterval, settings.blur, settings.blurStrength, lifecycle) {
+    val colors = TvShotTheme.colors
+    val scenePalette = remember(colors) {
+        ScenePalette.of(
+            colors.mode == ThemeMode.Dark, colors.idleBg.toArgb(), colors.bg.toArgb(), colors.surface.toArgb(),
+            colors.surfaceMuted.toArgb(), colors.soft.toArgb(), colors.mid.toArgb(), colors.strong.toArgb(),
+        )
+    }
+    LaunchedEffect(slideshow, wantsPhoto, source, usbFolder, accent, settings.photoInterval, settings.blur, settings.blurStrength, settings.tint, scenePalette, lifecycle) {
         if (!wantsPhoto) return@LaunchedEffect
+        if (source == IdlePhotoSource.Scenes) {
+            lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                slideshow.runScenes(scenePalette, colors.mode == ThemeMode.Dark, settings.photoInterval.seconds * 1_000L)
+            }
+            return@LaunchedEffect
+        }
         // Колекція лише під поточний акцент (LN-12.5); тека шукається з IO.
         val folder = when (source) {
             IdlePhotoSource.Accent -> withContext(Dispatchers.IO) { graph.idleCollections.folder(accent)?.path }
             IdlePhotoSource.Usb -> usbFolder
             // Власна папка створюється сама (LN-12.17).
             IdlePhotoSource.Own -> withContext(Dispatchers.IO) { OwnScreensaver.ensure()?.path }
+            IdlePhotoSource.Scenes -> null
         } ?: return@LaunchedEffect
         val collection = if (fromAccent) "${accent.label()} · Unsplash" else null
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -82,6 +98,9 @@ fun IdleSceneHost(graph: AppGraph, onDismiss: () -> Unit, modifier: Modifier = M
                 collection,
                 if (settings.blur) settings.blurStrength else 0,
                 withVideos = source == IdlePhotoSource.Own,
+                // «Тонувати» для власних фото: відтінок підбирається з кожного фото (LN-12.9).
+                pickAccent = settings.tint && !fromAccent,
+                fallbackAccent = accent,
             )
         }
     }
@@ -98,37 +117,26 @@ fun IdleSceneHost(graph: AppGraph, onDismiss: () -> Unit, modifier: Modifier = M
             modifier,
         )
         IdleSceneKind.Photo -> {
-            val matrix = rememberTintMatrix(settings.tint)
             IdlePhotoScreen(
                 IdlePhotoUiState(time, date, weather, slideshow.caption.orEmpty(), shift, showClock = plan.showClock),
                 actions,
                 modifier,
-            ) { SlideshowLayers(slideshow, matrix) }
+            ) { SlideshowLayers(slideshow, settings.tint, dim = source != IdlePhotoSource.Scenes) }
         }
     }
 }
 
-/** Матриця «Тонувати» під акцент теми; `null` = без тонування. */
 @Composable
-private fun rememberTintMatrix(enabled: Boolean): ColorMatrix? {
-    val accent = TvShotTheme.colors.mid
-    return remember(enabled, accent) {
-        if (enabled) ColorMatrix(IdleTint.matrix(accent.red, accent.green, accent.blue)) else null
-    }
-}
-
-@Composable
-private fun BoxScope.SlideshowLayers(slideshow: IdleSlideshow, tint: ColorMatrix?) {
-    val filter = remember(tint) { tint?.let { ColorFilter.colorMatrix(it) } }
+private fun BoxScope.SlideshowLayers(slideshow: IdleSlideshow, tint: Boolean, dim: Boolean) {
     val animate = LocalAnimationMode.current != AnimationMode.Off
     Box(Modifier.fillMaxSize()) {
         // Відео під фото: наступне фото проступає поверх нього, а вже потім плеєр звільняється.
         slideshow.video?.let { IdleVideoLayer(it) }
-        slideshow.previous?.let { PhotoLayer(it, filter, fadeIn = false) }
-        slideshow.current?.let { PhotoLayer(it, filter, fadeIn = animate) }
+        slideshow.previous?.let { PhotoLayer(it, tint, fadeIn = false) }
+        slideshow.current?.let { PhotoLayer(it, tint, fadeIn = animate) }
         // У темній темі фото притемнюються (LN-12.5), щоб уночі екран не сліпив.
         val c = TvShotTheme.colors
-        if (c.mode == ThemeMode.Dark) {
+        if (dim && c.mode == ThemeMode.Dark) {
             Box(Modifier.fillMaxSize().background(c.idleBg.copy(alpha = DARK_DIM_ALPHA)))
         }
     }
@@ -138,7 +146,14 @@ private const val DARK_DIM_ALPHA = 0.35f
 
 /** Кадр на весь екран. Поява: лише альфа через `graphicsLayer` (без layout), у режимі «Вимкнені» одразу. */
 @Composable
-private fun PhotoLayer(frame: SlideshowFrame, filter: ColorFilter?, fadeIn: Boolean) {
+private fun PhotoLayer(frame: SlideshowFrame, tint: Boolean, fadeIn: Boolean) {
+    // Акцент кадру підібрано з самого фото (LN-12.9); без нього (напр. відео) бере акцент теми.
+    val colors = TvShotTheme.colors
+    val tone = remember(frame, tint, colors) {
+        if (!tint) null else (frame.accent?.let { tvShotColors(colors.mode, it).mid } ?: colors.mid).let {
+            ColorFilter.colorMatrix(ColorMatrix(IdleTint.matrix(it.red, it.green, it.blue)))
+        }
+    }
     val alpha = remember(frame) { Animatable(if (fadeIn) 0f else 1f) }
     LaunchedEffect(frame) {
         if (fadeIn) alpha.animateTo(1f, tween(IdleSlideshow.CROSSFADE_MS))
@@ -148,7 +163,7 @@ private fun PhotoLayer(frame: SlideshowFrame, filter: ColorFilter?, fadeIn: Bool
         contentDescription = null,
         modifier = Modifier.fillMaxSize().graphicsLayer { this.alpha = alpha.value },
         contentScale = if (IdleSceneLogic.cropsToFill(frame.width, frame.height)) ContentScale.Crop else ContentScale.Fit,
-        colorFilter = filter,
+        colorFilter = tone,
     )
 }
 

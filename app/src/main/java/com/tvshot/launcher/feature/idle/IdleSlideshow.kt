@@ -9,6 +9,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import com.tvshot.launcher.core.data.media.MediaBrowser
 import com.tvshot.launcher.core.data.media.MediaType
+import com.tvshot.launcher.core.design.Accent
 import com.tvshot.launcher.feature.player.PhotoDecoder
 import java.io.File
 import kotlinx.coroutines.CompletableDeferred
@@ -18,7 +19,7 @@ import kotlinx.coroutines.withContext
 
 /** Кадр слайдшоу: [bitmap] ≤ 1080p; [image] — його обгортка для Compose. */
 @Stable
-class SlideshowFrame(internal val bitmap: Bitmap, val caption: String) {
+class SlideshowFrame(internal val bitmap: Bitmap, val caption: String, val accent: Accent? = null) {
     val image: ImageBitmap = bitmap.asImageBitmap()
     val width: Int get() = bitmap.width
     val height: Int get() = bitmap.height
@@ -63,6 +64,7 @@ class IdleSlideshow(private val browser: MediaBrowser) {
      * Показує фото папки [folder] по колу, кожне [intervalMs] мс. З [collection] (назва колекції під
      * акцент) порядок випадковий, а в підписі замість імені файлу стоїть ця назва.
      * [withVideos] = відео папки теж ідуть у чергу (лише «Моя заставка»).
+     * [pickAccent] = для кожного фото підбирається акцент за його домінантним кольором (LN-12.9, IO), інакше [fallbackAccent].
      * [blurRadius] > 0 = розмиття кожного кадру з цим радіусом (LN-12.11, LN-12.14). Повертається, коли показувати
      * нічого (порожня папка чи всі файли не відкриваються); при скасуванні звільняє кадри.
      */
@@ -72,6 +74,8 @@ class IdleSlideshow(private val browser: MediaBrowser) {
         collection: String? = null,
         blurRadius: Int = 0,
         withVideos: Boolean = false,
+        pickAccent: Boolean = false,
+        fallbackAccent: Accent = Accent.Olive,
     ) {
         try {
             val entries = browser.list(File(folder))
@@ -105,18 +109,53 @@ class IdleSlideshow(private val browser: MediaBrowser) {
                     }
                     continue
                 }
+                var picked: Accent? = null
                 val photo = withContext(Dispatchers.IO) {
-                    PhotoDecoder.decode(entry.path)?.let { if (blurRadius > 0) IdleBlur.blurred(it.bitmap, blurRadius) else it.bitmap }
+                    PhotoDecoder.decode(entry.path)?.let {
+                        // Колір береться з готового кадру до розмиття, яке його переробляє.
+                        if (pickAccent) picked = IdleAccentPalette.pick(it.bitmap, fallbackAccent)
+                        if (blurRadius > 0) IdleBlur.blurred(it.bitmap, blurRadius) else it.bitmap
+                    }
                 }
                 if (photo == null) {
                     if (++failures >= list.size) return
                     continue
                 }
                 failures = 0
-                show(SlideshowFrame(photo, caption))
+                show(SlideshowFrame(photo, caption, picked))
                 delay(CROSSFADE_RELEASE_MS)
                 // Фото вже накрило відео: плеєр звільняється.
                 video = null
+                retirePrevious()
+                delay((intervalMs - CROSSFADE_RELEASE_MS).coerceAtLeast(0L))
+            }
+        } finally {
+            release()
+        }
+    }
+
+    /**
+     * «Ілюстрації» (LN-12.8): кожна сцена малюється один раз у `RGB_565`-бітмап екрана й
+     * показується як фото; живих кадрів не більше двох. Сцени змінюються з [intervalMs], без повторів поспіль.
+     * Не повертається, поки не скасована.
+     */
+    suspend fun runScenes(palette: ScenePalette, dark: Boolean, intervalMs: Long) {
+        try {
+            val random = kotlin.random.Random(System.nanoTime())
+            var scene: Int? = null
+            while (true) {
+                val idx = IdleScenes.next(scene, random)
+                scene = idx
+                val spec = IdleScenes.all[idx]
+                val bmp = withContext(Dispatchers.Default) {
+                    IdleSceneRenderer.render(spec, palette, SCENE_WIDTH, SCENE_HEIGHT, dark)
+                }
+                if (bmp == null) {
+                    delay(intervalMs)
+                    continue
+                }
+                show(SlideshowFrame(bmp, "Ілюстрація · ${spec.name} · ${idx + 1} / ${IdleScenes.all.size}"))
+                delay(CROSSFADE_RELEASE_MS)
                 retirePrevious()
                 delay((intervalMs - CROSSFADE_RELEASE_MS).coerceAtLeast(0L))
             }
@@ -172,5 +211,7 @@ class IdleSlideshow(private val browser: MediaBrowser) {
         const val CROSSFADE_MS = 600
         private const val CROSSFADE_RELEASE_MS = CROSSFADE_MS + 100L
         private const val RECYCLE_DELAY_MS = 300L
+        private const val SCENE_WIDTH = 1920
+        private const val SCENE_HEIGHT = 1080
     }
 }

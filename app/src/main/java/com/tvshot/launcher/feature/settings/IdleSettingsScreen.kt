@@ -78,10 +78,12 @@ fun IdleSettingsScreen(
                     IdlePhotoSource.Accent -> "Фото під акцент"
                     IdlePhotoSource.Usb -> "«Тонувати» = під акцент"
                     IdlePhotoSource.Own -> "Моя заставка"
+                    IdlePhotoSource.Scenes -> "Ілюстрації"
                 },
                 paragraphs = when (state.photoSource) {
                     IdlePhotoSource.Accent -> listOf("Добірка підібрана під акцент теми: зміниш акцент — зміниться й добірка.")
                     IdlePhotoSource.Usb -> listOf("Фото з флешки злегка підфарбовується в кольори теми.")
+                    IdlePhotoSource.Scenes -> listOf("Спокійні малюнки пагорбів, хвиль і кілець у кольорах теми й акценту. Малюються на місці, пам'яті майже не займають.")
                     IdlePhotoSource.Own -> listOf(
                         "Поклади фото й відео в папку ${OwnScreensaver.RELATIVE_PATH} у внутрішній пам'яті: через FTP-сервер лаунчера чи з флешки.",
                         "Відео грають без звуку до кінця, фото змінюються з вибраним інтервалом.",
@@ -150,7 +152,7 @@ fun IdleSettingsScreen(
                             onClick = actions.onRefreshOwn,
                         )
                     }
-                } else {
+                } else if (state.photoSource == IdlePhotoSource.Usb) {
                     item(key = "folder") {
                         SettingValueRow(
                             title = "Папка з фото",
@@ -178,12 +180,12 @@ fun IdleSettingsScreen(
                     CompactToggleCard("Погода", state.weather, actions.onWeather, Modifier.weight(1f))
                     CompactToggleCard("Музика", state.music, actions.onMusic, Modifier.weight(1f))
                     // Колекції вже під акцент, тож «Тонувати» лише для власних фото: з флешки чи «Моєї заставки» (LN-12.15).
-                    if (photo && state.photoSource != IdlePhotoSource.Accent) {
+                    if (photo && state.photoSource != IdlePhotoSource.Accent && state.photoSource != IdlePhotoSource.Scenes) {
                         CompactToggleCard("Тонувати", state.tint, actions.onTint, Modifier.weight(1f))
                     }
                 }
             }
-            if (photo) {
+            if (photo && state.photoSource != IdlePhotoSource.Scenes) {
                 // Один рядок замість перемикача й повзунка: крайнє ліве положення = вимкнено (LN-12.14).
                 item(key = "blur") {
                     val level = if (state.blur) state.blurStrength else 0
