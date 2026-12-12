@@ -44,6 +44,8 @@ class FtpService : Service() {
     private var wakeLock: PowerManager.WakeLock? = null
 
     @Volatile private var settings = FtpSettings()
+    @Volatile private var tlsFactory: javax.net.ssl.SSLSocketFactory? = null
+    private var tlsCert: FtpCertificate? = null
     private val rootLock = Any()
     private var cachedRoot: Triple<FtpRoot, Long, FtpRootInfo>? = null
     private val offRunnable = Runnable { stopSelf() }
@@ -68,6 +70,7 @@ class FtpService : Service() {
         val store = graph.ftpStore
         store.ensurePassword()
         settings = store.read()
+        updateTls(settings)
         val srv = FtpServer(::currentConfig, graph.ftpRuntime)
         try {
             srv.start()
@@ -83,8 +86,17 @@ class FtpService : Service() {
         notify(ip?.let { "Працює: ${FtpAddress.url(it)}" } ?: "Працює, мережі немає")
         store.settings.collect { s ->
             settings = s
+            updateTls(s)
             scheduleAutoOff(graph.ftpRuntime.state.value.startedAt, s.autoOff.hours)
         }
+    }
+
+    /** Фабрику сокетів TLS будуємо лише коли змінився сертифікат; `null`, якщо FTPS вимкнено. */
+    private fun updateTls(s: FtpSettings) {
+        val cert = s.cert.takeIf { s.tls }
+        if (cert == tlsCert) return
+        tlsCert = cert
+        tlsFactory = cert?.let { runCatching { it.socketFactory() }.getOrNull() }
     }
 
     private fun scheduleAutoOff(startedAt: Long, hours: Int?) {
@@ -102,7 +114,9 @@ class FtpService : Service() {
             if (c != null && c.first == s.root && now - c.second < ROOT_CACHE_MS) c.third
             else (application as TvShotApp).graph.ftpRoots.resolve(s.root).also { cachedRoot = Triple(s.root, now, it) }
         }
-        return FtpServerConfig(FtpServer.USER, s.password, info.dir, effectiveReadOnly(s.readOnly, info))
+        // FTPS увімкнено, а TLS не вдалося підняти: краще нікого не пускати, ніж пустити відкритим текстом.
+        val password = if (s.tls && tlsFactory == null) "" else s.password
+        return FtpServerConfig(FtpServer.USER, password, info.dir, effectiveReadOnly(s.readOnly, info), tlsFactory)
     }
 
     @Suppress("DEPRECATION")

@@ -23,6 +23,7 @@ internal fun FtpEntry(graph: AppGraph, nav: SettingsNavActions, clockText: Strin
             onNewPassword = vm::onNewPassword,
             onRoot = vm::onRoot,
             onReadOnly = vm::onReadOnly,
+            onTls = vm::onTls,
             onAutoOff = vm::onAutoOff,
         )
     }
@@ -55,5 +56,7 @@ internal fun FtpContent.toUiState(header: SettingsHeaderState): FtpUiState {
         freeSpace = ftpFreeSpace(freeBytes),
         error = runtime.error,
         rootNote = ftpRootNote(s.root, root.dir != null, root.writable),
+        tls = s.tls && s.cert != null,
+        fingerprint = s.cert?.fingerprint,
     )
 }

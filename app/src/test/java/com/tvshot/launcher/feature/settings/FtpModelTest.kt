@@ -22,4 +22,12 @@ class FtpModelTest {
         assertEquals("флешку не знайдено", ftpRootNote(FtpRoot.Usb, available = false, writable = false))
         assertEquals("на флешку запис недоступний: лише читання", ftpRootNote(FtpRoot.Usb, available = true, writable = false))
     }
+
+    @Test fun splitsFingerprintIntoFourLines() {
+        val fp = (0 until 32).joinToString(":") { "%02X".format(it) }
+        val lines = fingerprintLines(fp)
+        assertEquals(4, lines.size)
+        assertEquals("00:01:02:03:04:05:06:07", lines[0])
+        assertEquals(fp, lines.joinToString(":"))
+    }
 }

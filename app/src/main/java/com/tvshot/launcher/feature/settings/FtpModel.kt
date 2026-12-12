@@ -63,3 +63,6 @@ fun ftpRootNote(root: FtpRoot, available: Boolean, writable: Boolean): String? =
     !writable -> if (root == FtpRoot.Usb) "на флешку запис недоступний: лише читання" else "запис недоступний: лише читання"
     else -> null
 }
+
+/** Відбиток SHA-256 (32 байти `AB:CD:…`) у чотири рядки по 8 байтів, щоб влізти в праву колонку. */
+fun fingerprintLines(fingerprint: String): List<String> = fingerprint.split(':').chunked(8).map { it.joinToString(":") }
