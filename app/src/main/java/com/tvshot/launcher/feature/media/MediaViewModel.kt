@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.tvshot.launcher.core.data.AppGraph
+import com.tvshot.launcher.core.data.media.ContinueWatching
 import com.tvshot.launcher.core.data.media.EntrySort
 import com.tvshot.launcher.core.data.media.MediaBrowser
 import com.tvshot.launcher.core.data.media.PositionBook
@@ -79,13 +80,20 @@ class MediaViewModel(
     /** Збирати в `repeatOnLifecycle(STARTED)`. */
     suspend fun observeVolumes() = coroutineScope {
         // Позиції перегляду теж лише поки екран видимий; після плеєра вони читаються заново.
-        launch { positions.collect { book -> model.update { it.copy(positions = book) } } }
+        launch {
+            positions.collect { book ->
+                model.update { it.copy(positions = book) }
+                refreshContinue()
+            }
+        }
         refreshInternal()
         if (model.value.nav.path != null) reload()
         storage.volumes().collect { volumes ->
             refreshInternal()
             browser.retainRoots(volumes.map { it.root } + internalRoot)
             model.update { it.copy(volumes = volumes) }
+            // Вставили чи вийняли флешку: «Продовжити» перебирається заново.
+            refreshContinue()
             val m = model.value
             val reconciled = MediaNav.reconcile(m.nav, m.sourceIds())
             if (reconciled != m.nav) {
@@ -98,6 +106,17 @@ class MediaViewModel(
                     ?.let { selectSource(it.id) }
             }
         }
+    }
+
+    /** Незавершені відео, файли яких на місці; диск читається з IO (LN-10.4). */
+    private suspend fun refreshContinue() {
+        val records = model.value.positions.all()
+        val picked = withContext(io) {
+            ContinueWatching.pick(records) { path ->
+                File(path).takeIf { it.isFile }?.let { ContinueWatching.FileStat(it.length(), it.lastModified()) }
+            }
+        }
+        model.update { it.copy(continueRecords = picked) }
     }
 
     private suspend fun refreshInternal() {
@@ -138,6 +157,14 @@ class MediaViewModel(
         returningFromPlayer = true
         model.update { it.copy(nav = it.nav.copy(focusPath = path)) }
         return MediaOpenTarget(kind, path, m.sort.toEntrySort())
+    }
+
+    /** Картка «Продовжити перегляд»: відео відкривається з позиції, папка лишається тією ж. */
+    fun onContinue(path: String): MediaOpenTarget? {
+        val record = model.value.continueRecords.firstOrNull { it.path == path } ?: return null
+        returningFromPlayer = true
+        model.update { it.copy(nav = it.nav.copy(focusPath = CONTINUE_FOCUS_PREFIX + record.path)) }
+        return MediaOpenTarget(MediaKind.Video, record.path)
     }
 
     /** Повертає `true`, якщо треба вийти з Медіа. */

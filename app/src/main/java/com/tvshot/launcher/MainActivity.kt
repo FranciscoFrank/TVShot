@@ -144,6 +144,7 @@ class MainActivity : ComponentActivity() {
                     onUsb = { openSettings(Settings.ACTION_INTERNAL_STORAGE_SETTINGS) },
                     onSettings = { navigator.push(Screen.Settings()) },
                     onFocusKey = { vm.focusedKey = it },
+                    onContinue = { path -> navigator.push(Screen.VideoPlayer(path)) },
                 )
             }
             val platform = remember {

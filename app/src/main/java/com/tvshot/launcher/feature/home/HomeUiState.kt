@@ -35,7 +35,19 @@ data class HomeUiState(
     val loaded: Boolean = false,
     /** `true`, коли закріплені вже прочитано з DataStore (і за потреби створено набір за замовчуванням). */
     val pinsReady: Boolean = false,
+    /** Плитка «Продовжити» в кінці рядка «Головне» (LN-10.4); `null` = нічого продовжувати. */
+    val continueTile: ContinueTile? = null,
 )
+
+/** Останнє недодивлене відео: шлях для плеєра й підпис плитки. Не закріплюється, з'являється сама. */
+@Immutable
+data class ContinueTile(val path: String, val title: String) {
+    val key: String get() = KEY
+
+    companion object {
+        const val KEY = "continue"
+    }
+}
 
 @Immutable
 data class TopBarState(

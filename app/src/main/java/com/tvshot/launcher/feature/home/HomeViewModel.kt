@@ -18,7 +18,15 @@ import com.tvshot.launcher.core.data.pins.PinOps
 import com.tvshot.launcher.core.data.pins.PinRef
 import com.tvshot.launcher.core.system.formatVolumeSize
 import com.tvshot.launcher.core.system.NetworkState
+import com.tvshot.launcher.core.data.media.ContinueWatching
+import com.tvshot.launcher.feature.player.titleFromFileName
+import java.io.File
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.mapLatest
+import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -31,6 +39,23 @@ class HomeViewModel(private val graph: AppGraph) : ViewModel() {
     private val repo = graph.appRepository
     private val store = graph.pinnedStore
     private val hiddenStore = graph.hiddenAppsStore
+
+    /**
+     * Останнє недодивлене відео, файл якого на місці (LN-10.4). Перераховується, коли змінились
+     * позиції чи флешка; диск читається з IO.
+     */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private val continueTile: Flow<ContinueTile?> = combine(graph.playbackPositions.book, graph.usbMonitor.volume) { book, _ -> book }
+        .mapLatest { book ->
+            withContext(Dispatchers.IO) {
+                ContinueWatching.pick(book.all(), limit = 1) { path ->
+                    File(path).takeIf { it.isFile }?.let { ContinueWatching.FileStat(it.length(), it.lastModified()) }
+                }
+            }.firstOrNull()?.let { ContinueTile(it.path, titleFromFileName(File(it.path).name)) }
+        }
+        // Перший стан головного не чекає на диск: плитка з'явиться трохи згодом.
+        .onStart { emit(null) }
+        .distinctUntilChanged()
 
     // Eagerly безпечно: джерела (репозиторій, монітори) не працюють, доки не викликано start().
     val state: StateFlow<HomeUiState> = combine(
@@ -47,7 +72,8 @@ class HomeViewModel(private val graph: AppGraph) : ViewModel() {
             loaded = loaded,
             pinsReady = pins != null,
         )
-    }.stateIn(viewModelScope, SharingStarted.Eagerly, HomeUiState())
+    }.combine(continueTile) { s, tile -> s.copy(continueTile = tile) }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, HomeUiState())
 
     val topBar: StateFlow<TopBarState> = combine(
         graph.networkMonitor.state,

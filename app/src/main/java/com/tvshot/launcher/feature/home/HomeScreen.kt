@@ -46,6 +46,7 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.tvshot.launcher.core.data.apps.AppEntry
+import com.tvshot.launcher.feature.media.MediaIcons
 import com.tvshot.launcher.core.data.image.AppImageLoader
 import com.tvshot.launcher.core.design.SectionLabel
 import com.tvshot.launcher.core.design.KeyHint
@@ -72,6 +73,8 @@ internal data class HomeActions(
     val onUsb: () -> Unit,
     val onSettings: () -> Unit,
     val onFocusKey: (String) -> Unit,
+    /** Плитка «Продовжити»: шлях відео для плеєра (LN-10.4). */
+    val onContinue: (String) -> Unit = {},
 )
 
 private val SidePadding = 72.dp
@@ -302,7 +305,7 @@ internal fun HomeScreen(
                 Spacer(Modifier.height(12.dp))
                 SectionLabel("Головне", Modifier.padding(horizontal = SidePadding))
                 Spacer(Modifier.height(18.dp))
-                PinnedRow(state.pinned, loader, requesters, pinnedState, actions, openMenu, onPinnedFocused, layout)
+                PinnedRow(state.pinned, state.continueTile, loader, requesters, pinnedState, actions, openMenu, onPinnedFocused, layout)
                 Spacer(Modifier.height(12.dp))
                 SectionLabel("Усі застосунки", Modifier.padding(horizontal = SidePadding))
                 // Сітка заходить під рядок стану на ShadowAllowance: інакше межа прокрутки
@@ -376,6 +379,7 @@ private fun handleMoveKey(
 @Composable
 private fun PinnedRow(
     pinned: List<HomeTile>,
+    continueTile: ContinueTile?,
     loader: AppImageLoader,
     requesters: TileRequesters,
     state: LazyListState,
@@ -434,6 +438,18 @@ private fun PinnedRow(
                     modifier = focusMod,
                     focusRequester = requester,
                 )
+            }
+        }
+        // Не закріплюється й не має меню: з'являється, лише коли є що продовжити.
+        if (continueTile != null) {
+            item(key = ContinueTile.KEY) {
+                val focusMod = Modifier.onFocusChanged { if (it.hasFocus) actions.onFocusKey(ContinueTile.KEY) }
+                val open = { actions.onContinue(continueTile.path) }
+                if (compact) {
+                    CompactPinnedTile("Продовжити", continueTile.title, MediaIcons.PlayOutline, layout, open, focusMod, null, requesters.forKey(ContinueTile.KEY))
+                } else {
+                    LargeTextTile("Продовжити", continueTile.title, MediaIcons.PlayOutline, open, focusMod, null, requesters.forKey(ContinueTile.KEY))
+                }
             }
         }
     }

@@ -3,6 +3,7 @@ package com.tvshot.launcher.feature.media
 import com.tvshot.launcher.core.data.media.EntrySort
 import com.tvshot.launcher.core.data.media.MediaEntry
 import com.tvshot.launcher.core.data.media.MediaType
+import com.tvshot.launcher.core.data.media.PlaybackRecord
 import com.tvshot.launcher.core.data.media.PositionBook
 import com.tvshot.launcher.core.data.media.TypeFilter
 import com.tvshot.launcher.core.data.media.filterEntries
@@ -40,6 +41,8 @@ data class MediaModel(
     val notice: String? = null,
     /** Позиції перегляду для смужок на картках відео (LN-10.3). */
     val positions: PositionBook = PositionBook.Empty,
+    /** «Продовжити перегляд»: незавершені відео, файли яких на місці (LN-10.4). */
+    val continueRecords: List<PlaybackRecord> = emptyList(),
 )
 
 internal fun MediaFilter.toTypeFilter(): TypeFilter = when (this) {
@@ -150,6 +153,15 @@ fun buildMediaUiState(m: MediaModel): MediaUiState {
     if (warning == null && selected?.lowSpace == true) {
         warning = "Мало вільного місця: ${selected.meta.substringAfter("· ")}"
     }
+    // Рядок «Продовжити» лише в корені накопичувача і там, де видно відео.
+    val atRoot = root != null && m.nav.path == root
+    val continueItems = if (content == MediaContent.Items && atRoot && (m.filter == MediaFilter.All || m.filter == MediaFilter.Video)) {
+        m.continueRecords.mapNotNull { r ->
+            MediaEntry(File(r.path).name, r.path, false, r.sizeBytes, r.modifiedMs, MediaType.Video).toItem(m.positions)
+        }
+    } else {
+        emptyList()
+    }
     return MediaUiState(
         sources = sources,
         selectedSourceId = selected?.id.orEmpty(),
@@ -165,5 +177,6 @@ fun buildMediaUiState(m: MediaModel): MediaUiState {
         warning = warning,
         focusItemId = m.nav.focusPath,
         focusTick = m.focusTick,
+        continueItems = continueItems,
     )
 }

@@ -407,6 +407,9 @@ private fun MediaEntry(navigator: Navigator, graph: AppGraph, platform: Platform
                     }
                 }
             },
+            onContinue = { path ->
+                vm.onContinue(path)?.let { target -> navigator.push(Screen.VideoPlayer(target.path, target.sort)) }
+            },
         )
     }
     MediaScreen(state, actions)

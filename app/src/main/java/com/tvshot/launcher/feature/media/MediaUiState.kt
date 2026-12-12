@@ -65,6 +65,8 @@ data class MediaUiState(
     val focusItemId: String? = null,
     /** Збільшується при переході між папками: екран заново ставить фокус. */
     val focusTick: Int = 0,
+    /** Рядок «Продовжити перегляд» над сіткою (LN-10.4); порожній = рядка немає. */
+    val continueItems: List<MediaItem> = emptyList(),
 )
 
 /** Дії екрана; лямбди стабільні, ідентифікатори замість об'єктів. */
@@ -78,6 +80,8 @@ class MediaActions(
     val onNetworkSource: (String) -> Unit = {},
     val onAddNetwork: () -> Unit = {},
     val onItem: (String) -> Unit = {},
+    /** Картка з рядка «Продовжити перегляд»: шлях відео (LN-10.4). */
+    val onContinue: (String) -> Unit = {},
     /** Довге OK на картці: меню дій. */
     val onItemMenu: (String) -> Unit = {},
     /** «Безпечне вилучення»: відкрити системний екран сховища цією `Settings.ACTION_*`. */

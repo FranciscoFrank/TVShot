@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -87,8 +88,7 @@ fun MediaScreen(
         if (state.content == MediaContent.Loading || state.content == MediaContent.NeedsPermission || handledTick == state.focusTick) return@LaunchedEffect
         handledTick = state.focusTick
         if (state.content == MediaContent.Items) {
-            val index = state.items.indexOfFirst { it.id == state.focusItemId }.coerceAtLeast(0)
-            gridState.scrollToItem(index)
+            gridState.scrollToItem(focusGridIndex(state))
             targetItem.requestInitialFocus()
         } else {
             selectedSource.requestInitialFocus()
@@ -233,7 +233,9 @@ private fun ItemGrid(
     gridState: LazyGridState,
     thumbnails: MediaThumbnails?,
 ) {
+    val target = continueFocusTarget(state)
     val targetId = state.items.firstOrNull { it.id == state.focusItemId }?.id ?: state.items.first().id
+    val continueItems = state.continueItems
     EdgeFocusScroll(margin = GridMargin) {
         LazyVerticalGrid(
             columns = GridCells.Fixed(4),
@@ -243,12 +245,25 @@ private fun ItemGrid(
             horizontalArrangement = Arrangement.spacedBy(24.dp),
             verticalArrangement = Arrangement.spacedBy(24.dp),
         ) {
+            if (continueItems.isNotEmpty()) {
+                item(key = "h:continue", span = { GridItemSpan(maxLineSpan) }) { GridSectionLabel("Продовжити перегляд") }
+                items(continueItems, key = { "continue:${it.id}" }) { item ->
+                    MediaCard(
+                        item = item,
+                        onClick = { actions.onContinue(item.id) },
+                        onLongClick = {},
+                        focusRequester = if (target == ContinueTarget.Continue && item.id == continueFocusId(state)) targetItem else null,
+                        thumbnails = thumbnails,
+                    )
+                }
+                item(key = "h:files", span = { GridItemSpan(maxLineSpan) }) { GridSectionLabel("Файли") }
+            }
             items(state.items, key = { it.id }) { item ->
                 MediaCard(
                     item = item,
                     onClick = { actions.onItem(item.id) },
                     onLongClick = { actions.onItemMenu(item.id) },
-                    focusRequester = if (item.id == targetId) targetItem else null,
+                    focusRequester = if (target == ContinueTarget.Files && item.id == targetId) targetItem else null,
                     thumbnails = thumbnails,
                 )
             }
@@ -312,3 +327,32 @@ private fun MediaLightPreview() = MediaDemo(ThemeMode.Light)
 @Preview(name = "Media dark", widthDp = 1920, heightDp = 1080)
 @Composable
 private fun MediaDarkPreview() = MediaDemo(ThemeMode.Dark, MediaFilter.All)
+
+/** Де стартовий фокус сітки: на першій картці «Продовжити» чи серед файлів (LN-10.4). */
+internal enum class ContinueTarget { Continue, Files }
+
+/** Позначка у `focusItemId`: відео відкрили з рядка «Продовжити», туди й повертається фокус. */
+internal const val CONTINUE_FOCUS_PREFIX = "continue:"
+
+/** Повернення з папки чи з плеєра веде до файлу; свіжий вхід у корінь і повернення з «Продовжити» — до рядка. */
+internal fun continueFocusTarget(state: MediaUiState): ContinueTarget =
+    if (state.continueItems.isNotEmpty() && state.items.none { it.id == state.focusItemId }) ContinueTarget.Continue
+    else ContinueTarget.Files
+
+/** Картка «Продовжити» під стартовим фокусом: та, з якої відкрили відео, інакше перша. */
+internal fun continueFocusId(state: MediaUiState): String? {
+    val wanted = state.focusItemId?.removePrefix(CONTINUE_FOCUS_PREFIX)
+    return state.continueItems.firstOrNull { it.id == wanted }?.id ?: state.continueItems.firstOrNull()?.id
+}
+
+/** Індекс у сітці для стартового фокуса: заголовки й рядок «Продовжити» стоять перед файлами. */
+internal fun focusGridIndex(state: MediaUiState): Int {
+    if (continueFocusTarget(state) == ContinueTarget.Continue) return 0
+    val offset = if (state.continueItems.isEmpty()) 0 else state.continueItems.size + 2
+    return offset + state.items.indexOfFirst { it.id == state.focusItemId }.coerceAtLeast(0)
+}
+
+@Composable
+private fun GridSectionLabel(text: String) {
+    SectionLabel(text, Modifier.padding(start = 4.dp, top = 4.dp))
+}

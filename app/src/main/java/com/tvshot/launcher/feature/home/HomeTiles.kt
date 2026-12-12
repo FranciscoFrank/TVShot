@@ -33,6 +33,7 @@ import com.tvshot.launcher.core.design.Radii
 import com.tvshot.launcher.core.design.TvFocusSurface
 import com.tvshot.launcher.core.design.TvIcon
 import com.tvshot.launcher.core.design.TvIcons
+import androidx.compose.ui.graphics.vector.ImageVector
 import com.tvshot.launcher.core.design.TvShotTheme
 import com.tvshot.launcher.core.design.TvText
 import androidx.compose.ui.focus.FocusRequester
@@ -158,12 +159,26 @@ internal fun BuiltinTile(
     onLongClick: (() -> Unit)? = null,
     focusRequester: FocusRequester? = null,
 ) {
-    val c = TvShotTheme.colors
-    val t = TvShotTheme.typography
     val (title, subtitle, icon) = when (id) {
         BuiltinId.Cast -> Triple("Трансляція", "AirPlay · Cast · Miracast", TvIcons.Cast)
         BuiltinId.Media -> Triple("Медіа", "USB · SD · DLNA", TvIcons.Media)
     }
+    LargeTextTile(title, subtitle, icon, onClick, modifier, onLongClick, focusRequester)
+}
+
+/** Велика плитка рядка «Головне» з підкладкою-значком, назвою й підписом (вбудовані, «Продовжити»). */
+@Composable
+internal fun LargeTextTile(
+    title: String,
+    subtitle: String,
+    icon: ImageVector,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    onLongClick: (() -> Unit)? = null,
+    focusRequester: FocusRequester? = null,
+) {
+    val c = TvShotTheme.colors
+    val t = TvShotTheme.typography
     TvFocusSurface(
         onClick = onClick,
         onLongClick = onLongClick,
