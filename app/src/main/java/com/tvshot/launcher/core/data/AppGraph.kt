@@ -129,10 +129,20 @@ class AppGraph(context: Context) {
             storage = DataStoreWeatherStorage(appContext.settingsDataStore),
         )
     }
+    // Повітряні тривоги для острівця (LN-25.2): ubilling.net.ua, ланцюг Let's Encrypt -> ISRG Root X1 (TlsConfig).
+    val alertsStore = com.tvshot.launcher.core.data.alerts.AlertsStore(appContext.settingsDataStore)
+    val alertsRepository by lazy {
+        com.tvshot.launcher.core.data.alerts.AlertsRepository(
+            fetcher = UrlConnectionFetcher(TlsConfig.socketFactory(appContext), timeoutMs = 8_000),
+            clock = SystemClock::elapsedRealtime,
+        )
+    }
     val networkMonitor = NetworkMonitor(appContext)
     val usbMonitor = UsbMonitor(appContext)
     val clockMonitor = ClockMonitor(appContext)
     // Холодний потік: опитує /proc, лише поки його збирають (рядок стану на STARTED).
     val systemMonitor = SystemMonitor()
     val inputActivity = InputActivity()
+    /** Пам'ять розгортань острівця (LN-25.1): переживає вихід з головного екрана. */
+    val islandMemory = com.tvshot.launcher.feature.island.IslandMemory()
 }

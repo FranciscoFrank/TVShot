@@ -16,6 +16,7 @@ sealed interface Screen {
     data object Home : Screen
     data class Settings(val page: SettingsPage = SettingsPage.Appearance) : Screen
     data object WeatherSettings : Screen
+    data object AlertSettings : Screen
     data object HiddenApps : Screen
     data object Media : Screen
     data object Cast : Screen
@@ -49,6 +50,7 @@ sealed interface Screen {
             "settings" -> Settings()
             "stock" -> Settings(SettingsPage.Stock)
             "weather" -> WeatherSettings
+            "alerts" -> AlertSettings
             "hidden" -> HiddenApps
             "media" -> Media
             "cast" -> Cast

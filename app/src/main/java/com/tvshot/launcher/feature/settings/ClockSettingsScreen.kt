@@ -109,6 +109,13 @@ fun ClockSettingsScreen(
                     onClick = actions.onOpenWeather,
                 )
             }
+            item(key = "alerts") {
+                SettingRow(
+                    title = "Повітряна тривога",
+                    subtitle = "область для острівця збоку",
+                    onClick = actions.onOpenAlerts,
+                )
+            }
         }
     }
 }

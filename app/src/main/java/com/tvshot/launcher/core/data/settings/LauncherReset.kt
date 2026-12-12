@@ -32,6 +32,8 @@ object LauncherReset {
         DataStoreWeatherStorage.K.fahrenheit,
         AutostartStore.PackageKey,
         AutostartStore.DelayKey,
+        com.tvshot.launcher.core.data.alerts.AlertsStore.RegionKey,
+        com.tvshot.launcher.core.data.alerts.AlertsStore.CalmDotKey,
     )
 
     suspend fun reset(dataStore: DataStore<Preferences>) {
