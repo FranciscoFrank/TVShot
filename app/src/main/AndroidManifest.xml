@@ -149,6 +149,25 @@
             </intent-filter>
         </activity>
 
+        <!-- Наш переглядач фото для `VIEW` з `image/*` (LN-10.10): окремий task, як у плеєра вище.
+             Дає змогу вимкнути стоковий com.droidlogic.imageplayer. HEIC Android 6 не декодує: показуємо повідомлення. -->
+        <activity
+            android:name=".feature.player.PhotoActivity"
+            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|screenLayout|smallestScreenSize|uiMode|density"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:taskAffinity="com.tvshot.launcher.photo"
+            android:theme="@style/Theme.TvShot">
+            <intent-filter android:priority="100">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="file" />
+                <data android:scheme="content" />
+                <data android:mimeType="image/*" />
+            </intent-filter>
+        </activity>
+
         <receiver
             android:name=".core.system.autostart.BootReceiver"
             android:exported="true">

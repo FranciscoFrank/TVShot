@@ -133,6 +133,9 @@
   (файловий менеджер, Медіацентр/DLNA): окрема Activity у власному task, `file://` і `content://`.
 - [ ] **LN-10.9** Після LN-10.8 вимкнути стокові `com.android.music` і `com.droidlogic.videoplayer`
   (`pm disable-user`, запит власника), перевірити DLNA Медіацентру; відкат описати в LN-17.3.
+- [x] **LN-10.10** Наш переглядач фото — обробник `VIEW` для `image/*` (jpeg, png, webp, gif, bmp) з інших
+  застосунків: окрема Activity у власному task, `file://` (◀/▶ по фото папки) і `content://`
+  (одне фото); HEIC — повідомлення. Потрібно, щоб вимкнути стоковий `com.droidlogic.imageplayer`.
 
 ### LN-11 · Трансляція (F10)
 - [x] **LN-11.1** Плитка «Трансляція» запускає AirScreen; якщо його немає — системний Miracast.
