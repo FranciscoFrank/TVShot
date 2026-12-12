@@ -310,7 +310,7 @@ internal fun AppsPage(
 }
 
 /** Фокус із повтором: рядки з'являються на наступному кадрі після читання списку. */
-private suspend fun FocusRequester.requestFocusWhenReady() {
+internal suspend fun FocusRequester.requestFocusWhenReady() {
     repeat(8) {
         if (runCatching { requestFocus() }.getOrDefault(false)) return
         delay(50)
@@ -461,15 +461,17 @@ private fun AppDetailsCard(
 private fun actionDescription(spec: AppActionSpec, row: AppRow): String =
     "${spec.action.label} ${row.label}" + if (spec.direct == false) ", відкриє екран Android" else ""
 
-/** Кнопка 58 dp, радіус 18 (макет SysApps); `primary` = strong, `danger` = контур `error`. */
+/** Кнопка 58 dp, радіус 18 (макет SysApps); `primary` = strong, `danger` = контур `error`, `outlined` = контур `outline`. */
 @Composable
-private fun AppActionButton(
+internal fun AppActionButton(
     text: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     primary: Boolean = false,
     danger: Boolean = false,
+    outlined: Boolean = false,
     contentDescription: String = text,
+    focusRequester: FocusRequester? = null,
 ) {
     val c = TvShotTheme.colors
     TvFocusSurface(
@@ -479,11 +481,16 @@ private fun AppActionButton(
         radius = 18.dp,
         restColor = when {
             primary -> c.strong
-            danger -> Color.Transparent
+            danger || outlined -> Color.Transparent
             else -> c.surfaceMuted
         },
-        restBorder = if (danger) c.error else null,
+        restBorder = when {
+            danger -> c.error
+            outlined -> c.outline
+            else -> null
+        },
         shadowElevation = 12.dp,
+        focusRequester = focusRequester,
         contentAlignment = Alignment.Center,
     ) { focused ->
         val fg = when {

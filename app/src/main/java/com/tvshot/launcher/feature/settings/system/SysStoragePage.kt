@@ -3,13 +3,12 @@ package com.tvshot.launcher.feature.settings.system
 import androidx.compose.runtime.Composable
 import com.tvshot.launcher.core.data.AppGraph
 import com.tvshot.launcher.core.data.settings.UiMode
-import com.tvshot.launcher.feature.settings.AndroidSettingsLinks
 import com.tvshot.launcher.feature.settings.SettingsNavActions
+import com.tvshot.launcher.feature.settings.system.storage.StoragePage
 
 /**
- * Сторінка «Storage» блоку Android (LN-23): поки заглушка з переходом у системний екран сховища.
- * Підпис Entry стабільний, його викликає AppNavHost; решту (стан, рядки, права колонка)
- * сторінка тримає у своєму файлі.
+ * Сторінка «Сховище» блоку Android (LN-23.7). Підпис Entry стабільний, його викликає AppNavHost;
+ * вміст живе в `system/storage/`.
  */
 @Composable
 internal fun SysStorageEntry(
@@ -19,7 +18,5 @@ internal fun SysStorageEntry(
     uiMode: UiMode,
     openAndroidSetting: (action: String) -> Unit,
 ) {
-    SysPageScaffold(AndroidSettingsLinks.STORAGE, clockText, nav) { first ->
-        SysOpenInAndroidRow(AndroidSettingsLinks.STORAGE, openAndroidSetting, focusRequester = first)
-    }
+    StoragePage(graph, nav, clockText, uiMode, openAndroidSetting)
 }
