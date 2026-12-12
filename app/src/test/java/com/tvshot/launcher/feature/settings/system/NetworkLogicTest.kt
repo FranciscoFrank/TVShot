@@ -69,5 +69,9 @@ class NetworkLogicTest {
         assertEquals("192.168.0.111 · 100 Мбіт/с", NetworkLogic.ethernetSubtitle("192.168.0.111", "100 Мбіт/с"))
         assertEquals("192.168.0.111", NetworkLogic.ethernetSubtitle("192.168.0.111", null))
         assertEquals("немає адреси", NetworkLogic.ethernetSubtitle(null, null))
+        assertEquals("Підключено до Home", NetworkLogic.wifiStatusTitle("Home"))
+        assertEquals("Підключено до Wi-Fi", NetworkLogic.wifiStatusTitle(null))
+        assertEquals("192.168.0.5 · сигнал добрий · 72 Мбіт/с", NetworkLogic.wifiStatusSubtitle("192.168.0.5", 2, "72 Мбіт/с"))
+        assertEquals("немає адреси", NetworkLogic.wifiStatusSubtitle(null, null, null))
     }
 }

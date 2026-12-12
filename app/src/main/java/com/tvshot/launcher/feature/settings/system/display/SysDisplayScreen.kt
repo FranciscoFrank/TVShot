@@ -42,6 +42,7 @@ import com.tvshot.launcher.feature.settings.SettingsSectionLabel
 import com.tvshot.launcher.feature.settings.system.SysInfoCard
 import com.tvshot.launcher.feature.settings.system.SysOpenInAndroidRow
 import com.tvshot.launcher.feature.settings.system.SysPageScaffold
+import com.tvshot.launcher.feature.settings.system.apps.requestFocusWhenReady
 import com.tvshot.launcher.feature.settings.system.SystemSignatureChip
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -75,6 +76,7 @@ internal fun SysDisplayScreen(
 
     var state by remember { mutableStateOf(DisplayState()) }
     var refresh by remember { mutableIntStateOf(0) }
+    var loaded by remember { mutableStateOf(false) }
     var pending by remember { mutableStateOf<PendingMode?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
 
@@ -82,6 +84,7 @@ internal fun SysDisplayScreen(
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
             while (true) {
                 state = withContext(Dispatchers.IO) { readState(control) }
+                loaded = true
                 delay(POLL_MS)
             }
         }
@@ -111,6 +114,8 @@ internal fun SysDisplayScreen(
                 }
             },
         ) { first ->
+            // Стан читається асинхронно: стартовий фокус ставимо, коли перший елемент уже є.
+            LaunchedEffect(loaded) { if (loaded) first.requestFocusWhenReady() }
             val modes = remember(state.supported) { DisplayLogic.selectable(state.supported) }
             SectionList {
                 if (state.hasModeInfo) {
@@ -185,7 +190,7 @@ internal fun SysDisplayScreen(
                     SysOpenInAndroidRow(
                         AndroidSettingsLinks.DISPLAY,
                         openAndroidSetting,
-                        focusRequester = if (state.hasModeInfo || state.cecEnabled != null) null else first,
+                        focusRequester = if (loaded && !state.hasModeInfo && state.cecEnabled == null) first else null,
                     )
                 }
             }

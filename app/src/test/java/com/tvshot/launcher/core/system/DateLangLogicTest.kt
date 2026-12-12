@@ -17,7 +17,8 @@ class DateLangLogicTest {
 
     @Test fun zoneLabel() {
         assertEquals("Київ · GMT+2", DateLangLogic.zoneLabel("Europe/Kiev", 2 * 3_600_000))
-        assertEquals("Europe/Helsinki · GMT+2", DateLangLogic.zoneLabel("Europe/Helsinki", 2 * 3_600_000))
+        assertEquals("Гельсінкі · GMT+2", DateLangLogic.zoneLabel("Europe/Helsinki", 2 * 3_600_000))
+        assertEquals("Buenos Aires · GMT-3", DateLangLogic.zoneLabel("America/Argentina/Buenos_Aires", -3 * 3_600_000))
         assertEquals("Київ · GMT+3", DateLangLogic.zoneLabel("Europe/Kyiv", 3 * 3_600_000))
     }
 

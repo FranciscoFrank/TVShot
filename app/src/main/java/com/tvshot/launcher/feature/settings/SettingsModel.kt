@@ -100,7 +100,7 @@ object AndroidSettingsLinks {
 
     /** Порядок, назви й підзаголовки з макетів Sys*: два стовпці по чотири. */
     val items: List<AndroidSettingItem> = listOf(
-        AndroidSettingItem(NETWORK, "Мережа", "android.settings.WIRELESS_SETTINGS", "Як приставка підключається до інтернету."),
+        AndroidSettingItem(NETWORK, "Мережа", "android.settings.WIFI_SETTINGS", "Як приставка підключається до інтернету."),
         AndroidSettingItem(DISPLAY, "Екран", "android.settings.DISPLAY_SETTINGS", "Роздільна здатність, HDR і HDMI-CEC."),
         AndroidSettingItem(SOUND, "Звук", "android.settings.SOUND_SETTINGS", "Гучність і куди йде звук."),
         AndroidSettingItem(APPS, "Застосунки", "android.settings.APPLICATION_SETTINGS", "Встановлені застосунки, їхній розмір і дозволи."),

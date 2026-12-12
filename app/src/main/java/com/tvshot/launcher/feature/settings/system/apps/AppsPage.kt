@@ -112,6 +112,9 @@ internal fun AppsPage(
     val caps = remember { SystemCapabilities(appContext) }
     val sizeScope = remember { CoroutineScope(SupervisorJob() + Dispatchers.IO) }
     DisposableEffect(Unit) { onDispose { sizeScope.cancel() } }
+    // Значки рядків потрібні лише цій сторінці: при виході звільняємо їх із спільного кешу.
+    val plateIconPx = with(LocalDensity.current) { PLATE_ICON_DP.dp.roundToPx() }
+    DisposableEffect(Unit) { onDispose { graph.imageLoader.evictSmallIcons(plateIconPx) } }
     val sizeCache = remember { PackageSizeCache(PackageSizeReader(appContext), sizeScope) }
     val sizes by sizeCache.sizes.collectAsStateWithLifecycle()
     val failed by sizeCache.failed.collectAsStateWithLifecycle()
@@ -367,7 +370,7 @@ private fun AppPlate(
         contentAlignment = Alignment.Center,
     ) {
         if (entry != null) {
-            val inner = (side * 0.75f).toInt()
+            val inner = plateIconSide(side)
             val px = with(LocalDensity.current) { inner.dp.roundToPx() }
             val icon = remember(entry) { entry.copy(hasBanner = false) }
             val image by rememberAppImage(graph.imageLoader, icon, px, px)
@@ -578,3 +581,8 @@ private fun uninstall(context: Context, packageName: String) {
         openAppDetails(context, packageName)
     }
 }
+
+private const val PLATE_ICON_DP = 33
+
+/** Сторона значка всередині підкладки [side]: ¾ підкладки. */
+private fun plateIconSide(side: Int): Int = (side * 0.75f).toInt()

@@ -42,6 +42,7 @@ import com.tvshot.launcher.core.design.HintCard
 import com.tvshot.launcher.core.design.RequestInitialFocus
 import com.tvshot.launcher.core.design.SectionLabel
 import com.tvshot.launcher.core.design.TvButton
+import com.tvshot.launcher.core.design.TvFocusSurface
 import com.tvshot.launcher.core.design.TvIcon
 import com.tvshot.launcher.core.design.TvIcons
 import com.tvshot.launcher.core.design.TvShotTheme
@@ -176,7 +177,7 @@ internal fun StoragePage(
         val names = volumeDisplayNames(vols)
         SectionList(Modifier.weight(1f)) {
             item(key = "memory") {
-                breakdown?.let { MemoryCard(it, counting, done, pkgs.size, allFailed, scan) }
+                breakdown?.let { MemoryCard(it, counting, done, pkgs.size, allFailed, scan, first) }
             }
             vols.forEachIndexed { i, v ->
                 item(key = "volume-${v.id}") {
@@ -185,7 +186,7 @@ internal fun StoragePage(
                         volume = v,
                         onEject = { dialog = StorageDialog.Eject(names[i], v.kind == VolumeKind.Usb) },
                         onFormat = { dialog = StorageDialog.ConfirmFormat(names[i], v.kind == VolumeKind.Usb) },
-                        ejectFocus = if (i == 0) first else null,
+                        ejectFocus = null,
                     )
                 }
             }
@@ -215,7 +216,7 @@ internal fun StoragePage(
                 SysOpenInAndroidRow(
                     AndroidSettingsLinks.STORAGE,
                     openAndroidSetting,
-                    focusRequester = if (vols.isEmpty()) first else null,
+                    focusRequester = null,
                 )
             }
         }
@@ -273,12 +274,24 @@ private fun MemoryCard(
     total: Int,
     sizesUnavailable: Boolean,
     scan: ScanResult?,
+    focusRequester: FocusRequester,
 ) {
     val c = TvShotTheme.colors
     val t = TvShotTheme.typography
     val fractions = remember(b) { StorageLogic.fractions(b) }
     val colors = StorageCategory.entries.map { categoryColor(it) }
-    OutlinedCard(radius = 22) {
+    // Картка лише інформаційна, але фокусована: старт не має потрапляти на «Вилучити безпечно».
+    TvFocusSurface(
+        onClick = {},
+        contentDescription = "Памʼять приставки: ${StorageLogic.freeSummary(b.totalBytes, b.freeBytes)}",
+        modifier = Modifier.fillMaxWidth(),
+        radius = 22.dp,
+        scale = 1f,
+        focusedColor = c.surface,
+        focusedBorder = c.strong,
+        shadowElevation = 0.dp,
+        focusRequester = focusRequester,
+    ) { _ ->
         Column(Modifier.padding(horizontal = 26.dp, vertical = 22.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Bottom) {
                 TvText("Памʼять приставки", style = t.title)

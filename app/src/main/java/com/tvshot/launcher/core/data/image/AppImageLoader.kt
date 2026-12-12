@@ -68,6 +68,16 @@ class AppImageLoader(
 
     fun clear() = cache.evictAll()
 
+    /**
+     * Прибрати з кешу малі значки (сторона не більша за [maxSidePx]), які вантажать службові
+     * сторінки (список застосунків у налаштуваннях). Плитки Головного екрана більші й лишаються.
+     */
+    fun evictSmallIcons(maxSidePx: Int) {
+        for (k in cache.snapshot().keys) {
+            if (k.kind == ImageKind.Icon && k.width <= maxSidePx && k.height <= maxSidePx) cache.remove(k)
+        }
+    }
+
     private fun key(e: AppEntry, kind: ImageKind, w: Int, h: Int) =
         ImageKey(e.packageName, e.activityName, kind, w, h)
 

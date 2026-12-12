@@ -3,7 +3,10 @@ package com.tvshot.launcher.feature.settings.system.network
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import android.Manifest
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.items
@@ -109,6 +112,7 @@ internal fun SysNetworkScreen(
 
     val eth = interfaces.firstOrNull { it.kind == NetworkKind.Ethernet }
     val activeNow = interfaces.firstOrNull()
+    val wifiLink = interfaces.firstOrNull { it.kind == NetworkKind.WiFi }
 
     Box(Modifier.fillMaxSize()) {
         SysPageScaffold(
@@ -167,6 +171,23 @@ internal fun SysNetworkScreen(
                             scope.launch { withContext(Dispatchers.IO) { wifi.setEnabled(on) } }
                         },
                     )
+                }
+                if (wifiOn && wifiLink != null) {
+                    // Поточне підключення з WifiManager.connectionInfo: не залежить ні від скану, ні від дозволу.
+                    item(key = "wifi-status") {
+                        Column(
+                            Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp),
+                            verticalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.s),
+                        ) {
+                            TvText(NetworkLogic.wifiStatusTitle(wifiLink.ssid), style = TvShotTheme.typography.title, maxLines = 1)
+                            TvText(
+                                NetworkLogic.wifiStatusSubtitle(wifiLink.ipv4.firstOrNull(), wifiLink.level, wifiLink.linkSpeed),
+                                style = TvShotTheme.typography.meta,
+                                color = TvShotTheme.colors.textMuted,
+                                maxLines = 1,
+                            )
+                        }
+                    }
                 }
                 if (wifiOn && !permission) {
                     item(key = "wifi-permission") {

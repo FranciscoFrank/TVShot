@@ -59,9 +59,49 @@ object DateLangLogic {
         return if (m == 0) "GMT$sign$h" else "GMT$sign$h:%02d".format(m)
     }
 
+    /** Назви міст для поясів, яких немає у списку вибору, але які часто стоять у системі. */
+    private val extraCities: Map<String, String> = mapOf(
+        "Europe/Kyiv" to "Київ",
+        "Europe/Helsinki" to "Гельсінкі",
+        "Europe/Riga" to "Рига",
+        "Europe/Vilnius" to "Вільнюс",
+        "Europe/Tallinn" to "Таллінн",
+        "Europe/Bucharest" to "Бухарест",
+        "Europe/Sofia" to "Софія",
+        "Europe/Athens" to "Афіни",
+        "Europe/Chisinau" to "Кишинів",
+        "Europe/Minsk" to "Мінськ",
+        "Europe/Moscow" to "Москва",
+        "Europe/Madrid" to "Мадрид",
+        "Europe/Vienna" to "Відень",
+        "Europe/Amsterdam" to "Амстердам",
+        "Europe/Brussels" to "Брюссель",
+        "Europe/Budapest" to "Будапешт",
+        "Europe/Stockholm" to "Стокгольм",
+        "Europe/Oslo" to "Осло",
+        "Europe/Copenhagen" to "Копенгаген",
+        "Europe/Dublin" to "Дублін",
+        "Europe/Zurich" to "Цюріх",
+        "Asia/Dubai" to "Дубай",
+        "Asia/Tbilisi" to "Тбілісі",
+        "Asia/Yerevan" to "Єреван",
+        "Asia/Jerusalem" to "Єрусалим",
+        "UTC" to "UTC",
+        "GMT" to "GMT",
+    )
+
+    /**
+     * Людська назва міста за id пояса: зі списку вибору, з [extraCities], інакше частина id після `/`
+     * з пробілами замість `_`.
+     */
+    fun cityName(id: String): String =
+        zones.firstOrNull { it.id == id }?.city
+            ?: extraCities[id]
+            ?: id.substringAfterLast('/').replace('_', ' ')
+
     /** «Київ · GMT+2»; для пояса поза списком — його id. */
     fun zoneLabel(id: String, offsetMillis: Int): String {
-        val city = zones.firstOrNull { it.id == id || (id == "Europe/Kyiv" && it.id == "Europe/Kiev") }?.city ?: id
+        val city = cityName(id)
         return "$city · ${gmtLabel(offsetMillis)}"
     }
 

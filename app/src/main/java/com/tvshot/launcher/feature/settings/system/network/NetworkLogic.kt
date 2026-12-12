@@ -98,6 +98,13 @@ object NetworkLogic {
     /** `192.168.0.111 · 100 Мбіт/с`; без IP — підказка про кабель. */
     fun ethernetSubtitle(ip: String?, speed: String?): String =
         listOfNotNull(ip, speed).joinToString(" · ").ifEmpty { "немає адреси" }
+
+    /** «Підключено до MyNet» чи «Підключено до Wi-Fi», якщо система не віддала SSID. */
+    fun wifiStatusTitle(ssid: String?): String = if (ssid.isNullOrBlank()) "Підключено до Wi-Fi" else "Підключено до $ssid"
+
+    /** `192.168.0.111 · сигнал добрий · 72 Мбіт/с`; пропускає невідоме. */
+    fun wifiStatusSubtitle(ip: String?, level: Int?, speed: String?): String =
+        listOfNotNull(ip, level?.let { signalWord(it) }, speed).joinToString(" · ").ifEmpty { "немає адреси" }
 }
 
 @Immutable

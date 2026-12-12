@@ -69,6 +69,8 @@ internal fun SliderSettingRow(
             restColor = c.surfaceMuted,
             restBorder = null,
             focusedColor = c.surfaceMuted,
+            showRing = false,
+            shadowElevation = 0.dp,
             contentAlignment = Alignment.Center,
         ) {
             Row(
