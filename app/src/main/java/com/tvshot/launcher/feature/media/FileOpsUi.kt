@@ -149,17 +149,21 @@ private fun NameDialog(d: FileDialog.NameInput, onSubmit: (String) -> Unit, onDi
     }
     DialogPanel {
         TvText(if (rename) "Перейменувати" else "Нова папка", style = t.title)
-        NameField(value, { value = it }, { onSubmit(value.text) }, field, if (rename) "Нова назва" else "Назва папки")
+        val confirm = remember { FocusRequester() }
+        NameField(value, { value = it }, { onSubmit(value.text) }, field, if (rename) "Нова назва" else "Назва папки", confirm)
         if (d.error != null) TvText(d.error, style = t.bodyS, color = c.error)
         else TvText("ОК на полі відкриває клавіатуру", style = t.meta, color = c.textMuted)
         Row(horizontalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.m)) {
-            TvButton(text = if (rename) "Зберегти" else "Створити", onClick = { onSubmit(value.text) }, primary = true)
+            TvButton(text = if (rename) "Зберегти" else "Створити", onClick = { onSubmit(value.text) }, primary = true, focusRequester = confirm)
             TvButton(text = "Скасувати", onClick = onDismiss)
         }
     }
 }
 
-/** Поле назви: у фокусі рамка `strong`; ОК показує системну клавіатуру (пульт сам її не викликає). */
+/**
+ * Поле назви: у фокусі рамка `strong`; ОК показує системну клавіатуру (пульт сам її не викликає).
+ * [down] — куди веде ↓ (основна кнопка): інакше пошук фокуса бере найближчу до центру поля кнопку.
+ */
 @Composable
 internal fun NameField(
     value: TextFieldValue,
@@ -167,6 +171,7 @@ internal fun NameField(
     onDone: () -> Unit,
     requester: FocusRequester,
     description: String,
+    down: FocusRequester = FocusRequester.Default,
 ) {
     val c = TvShotTheme.colors
     var focused by remember { mutableStateOf(false) }
@@ -199,6 +204,7 @@ internal fun NameField(
                     if (ok && it.type == KeyEventType.KeyUp) keyboard?.show()
                     ok
                 }
+                .focusProperties { this.down = down }
                 .typeTarget(requester)
                 .focusRequester(requester)
                 .onFocusChanged { focused = it.isFocused }

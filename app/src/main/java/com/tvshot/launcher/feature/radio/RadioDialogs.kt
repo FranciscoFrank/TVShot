@@ -49,6 +49,7 @@ internal fun AddStationDialog(existing: List<RadioStation>, onAdd: (String) -> U
     val t = TvShotTheme.typography
     val c = TvShotTheme.colors
     val field = remember { FocusRequester() }
+    val confirm = remember { FocusRequester() }
     RequestInitialFocus(field)
     BackHandler(onBack = onDismiss)
     var value by remember { mutableStateOf(TextFieldValue("")) }
@@ -86,12 +87,13 @@ internal fun AddStationDialog(existing: List<RadioStation>, onAdd: (String) -> U
             onDone = ::submit,
             requester = field,
             description = "Ключ станції",
+            down = confirm,
         )
         val message = error
         if (message != null) TvText(message, style = t.bodyS, color = c.error)
         else TvText(if (busy) "Перевіряємо станцію…" else "ОК на полі відкриває клавіатуру", style = t.meta, color = c.textMuted)
         Row(horizontalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.m)) {
-            TvButton(text = if (busy) "Перевірка…" else "Додати", onClick = ::submit, primary = true)
+            TvButton(text = if (busy) "Перевірка…" else "Додати", onClick = ::submit, primary = true, focusRequester = confirm)
             TvButton(text = "Скасувати", onClick = onDismiss)
         }
     }
