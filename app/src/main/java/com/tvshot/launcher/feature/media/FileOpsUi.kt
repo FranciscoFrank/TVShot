@@ -70,7 +70,7 @@ internal fun FileOpsDialogs(ops: FileOpsUi, actions: MediaActions) {
 /** Скрим, панель і фокус, що не виходить за панель (як у [EjectDialog]). */
 @Composable
 @OptIn(ExperimentalComposeUiApi::class)
-private fun DialogPanel(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+internal fun DialogPanel(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     val c = TvShotTheme.colors
     Box(Modifier.fillMaxSize().background(c.scrim), contentAlignment = Alignment.Center) {
         Column(
@@ -161,7 +161,7 @@ private fun NameDialog(d: FileDialog.NameInput, onSubmit: (String) -> Unit, onDi
 
 /** Поле назви: у фокусі рамка `strong`; ОК показує системну клавіатуру (пульт сам її не викликає). */
 @Composable
-private fun NameField(
+internal fun NameField(
     value: TextFieldValue,
     onValueChange: (TextFieldValue) -> Unit,
     onDone: () -> Unit,
