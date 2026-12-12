@@ -3,13 +3,12 @@ package com.tvshot.launcher.feature.settings.system
 import androidx.compose.runtime.Composable
 import com.tvshot.launcher.core.data.AppGraph
 import com.tvshot.launcher.core.data.settings.UiMode
-import com.tvshot.launcher.feature.settings.AndroidSettingsLinks
 import com.tvshot.launcher.feature.settings.SettingsNavActions
+import com.tvshot.launcher.feature.settings.system.apps.AppsPage
 
 /**
- * Сторінка «Apps» блоку Android (LN-23): поки заглушка з переходом у системний екран застосунків.
- * Підпис Entry стабільний, його викликає AppNavHost; решту (стан, рядки, права колонка)
- * сторінка тримає у своєму файлі.
+ * Сторінка «Застосунки» блоку Android (LN-23.6). Підпис Entry стабільний, його викликає AppNavHost;
+ * вміст живе в `system/apps/`.
  */
 @Composable
 internal fun SysAppsEntry(
@@ -19,7 +18,5 @@ internal fun SysAppsEntry(
     uiMode: UiMode,
     openAndroidSetting: (action: String) -> Unit,
 ) {
-    SysPageScaffold(AndroidSettingsLinks.APPS, clockText, nav) { first ->
-        SysOpenInAndroidRow(AndroidSettingsLinks.APPS, openAndroidSetting, focusRequester = first)
-    }
+    AppsPage(graph, nav, clockText, uiMode, openAndroidSetting)
 }
