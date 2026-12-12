@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -42,6 +43,7 @@ import com.tvshot.launcher.core.design.EdgeFocusScroll
 import com.tvshot.launcher.core.design.IconButton
 import com.tvshot.launcher.core.design.Radii
 import com.tvshot.launcher.core.design.RequestInitialFocus
+import com.tvshot.launcher.core.design.Segmented
 import com.tvshot.launcher.core.design.TvFocusSurface
 import com.tvshot.launcher.core.design.TvIcon
 import com.tvshot.launcher.core.design.TvIcons
@@ -60,6 +62,9 @@ class RadioActions(
     /** Додати станцію за ключем (після перевірки в діалозі). */
     val onAddStation: (String) -> Unit = {},
     val onRemoveStation: (RadioStation) -> Unit = {},
+    val onTab: (RadioTab) -> Unit = {},
+    /** Додати станцію в обране чи прибрати з нього. */
+    val onToggleFavorite: (RadioStation) -> Unit = {},
 )
 
 private val CoverSize = 400.dp
@@ -84,8 +89,9 @@ private fun Modifier.bleed(side: Dp, top: Dp, bottom: Dp): Modifier = layout { m
 }
 
 /**
- * Радіо (макет Radio): зверху панель «зараз в ефірі» (обкладинка-заглушка, назва станції, назва з
- * ICY, керування), знизу смуга станцій. [snapshot] = `null`, поки жодну станцію не вмикали:
+ * Радіо (макет Radio): зверху вкладки «Усі станції / Обране / Нещодавні» і панель «зараз в ефірі»
+ * (обкладинка-заглушка, назва станції, трек з o.tavr.media або ICY, керування, «Нещодавно грало»),
+ * знизу смуга станцій вибраної вкладки. [snapshot] = `null`, поки жодну станцію не вмикали:
  * показується [selected]. Стартовий фокус: головна кнопка, якщо вже грає, інакше картка станції.
  */
 @Composable
@@ -95,16 +101,24 @@ fun RadioScreen(
     actions: RadioActions,
     modifier: Modifier = Modifier,
     stations: List<RadioStation> = RadioStations.all,
+    tab: RadioTab = RadioTab.All,
+    shown: List<RadioStation> = stations,
+    favorites: Set<String> = emptySet(),
+    onAir: OnAir? = null,
+    elapsed: String? = null,
 ) {
     val c = TvShotTheme.colors
     val t = TvShotTheme.typography
     val sp = TvShotTheme.spacing
     val playRequester = remember { FocusRequester() }
     val stationRequester = remember { FocusRequester() }
+    val tabRequester = remember { FocusRequester() }
     val startOnPlay = remember { snapshot != null }
     val addRequester = remember { FocusRequester() }
     var dialog by remember { mutableStateOf<RadioDialog?>(null) }
     var pendingFocus by remember { mutableStateOf<FocusRequester?>(null) }
+    /** Станція, чиє меню відкривали: після закриття фокус повертається на її картку. */
+    var menuSlug by remember { mutableStateOf<String?>(null) }
     val closeDialog = { restore: FocusRequester ->
         dialog = null
         pendingFocus = restore
@@ -120,18 +134,47 @@ fun RadioScreen(
         verticalArrangement = Arrangement.spacedBy(sp.xxl),
     ) {
         Row(
-            Modifier.height(72.dp),
+            Modifier.fillMaxWidth().height(72.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(22.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            IconButton(TvIcons.Back, "Назад", actions.onBack)
-            TvText("Радіо", style = t.display, maxLines = 1)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(22.dp)) {
+                IconButton(TvIcons.Back, "Назад", actions.onBack)
+                TvText("Радіо", style = t.display, maxLines = 1)
+            }
+            Segmented(
+                options = RadioTab.entries.map { it.label },
+                selectedIndex = tab.ordinal,
+                onSelect = { actions.onTab(RadioTab.entries[it]) },
+                contentDescription = "Вкладка радіо",
+                focusRequester = tabRequester,
+            )
         }
-        NowPlayingPanel(selected, snapshot, actions, playRequester, Modifier.weight(1f))
+        NowPlayingPanel(
+            station = selected,
+            snapshot = snapshot,
+            actions = actions,
+            playRequester = playRequester,
+            favorite = selected.slug in favorites,
+            onAir = onAir,
+            elapsed = elapsed,
+            modifier = Modifier.weight(1f),
+        )
         StationStrip(
-            stations, selected, snapshot, actions, stationRequester, addRequester,
+            tab = tab,
+            stations = shown,
+            selected = selected,
+            snapshot = snapshot,
+            favorites = favorites,
+            actions = actions,
+            startRequester = stationRequester,
+            focusSlug = menuSlug ?: selected.slug,
+            addRequester = addRequester,
             onAdd = { dialog = RadioDialog.Add },
-            onMenu = { dialog = RadioDialog.Menu(it) },
+            onMenu = {
+                menuSlug = it.slug
+                dialog = RadioDialog.Menu(it)
+            },
         )
     }
     when (val d = dialog) {
@@ -144,14 +187,23 @@ fun RadioScreen(
             },
             onDismiss = { closeDialog(addRequester) },
         )
-        is RadioDialog.Menu -> StationMenuDialog(
-            station = d.station,
-            onRemove = {
-                actions.onRemoveStation(d.station)
-                closeDialog(stationRequester)
-            },
-            onDismiss = { closeDialog(stationRequester) },
-        )
+        is RadioDialog.Menu -> {
+            val isFavorite = d.station.slug in favorites
+            StationMenuDialog(
+                station = d.station,
+                favorite = isFavorite,
+                onToggleFavorite = {
+                    actions.onToggleFavorite(d.station)
+                    // У «Обраному» картка зникає, тож фокус іде на вкладки.
+                    closeDialog(if (tab == RadioTab.Favorites && isFavorite) tabRequester else stationRequester)
+                },
+                onRemove = {
+                    actions.onRemoveStation(d.station)
+                    closeDialog(if (tab == RadioTab.All) stationRequester else tabRequester)
+                },
+                onDismiss = { closeDialog(stationRequester) },
+            )
+        }
     }
     }
     RestoreFocus(dialog == null, pendingFocus) { pendingFocus = null }
@@ -163,12 +215,19 @@ private fun NowPlayingPanel(
     snapshot: RadioSnapshot?,
     actions: RadioActions,
     playRequester: FocusRequester,
+    favorite: Boolean,
+    onAir: OnAir?,
+    elapsed: String?,
     modifier: Modifier = Modifier,
 ) {
     val c = TvShotTheme.colors
     val t = TvShotTheme.typography
     val phase = snapshot?.phase
     val failed = phase == RadioPhase.Error
+    val live = phase == RadioPhase.Playing
+    val track = if (live) onAir?.current else null
+    val stationBreak = live && onAir?.isStationBreak == true
+    val recent = onAir?.recent.orEmpty()
     val shape = RoundedCornerShape(Radii.cardLarge)
     Row(
         modifier = modifier
@@ -186,6 +245,7 @@ private fun NowPlayingPanel(
             }
         }
         Box(Modifier.width(2.dp).fillMaxHeight().background(c.outline, RoundedCornerShape(1.dp)))
+        Row(Modifier.weight(1f).fillMaxHeight(), horizontalArrangement = Arrangement.spacedBy(40.dp)) {
         Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.SpaceBetween) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 TvText(
@@ -200,29 +260,138 @@ private fun NowPlayingPanel(
                 TvText("MP3 · 128 кбіт/с", style = t.metaS, color = c.textMuted, maxLines = 1)
             }
             Column(verticalArrangement = Arrangement.spacedBy(22.dp)) {
-                if (phase == RadioPhase.Playing && snapshot.icyTitle != null) {
+                if (live && (track != null || stationBreak || snapshot.icyTitle != null)) {
                     TvText("ЗАРАЗ В ЕФІРІ", style = t.label, color = c.textMuted, maxLines = 1)
                 }
-                TvText(
-                    radioHeadline(phase, snapshot?.icyTitle),
-                    style = t.displayL,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                if (failed && snapshot?.error != null) ErrorNote(snapshot.error)
+                when {
+                    track != null -> {
+                        TvText(track.song, style = t.displayL, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        TvText(track.singer, style = t.bodyL, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        if (elapsed != null) ElapsedRow(elapsed)
+                    }
+                    stationBreak -> {
+                        TvText("Ефір ${station.name}", style = t.displayL, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        TvText("між піснями", style = t.bodyL, color = c.textMuted, maxLines = 1)
+                    }
+                    else -> TvText(
+                        radioHeadline(phase, snapshot?.icyTitle),
+                        style = t.displayL,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                if (failed && snapshot.error != null) ErrorNote(snapshot.error)
             }
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                RoundControl(PlayerIcons.Previous, "Попередня станція", actions.onPrevious)
-                RoundControl(
-                    icon = if (phase == RadioPhase.Playing || phase == RadioPhase.Loading) PlayerIcons.Pause else PlayerIcons.Play,
-                    contentDescription = radioPlayLabel(phase),
-                    onClick = actions.onPlayPause,
-                    primary = true,
-                    size = 76.dp,
-                    iconSize = 34.dp,
-                    focusRequester = playRequester,
+            Column(verticalArrangement = Arrangement.spacedBy(26.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                    RoundControl(PlayerIcons.Previous, "Попередня станція", actions.onPrevious)
+                    RoundControl(
+                        icon = if (phase == RadioPhase.Playing || phase == RadioPhase.Loading) PlayerIcons.Pause else PlayerIcons.Play,
+                        contentDescription = radioPlayLabel(phase),
+                        onClick = actions.onPlayPause,
+                        primary = true,
+                        size = 76.dp,
+                        iconSize = 34.dp,
+                        focusRequester = playRequester,
+                    )
+                    RoundControl(PlayerIcons.Next, "Наступна станція", actions.onNext)
+                }
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    FavoritePill(favorite, station.name) { actions.onToggleFavorite(station) }
+                    // TODO(LN-27.7): «Таймер сну» тут, через спільний SleepTimer з LN-14.7.
+                    // «Кліп» не робимо: API віддає лише YouTube-id, а на приставці немає ні браузера, ні YouTube.
+                }
+            }
+        }
+        if (recent.isNotEmpty()) RecentlyPlayed(recent)
+        }
+    }
+}
+
+/** Кнопка «В обране» / «В обраному» (макет Radio): залите серце й рамка `strong`, коли станція вже в обраному. */
+@Composable
+private fun FavoritePill(favorite: Boolean, stationName: String, onClick: () -> Unit) {
+    val c = TvShotTheme.colors
+    TvFocusSurface(
+        onClick = onClick,
+        contentDescription = (if (favorite) "Прибрати з обраного: " else "Додати в обране: ") + stationName,
+        modifier = Modifier.height(60.dp),
+        radius = 30.dp,
+        scale = 1.04f,
+        restColor = if (favorite) Color.Transparent else c.surfaceMuted,
+        restBorder = if (favorite) c.strong else null,
+        shadowElevation = 12.dp,
+        contentAlignment = Alignment.Center,
+    ) { focused ->
+        val tint = if (focused) c.onStrong else c.text
+        Row(
+            Modifier.padding(horizontal = 22.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            TvIcon(if (favorite) RadioIcons.HeartFilled else RadioIcons.Heart, tint, size = 26.dp)
+            TvText(if (favorite) "В обраному" else "В обране", style = TvShotTheme.typography.bodyS, color = tint, maxLines = 1)
+        }
+    }
+}
+
+/** Лічильник «зіграно» зі смугою без заповнення: тривалість невідома (RadioStates, стан 2). */
+@Composable
+private fun ElapsedRow(elapsed: String) {
+    val c = TvShotTheme.colors
+    val t = TvShotTheme.typography
+    Row(
+        Modifier.padding(top = 6.dp).semantics { contentDescription = "Зіграно $elapsed, тривалість невідома" },
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(18.dp),
+    ) {
+        TvText(elapsed, style = t.metricS, maxLines = 1)
+        val bars = remember { intArrayOf(10, 18, 26, 14, 32, 22, 40, 28, 16, 34, 24, 12, 30, 38, 20, 26, 14, 36, 22, 30) }
+        val muted = c.outline
+        Canvas(Modifier.size(width = (bars.size * 11 - 5).dp, height = 44.dp)) {
+            bars.forEachIndexed { i, h ->
+                drawRoundRect(
+                    color = muted,
+                    topLeft = Offset(i * 11.dp.toPx(), (size.height - h.dp.toPx()) / 2),
+                    size = androidx.compose.ui.geometry.Size(6.dp.toPx(), h.dp.toPx()),
+                    cornerRadius = androidx.compose.ui.geometry.CornerRadius(3.dp.toPx()),
                 )
-                RoundControl(PlayerIcons.Next, "Наступна станція", actions.onNext)
+            }
+        }
+        TvText("—:—", style = t.metaL, color = c.textMuted, maxLines = 1)
+    }
+}
+
+/** «Нещодавно грало» (макет Radio): до п'яти попередніх треків станції з часом початку. */
+@Composable
+private fun RecentlyPlayed(entries: List<TrackEntry>) {
+    val c = TvShotTheme.colors
+    val t = TvShotTheme.typography
+    Column(
+        Modifier
+            .width(420.dp)
+            .fillMaxHeight()
+            .background(c.bg, RoundedCornerShape(26.dp))
+            .padding(start = 28.dp, end = 28.dp, top = 28.dp, bottom = 12.dp),
+    ) {
+        TvText("НЕЩОДАВНО ГРАЛО", style = t.label, color = c.textMuted, maxLines = 1)
+        Spacer(Modifier.height(14.dp))
+        entries.forEach { e ->
+            Box(Modifier.fillMaxWidth().height(1.dp).background(c.outline))
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 14.dp)
+                    .semantics(mergeDescendants = true) { contentDescription = "${e.song}, ${e.singer}, ${e.time}" },
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                Box(Modifier.size(46.dp).background(c.surfaceMuted, RoundedCornerShape(12.dp)))
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    TvText(e.song, style = t.titleS, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    TvText(e.singer, style = t.bodyXS, color = c.textMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+                TvText(e.time, style = t.metaS, color = c.textMuted, maxLines = 1)
             }
         }
     }
@@ -281,11 +450,14 @@ private fun CoverPlaceholder(station: RadioStation) {
 
 @Composable
 private fun StationStrip(
+    tab: RadioTab,
     stations: List<RadioStation>,
     selected: RadioStation,
     snapshot: RadioSnapshot?,
+    favorites: Set<String>,
     actions: RadioActions,
     startRequester: FocusRequester,
+    focusSlug: String,
     addRequester: FocusRequester,
     onAdd: () -> Unit,
     onMenu: (RadioStation) -> Unit,
@@ -296,30 +468,65 @@ private fun StationStrip(
     val listState = rememberLazyListState(initialFirstVisibleItemIndex = (selectedIndex - 2).coerceAtLeast(0))
     Column(verticalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.l)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            TvText("СТАНЦІЇ ТАВР МЕДІА", style = t.label, color = c.textMuted, maxLines = 1)
-            TvText("${selectedIndex + 1} / ${stations.size}", style = t.metaS, color = c.textMuted, maxLines = 1)
-        }
-        EdgeFocusScroll(margin = StripSide) {
-            LazyRow(
-                modifier = Modifier.bleed(StripSide, StripTop, StripBottom),
-                state = listState,
-                contentPadding = PaddingValues(start = StripSide, end = StripSide, top = StripTop, bottom = StripBottom),
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
-            ) {
-                items(stations, key = { it.slug }) { station ->
-                    val current = station.slug == selected.slug
-                    StationCard(
-                        station = station,
-                        current = current,
-                        subtitle = stationCardSubtitle(station, selected, snapshot?.phase),
-                        onClick = { actions.onStation(station) },
-                        onLongClick = if (station.custom) ({ onMenu(station) }) else null,
-                        focusRequester = if (current) startRequester else null,
-                    )
-                }
-                item(key = "add-station") { AddStationCard(onAdd, addRequester) }
+            TvText(
+                if (tab == RadioTab.All) "СТАНЦІЇ ТАВР МЕДІА" else tab.label.uppercase(),
+                style = t.label,
+                color = c.textMuted,
+                maxLines = 1,
+            )
+            if (stations.isNotEmpty()) {
+                TvText(RadioLists.counter(stations, selected.slug), style = t.metaS, color = c.textMuted, maxLines = 1)
             }
         }
+        if (stations.isEmpty() && tab != RadioTab.All) {
+            EmptyTab(tab)
+        } else {
+            EdgeFocusScroll(margin = StripSide) {
+                LazyRow(
+                    modifier = Modifier.bleed(StripSide, StripTop, StripBottom),
+                    state = listState,
+                    contentPadding = PaddingValues(start = StripSide, end = StripSide, top = StripTop, bottom = StripBottom),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                ) {
+                    items(stations, key = { it.slug }) { station ->
+                        val current = station.slug == selected.slug
+                        StationCard(
+                            station = station,
+                            current = current,
+                            favorite = station.slug in favorites,
+                            subtitle = stationCardSubtitle(station, selected, snapshot?.phase),
+                            onClick = { actions.onStation(station) },
+                            onLongClick = { onMenu(station) },
+                            focusRequester = if (station.slug == focusSlug) startRequester else null,
+                        )
+                    }
+                    if (tab == RadioTab.All) item(key = "add-station") { AddStationCard(onAdd, addRequester) }
+                }
+            }
+        }
+    }
+}
+
+/** Порожня вкладка «Обране» чи «Нещодавні»: пояснення замість смуги (фокусних елементів немає). */
+@Composable
+private fun EmptyTab(tab: RadioTab) {
+    val c = TvShotTheme.colors
+    val t = TvShotTheme.typography
+    val shape = RoundedCornerShape(Radii.tileSmall)
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .height(104.dp)
+            .border(2.dp, c.outline, shape)
+            .padding(horizontal = 28.dp)
+            .semantics(mergeDescendants = true) {
+                contentDescription = RadioLists.emptyTitle(tab) + ". " + RadioLists.emptyHint(tab)
+            },
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(28.dp),
+    ) {
+        TvText(RadioLists.emptyTitle(tab), style = t.title, maxLines = 1)
+        TvText(RadioLists.emptyHint(tab), style = t.body, color = c.textMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -365,6 +572,7 @@ private fun AddStationCard(onClick: () -> Unit, focusRequester: FocusRequester) 
 private fun StationCard(
     station: RadioStation,
     current: Boolean,
+    favorite: Boolean,
     subtitle: String,
     onClick: () -> Unit,
     onLongClick: (() -> Unit)?,
@@ -375,7 +583,7 @@ private fun StationCard(
     TvFocusSurface(
         onClick = onClick,
         onLongClick = onLongClick,
-        contentDescription = "${station.name}, $subtitle",
+        contentDescription = "${station.name}, $subtitle" + if (favorite) ", в обраному" else "",
         modifier = Modifier.size(300.dp, 104.dp),
         radius = Radii.tileSmall,
         restBorder = if (current) c.strong else c.outline,
@@ -400,7 +608,7 @@ private fun StationCard(
                     maxLines = 1,
                 )
             }
-            Column(verticalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.stackGap)) {
+            Column(Modifier.weight(1f, fill = false), verticalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.stackGap)) {
                 TvText(
                     station.name,
                     style = t.bodyStrong,
@@ -410,6 +618,7 @@ private fun StationCard(
                 )
                 TvText(subtitle, style = t.metaS, color = if (focused) c.onStrongMuted else c.textMuted, maxLines = 1)
             }
+            if (favorite) TvIcon(RadioIcons.HeartFilled, if (focused) c.onStrong else c.mid, size = 20.dp)
         }
     }
 }

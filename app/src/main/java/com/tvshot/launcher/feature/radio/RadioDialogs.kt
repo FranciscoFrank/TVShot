@@ -99,9 +99,15 @@ internal fun AddStationDialog(existing: List<RadioStation>, onAdd: (String) -> U
     }
 }
 
-/** Меню дій власної станції (довге OK): поки лише «Прибрати». */
+/** Меню дій станції (довге OK): обране для будь-якої, «Прибрати» для власної. */
 @Composable
-internal fun StationMenuDialog(station: RadioStation, onRemove: () -> Unit, onDismiss: () -> Unit) {
+internal fun StationMenuDialog(
+    station: RadioStation,
+    favorite: Boolean,
+    onToggleFavorite: () -> Unit,
+    onRemove: () -> Unit,
+    onDismiss: () -> Unit,
+) {
     val t = TvShotTheme.typography
     val c = TvShotTheme.colors
     val first = remember { FocusRequester() }
@@ -110,13 +116,22 @@ internal fun StationMenuDialog(station: RadioStation, onRemove: () -> Unit, onDi
     DialogPanel {
         TvText(station.name, style = t.title, maxLines = 2)
         Column(verticalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.m)) {
+            val favoriteLabel = if (favorite) "Прибрати з обраного" else "Додати в обране"
             TvButton(
-                text = "Прибрати зі списку",
-                onClick = onRemove,
-                leadingIcon = TvIcons.Trash,
-                contentDescription = "Прибрати станцію ${station.name} зі списку",
+                text = favoriteLabel,
+                onClick = onToggleFavorite,
+                leadingIcon = RadioIcons.Heart,
+                contentDescription = "$favoriteLabel: ${station.name}",
                 focusRequester = first,
             )
+            if (station.custom) {
+                TvButton(
+                    text = "Прибрати зі списку",
+                    onClick = onRemove,
+                    leadingIcon = TvIcons.Trash,
+                    contentDescription = "Прибрати станцію ${station.name} зі списку",
+                )
+            }
         }
         TvText("Назад: закрити", style = t.meta, color = c.textMuted)
     }
