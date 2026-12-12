@@ -15,6 +15,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
@@ -75,7 +79,11 @@ fun IdleScreen(state: IdleUiState, actions: IdleActions, modifier: Modifier = Mo
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
-                if (state.nowPlaying != null) NowPlayingPill(state.nowPlaying, p) else Spacer(Modifier)
+                when {
+                    state.nowPlaying?.radio != null -> RadioPill(state.nowPlaying.radio, p)
+                    state.nowPlaying != null -> NowPlayingPill(state.nowPlaying, p)
+                    else -> Spacer(Modifier)
+                }
                 TvText("будь-яка кнопка — повернутися", style = t.meta, color = p.accent, maxLines = 1)
             }
         }
@@ -99,6 +107,41 @@ private fun NowPlayingPill(playing: IdleNowPlaying, p: IdlePalette) {
         }
         TvText(playing.title, style = t.titleM, color = p.primary, maxLines = 1)
         TvText(playing.details, style = meta, color = p.secondary, maxLines = 1)
+    }
+}
+
+/**
+ * Радіо на заставці: та сама пілюля, що й для музики, але монограма станції замість ноти й бейдж
+ * «НАЖИВО» замість прогресу. Назва з ICY показується, лише якщо є.
+ */
+@Composable
+private fun RadioPill(radio: IdleRadio, p: IdlePalette) {
+    val t = TvShotTheme.typography
+    Row(
+        modifier = Modifier
+            .height(72.dp)
+            .background(p.panel, RoundedCornerShape(36.dp))
+            .padding(start = 14.dp, end = 28.dp)
+            .semantics {
+                contentDescription = "Радіо: ${radio.station}" + (radio.icyTitle?.let { ", $it" } ?: "") + ", наживо"
+            },
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(18.dp),
+    ) {
+        Box(Modifier.size(46.dp).background(p.accent, RoundedCornerShape(23.dp)), contentAlignment = Alignment.Center) {
+            TvText(radio.mono, style = t.metaStrong, color = p.bg, maxLines = 1)
+        }
+        TvText(radio.station, style = t.titleM, color = p.primary, maxLines = 1)
+        if (radio.icyTitle != null) {
+            TvText(radio.icyTitle, style = t.metaS, color = p.secondary, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 640.dp))
+        }
+        TvText(
+            "НАЖИВО",
+            style = t.label,
+            color = p.bg,
+            modifier = Modifier.background(p.accent, RoundedCornerShape(14.dp)).padding(horizontal = 14.dp, vertical = 6.dp),
+            maxLines = 1,
+        )
     }
 }
 

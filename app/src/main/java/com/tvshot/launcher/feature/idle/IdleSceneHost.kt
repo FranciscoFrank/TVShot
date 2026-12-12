@@ -183,7 +183,7 @@ private fun rememberIdleWeather(graph: AppGraph, enabled: Boolean): State<IdleWe
 private fun rememberIdleNowPlaying(graph: AppGraph, enabled: Boolean): State<IdleNowPlaying?> {
     val flow: Flow<IdleNowPlaying?> = remember(graph, enabled) {
         if (!enabled) flowOf(null) else graph.audio.miniState
-            .map { s: MiniPlayerState? -> s?.takeIf { it.playing }?.let { IdleNowPlaying(it.title, it.subtitle) } }
+            .map { s: MiniPlayerState? -> s?.takeIf { it.playing }?.let { IdleNowPlaying(it.title, it.subtitle, it.radio?.let { r -> IdleRadio(r.mono, r.station, r.icyTitle) }) } }
             .distinctUntilChanged()
     }
     return flow.collectAsStateWithLifecycle(initialValue = null)
