@@ -136,6 +136,8 @@ internal fun HomeScreen(
     statusRow: @Composable BoxScope.() -> Unit = {},
     /** Віджет погоди біля годинника (LN-6.3); `null` = прихований. */
     weather: (@Composable () -> Unit)? = null,
+    /** Бічний острівець сповіщень (LN-25.1): малюється поверх усього, не фокусується. */
+    island: @Composable BoxScope.() -> Unit = {},
 
     /** `false` у «Простому» режимі: меню дій скорочене до «Про застосунок» (LN-3.2). */
     advanced: Boolean = true,
@@ -340,6 +342,7 @@ internal fun HomeScreen(
                     onSelect = runAction,
                 )
             }
+            island()
         }
     }
 }
