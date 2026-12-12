@@ -198,7 +198,7 @@ private class AlarmSleepTimerScheduler(private val context: Context) : SleepTime
     )
 
     // SCHEDULE_EXACT_ALARM існує лише з API 31; на API 23 точні будильники дозволені без нього.
-    @SuppressLint("ScheduleExactAlarm", "ExactAlarm")
+    @SuppressLint("MissingPermission")
     override fun schedule(atMs: Long) {
         val pi = intent(PendingIntent.FLAG_UPDATE_CURRENT) ?: return
         alarms.setExactAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, atMs, pi)
