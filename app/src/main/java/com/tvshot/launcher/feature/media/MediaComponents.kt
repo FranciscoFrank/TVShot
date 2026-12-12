@@ -246,6 +246,7 @@ internal fun MediaCard(
         MediaKind.Video -> "Відео"
         MediaKind.Audio -> "Музика"
         MediaKind.Photo -> "Фото"
+        MediaKind.File -> if (FileOpenLogic.isApk(item.name)) "Застосунок" else "Файл"
     }
     TvFocusSurface(
         onClick = onClick,
@@ -278,6 +279,7 @@ internal fun MediaCard(
                     MediaKind.Video -> if (focused) MediaIcons.PlayFilled else MediaIcons.PlayOutline
                     MediaKind.Audio -> MediaIcons.Music
                     MediaKind.Photo -> MediaIcons.Photo
+                    MediaKind.File -> if (FileOpenLogic.isApk(item.name)) MediaIcons.Package else MediaIcons.File
                 }
                 if (thumb != null) {
                     Image(thumb, contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
@@ -352,7 +354,7 @@ internal fun rememberMediaThumbnails(): MediaThumbnails {
 /** Метадані картки (LN-9.5) або `null`, поки читаються чи коли їх немає: тоді лишається розмір. */
 @Composable
 private fun rememberCardDetails(item: MediaItem, enabled: Boolean): String? {
-    if (!enabled || item.unsupported || item.kind == MediaKind.Folder) return null
+    if (!enabled || item.unsupported || item.kind == MediaKind.Folder || item.kind == MediaKind.File) return null
     val details by produceState(MediaDetails.cached(item.id), item.id) {
         if (value == null) value = MediaDetails.load(item.id, item.kind, item.meta)
     }
@@ -366,7 +368,7 @@ private fun rememberCardThumbnail(item: MediaItem, thumbnails: MediaThumbnails?)
         MediaKind.Video -> MediaType.Video
         MediaKind.Audio -> MediaType.Music
         MediaKind.Photo -> MediaType.Photo
-        MediaKind.Folder -> null
+        MediaKind.Folder, MediaKind.File -> null
     }
     if (thumbnails == null || type == null || item.unsupported) return null
     val bitmap by produceState(thumbnails.cached(item.id), item.id, thumbnails) {

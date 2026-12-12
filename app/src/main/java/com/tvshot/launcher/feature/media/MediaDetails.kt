@@ -50,7 +50,7 @@ internal object MediaDetails {
     fun cached(path: String): String? = memory.get(path)
 
     suspend fun load(path: String, kind: MediaKind, sizeLabel: String): String? {
-        if (kind == MediaKind.Folder || path in failed) return null
+        if (kind == MediaKind.Folder || kind == MediaKind.File || path in failed) return null
         memory.get(path)?.let { return it }
         return withContext(reader) {
             memory.get(path) ?: runCatching { read(path, kind, sizeLabel) }.getOrNull().also { text ->
@@ -66,7 +66,7 @@ internal object MediaDetails {
             MediaDetailsFormat.photo(bounds.outWidth, bounds.outHeight, sizeLabel)
         }
         MediaKind.Video, MediaKind.Audio -> extract(path, kind)
-        MediaKind.Folder -> null
+        MediaKind.Folder, MediaKind.File -> null
     }
 
     /**

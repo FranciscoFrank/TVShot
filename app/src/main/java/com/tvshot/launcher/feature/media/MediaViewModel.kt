@@ -166,6 +166,11 @@ class MediaViewModel(
             return null
         }
         val kind = entry.toKind() ?: return null
+        if (kind == MediaKind.File) {
+            // Інший застосунок чи встановлювач: після повернення фокус стане на цей файл.
+            model.update { it.copy(nav = it.nav.copy(focusPath = path), notice = null) }
+            return MediaOpenTarget(kind, path)
+        }
         returningFromPlayer = true
         model.update { it.copy(nav = it.nav.copy(focusPath = path)) }
         return MediaOpenTarget(kind, path, m.sort.toEntrySort())
@@ -187,6 +192,9 @@ class MediaViewModel(
         model.update { it.copy(nav = it.nav.copy(focusPath = CONTINUE_FOCUS_PREFIX + record.path)) }
         return MediaOpenTarget(MediaKind.Video, record.path)
     }
+
+    /** Пояснення під сіткою (не вдалося відкрити файл тощо). */
+    fun showNotice(text: String) = model.update { it.copy(notice = text) }
 
     /** Повертає `true`, якщо треба вийти з Медіа. */
     fun onBack(): Boolean {

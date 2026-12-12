@@ -56,6 +56,7 @@ internal fun MediaFilter.toTypeFilter(): TypeFilter = when (this) {
     MediaFilter.Video -> TypeFilter.Video
     MediaFilter.Music -> TypeFilter.Music
     MediaFilter.Photo -> TypeFilter.Photo
+    MediaFilter.Files -> TypeFilter.All
 }
 
 internal fun SortOrder.toEntrySort(): EntrySort = when (this) {
@@ -73,15 +74,20 @@ internal fun MediaEntry.toKind(): MediaKind? = when {
         MediaType.Video -> MediaKind.Video
         MediaType.Music -> MediaKind.Audio
         MediaType.Photo -> MediaKind.Photo
-        MediaType.Other -> null
+        MediaType.Other -> MediaKind.File
     }
 }
 
-/** Картка: id = шлях. Файли не медіа-типів (`Other`) у браузері не показуються. */
-internal fun MediaEntry.toItem(positions: PositionBook = PositionBook.Empty): MediaItem? {
+/**
+ * Картка: id = шлях. Файли не медіа-типів (`Other`) видно лише з [allFiles] (фільтр «Файли»);
+ * там у підписі ще й дата зміни.
+ */
+internal fun MediaEntry.toItem(positions: PositionBook = PositionBook.Empty, allFiles: Boolean = false): MediaItem? {
     val kind = toKind() ?: return null
+    if (kind == MediaKind.File && !allFiles) return null
     val meta = when {
         isDirectory -> "Папка"
+        allFiles -> FileOpenLogic.fileMeta(formatSize(sizeBytes), modifiedMs)
         unsupported -> "Формат не підтримується"
         else -> formatSize(sizeBytes)
     }
@@ -168,9 +174,9 @@ fun buildMediaUiState(m: MediaModel): MediaUiState {
             MediaListing.Error -> MediaContent.Error
             is MediaListing.Loaded -> {
                 val shown = sortEntries(filterEntries(l.entries, m.filter.toTypeFilter()), m.sort.toEntrySort())
-                items = shown.mapNotNull { it.toItem(m.positions) }
+                items = shown.mapNotNull { it.toItem(m.positions, allFiles = m.filter == MediaFilter.Files) }
                 if (items.isEmpty()) {
-                    if (m.filter != MediaFilter.All && l.entries.any { it.toItem() != null }) emptyText = "Немає файлів цього типу"
+                    if (m.filter != MediaFilter.All && l.entries.any { it.toItem(allFiles = true) != null }) emptyText = "Немає файлів цього типу"
                     MediaContent.Empty
                 } else MediaContent.Items
             }

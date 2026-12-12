@@ -73,6 +73,8 @@ import androidx.compose.ui.platform.LocalContext
 import com.tvshot.launcher.feature.media.MediaKind
 import com.tvshot.launcher.feature.media.MediaScreen
 import com.tvshot.launcher.feature.media.MediaViewModel
+import com.tvshot.launcher.feature.media.FileOpenResult
+import com.tvshot.launcher.feature.media.openExternalFile
 import com.tvshot.launcher.core.system.storage.action
 import com.tvshot.launcher.feature.onboarding.OnboardingRoute
 import com.tvshot.launcher.feature.player.MusicPlayerRoute
@@ -219,7 +221,7 @@ internal fun AppNavHost(
                 val topBar by vm.topBar.collectAsStateWithLifecycle()
                 WeatherRoute(graph.weatherRepository, clockText = topBar.clock.headerTime, onBack = pop)
             }
-            Screen.Media -> MediaEntry(navigator, graph, platform, pop)
+            Screen.Media -> MediaEntry(navigator, graph, platform, pop, advanced = uiMode == UiMode.Advanced)
             Screen.Cast -> CastRoute(onBack = pop, onOpenReceiver = platform.openCastReceiver)
             is Screen.VideoPlayer -> VideoPlayerRoute(screen.path, screen.sort, graph, pop)
             is Screen.MusicPlayer -> MusicPlayerRoute(screen.path, screen.sort, graph, pop)
@@ -366,7 +368,13 @@ private fun HomeEntry(
 }
 
 @Composable
-private fun MediaEntry(navigator: Navigator, graph: AppGraph, platform: PlatformActions, pop: () -> Unit) {
+private fun MediaEntry(
+    navigator: Navigator,
+    graph: AppGraph,
+    platform: PlatformActions,
+    pop: () -> Unit,
+    advanced: Boolean,
+) {
     val vm: MediaViewModel = viewModel(factory = MediaViewModel.factory(graph))
     val baseState by vm.state.collectAsStateWithLifecycle()
     val mini by graph.audio.miniState.collectAsStateWithLifecycle(initialValue = null)
@@ -386,7 +394,7 @@ private fun MediaEntry(navigator: Navigator, graph: AppGraph, platform: Platform
     LaunchedEffect(vm, lifecycle) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { vm.observeVolumes() }
     }
-    val actions = remember(vm, navigator, platform) {
+    val actions = remember(vm, navigator, platform, advanced) {
         MediaActions(
             onBack = { if (vm.onBack()) pop() },
             onFilter = vm::setFilter,
@@ -404,6 +412,11 @@ private fun MediaEntry(navigator: Navigator, graph: AppGraph, platform: Platform
                         MediaKind.Audio -> navigator.push(Screen.MusicPlayer(target.path, target.sort))
                         MediaKind.Photo -> navigator.push(Screen.PhotoViewer(target.path, target.sort, target.gallery))
                         MediaKind.Folder -> Unit
+                        MediaKind.File -> when (openExternalFile(context, target.path, advanced)) {
+                            FileOpenResult.NoHandler -> vm.showNotice("Немає застосунку, що відкриває цей файл")
+                            FileOpenResult.AdvancedOnly -> vm.showNotice("Встановлення застосунків — лише в розширеному режимі")
+                            FileOpenResult.Opened -> Unit
+                        }
                     }
                 }
             },
