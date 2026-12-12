@@ -48,6 +48,16 @@ object SleepTimerLogic {
         return if (m <= 0L) "менше хвилини" else "ще $m хв"
     }
 
+    /**
+     * Кнопка «Таймер сну» на сторінці радіо (LN-27.7): кожне OK бере наступний варіант з [Choices],
+     * більший за залишок, а після найбільшого вимикає таймер (`null`). Без таймера — перший варіант.
+     */
+    fun cycle(remainingMs: Long?): Int? {
+        if (remainingMs == null) return Choices.first()
+        val left = wholeMinutes(remainingMs)
+        return Choices.firstOrNull { it > left }
+    }
+
     /** Чи прийшов час спрацювати (допуск 1 с на неточність будильника). */
     fun isDue(deadline: Long, now: Long): Boolean = now >= deadline - 1_000L
 }

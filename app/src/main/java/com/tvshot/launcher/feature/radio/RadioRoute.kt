@@ -12,6 +12,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import com.tvshot.launcher.core.data.AppGraph
+import com.tvshot.launcher.core.system.SleepTimerLogic
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -114,8 +115,18 @@ internal fun RadioRoute(graph: AppGraph, onBack: () -> Unit) {
             },
             onTab = { tab = it },
             onToggleFavorite = { station -> scope.launch { graph.radioLists.toggleFavorite(station.slug) } },
+            onSleepTimer = {
+                val timer = graph.sleepTimer
+                when (val minutes = SleepTimerLogic.cycle(timer.remaining.value)) {
+                    null -> timer.cancel()
+                    else -> timer.start(minutes)
+                }
+            },
         )
     }
+    // Залишок таймера сну (LN-27.7) оновлюється раз на хвилину, лише поки сторінка видима.
+    val sleepLeft by graph.sleepTimer.remaining.collectAsStateWithLifecycle()
+    LaunchedEffect(lifecycle) { lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { graph.sleepTimer.trackWhileVisible() } }
     RadioScreen(
         selected = chosen,
         snapshot = snapshot,
@@ -126,5 +137,6 @@ internal fun RadioRoute(graph: AppGraph, onBack: () -> Unit) {
         favorites = favorites.toSet(),
         onAir = onAir,
         elapsed = elapsed,
+        sleepTimerText = sleepLeft?.let(SleepTimerLogic::label),
     )
 }

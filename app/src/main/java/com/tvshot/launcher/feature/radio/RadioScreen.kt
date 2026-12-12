@@ -65,6 +65,8 @@ class RadioActions(
     val onTab: (RadioTab) -> Unit = {},
     /** Додати станцію в обране чи прибрати з нього. */
     val onToggleFavorite: (RadioStation) -> Unit = {},
+    /** Таймер сну (LN-27.7): кожне OK — наступний варіант 30 / 60 / 90 хв, далі вимкнено. */
+    val onSleepTimer: () -> Unit = {},
 )
 
 private val CoverSize = 400.dp
@@ -106,6 +108,8 @@ fun RadioScreen(
     favorites: Set<String> = emptySet(),
     onAir: OnAir? = null,
     elapsed: String? = null,
+    /** «ще 42 хв», коли таймер сну активний; `null` — таймера немає. */
+    sleepTimerText: String? = null,
 ) {
     val c = TvShotTheme.colors
     val t = TvShotTheme.typography
@@ -158,6 +162,7 @@ fun RadioScreen(
             favorite = selected.slug in favorites,
             onAir = onAir,
             elapsed = elapsed,
+            sleepTimerText = sleepTimerText,
             modifier = Modifier.weight(1f),
         )
         StationStrip(
@@ -218,6 +223,7 @@ private fun NowPlayingPanel(
     favorite: Boolean,
     onAir: OnAir?,
     elapsed: String?,
+    sleepTimerText: String?,
     modifier: Modifier = Modifier,
 ) {
     val c = TvShotTheme.colors
@@ -298,7 +304,7 @@ private fun NowPlayingPanel(
                 }
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     FavoritePill(favorite, station.name) { actions.onToggleFavorite(station) }
-                    // TODO(LN-27.7): «Таймер сну» тут, через спільний SleepTimer з LN-14.7.
+                    SleepTimerPill(sleepTimerText, actions.onSleepTimer)
                     // «Кліп» не робимо: API віддає лише YouTube-id, а на приставці немає ні браузера, ні YouTube.
                 }
             }
@@ -331,6 +337,37 @@ private fun FavoritePill(favorite: Boolean, stationName: String, onClick: () -> 
         ) {
             TvIcon(if (favorite) RadioIcons.HeartFilled else RadioIcons.Heart, tint, size = 26.dp)
             TvText(if (favorite) "В обраному" else "В обране", style = TvShotTheme.typography.bodyS, color = tint, maxLines = 1)
+        }
+    }
+}
+
+/**
+ * Кнопка «Таймер сну» (макет Radio, LN-27.7) поряд з «В обране». Активний таймер показує залишок
+ * і рамку `strong`, як вибране обране. Сам таймер спільний з діалогом живлення (LN-14.7).
+ */
+@Composable
+private fun SleepTimerPill(left: String?, onClick: () -> Unit) {
+    val c = TvShotTheme.colors
+    val active = left != null
+    TvFocusSurface(
+        onClick = onClick,
+        contentDescription = if (active) "Таймер сну: $left. Змінити" else "Увімкнути таймер сну на 30 хвилин",
+        modifier = Modifier.height(60.dp),
+        radius = 30.dp,
+        scale = 1.04f,
+        restColor = if (active) Color.Transparent else c.surfaceMuted,
+        restBorder = if (active) c.strong else null,
+        shadowElevation = 12.dp,
+        contentAlignment = Alignment.Center,
+    ) { focused ->
+        val tint = if (focused) c.onStrong else c.text
+        Row(
+            Modifier.padding(horizontal = 22.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            TvIcon(com.tvshot.launcher.feature.home.ShellIcons.Timer, tint, size = 26.dp)
+            TvText(left ?: "Таймер сну", style = TvShotTheme.typography.bodyS, color = tint, maxLines = 1)
         }
     }
 }

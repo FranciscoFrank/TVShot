@@ -28,6 +28,14 @@ class SleepTimerTest {
         val timer = SleepTimer({ now }, store, scheduler) { fired++ }
     }
 
+    @Test fun radioButtonCyclesThroughChoicesThenOff() {
+        assertEquals(30, SleepTimerLogic.cycle(null))
+        assertEquals(60, SleepTimerLogic.cycle(30 * min))
+        assertEquals(30, SleepTimerLogic.cycle(12 * min + 1))
+        assertEquals(90, SleepTimerLogic.cycle(60 * min))
+        assertNull(SleepTimerLogic.cycle(90 * min))
+    }
+
     @Test fun labelRoundsUpToWholeMinutes() {
         assertEquals("ще 42 хв", SleepTimerLogic.label(42 * min))
         assertEquals("ще 1 хв", SleepTimerLogic.label(30_000L))
