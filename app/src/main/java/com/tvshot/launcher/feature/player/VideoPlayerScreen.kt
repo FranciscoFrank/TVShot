@@ -83,6 +83,8 @@ fun VideoPlayerScreen(
                     .fillMaxSize()
                     .focusRequester(catcher)
                     .onPreviewKeyEvent { e ->
+                        // Back і гучність не показують накладку: Back має закрити плеєр (§5).
+                        if (passesHiddenControls(e.nativeKeyEvent.keyCode)) return@onPreviewKeyEvent false
                         if (e.type == KeyEventType.KeyDown) {
                             when (e.nativeKeyEvent.keyCode) {
                                 android.view.KeyEvent.KEYCODE_DPAD_LEFT -> actions.onSkipBack()
@@ -220,3 +222,17 @@ private fun VideoPlayerLightPreview() = VideoPlayerDemo(ThemeMode.Light)
 @Preview(name = "Video dark", widthDp = 1920, heightDp = 1080)
 @Composable
 private fun VideoPlayerDarkPreview() = VideoPlayerDemo(ThemeMode.Dark)
+
+/**
+ * Клавіші, які прихована накладка не перехоплює: Back закриває плеєр одразу, а гучність
+ * обробляє система. Решта клавіш лише показує накладку.
+ */
+internal fun passesHiddenControls(keyCode: Int): Boolean = when (keyCode) {
+    android.view.KeyEvent.KEYCODE_BACK,
+    android.view.KeyEvent.KEYCODE_ESCAPE,
+    android.view.KeyEvent.KEYCODE_VOLUME_UP,
+    android.view.KeyEvent.KEYCODE_VOLUME_DOWN,
+    android.view.KeyEvent.KEYCODE_VOLUME_MUTE,
+    -> true
+    else -> false
+}
