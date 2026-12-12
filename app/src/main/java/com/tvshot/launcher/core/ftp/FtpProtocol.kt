@@ -41,6 +41,64 @@ object FtpReplies {
     fun epsv(port: Int): String = single(229, "Entering Extended Passive Mode (|||$port|)")
 
     val FEATURES = listOf("UTF8", "MLST type*;size*;modify*;", "MDTM", "SIZE", "REST STREAM", "EPSV")
+
+    /** Список для FEAT; `AUTH TLS`/`PBSZ`/`PROT` лише коли FTPS увімкнено (RFC 4217). */
+    fun features(tls: Boolean): List<String> = if (tls) FEATURES + listOf("AUTH TLS", "PBSZ", "PROT") else FEATURES
+}
+
+/**
+ * Стан захисту сесії за RFC 4217 (explicit FTPS): `AUTH TLS` → `PBSZ 0` → `PROT P|C`.
+ * Чиста логіка без сокетів, щоб покрити її юніт-тестами; сесія лише виконує [Result.startTls].
+ */
+class FtpSecurity {
+    class Result(val reply: String, val startTls: Boolean = false)
+
+    var secured = false
+        private set
+    private var pbszDone = false
+    var dataProtected = false
+        private set
+
+    /** Викликати після успішного рукостискання на керуючому каналі. */
+    fun onTlsStarted() {
+        secured = true
+        pbszDone = false
+        dataProtected = false
+    }
+
+    fun auth(arg: String, available: Boolean): Result = when {
+        !available -> Result(FtpReplies.single(502, "TLS is not enabled"))
+        secured -> Result(FtpReplies.single(503, "Already using TLS"))
+        arg.trim().uppercase(Locale.ROOT).let { it == "TLS" || it == "TLS-C" } ->
+            Result(FtpReplies.single(234, "Proceed with negotiation"), startTls = true)
+        else -> Result(FtpReplies.single(504, "Unsupported security mechanism"))
+    }
+
+    fun pbsz(arg: String): String {
+        if (!secured) return FtpReplies.single(503, "AUTH TLS first")
+        if (arg.trim().toLongOrNull()?.let { it >= 0 } != true) return FtpReplies.single(501, "Bad buffer size")
+        pbszDone = true
+        return FtpReplies.single(200, "PBSZ=0")
+    }
+
+    fun prot(arg: String): String {
+        if (!secured) return FtpReplies.single(503, "AUTH TLS first")
+        if (!pbszDone) return FtpReplies.single(503, "PBSZ first")
+        return when (arg.trim().uppercase(Locale.ROOT)) {
+            "P" -> { dataProtected = true; FtpReplies.single(200, "Data channel protected") }
+            "C" -> { dataProtected = false; FtpReplies.single(200, "Data channel clear") }
+            "S", "E" -> FtpReplies.single(536, "Protection level not supported")
+            else -> FtpReplies.single(504, "Unknown protection level")
+        }
+    }
+
+    /** Відмова на USER/PASS, якщо FTPS увімкнено, а канал ще відкритий; інакше `null`. */
+    fun loginBlock(tlsEnabled: Boolean): String? =
+        if (tlsEnabled && !secured) FtpReplies.single(530, "Encryption required: use AUTH TLS first") else null
+
+    /** Відмова на команди з даними, якщо FTPS увімкнено, а дані не під `PROT P`; інакше `null`. */
+    fun dataBlock(tlsEnabled: Boolean): String? =
+        if (tlsEnabled && !dataProtected) FtpReplies.single(522, "Data connection must be protected: use PROT P") else null
 }
 
 /**

@@ -20,6 +20,8 @@ data class FtpServerConfig(
     /** `null`, якщо папка недоступна (немає флешки). */
     val root: File?,
     val readOnly: Boolean,
+    /** Не `null` — FTPS увімкнено: вхід і дані лише через TLS (LN-18.5). */
+    val tls: javax.net.ssl.SSLSocketFactory? = null,
 )
 
 /**

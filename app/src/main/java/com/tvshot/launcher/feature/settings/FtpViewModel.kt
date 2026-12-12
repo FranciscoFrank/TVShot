@@ -61,6 +61,7 @@ class FtpViewModel(private val graph: AppGraph) : ViewModel() {
     fun onNewPassword() { viewModelScope.launch { store.newPassword() } }
     fun onRoot(root: FtpRoot) { viewModelScope.launch { store.setRoot(root) } }
     fun onReadOnly(on: Boolean) { viewModelScope.launch { store.setReadOnly(on) } }
+    fun onTls(on: Boolean) { viewModelScope.launch { store.setTls(on) } }
     fun onAutoOff(autoOff: FtpAutoOff) { viewModelScope.launch { store.setAutoOff(autoOff) } }
 
     companion object {

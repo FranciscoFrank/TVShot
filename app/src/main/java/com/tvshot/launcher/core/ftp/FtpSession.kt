@@ -11,6 +11,7 @@ import java.net.ServerSocket
 import java.net.Socket
 import java.net.SocketTimeoutException
 import java.security.MessageDigest
+import javax.net.ssl.SSLSocket
 
 /** Одна керуюча сесія: читає команди, відповідає, відкриває пасивні канали даних. */
 internal class FtpSession(
@@ -20,8 +21,10 @@ internal class FtpSession(
     private val events: FtpEvents,
     private val server: FtpServer,
 ) {
-    private val input = BufferedInputStream(control.getInputStream())
-    private val output = control.getOutputStream()
+    private var input = BufferedInputStream(control.getInputStream())
+    private var output = control.getOutputStream()
+    private val security = FtpSecurity()
+    @Volatile private var tlsControl: Socket? = null
     private var cwd = "/"
     private var userOk = false
     private var authed = false
@@ -32,6 +35,7 @@ internal class FtpSession(
     @Volatile private var dataSocket: Socket? = null
 
     fun abort() {
+        runCatching { tlsControl?.close() }
         runCatching { control.close() }
         runCatching { passive?.close() }
         runCatching { dataSocket?.close() }
@@ -82,13 +86,19 @@ internal class FtpSession(
             "QUIT" -> { send(221, "Bye"); return false }
             "NOOP" -> { send(200, "OK"); return true }
             "SYST" -> { send(215, "UNIX Type: L8"); return true }
-            "FEAT" -> { sendRaw(FtpReplies.multi(211, "Features:", FtpReplies.FEATURES, "End")); return true }
+            "FEAT" -> { sendRaw(FtpReplies.multi(211, "Features:", FtpReplies.features(configProvider().tls != null), "End")); return true }
+            "AUTH" -> { auth(c.arg); return true }
+            "PBSZ" -> { sendRaw(security.pbsz(c.arg)); return true }
+            "PROT" -> { sendRaw(security.prot(c.arg)); return true }
             "OPTS" -> { opts(c.arg); return true }
             "USER" -> { user(c.arg); return true }
             "PASS" -> return pass(c.arg)
         }
         if (!authed) { send(530, "Please login with USER and PASS"); return true }
         if (v != "RNTO" && v != "RNFR") renameFrom = null
+        if (v == "LIST" || v == "NLST" || v == "MLSD" || v == "RETR" || v == "STOR") {
+            security.dataBlock(configProvider().tls != null)?.let { sendRaw(it); return true }
+        }
         when (v) {
             "PWD", "XPWD" -> sendRaw(FtpReplies.pwd(cwd))
             "CWD", "XCWD" -> cwd(c.arg)
@@ -122,7 +132,24 @@ internal class FtpSession(
 
     // ---- вхід ----
 
+    /** Переводить керуючий канал у TLS одразу після відповіді 234. */
+    private fun auth(arg: String) {
+        val factory = configProvider().tls
+        val r = security.auth(arg, factory != null)
+        sendRaw(r.reply)
+        if (!r.startTls || factory == null) return
+        val ssl = factory.createSocket(control, control.inetAddress?.hostAddress, control.port, false) as SSLSocket
+        tlsControl = ssl
+        ssl.useClientMode = false
+        ssl.enabledProtocols = modernProtocols(ssl)
+        ssl.startHandshake()
+        input = BufferedInputStream(ssl.inputStream)
+        output = ssl.outputStream
+        security.onTlsStarted()
+    }
+
     private fun user(name: String) {
+        security.loginBlock(configProvider().tls != null)?.let { sendRaw(it); return }
         authed = false
         userOk = name == configProvider().user
         send(331, "Password required")
@@ -130,6 +157,7 @@ internal class FtpSession(
 
     private fun pass(pw: String): Boolean {
         val cfg = configProvider()
+        security.loginBlock(cfg.tls != null)?.let { sendRaw(it); return true }
         val ok = userOk && cfg.password.isNotEmpty() &&
             MessageDigest.isEqual(pw.toByteArray(Charsets.UTF_8), cfg.password.toByteArray(Charsets.UTF_8))
         if (ok) {
@@ -268,9 +296,19 @@ internal class FtpSession(
             } else {
                 s.soTimeout = IDLE_TIMEOUT_MS
                 dataSocket = s
-                s
+                val factory = configProvider().tls
+                if (security.dataProtected && factory != null) {
+                    val ssl = factory.createSocket(s, s.inetAddress.hostAddress, s.port, true) as SSLSocket
+                    dataSocket = ssl
+                    ssl.useClientMode = false
+                    ssl.enabledProtocols = modernProtocols(ssl)
+                    ssl.startHandshake()
+                    ssl
+                } else s
             }
         } catch (_: IOException) {
+            runCatching { dataSocket?.close() }
+            dataSocket = null
             send(425, "Cannot open data connection")
             null
         } finally {
@@ -386,6 +424,10 @@ internal class FtpSession(
     }
 
     private companion object {
+        /** Лише TLS 1.2+ (TLS 1.0/1.1 застарілі), якщо платформа їх підтримує. */
+        fun modernProtocols(s: SSLSocket): Array<String> =
+            s.supportedProtocols.filter { it == "TLSv1.2" || it == "TLSv1.3" }.toTypedArray().ifEmpty { s.enabledProtocols }
+
         const val IDLE_TIMEOUT_MS = 5 * 60_000
         const val DATA_ACCEPT_TIMEOUT_MS = 15_000
         const val MAX_LINE = 4096
