@@ -57,6 +57,15 @@
         android:name="android.permission.CHANGE_COMPONENT_ENABLED_STATE"
         tools:ignore="ProtectedPermissions" />
 
+    <!-- Діалог живлення (LN-14.3): сон і перезавантаження. Обидва дозволи дає лише платформний підпис
+         (збірка system); у звичайних збірках діалог показує, що дії недоступні. -->
+    <uses-permission
+        android:name="android.permission.DEVICE_POWER"
+        tools:ignore="ProtectedPermissions" />
+    <uses-permission
+        android:name="android.permission.REBOOT"
+        tools:ignore="ProtectedPermissions" />
+
     <uses-feature
         android:name="android.hardware.touchscreen"
         android:required="false" />
@@ -137,6 +146,25 @@
                 <data android:mimeType="audio/*" />
                 <data android:mimeType="application/vnd.apple.mpegurl" />
                 <data android:mimeType="application/x-mpegurl" />
+            </intent-filter>
+        </activity>
+
+        <!-- Наш переглядач фото для `VIEW` з `image/*` (LN-10.10): окремий task, як у плеєра вище.
+             Дає змогу вимкнути стоковий com.droidlogic.imageplayer. HEIC Android 6 не декодує: показуємо повідомлення. -->
+        <activity
+            android:name=".feature.player.PhotoActivity"
+            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|screenLayout|smallestScreenSize|uiMode|density"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:taskAffinity="com.tvshot.launcher.photo"
+            android:theme="@style/Theme.TvShot">
+            <intent-filter android:priority="100">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="file" />
+                <data android:scheme="content" />
+                <data android:mimeType="image/*" />
             </intent-filter>
         </activity>
 

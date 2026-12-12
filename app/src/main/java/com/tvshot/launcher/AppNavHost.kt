@@ -266,6 +266,8 @@ private fun HomeEntry(
     val quickScope = rememberCoroutineScope()
     val appContext = LocalContext.current.applicationContext
     val backgroundApps = remember(appContext) { BackgroundApps(appContext) }
+    val powerControl = remember(appContext) { com.tvshot.launcher.core.system.PowerControl(appContext) }
+    var powerOpen by remember { mutableStateOf(false) }
     var closablePackages by remember { mutableStateOf(emptyList<String>()) }
     var usbToast by remember { mutableStateOf<Notice?>(null) }
     // «Розширений»: OK на чипі мережі відкриває бічну панель (LN-5.4), «Простий» одразу веде в налаштування.
@@ -377,12 +379,16 @@ private fun HomeEntry(
                             QuickAction.Settings -> navigator.push(Screen.Settings())
                             QuickAction.Sleep -> navigator.push(Screen.Idle)
                             QuickAction.ToggleMode -> toggleMode(uiMode == UiMode.Advanced)
-                            else -> restoreTick++ // «Перезавантажити» і режим: дії LN-14.
+                            QuickAction.Power -> powerOpen = true
+                            else -> restoreTick++
                         }
                     }
                 },
                 onDismiss = { quick = null; restoreTick++ },
             )
+        }
+        if (powerOpen) {
+            com.tvshot.launcher.feature.home.PowerDialog(powerControl, onDismiss = { powerOpen = false; restoreTick++ })
         }
     }
 }
