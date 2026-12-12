@@ -234,6 +234,8 @@ internal fun MediaCard(
     thumbnails: MediaThumbnails? = null,
 ) {
     val thumb = rememberCardThumbnail(item, thumbnails)
+    // Метадані лише на справжньому екрані (там є мініатюри), не в превʼю.
+    val meta = rememberCardDetails(item, enabled = thumbnails != null) ?: item.meta
     val c = TvShotTheme.colors
     val t = TvShotTheme.typography
     val nameStyle = t.bodyStrong
@@ -247,7 +249,7 @@ internal fun MediaCard(
     TvFocusSurface(
         onClick = onClick,
         onLongClick = onLongClick,
-        contentDescription = "$kindLabel ${item.name}, ${item.meta}" +
+        contentDescription = "$kindLabel ${item.name}, $meta" +
             if (item.progress != null) ", переглянуто ${(item.progress * 100).toInt()}%" else "",
         hint = com.tvshot.launcher.core.design.HintKind.MediaCard,
         modifier = modifier.fillMaxWidth().height(236.dp),
@@ -305,7 +307,7 @@ internal fun MediaCard(
                 verticalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.stackGap),
             ) {
                 TvText(item.name, style = nameStyle, color = if (focused) c.onStrong else c.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                TvText(item.meta, style = t.meta, color = if (focused) c.onStrongMuted else c.textMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                TvText(meta, style = t.meta, color = if (focused) c.onStrongMuted else c.textMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }
@@ -344,6 +346,16 @@ internal fun rememberMediaThumbnails(): MediaThumbnails {
     val thumbnails = remember(context) { MediaThumbnails(context) }
     DisposableEffect(thumbnails) { onDispose(thumbnails::clear) }
     return thumbnails
+}
+
+/** Метадані картки (LN-9.5) або `null`, поки читаються чи коли їх немає: тоді лишається розмір. */
+@Composable
+private fun rememberCardDetails(item: MediaItem, enabled: Boolean): String? {
+    if (!enabled || item.unsupported || item.kind == MediaKind.Folder) return null
+    val details by produceState(MediaDetails.cached(item.id), item.id) {
+        if (value == null) value = MediaDetails.load(item.id, item.kind, item.meta)
+    }
+    return details
 }
 
 /** Мініатюра картки або `null` (папка, непідтримуваний формат, ще вантажиться, помилка). */
