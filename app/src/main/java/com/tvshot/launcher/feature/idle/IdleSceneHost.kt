@@ -16,6 +16,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.lifecycle.Lifecycle
@@ -65,14 +66,28 @@ fun IdleSceneHost(graph: AppGraph, onDismiss: () -> Unit, modifier: Modifier = M
     val usbFolder = settings.photoFolder.takeIf { source == IdlePhotoSource.Usb }
     val wantsPhoto = settings.mode != IdleMode.Clock && (source != IdlePhotoSource.Usb || usbFolder != null)
     val lifecycle = LocalLifecycleOwner.current.lifecycle
-    LaunchedEffect(slideshow, wantsPhoto, source, usbFolder, accent, settings.photoInterval, settings.blur, settings.blurStrength, lifecycle) {
+    val colors = TvShotTheme.colors
+    val scenePalette = remember(colors) {
+        ScenePalette.of(
+            colors.mode == ThemeMode.Dark, colors.idleBg.toArgb(), colors.bg.toArgb(), colors.surface.toArgb(),
+            colors.surfaceMuted.toArgb(), colors.soft.toArgb(), colors.mid.toArgb(), colors.strong.toArgb(),
+        )
+    }
+    LaunchedEffect(slideshow, wantsPhoto, source, usbFolder, accent, settings.photoInterval, settings.blur, settings.blurStrength, scenePalette, lifecycle) {
         if (!wantsPhoto) return@LaunchedEffect
+        if (source == IdlePhotoSource.Scenes) {
+            lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                slideshow.runScenes(scenePalette, colors.mode == ThemeMode.Dark, settings.photoInterval.seconds * 1_000L)
+            }
+            return@LaunchedEffect
+        }
         // Колекція лише під поточний акцент (LN-12.5); тека шукається з IO.
         val folder = when (source) {
             IdlePhotoSource.Accent -> withContext(Dispatchers.IO) { graph.idleCollections.folder(accent)?.path }
             IdlePhotoSource.Usb -> usbFolder
             // Власна папка створюється сама (LN-12.17).
             IdlePhotoSource.Own -> withContext(Dispatchers.IO) { OwnScreensaver.ensure()?.path }
+            IdlePhotoSource.Scenes -> null
         } ?: return@LaunchedEffect
         val collection = if (fromAccent) "${accent.label()} · Unsplash" else null
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -103,7 +118,7 @@ fun IdleSceneHost(graph: AppGraph, onDismiss: () -> Unit, modifier: Modifier = M
                 IdlePhotoUiState(time, date, weather, slideshow.caption.orEmpty(), shift, showClock = plan.showClock),
                 actions,
                 modifier,
-            ) { SlideshowLayers(slideshow, matrix) }
+            ) { SlideshowLayers(slideshow, matrix, dim = source != IdlePhotoSource.Scenes) }
         }
     }
 }
@@ -118,7 +133,7 @@ private fun rememberTintMatrix(enabled: Boolean): ColorMatrix? {
 }
 
 @Composable
-private fun BoxScope.SlideshowLayers(slideshow: IdleSlideshow, tint: ColorMatrix?) {
+private fun BoxScope.SlideshowLayers(slideshow: IdleSlideshow, tint: ColorMatrix?, dim: Boolean) {
     val filter = remember(tint) { tint?.let { ColorFilter.colorMatrix(it) } }
     val animate = LocalAnimationMode.current != AnimationMode.Off
     Box(Modifier.fillMaxSize()) {
@@ -128,7 +143,7 @@ private fun BoxScope.SlideshowLayers(slideshow: IdleSlideshow, tint: ColorMatrix
         slideshow.current?.let { PhotoLayer(it, filter, fadeIn = animate) }
         // У темній темі фото притемнюються (LN-12.5), щоб уночі екран не сліпив.
         val c = TvShotTheme.colors
-        if (c.mode == ThemeMode.Dark) {
+        if (dim && c.mode == ThemeMode.Dark) {
             Box(Modifier.fillMaxSize().background(c.idleBg.copy(alpha = DARK_DIM_ALPHA)))
         }
     }

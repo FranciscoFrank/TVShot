@@ -125,6 +125,36 @@ class IdleSlideshow(private val browser: MediaBrowser) {
         }
     }
 
+    /**
+     * «Ілюстрації» (LN-12.8): кожна сцена малюється один раз у `RGB_565`-бітмап екрана й
+     * показується як фото; живих кадрів не більше двох. Сцени змінюються з [intervalMs], без повторів поспіль.
+     * Не повертається, поки не скасована.
+     */
+    suspend fun runScenes(palette: ScenePalette, dark: Boolean, intervalMs: Long) {
+        try {
+            val random = kotlin.random.Random(System.nanoTime())
+            var scene: Int? = null
+            while (true) {
+                val idx = IdleScenes.next(scene, random)
+                scene = idx
+                val spec = IdleScenes.all[idx]
+                val bmp = withContext(Dispatchers.Default) {
+                    IdleSceneRenderer.render(spec, palette, SCENE_WIDTH, SCENE_HEIGHT, dark)
+                }
+                if (bmp == null) {
+                    delay(intervalMs)
+                    continue
+                }
+                show(SlideshowFrame(bmp, "Ілюстрація · ${spec.name} · ${idx + 1} / ${IdleScenes.all.size}"))
+                delay(CROSSFADE_RELEASE_MS)
+                retirePrevious()
+                delay((intervalMs - CROSSFADE_RELEASE_MS).coerceAtLeast(0L))
+            }
+        } finally {
+            release()
+        }
+    }
+
     private fun show(frame: SlideshowFrame) {
         previous = current
         current = frame
@@ -172,5 +202,7 @@ class IdleSlideshow(private val browser: MediaBrowser) {
         const val CROSSFADE_MS = 600
         private const val CROSSFADE_RELEASE_MS = CROSSFADE_MS + 100L
         private const val RECYCLE_DELAY_MS = 300L
+        private const val SCENE_WIDTH = 1920
+        private const val SCENE_HEIGHT = 1080
     }
 }
