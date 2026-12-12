@@ -62,7 +62,7 @@ class AlertRegionTree(val states: List<AlertState>) {
 
 /**
  * Що саме стежимо для острівця: id, тривога на будь-якому з яких рахується. Для району —
- * область, район і його громади; для всієї області — усе під нею.
+ * область, район і його громади; для всієї області — сама область і її райони (без громад).
  */
 @Immutable
 data class AlertArea(
@@ -87,9 +87,11 @@ data class AlertArea(
             if (districtId == null) {
                 val ids = HashSet<String>()
                 ids += state.id
+                // Громади не рахуємо: у прифронтових громадах (Липецька, Нікопольщина) тривога
+                // майже постійна, і «Уся область» світилася б цілодобово. Тривога на всю область
+                // чи на район — так, як її розуміють удома.
                 state.districts.forEach { d ->
                     ids += d.id
-                    ids += d.communityIds
                 }
                 return AlertArea(selection, state.name, null, ids)
             }

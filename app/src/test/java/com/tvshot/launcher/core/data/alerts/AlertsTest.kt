@@ -65,9 +65,9 @@ class SirenApiTest {
         assertFalse(observe("8", "40").active) // Ковельський
     }
 
-    @Test fun wholeStateMatchesAnyDistrictOrCommunity() {
+    @Test fun wholeStateMatchesStateOrDistrictButNotCommunityOnly() {
         assertTrue(observe("17").active)
-        assertTrue(observe("22").active)
+        assertFalse(observe("22").active) // Харківська: лише прифронтові громади, не вся область
         assertFalse(observe("8").active)
     }
 
