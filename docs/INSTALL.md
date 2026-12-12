@@ -197,6 +197,16 @@ adb -s $TV_HOST shell pm enable <пакет>
 ```
 
    Якщо видає `SecurityException`, використай шлях 1.
+
+   На цій прошивці є `su` (`/system/xbin/su`), тож надійний шлях через ADB:
+   `adb -s $TV_HOST shell "su -c 'pm enable <пакет>'"`.
+
+**Стан на 2026-12-12 (рішення власника):** вимкнені `com.android.music`,
+`com.droidlogic.videoplayer`, `com.android.gallery3d`, `com.droidlogic.FileBrower`,
+`com.droidlogic.appinstall`, `com.android.browser`, `com.droidlogic.PPPoE`,
+`com.droidlogic.otaupgrade`. Лишаються ввімкненими: `com.droidlogic.mediacenter` (DLNA, нашого
+замінника немає), `com.thirdparty.superuser` (потрібен для `su`, LN-21),
+`com.droidlogic.imageplayer` (до того, як наш переглядач обробляє `image/*`, LN-10.10).
 3. **Якщо TV-Shot недоступний** (не стартує, видалений): запусти запасний лаунчер
    (розділ 8), відкрий Налаштування → Застосунки, знайди пакет (якщо прошивка показує вимкнені) →
    «Увімкнути». На цій прошивці не перевірено.
