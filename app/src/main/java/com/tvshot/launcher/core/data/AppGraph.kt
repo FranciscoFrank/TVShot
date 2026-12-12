@@ -67,6 +67,7 @@ class AppGraph(context: Context) {
     }
     private val resetScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     val idleSettings = IdleSettingsStore(appContext.settingsDataStore)
+    val customStations = com.tvshot.launcher.feature.radio.CustomStationsStore(appContext.settingsDataStore)
     val backupRepository = BackupRepository(appContext, appContext.settingsDataStore, BuildConfig.VERSION_NAME)
     val storagePermissionPrefs = StoragePermissionPrefs(appContext.settingsDataStore)
     val storageMonitor = StorageMonitor(appContext)

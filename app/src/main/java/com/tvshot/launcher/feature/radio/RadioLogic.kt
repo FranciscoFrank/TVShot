@@ -12,6 +12,8 @@ data class RadioStation(
     /** Двоє-троє літер для підкладки в картці (макет Radio). */
     val mono: String,
     val genre: String,
+    /** Додана користувачем (LN-27.5): її можна прибрати з меню дій. */
+    val custom: Boolean = false,
 ) {
     val url: String get() = "$STREAM_BASE$slug"
 
@@ -35,14 +37,24 @@ object RadioStations {
     fun bySlug(slug: String?): RadioStation? = all.firstOrNull { it.slug == slug }
 
     /** Індекс станції за [slug]; невідома дає 0. */
-    fun indexOf(slug: String?): Int = all.indexOfFirst { it.slug == slug }.coerceAtLeast(0)
+    fun indexOf(slug: String?): Int = indexIn(all, slug)
 
     /** Наступна станція по колу. */
-    fun next(slug: String?): RadioStation = all[(indexOf(slug) + 1) % all.size]
+    fun next(slug: String?): RadioStation = nextIn(all, slug)
 
     /** Попередня станція по колу. */
-    fun previous(slug: String?): RadioStation = all[(indexOf(slug) - 1 + all.size) % all.size]
+    fun previous(slug: String?): RadioStation = previousIn(all, slug)
 }
+
+/** Індекс станції в [list] за [slug]; невідома дає 0. */
+fun indexIn(list: List<RadioStation>, slug: String?): Int = list.indexOfFirst { it.slug == slug }.coerceAtLeast(0)
+
+/** Наступна станція [list] по колу. */
+fun nextIn(list: List<RadioStation>, slug: String?): RadioStation = list[(indexIn(list, slug) + 1) % list.size]
+
+/** Попередня станція [list] по колу. */
+fun previousIn(list: List<RadioStation>, slug: String?): RadioStation =
+    list[(indexIn(list, slug) - 1 + list.size) % list.size]
 
 /** Що показує сторінка радіо. */
 enum class RadioPhase { Loading, Playing, Paused, Error }

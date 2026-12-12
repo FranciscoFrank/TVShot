@@ -6,7 +6,11 @@ import androidx.compose.runtime.Immutable
 data class IdleWeather(val temperature: String, val condition: String)
 
 @Immutable
-data class IdleNowPlaying(val title: String, val details: String)
+data class IdleNowPlaying(val title: String, val details: String, val radio: IdleRadio? = null)
+
+/** Радіо на заставці: монограма станції, назва станції й назва з ICY (якщо є). */
+@Immutable
+data class IdleRadio(val mono: String, val station: String, val icyTitle: String?)
 
 /** Заставка «Годинник» (Idle.dc.html). Рядки форматує викликач. */
 @Immutable

@@ -262,7 +262,12 @@ class AudioPlayback(
     /** Міні-плеєр екрана Медіа: `null`, поки нічого не грає; опитує раз на секунду, поки збирають. */
     val miniState: Flow<MiniPlayerState?> = flow {
         while (true) {
-            emit(snapshot()?.let { MiniPlayerState(it.title, miniSubtitle(it.folder, it.techMeta), it.positionMs, it.durationMs, it.playing) })
+            emit(
+                snapshot()?.let {
+                    val radio = radioStation?.let { st -> RadioNow(st.mono, st.name, icyTitle) }
+                    MiniPlayerState(it.title, miniSubtitle(it.folder, it.techMeta), it.positionMs, it.durationMs, it.playing, radio)
+                },
+            )
             delay(MiniPollMs)
         }
     }.distinctUntilChanged()
