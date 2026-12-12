@@ -1,5 +1,6 @@
 package com.tvshot.launcher.feature.radio
 
+import android.content.Intent
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -8,6 +9,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
@@ -31,7 +33,7 @@ private const val OnAirRefreshMs = 20_000L
  * Обране й історія (LN-27.3) живуть у DataStore; «зараз в ефірі» тягнемо з o.tavr.media лише на STARTED.
  */
 @Composable
-internal fun RadioRoute(graph: AppGraph, onBack: () -> Unit) {
+internal fun RadioRoute(graph: AppGraph, onBack: () -> Unit, onClip: (Intent) -> Unit = {}) {
     val audio = graph.audio
     var snapshot by remember { mutableStateOf(audio.radioSnapshot()) }
     val custom by graph.customStations.stations.collectAsStateWithLifecycle(initialValue = emptyList())
@@ -86,6 +88,14 @@ internal fun RadioRoute(graph: AppGraph, onBack: () -> Unit) {
         }
     }
 
+    // SmartTube (чи інший обробник посилання) шукаємо один раз на сторінку, поза головним потоком.
+    val context = LocalContext.current
+    var clipPackage by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(context) { clipPackage = withContext(Dispatchers.IO) { ClipLogic.resolvePackage(context) } }
+    val clipTrack = if (clipPackage != null && snapshot?.phase == RadioPhase.Playing) ClipLogic.pick(onAir) else null
+    val currentClipPackage by rememberUpdatedState(clipPackage)
+    val currentOnClip by rememberUpdatedState(onClip)
+
     val actions = remember(audio, onBack) {
         /** Список для «наступна/попередня»: вкладка, якщо поточна станція в ній, інакше всі. */
         fun cycle(): List<RadioStation> =
@@ -115,6 +125,16 @@ internal fun RadioRoute(graph: AppGraph, onBack: () -> Unit) {
             },
             onTab = { tab = it },
             onToggleFavorite = { station -> scope.launch { graph.radioLists.toggleFavorite(station.slug) } },
+            onClip = { track ->
+                val pkg = currentClipPackage
+                if (pkg != null && ClipLogic.isValidId(track.video)) {
+                    // Тиша перед кліпом: радіо на паузу, щоб звук не накладався.
+                    val phase = audio.radioSnapshot()?.phase
+                    if (phase == RadioPhase.Playing || phase == RadioPhase.Loading) audio.toggle()
+                    snapshot = audio.radioSnapshot()
+                    currentOnClip(ClipLogic.intent(track.video, pkg))
+                }
+            },
             onSleepTimer = {
                 val timer = graph.sleepTimer
                 when (val minutes = SleepTimerLogic.cycle(timer.remaining.value)) {
@@ -138,5 +158,6 @@ internal fun RadioRoute(graph: AppGraph, onBack: () -> Unit) {
         onAir = onAir,
         elapsed = elapsed,
         sleepTimerText = sleepLeft?.let(SleepTimerLogic::label),
+        clipTrack = clipTrack,
     )
 }

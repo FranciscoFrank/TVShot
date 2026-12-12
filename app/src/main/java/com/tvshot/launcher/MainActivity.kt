@@ -159,6 +159,7 @@ class MainActivity : ComponentActivity() {
                     storagePermission = storagePermission,
                     launchPackage = ::launchAfterUnlock,
                     openAppGated = ::openAppGated,
+                    launchGated = ::launchClip,
                 )
             }
             TvShotTheme(mode = themeMode, accent = settings.accent, animationMode = settings.animationMode) {
@@ -295,7 +296,7 @@ class MainActivity : ComponentActivity() {
      * лаунчери ворота обходять.
      */
     private fun launchGated(intent: Intent) {
-        val pkg = intent.component?.packageName
+        val pkg = intent.component?.packageName ?: intent.`package`
         if (pkg == null) {
             launch(intent)
             return
@@ -348,7 +349,20 @@ class MainActivity : ComponentActivity() {
         launchGated(intent)
     }
 
+    /** Intent, що чекає PIN (кліп з радіо): після розблокування запускаємо саме його, а не головний екран застосунку. */
+    private var pendingGated: Intent? = null
+
+    private fun launchClip(intent: Intent) {
+        pendingGated = intent
+        launchGated(intent)
+    }
+
     private fun launchAfterUnlock(packageName: String) {
+        pendingGated?.takeIf { it.`package` == packageName }?.let {
+            pendingGated = null
+            launch(it)
+            return
+        }
         graph.appRepository.apps.value.firstOrNull { it.packageName == packageName }
             ?.let { launch(launchIntent(it)) }
     }

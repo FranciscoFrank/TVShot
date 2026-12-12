@@ -122,6 +122,8 @@ internal class PlatformActions(
     val launchPackage: (packageName: String) -> Unit = {},
     /** Запускає застосунок за пакетом через батьківський контроль (PIN, розклад). */
     val openAppGated: (packageName: String) -> Unit = {},
+    /** Запускає Intent із відомим пакетом (кліп з радіо) через батьківський контроль. */
+    val launchGated: (android.content.Intent) -> Unit = {},
 )
 
 /**
@@ -281,7 +283,7 @@ internal fun AppNavHost(
             }
             Screen.Media -> MediaEntry(navigator, graph, platform, pop, advanced = uiMode == UiMode.Advanced)
             Screen.Cast -> CastRoute(onBack = pop, onOpenReceiver = platform.openCastReceiver)
-            Screen.Radio -> RadioRoute(graph, onBack = pop)
+            Screen.Radio -> RadioRoute(graph, onBack = pop, onClip = platform.launchGated)
             is Screen.VideoPlayer -> VideoPlayerRoute(screen.path, screen.sort, graph, pop)
             is Screen.MusicPlayer -> MusicPlayerRoute(screen.path, screen.sort, graph, pop)
             is Screen.PhotoViewer -> PhotoViewerRoute(screen.path, screen.sort, graph, pop, gallery = screen.gallery)

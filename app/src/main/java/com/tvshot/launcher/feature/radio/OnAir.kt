@@ -11,9 +11,9 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonArray
 
-/** Запис «що грало» з `o.tavr.media/<канал>` (LN-27.3). `stime` — `HH:mm:ss` за київським часом. */
+/** Запис «що грало» з `o.tavr.media/<канал>` (LN-27.3). `stime` — `HH:mm:ss` за київським часом, `video` — YouTube-id або порожньо. */
 @Immutable
-data class TrackEntry(val stime: String, val singer: String, val song: String) {
+data class TrackEntry(val stime: String, val singer: String, val song: String, val video: String = "") {
     /** `HH:mm` для списку «Нещодавно грало». */
     val time: String get() = stime.take(5)
 }
@@ -50,7 +50,7 @@ object TavrMedia {
             val obj = element as? JsonObject ?: return@mapNotNull null
             fun text(key: String) = (obj[key] as? JsonPrimitive)?.contentOrNull?.trim().orEmpty()
             val stime = text("stime")
-            if (stime.isEmpty()) null else TrackEntry(stime, text("singer"), text("song"))
+            if (stime.isEmpty()) null else TrackEntry(stime, text("singer"), text("song"), text("video"))
         }
     }
 

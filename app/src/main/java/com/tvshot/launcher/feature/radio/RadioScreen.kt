@@ -67,6 +67,8 @@ class RadioActions(
     val onToggleFavorite: (RadioStation) -> Unit = {},
     /** Таймер сну (LN-27.7): кожне OK — наступний варіант 30 / 60 / 90 хв, далі вимкнено. */
     val onSleepTimer: () -> Unit = {},
+    /** «Кліп» (LN-31.3): відкрити відео треку в SmartTube. */
+    val onClip: (TrackEntry) -> Unit = {},
 )
 
 private val CoverSize = 400.dp
@@ -110,6 +112,8 @@ fun RadioScreen(
     elapsed: String? = null,
     /** «ще 42 хв», коли таймер сну активний; `null` — таймера немає. */
     sleepTimerText: String? = null,
+    /** Трек, чий кліп можна відкрити; `null` ховає кнопку «Кліп». */
+    clipTrack: TrackEntry? = null,
 ) {
     val c = TvShotTheme.colors
     val t = TvShotTheme.typography
@@ -163,6 +167,7 @@ fun RadioScreen(
             onAir = onAir,
             elapsed = elapsed,
             sleepTimerText = sleepTimerText,
+            clipTrack = clipTrack,
             modifier = Modifier.weight(1f),
         )
         StationStrip(
@@ -224,6 +229,7 @@ private fun NowPlayingPanel(
     onAir: OnAir?,
     elapsed: String?,
     sleepTimerText: String?,
+    clipTrack: TrackEntry?,
     modifier: Modifier = Modifier,
 ) {
     val c = TvShotTheme.colors
@@ -305,7 +311,7 @@ private fun NowPlayingPanel(
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     FavoritePill(favorite, station.name) { actions.onToggleFavorite(station) }
                     SleepTimerPill(sleepTimerText, actions.onSleepTimer)
-                    // «Кліп» не робимо: API віддає лише YouTube-id, а на приставці немає ні браузера, ні YouTube.
+                    if (clipTrack != null) ClipPill(clipTrack) { actions.onClip(clipTrack) }
                 }
             }
         }
@@ -368,6 +374,32 @@ private fun SleepTimerPill(left: String?, onClick: () -> Unit) {
         ) {
             TvIcon(com.tvshot.launcher.feature.home.ShellIcons.Timer, tint, size = 26.dp)
             TvText(left ?: "Таймер сну", style = TvShotTheme.typography.bodyS, color = tint, maxLines = 1)
+        }
+    }
+}
+
+/** Кнопка «Кліп» (макет Radio, LN-31.3): відкриває відео треку в SmartTube. Є лише коли знайдено обробник і id валідний. */
+@Composable
+private fun ClipPill(track: TrackEntry, onClick: () -> Unit) {
+    val c = TvShotTheme.colors
+    TvFocusSurface(
+        onClick = onClick,
+        contentDescription = "Кліп: ${track.song}, ${track.singer}. Відкрити в SmartTube",
+        modifier = Modifier.height(60.dp),
+        radius = 30.dp,
+        scale = 1.04f,
+        restColor = c.surfaceMuted,
+        shadowElevation = 12.dp,
+        contentAlignment = Alignment.Center,
+    ) { focused ->
+        val tint = if (focused) c.onStrong else c.text
+        Row(
+            Modifier.padding(horizontal = 22.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            TvIcon(RadioIcons.Clip, tint, size = 26.dp)
+            TvText("Кліп", style = TvShotTheme.typography.bodyS, color = tint, maxLines = 1)
         }
     }
 }
