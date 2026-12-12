@@ -57,7 +57,7 @@ class RadioActions(
     val onPlayPause: () -> Unit = {},
     val onPrevious: () -> Unit = {},
     val onNext: () -> Unit = {},
-    /** ÐÐ¾Ð´Ð°ÑÐ¸ ÑÑÐ°Ð½ÑÑÑ Ð·Ð° ÐºÐ»ÑÑÐµÐ¼ (Ð¿ÑÑÐ»Ñ Ð¿ÐµÑÐµÐ²ÑÑÐºÐ¸ Ð² Ð´ÑÐ°Ð»Ð¾Ð·Ñ). */
+    /** Додати станцію за ключем (після перевірки в діалозі). */
     val onAddStation: (String) -> Unit = {},
     val onRemoveStation: (RadioStation) -> Unit = {},
 )
@@ -84,9 +84,9 @@ private fun Modifier.bleed(side: Dp, top: Dp, bottom: Dp): Modifier = layout { m
 }
 
 /**
- * Ð Ð°Ð´ÑÐ¾ (Ð¼Ð°ÐºÐµÑ Radio): Ð·Ð²ÐµÑÑÑ Ð¿Ð°Ð½ÐµÐ»Ñ Â«Ð·Ð°ÑÐ°Ð· Ð² ÐµÑÑÑÑÂ» (Ð¾Ð±ÐºÐ»Ð°Ð´Ð¸Ð½ÐºÐ°-Ð·Ð°Ð³Ð»ÑÑÐºÐ°, Ð½Ð°Ð·Ð²Ð° ÑÑÐ°Ð½ÑÑÑ, Ð½Ð°Ð·Ð²Ð° Ð·
- * ICY, ÐºÐµÑÑÐ²Ð°Ð½Ð½Ñ), Ð·Ð½Ð¸Ð·Ñ ÑÐ¼ÑÐ³Ð° ÑÑÐ°Ð½ÑÑÐ¹. [snapshot] = `null`, Ð¿Ð¾ÐºÐ¸ Ð¶Ð¾Ð´Ð½Ñ ÑÑÐ°Ð½ÑÑÑ Ð½Ðµ Ð²Ð¼Ð¸ÐºÐ°Ð»Ð¸:
- * Ð¿Ð¾ÐºÐ°Ð·ÑÑÑÑÑÑ [selected]. Ð¡ÑÐ°ÑÑÐ¾Ð²Ð¸Ð¹ ÑÐ¾ÐºÑÑ: Ð³Ð¾Ð»Ð¾Ð²Ð½Ð° ÐºÐ½Ð¾Ð¿ÐºÐ°, ÑÐºÑÐ¾ Ð²Ð¶Ðµ Ð³ÑÐ°Ñ, ÑÐ½Ð°ÐºÑÐµ ÐºÐ°ÑÑÐºÐ° ÑÑÐ°Ð½ÑÑÑ.
+ * Радіо (макет Radio): зверху панель «зараз в ефірі» (обкладинка-заглушка, назва станції, назва з
+ * ICY, керування), знизу смуга станцій. [snapshot] = `null`, поки жодну станцію не вмикали:
+ * показується [selected]. Стартовий фокус: головна кнопка, якщо вже грає, інакше картка станції.
  */
 @Composable
 fun RadioScreen(
@@ -124,8 +124,8 @@ fun RadioScreen(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(22.dp),
         ) {
-            IconButton(TvIcons.Back, "ÐÐ°Ð·Ð°Ð´", actions.onBack)
-            TvText("Ð Ð°Ð´ÑÐ¾", style = t.display, maxLines = 1)
+            IconButton(TvIcons.Back, "Назад", actions.onBack)
+            TvText("Радіо", style = t.display, maxLines = 1)
         }
         NowPlayingPanel(selected, snapshot, actions, playRequester, Modifier.weight(1f))
         StationStrip(
@@ -182,7 +182,7 @@ private fun NowPlayingPanel(
             CoverPlaceholder(station)
             Column(verticalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.stackGapLarge)) {
                 TvText(station.name, style = t.displayL, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                TvText("${station.genre} Â· Ð¢ÐÐÐ  ÐÐµÐ´ÑÐ°", style = t.metaS, color = c.textMuted, maxLines = 1)
+                TvText("${station.genre} · ТАВР Медіа", style = t.metaS, color = c.textMuted, maxLines = 1)
             }
         }
         Box(Modifier.width(2.dp).fillMaxHeight().background(c.outline, RoundedCornerShape(1.dp)))
@@ -197,11 +197,11 @@ private fun NowPlayingPanel(
                         .padding(horizontal = 14.dp, vertical = 8.dp),
                     maxLines = 1,
                 )
-                TvText("MP3 Â· 128 ÐºÐ±ÑÑ/Ñ", style = t.metaS, color = c.textMuted, maxLines = 1)
+                TvText("MP3 · 128 кбіт/с", style = t.metaS, color = c.textMuted, maxLines = 1)
             }
             Column(verticalArrangement = Arrangement.spacedBy(22.dp)) {
                 if (phase == RadioPhase.Playing && snapshot.icyTitle != null) {
-                    TvText("ÐÐÐ ÐÐ Ð ÐÐ¤ÐÐ Ð", style = t.label, color = c.textMuted, maxLines = 1)
+                    TvText("ЗАРАЗ В ЕФІРІ", style = t.label, color = c.textMuted, maxLines = 1)
                 }
                 TvText(
                     radioHeadline(phase, snapshot?.icyTitle),
@@ -212,7 +212,7 @@ private fun NowPlayingPanel(
                 if (failed && snapshot?.error != null) ErrorNote(snapshot.error)
             }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                RoundControl(PlayerIcons.Previous, "ÐÐ¾Ð¿ÐµÑÐµÐ´Ð½Ñ ÑÑÐ°Ð½ÑÑÑ", actions.onPrevious)
+                RoundControl(PlayerIcons.Previous, "Попередня станція", actions.onPrevious)
                 RoundControl(
                     icon = if (phase == RadioPhase.Playing || phase == RadioPhase.Loading) PlayerIcons.Pause else PlayerIcons.Play,
                     contentDescription = radioPlayLabel(phase),
@@ -222,13 +222,13 @@ private fun NowPlayingPanel(
                     iconSize = 34.dp,
                     focusRequester = playRequester,
                 )
-                RoundControl(PlayerIcons.Next, "ÐÐ°ÑÑÑÐ¿Ð½Ð° ÑÑÐ°Ð½ÑÑÑ", actions.onNext)
+                RoundControl(PlayerIcons.Next, "Наступна станція", actions.onNext)
             }
         }
     }
 }
 
-/** ÐÐ¾Ð²ÑÐ´Ð¾Ð¼Ð»ÐµÐ½Ð½Ñ Ð¿ÑÐ¾ Ð¿Ð¾Ð¼Ð¸Ð»ÐºÑ: ÑÐ¾ÐºÐµÐ½ `error` Ð»Ð¸ÑÐµ ÑÑÑ, Ð½Ð° `errorSoft` (CLAUDE.md Â§4). */
+/** Повідомлення про помилку: токен `error` лише тут, на `errorSoft` (CLAUDE.md §4). */
 @Composable
 private fun ErrorNote(message: String) {
     val c = TvShotTheme.colors
@@ -242,7 +242,7 @@ private fun ErrorNote(message: String) {
             .background(c.errorSoft, shape)
             .border(2.dp, c.error, shape)
             .padding(horizontal = 28.dp, vertical = 20.dp)
-            .semantics { contentDescription = "ÐÐ¾Ð¼Ð¸Ð»ÐºÐ°. $message" },
+            .semantics { contentDescription = "Помилка. $message" },
     )
 }
 
@@ -254,7 +254,7 @@ private fun CoverPlaceholder(station: RadioStation) {
         Modifier
             .size(CoverSize)
             .background(c.surfaceMuted, RoundedCornerShape(30.dp))
-            .semantics { contentDescription = "Ð¡ÑÐ°Ð½ÑÑÑ ${station.name}" },
+            .semantics { contentDescription = "Станція ${station.name}" },
     ) {
         Canvas(Modifier.fillMaxSize()) {
             val center = Offset(size.width / 2, size.height / 2)
