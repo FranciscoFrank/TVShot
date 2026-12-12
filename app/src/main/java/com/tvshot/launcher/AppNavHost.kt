@@ -58,6 +58,7 @@ import com.tvshot.launcher.core.system.BackgroundApps
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import com.tvshot.launcher.feature.home.rememberSystemSnapshot
+import com.tvshot.launcher.core.system.SleepTimerLogic
 import com.tvshot.launcher.feature.idle.IdleSceneHost
 import com.tvshot.launcher.feature.lock.PinActions
 import com.tvshot.launcher.feature.lock.LauncherModeUi
@@ -266,7 +267,7 @@ private fun HomeEntry(
     val quickScope = rememberCoroutineScope()
     val appContext = LocalContext.current.applicationContext
     val backgroundApps = remember(appContext) { BackgroundApps(appContext) }
-    val powerControl = remember(appContext) { com.tvshot.launcher.core.system.PowerControl(appContext) }
+    val powerControl = graph.powerControl
     var powerOpen by remember { mutableStateOf(false) }
     var closablePackages by remember { mutableStateOf(emptyList<String>()) }
     var usbToast by remember { mutableStateOf<Notice?>(null) }
@@ -362,9 +363,12 @@ private fun HomeEntry(
             closablePackages = apps.packages
             quick = quick?.copy(backgroundApps = apps.labels, estimatedFreeMb = apps.estimateMb)
         }
+        // Залишок таймера сну (LN-14.7) для підказки пункту «Живлення»; оновлюється, поки меню відкрите.
+        val sleepLeft by graph.sleepTimer.remaining.collectAsStateWithLifecycle()
+        LaunchedEffect(quickOpen) { if (quickOpen) graph.sleepTimer.trackWhileVisible() }
         quick?.let { menu ->
             QuickMenu(
-                state = menu,
+                state = menu.copy(sleepTimerText = sleepLeft?.let(SleepTimerLogic::label)),
                 onAction = { action ->
                     if (action == QuickAction.FreeMemory) {
                         val packages = closablePackages
@@ -388,7 +392,7 @@ private fun HomeEntry(
             )
         }
         if (powerOpen) {
-            com.tvshot.launcher.feature.home.PowerDialog(powerControl, onDismiss = { powerOpen = false; restoreTick++ })
+            com.tvshot.launcher.feature.home.PowerDialog(powerControl, graph.sleepTimer, onDismiss = { powerOpen = false; restoreTick++ })
         }
     }
 }

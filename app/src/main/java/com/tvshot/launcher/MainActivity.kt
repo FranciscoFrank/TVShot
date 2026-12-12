@@ -122,7 +122,10 @@ class MainActivity : ComponentActivity() {
             }
         }
         openDebugScreen(intent)
-        if (savedInstanceState == null) openIdleSettingsIfRequested(intent)
+        if (savedInstanceState == null) {
+            openIdleSettingsIfRequested(intent)
+            showIdleIfRequested(intent)
+        }
         setContent {
             val navigator = navVm.navigator
             val settings by graph.launcherSettings.settings
@@ -219,6 +222,14 @@ class MainActivity : ComponentActivity() {
         super.onNewIntent(intent)
         openDebugScreen(intent)
         openIdleSettingsIfRequested(intent)
+        showIdleIfRequested(intent)
+    }
+
+    /** Таймер сну без права на сон (LN-14.7) просить показати заставку. */
+    private fun showIdleIfRequested(intent: Intent?) {
+        if (intent?.getBooleanExtra(com.tvshot.launcher.core.system.SleepTimerLogic.ExtraShowIdle, false) == true) {
+            navVm.navigator.push(Screen.Idle)
+        }
     }
 
     /**

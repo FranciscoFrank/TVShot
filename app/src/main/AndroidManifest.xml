@@ -178,6 +178,10 @@
         <receiver
             android:name=".core.system.autostart.AutostartLaunchReceiver"
             android:exported="false" />
+        <!-- Таймер сну (LN-14.7): будильник доставляє спрацювання, навіть коли процес було вбито. -->
+        <receiver
+            android:name=".core.system.SleepTimerReceiver"
+            android:exported="false" />
         <!-- Системна заставка (LN-12.1): вибирається в Налаштування → Екран → Заставка. -->
         <service
             android:name=".feature.idle.IdleDreamService"

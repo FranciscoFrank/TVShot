@@ -1,6 +1,7 @@
 package com.tvshot.launcher.core.data
 
 import android.content.Context
+import android.content.Intent
 import android.os.SystemClock
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -41,6 +42,8 @@ import com.tvshot.launcher.core.system.ClockMonitor
 import com.tvshot.launcher.core.system.InputActivity
 import com.tvshot.launcher.core.system.NetworkMonitor
 import com.tvshot.launcher.core.system.SystemMonitor
+import com.tvshot.launcher.core.system.SleepTimer
+import com.tvshot.launcher.core.system.SleepTimerLogic
 import com.tvshot.launcher.core.system.UsbMonitor
 
 /** Єдиний екземпляр DataStore: його ж читає й ресивер автозапуску. */
@@ -83,6 +86,26 @@ class AppGraph(context: Context) {
     val playbackPositions = PlaybackPositionStore(appContext.settingsDataStore)
     /** Аудіосесія, що переживає екран плеєра (MediaSession у [com.tvshot.launcher.feature.player.MusicService]). */
     val audio = AudioPlayback(appContext, mediaBrowser)
+
+    /** Сон і перезавантаження (LN-14.3), спільні для діалогу й таймера сну. */
+    val powerControl = com.tvshot.launcher.core.system.PowerControl(appContext)
+
+    /**
+     * Таймер сну (LN-14.7). Коли спрацьовує: пауза музики/радіо й сон через [powerControl]; без
+     * дозволу `DEVICE_POWER` лише пауза й заставка (запуск `MainActivity` з [SleepTimerLogic.ExtraShowIdle]).
+     */
+    val sleepTimer = SleepTimer.create(appContext) {
+        audio.player?.playWhenReady = false
+        if (!powerControl.sleep()) {
+            runCatching {
+                appContext.startActivity(
+                    Intent(appContext, com.tvshot.launcher.MainActivity::class.java)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                        .putExtra(SleepTimerLogic.ExtraShowIdle, true),
+                )
+            }
+        }
+    }
 
     val pinStore = PinStore(appContext.settingsDataStore, PinThrottle(now = SystemClock::elapsedRealtime))
 
