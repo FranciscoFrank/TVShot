@@ -33,8 +33,10 @@
 
 На приставці також: системні Miracast і DLNA від `droidlogic`. Сервіси Google (GMS, Play
 Маркет) вимкнені, Chrome видалено (`docs/INSTALL.md`, розділ 6): застосунки ставляться з APK,
-а лаунчер не може покладатися на GMS. Стоковий лаунчер: `com.droidlogic.mboxlauncher`. Запасний
-лаунчер `com.android.launcher` **не вимикати ніколи**: він рятує, якщо наш упаде.
+а лаунчер не може покладатися на GMS. Стоковий лаунчер `com.droidlogic.mboxlauncher` вимкнено
+(2026-12-12): TV-Shot — єдиний HOME. `com.android.launcher` (Launcher2) **не вимикати ніколи**,
+але на цій прошивці він без категорії `HOME` і домашній екран не підхоплює. Якщо TV-Shot не
+стартує: `adb shell "su -c 'pm enable com.droidlogic.mboxlauncher'"` (adb по мережі вмикає прошивка).
 
 ## 2. Стек
 
@@ -305,8 +307,8 @@ adb -s $TV_HOST shell dumpsys meminfo com.tvshot.launcher
   (`am start -W -a android.settings.SETTINGS`), потім `force-stop`, потім запуск.
 - `TotalTime` з `am start -W` у домашньому стеку буває завищеним (рахується від давнішого
   запуску). Якщо `TotalTime` ≫ `WaitTime`, правильне значення — `WaitTime`.
-- Поки на приставці два HOME без вибору за замовчуванням, `KEYCODE_HOME` відкриває діалог
-  вибору. Після замірів повертаємо стоковий лаунчер явно (`scripts/common.sh`).
+- MboxLauncher вимкнено, тож HOME один (TV-Shot) і `KEYCODE_HOME` веде в нього без діалогу
+  вибору. Якщо MboxLauncher увімкнуть знову, діалог вибору повернеться.
 
 Системна збірка (LN-14): `./gradlew assembleSystem` → `app/build/outputs/apk/system/app-system.apk`,
 підписана платформним ключем AOSP test-keys. Потрібен локальний ключ:

@@ -34,9 +34,9 @@ tvshot_shell() {
   adb -s "$TV_HOST" shell "$@" | tr -d '\r'
 }
 
-# Лаунчер, на який повертаємо екран після замірів. KEYCODE_HOME не годиться: поки на приставці
-# два HOME-застосунки без вибору за замовчуванням, він відкриває системний діалог вибору.
-TV_RESTORE_HOME="${TV_RESTORE_HOME:-com.droidlogic.mboxlauncher}"
+# Лаунчер, на який повертаємо екран після замірів. MboxLauncher вимкнено (2026-12-12), тож
+# типово це сам TV-Shot. KEYCODE_HOME не годиться, якщо стоковий увімкнуть: з'явиться діалог вибору.
+TV_RESTORE_HOME="${TV_RESTORE_HOME:-com.tvshot.launcher}"
 
 # tvshot_restore_home: виводить на екран стоковий лаунчер (або TV_RESTORE_HOME).
 tvshot_restore_home() {
