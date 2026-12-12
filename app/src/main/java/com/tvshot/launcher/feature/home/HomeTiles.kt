@@ -162,6 +162,7 @@ internal fun BuiltinTile(
     val (title, subtitle, icon) = when (id) {
         BuiltinId.Cast -> Triple("Трансляція", "AirPlay · Cast · Miracast", TvIcons.Cast)
         BuiltinId.Media -> Triple("Медіа", "USB · SD · DLNA", TvIcons.Media)
+        BuiltinId.Radio -> Triple("Радіо", "ТАВР Медіа · онлайн", TvIcons.Radio)
     }
     LargeTextTile(title, subtitle, icon, onClick, modifier, onLongClick, focusRequester)
 }

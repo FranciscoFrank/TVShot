@@ -36,6 +36,7 @@ import com.tvshot.launcher.core.nav.SettingsPage
 import com.tvshot.launcher.core.system.storage.StoragePermissionController
 import com.tvshot.launcher.feature.cast.CastReceiver
 import com.tvshot.launcher.feature.cast.CastRoute
+import com.tvshot.launcher.feature.radio.RadioRoute
 import com.tvshot.launcher.feature.home.HomeActions
 import com.tvshot.launcher.feature.home.HomeBackground
 import com.tvshot.launcher.feature.home.HomeLayoutSpec
@@ -229,6 +230,7 @@ internal fun AppNavHost(
             }
             Screen.Media -> MediaEntry(navigator, graph, platform, pop, advanced = uiMode == UiMode.Advanced)
             Screen.Cast -> CastRoute(onBack = pop, onOpenReceiver = platform.openCastReceiver)
+            Screen.Radio -> RadioRoute(graph, onBack = pop)
             is Screen.VideoPlayer -> VideoPlayerRoute(screen.path, screen.sort, graph, pop)
             is Screen.MusicPlayer -> MusicPlayerRoute(screen.path, screen.sort, graph, pop)
             is Screen.PhotoViewer -> PhotoViewerRoute(screen.path, screen.sort, graph, pop, gallery = screen.gallery)

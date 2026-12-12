@@ -158,6 +158,7 @@ private fun MenuHeader(target: MenuTarget, isPinned: Boolean, loader: AppImageLo
         is HomeTile.Builtin -> when (tile.id) {
             BuiltinId.Cast -> "Трансляція" to "У «Головному»"
             BuiltinId.Media -> "Медіа" to "У «Головному»"
+            BuiltinId.Radio -> "Радіо" to "У «Головному»"
         }
     }
     Row(
@@ -186,7 +187,11 @@ private fun MenuHeader(target: MenuTarget, isPinned: Boolean, loader: AppImageLo
                     }
                 }
                 is HomeTile.Builtin -> TvIcon(
-                    if (tile.id == BuiltinId.Cast) TvIcons.Cast else TvIcons.Media,
+                    when (tile.id) {
+                        BuiltinId.Cast -> TvIcons.Cast
+                        BuiltinId.Radio -> TvIcons.Radio
+                        BuiltinId.Media -> TvIcons.Media
+                    },
                     c.text,
                     size = 28.dp,
                 )

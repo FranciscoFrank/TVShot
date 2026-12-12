@@ -208,6 +208,7 @@ internal fun CompactBuiltinTile(
     val (title, subtitle, icon) = when (id) {
         BuiltinId.Cast -> Triple("Трансляція", "AirPlay · Cast · Miracast", TvIcons.Cast)
         BuiltinId.Media -> Triple("Медіа", "USB · SD · DLNA", TvIcons.Media)
+        BuiltinId.Radio -> Triple("Радіо", "ТАВР Медіа · онлайн", TvIcons.Radio)
     }
     CompactPinnedTile(title, subtitle, icon, spec, onClick, modifier, onLongClick, focusRequester)
 }
