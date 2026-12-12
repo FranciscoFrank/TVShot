@@ -3,14 +3,10 @@ package com.tvshot.launcher.feature.settings.system
 import androidx.compose.runtime.Composable
 import com.tvshot.launcher.core.data.AppGraph
 import com.tvshot.launcher.core.data.settings.UiMode
-import com.tvshot.launcher.feature.settings.AndroidSettingsLinks
 import com.tvshot.launcher.feature.settings.SettingsNavActions
+import com.tvshot.launcher.feature.settings.system.sound.SysSoundScreen
 
-/**
- * Сторінка «Sound» блоку Android (LN-23): поки заглушка з переходом у системний екран звуку.
- * Підпис Entry стабільний, його викликає AppNavHost; решту (стан, рядки, права колонка)
- * сторінка тримає у своєму файлі.
- */
+/** Сторінка «Звук» блоку Android (LN-23.5); вміст у `sound/`. Підпис стабільний: його викликає AppNavHost. */
 @Composable
 internal fun SysSoundEntry(
     graph: AppGraph,
@@ -19,7 +15,5 @@ internal fun SysSoundEntry(
     uiMode: UiMode,
     openAndroidSetting: (action: String) -> Unit,
 ) {
-    SysPageScaffold(AndroidSettingsLinks.SOUND, clockText, nav) { first ->
-        SysOpenInAndroidRow(AndroidSettingsLinks.SOUND, openAndroidSetting, focusRequester = first)
-    }
+    SysSoundScreen(nav, clockText, openAndroidSetting)
 }
