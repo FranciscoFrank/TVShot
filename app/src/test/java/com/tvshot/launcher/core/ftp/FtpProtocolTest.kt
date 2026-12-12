@@ -86,4 +86,22 @@ class FtpProtocolTest {
         assertEquals("192.168.0.241", FtpAddress.pick(ifaces))
         assertNull(FtpAddress.pick(listOf("lo" to listOf("127.0.0.1"))))
     }
+
+    @Test fun parsesActiveModeAddresses() {
+        val (ip, port) = FtpActive.parsePort("192,168,0,249,203,135")!!
+        assertEquals("192.168.0.249", ip.joinToString(".") { (it.toInt() and 0xFF).toString() })
+        assertEquals(203 * 256 + 135, port)
+        assertNull(FtpActive.parsePort("1,2,3,4,5"))
+        assertNull(FtpActive.parsePort("1,2,3,256,0,1"))
+        val (ip2, port2) = FtpActive.parseEprt("|1|192.168.0.249|52102|")!!
+        assertEquals(249, ip2[3].toInt() and 0xFF)
+        assertEquals(52102, port2)
+        assertNull(FtpActive.parseEprt("|2|::1|5282|"))
+        assertNull(FtpActive.parseEprt("|1|1.2.3|80|"))
+        val peer = byteArrayOf(192.toByte(), 168.toByte(), 0, 249.toByte())
+        assertTrue(FtpActive.allowed(peer, 50000, peer))
+        assertTrue(!FtpActive.allowed(peer, 21, peer))
+        assertTrue(!FtpActive.allowed(byteArrayOf(10, 0, 0, 9), 50000, peer))
+        assertTrue(!FtpActive.allowed(peer, 50000, null))
+    }
 }

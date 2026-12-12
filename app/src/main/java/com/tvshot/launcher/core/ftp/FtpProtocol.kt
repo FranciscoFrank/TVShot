@@ -47,6 +47,37 @@ object FtpReplies {
 }
 
 /**
+ * Активний режим (RFC 959 `PORT`, RFC 2428 `EPRT`): клієнт називає адресу, куди сервер
+ * підключається для даних. Потрібен для `ftp.exe` у Windows (він уміє лише активний режим) і
+ * для Провідника з вимкненим «Пасивним FTP». Захист від FTP bounce: лише IP керуючого з'єднання
+ * і порт ≥ 1024.
+ */
+object FtpActive {
+    /** `h1,h2,h3,h4,p1,p2` → (IPv4, порт) або `null`. */
+    fun parsePort(arg: String): Pair<ByteArray, Int>? {
+        val n = arg.trim().split(',').map { it.trim().toIntOrNull() ?: return null }
+        if (n.size != 6 || n.any { it !in 0..255 }) return null
+        return ByteArray(4) { n[it].toByte() } to (n[4] shl 8 or n[5])
+    }
+
+    /** `|1|192.168.0.5|50123|` (лише IPv4) → (IPv4, порт) або `null`. */
+    fun parseEprt(arg: String): Pair<ByteArray, Int>? {
+        val a = arg.trim()
+        if (a.length < 7) return null
+        val parts = a.substring(1).split(a[0])
+        if (parts.size < 3 || parts[0] != "1") return null
+        val ip = parts[1].split('.').map { it.toIntOrNull() ?: return null }
+        if (ip.size != 4 || ip.any { it !in 0..255 }) return null
+        val port = parts[2].toIntOrNull() ?: return null
+        return ByteArray(4) { ip[it].toByte() } to port
+    }
+
+    /** Чи можна підключатися: той самий IP, що й у клієнта керуючого з'єднання, і не системний порт. */
+    fun allowed(target: ByteArray, port: Int, peer: ByteArray?): Boolean =
+        peer != null && target.contentEquals(peer) && port in 1024..65535
+}
+
+/**
  * Стан захисту сесії за RFC 4217 (explicit FTPS): `AUTH TLS` → `PBSZ 0` → `PROT P|C`.
  * Чиста логіка без сокетів, щоб покрити її юніт-тестами; сесія лише виконує [Result.startTls].
  */

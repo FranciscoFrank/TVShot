@@ -7,13 +7,15 @@ import java.io.IOException
 import java.io.OutputStream
 import java.io.RandomAccessFile
 import java.net.Inet4Address
+import java.net.InetAddress
+import java.net.InetSocketAddress
 import java.net.ServerSocket
 import java.net.Socket
 import java.net.SocketTimeoutException
 import java.security.MessageDigest
 import javax.net.ssl.SSLSocket
 
-/** Одна керуюча сесія: читає команди, відповідає, відкриває пасивні канали даних. */
+/** Одна керуюча сесія: читає команди, відповідає, відкриває канали даних (пасивні й активні). */
 internal class FtpSession(
     private val id: Long,
     private val control: Socket,
@@ -30,6 +32,8 @@ internal class FtpSession(
     private var authed = false
     private var failures = 0
     private var passive: ServerSocket? = null
+    /** Адреса клієнта для активного режиму (`PORT`/`EPRT`); взаємовиключна з [passive]. */
+    private var active: InetSocketAddress? = null
     private var renameFrom: File? = null
     private var restOffset = 0L
     @Volatile private var dataSocket: Socket? = null
@@ -109,7 +113,8 @@ internal class FtpSession(
             "ALLO" -> send(200, "OK")
             "PASV" -> pasv(extended = false)
             "EPSV" -> epsv(c.arg)
-            "PORT", "EPRT" -> send(502, "Active mode not supported, use PASV")
+            "PORT" -> port(FtpActive.parsePort(c.arg))
+            "EPRT" -> port(FtpActive.parseEprt(c.arg))
             "REST" -> rest(c.arg)
             "LIST" -> list(c.arg, names = false, facts = false)
             "NLST" -> list(c.arg, names = true, facts = false)
@@ -265,8 +270,19 @@ internal class FtpSession(
         passive = null
     }
 
+    private fun port(target: Pair<ByteArray, Int>?) {
+        closePassive()
+        active = null
+        if (target == null) return send(501, "Bad address")
+        val (ip, p) = target
+        if (!FtpActive.allowed(ip, p, control.inetAddress?.address)) return send(504, "Only your own address and port >= 1024")
+        active = InetSocketAddress(InetAddress.getByAddress(ip), p)
+        send(200, "Active mode OK")
+    }
+
     private fun pasv(extended: Boolean) {
         closePassive()
+        active = null
         val addr = control.localAddress as? Inet4Address
         if (addr == null && !extended) return send(425, "Use EPSV")
         val ss = server.openPassive() ?: return send(425, "No free passive port")
@@ -282,9 +298,26 @@ internal class FtpSession(
         }
     }
 
-    /** Приймає з'єднання даних лише від того ж IP, що й керуюче. */
+    /**
+     * Канал даних: пасивний приймає з'єднання лише від того ж IP, що й керуюче; активний
+     * підключається до адреси з `PORT`/`EPRT` (уже перевіреної в [port]).
+     */
     private fun openData(): Socket? {
-        val ss = passive ?: run { send(425, "Use PASV or EPSV first"); return null }
+        val target = active
+        if (target != null) {
+            active = null
+            return try {
+                val s = Socket()
+                s.connect(target, DATA_ACCEPT_TIMEOUT_MS)
+                secureData(s)
+            } catch (_: IOException) {
+                runCatching { dataSocket?.close() }
+                dataSocket = null
+                send(425, "Cannot open data connection")
+                null
+            }
+        }
+        val ss = passive ?: run { send(425, "Use PASV, EPSV or PORT first"); return null }
         passive = null
         return try {
             ss.soTimeout = DATA_ACCEPT_TIMEOUT_MS
@@ -293,19 +326,7 @@ internal class FtpSession(
                 runCatching { s.close() }
                 send(425, "Data connection refused")
                 null
-            } else {
-                s.soTimeout = IDLE_TIMEOUT_MS
-                dataSocket = s
-                val factory = configProvider().tls
-                if (security.dataProtected && factory != null) {
-                    val ssl = factory.createSocket(s, s.inetAddress.hostAddress, s.port, true) as SSLSocket
-                    dataSocket = ssl
-                    ssl.useClientMode = false
-                    ssl.enabledProtocols = modernProtocols(ssl)
-                    ssl.startHandshake()
-                    ssl
-                } else s
-            }
+            } else secureData(s)
         } catch (_: IOException) {
             runCatching { dataSocket?.close() }
             dataSocket = null
@@ -314,6 +335,20 @@ internal class FtpSession(
         } finally {
             runCatching { ss.close() }
         }
+    }
+
+    /** Таймаут і, якщо `PROT P`, TLS поверх каналу даних (сервер завжди в ролі TLS-сервера). */
+    private fun secureData(s: Socket): Socket {
+        s.soTimeout = IDLE_TIMEOUT_MS
+        dataSocket = s
+        val factory = configProvider().tls
+        if (!security.dataProtected || factory == null) return s
+        val ssl = factory.createSocket(s, s.inetAddress.hostAddress, s.port, true) as SSLSocket
+        dataSocket = ssl
+        ssl.useClientMode = false
+        ssl.enabledProtocols = modernProtocols(ssl)
+        ssl.startHandshake()
+        return ssl
     }
 
     private fun closeData(s: Socket) {

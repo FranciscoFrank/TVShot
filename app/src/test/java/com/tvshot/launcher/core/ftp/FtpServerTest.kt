@@ -109,6 +109,32 @@ class FtpServerTest {
         c.close()
     }
 
+    @Test fun activeModeConnectsBackToClient() {
+        File(root, "a.txt").writeText("hello")
+        val c = client()
+        c.login()
+        java.net.ServerSocket(0, 1, java.net.InetAddress.getByName("127.0.0.1")).use { ss ->
+            val p = ss.localPort
+            assertEquals(200, c.cmd("PORT 127,0,0,1,${p shr 8},${p and 0xFF}").first)
+            assertEquals(150, c.cmd("RETR a.txt").first)
+            val got = ss.accept().use { it.getInputStream().readBytes() }
+            assertEquals(226, c.read().first)
+            assertEquals("hello", got.toString(Charsets.UTF_8))
+        }
+        java.net.ServerSocket(0, 1, java.net.InetAddress.getByName("127.0.0.1")).use { ss ->
+            assertEquals(200, c.cmd("EPRT |1|127.0.0.1|${ss.localPort}|").first)
+            assertEquals(150, c.cmd("NLST").first)
+            val names = ss.accept().use { it.getInputStream().readBytes() }.toString(Charsets.UTF_8)
+            assertEquals(226, c.read().first)
+            assertTrue(names, names.contains("a.txt"))
+        }
+        // Чужий IP і системний порт відхиляються (захист від FTP bounce).
+        assertEquals(504, c.cmd("PORT 10,0,0,9,200,10").first)
+        assertEquals(504, c.cmd("PORT 127,0,0,1,0,21").first)
+        assertEquals(501, c.cmd("PORT garbage").first)
+        c.close()
+    }
+
     @Test fun retrievesAndStoresFiles() {
         File(root, "a.bin").writeBytes(ByteArray(100_000) { (it % 251).toByte() })
         val c = client()
@@ -197,7 +223,7 @@ class FtpServerTest {
         c.login()
         assertEquals(200, c.cmd("TYPE I").first)
         assertEquals(200, c.cmd("NOOP").first)
-        assertEquals(502, c.cmd("PORT 1,2,3,4,5,6").first)
+        assertEquals(504, c.cmd("PORT 1,2,3,4,5,6").first) // чужий IP: захист від FTP bounce
         assertEquals(502, c.cmd("FOO").first)
         assertEquals(221, c.cmd("QUIT").first)
     }
