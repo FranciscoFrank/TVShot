@@ -50,6 +50,7 @@ import com.tvshot.launcher.feature.settings.SegmentedSettingRow
 import com.tvshot.launcher.feature.settings.SelectableRow
 import com.tvshot.launcher.feature.settings.SettingsNavActions
 import com.tvshot.launcher.feature.settings.StepperRow
+import com.tvshot.launcher.feature.settings.system.SysLinkValueRow
 import com.tvshot.launcher.feature.settings.system.SysPageScaffold
 import com.tvshot.launcher.feature.settings.system.SystemSignatureChip
 import kotlinx.coroutines.delay
@@ -148,7 +149,7 @@ internal fun SysDateLangScreen(
                     focusRequester = first,
                 )
             } else {
-                ValueLinkRow(
+                SysLinkValueRow(
                     title = "Мова інтерфейсу",
                     subtitle = "змінюється в налаштуваннях Android",
                     value = language?.label ?: locale.getDisplayLanguage(locale).replaceFirstChar { it.uppercase() },
@@ -157,7 +158,7 @@ internal fun SysDateLangScreen(
                     focusRequester = first,
                 )
             }
-            ValueLinkRow(
+            SysLinkValueRow(
                 title = "Часовий пояс",
                 subtitle = if (autoZone) "зараз визначає мережа" else null,
                 value = DateLangLogic.zoneLabel(zoneId, System.currentTimeMillis()),
@@ -176,7 +177,7 @@ internal fun SysDateLangScreen(
                     onCheckedChange = { control.setAutoTime(it); refresh++ },
                 )
             } else {
-                ValueLinkRow(
+                SysLinkValueRow(
                     title = "Час з мережі",
                     subtitle = "точний час автоматично",
                     value = if (autoTime) "Увімкнено" else "Вимкнено",
@@ -184,7 +185,7 @@ internal fun SysDateLangScreen(
                     onClick = { open(AndroidSettingsLinks.find(AndroidSettingsLinks.DATE_LANG).action) },
                 )
             }
-            ValueLinkRow(
+            SysLinkValueRow(
                 title = "Дата й час вручну",
                 subtitle = if (autoTime) "вимкніть «Час з мережі», щоб змінити" else null,
                 value = DateLangLogic.manualLabel(now),
@@ -199,7 +200,7 @@ internal fun SysDateLangScreen(
                 },
                 focusRequester = manualRow,
             )
-            ValueLinkRow(
+            SysLinkValueRow(
                 title = "Розкладки клавіатури",
                 subtitle = keyboards.takeIf { it.isNotEmpty() }?.joinToString(" · "),
                 value = "",
@@ -237,39 +238,6 @@ internal fun SysDateLangScreen(
             Dialog.None -> Unit
         }
     }
-}
-
-/**
- * Рядок «назва — значення» зі стрілкою-посиланням або шевроном. [needsSignature] додає чип
- * «системний підпис»: змінюється лише в збірці `system`, інакше OK веде в TvSettings.
- */
-@Composable
-private fun ValueLinkRow(
-    title: String,
-    subtitle: String?,
-    value: String,
-    needsSignature: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    chevron: Boolean = false,
-    focusRequester: FocusRequester? = null,
-) {
-    val c = TvShotTheme.colors
-    SettingRow(
-        title = title,
-        subtitle = subtitle,
-        contentDescription = listOfNotNull(title, value.takeIf { it.isNotEmpty() }, subtitle).joinToString(", "),
-        onClick = onClick,
-        modifier = modifier,
-        focusRequester = focusRequester,
-        trailing = { _ ->
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                if (needsSignature) SystemSignatureChip()
-                if (value.isNotEmpty()) TvText(value, style = TvShotTheme.typography.meta, color = c.textMuted)
-                TvIcon(if (chevron) TvIcons.Chevron else TvIcons.ArrowUpRight, c.textMuted, size = 24.dp)
-            }
-        },
-    )
 }
 
 @Composable
