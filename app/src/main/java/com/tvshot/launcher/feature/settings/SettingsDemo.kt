@@ -153,6 +153,7 @@ internal fun ClockSettingsEntry(
     onOpenIdleTab: () -> Unit,
     onOpenWeather: () -> Unit,
     onOpenAlerts: () -> Unit = {},
+    onOpenEcoFlow: () -> Unit = {},
 ) {
     val saved by vm.settings.collectAsStateWithLifecycle()
     val weather by graph.weatherRepository.enabled.collectAsStateWithLifecycle(initialValue = true)
@@ -160,7 +161,7 @@ internal fun ClockSettingsEntry(
     val state = fakeClockState()
         .copy(header = SettingsHeaderState(clockText), sample = sample)
         .withSettings(saved, weather)
-    val actions = remember(vm, nav, onOpenIdleTab, onOpenWeather, onOpenAlerts) {
+    val actions = remember(vm, nav, onOpenIdleTab, onOpenWeather, onOpenAlerts, onOpenEcoFlow) {
         ClockSettingsActions(
             nav = nav,
             onOpenIdleTab = onOpenIdleTab,
@@ -171,6 +172,7 @@ internal fun ClockSettingsEntry(
             onWeather = vm::setWeatherEnabled,
             onOpenWeather = onOpenWeather,
             onOpenAlerts = onOpenAlerts,
+            onOpenEcoFlow = onOpenEcoFlow,
         )
     }
     ClockSettingsScreen(state, actions)

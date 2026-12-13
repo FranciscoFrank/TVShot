@@ -116,6 +116,13 @@ fun ClockSettingsScreen(
                     onClick = actions.onOpenAlerts,
                 )
             }
+            item(key = "ecoflow") {
+                SettingRow(
+                    title = "Зарядна станція EcoFlow",
+                    subtitle = "заряд і світло на острівці",
+                    onClick = actions.onOpenEcoFlow,
+                )
+            }
         }
     }
 }
