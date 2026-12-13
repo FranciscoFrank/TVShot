@@ -41,19 +41,6 @@ import com.tvshot.launcher.core.design.TvShotTheme
 import com.tvshot.launcher.core.design.TvText
 import kotlinx.coroutines.delay
 
-/**
- * Сигнальні кольори плашки тривоги з макета IslandSpec (`#A84B2B` на `#FBEDE4`). Це не колір
- * помилки (`error`) і не акцент: сирена має читатися з кімнати на будь-якій темі.
- */
-private object IslandColors {
-    val alert = Color(0xFFA84B2B)
-    val onAlert = Color(0xFFFBEDE4)
-
-    /** Сирена в спокої (LN-25.12): той самий значок, що й під час тривоги, але синій — «відбій, усе тихо». */
-    val calm = Color(0xFF3F6E9C)
-    val onCalm = Color(0xFFEEF3F8)
-}
-
 private val CapsuleWidth = 52.dp
 private val GlyphCircle = 36.dp
 private val EdgeGap = 16.dp
@@ -155,8 +142,8 @@ private fun CalmCircle() {
             .border(2.dp, c.pattern.ring, CircleShape),
         contentAlignment = Alignment.Center,
     ) {
-        Box(Modifier.size(GlyphCircle).background(IslandColors.calm, CircleShape), contentAlignment = Alignment.Center) {
-            TvIcon(IslandIcons.of(IslandGlyph.Siren), IslandColors.onCalm, size = 20.dp)
+        Box(Modifier.size(GlyphCircle).background(c.calm, CircleShape), contentAlignment = Alignment.Center) {
+            TvIcon(IslandIcons.of(IslandGlyph.Siren), c.onCalm, size = 20.dp)
         }
     }
 }
@@ -220,7 +207,7 @@ private class ToneColors(val fill: Color, val onFill: Color, val onFillMuted: Co
 private fun toneColors(tone: IslandTone): ToneColors {
     val c = TvShotTheme.colors
     return when (tone) {
-        IslandTone.Alert -> ToneColors(IslandColors.alert, IslandColors.onAlert, IslandColors.onAlert.copy(alpha = 0.85f))
+        IslandTone.Alert -> ToneColors(c.alert, c.onAlert, c.onAlert.copy(alpha = 0.85f))
         IslandTone.Accent -> ToneColors(c.strong, c.onStrong, c.onStrongMuted)
     }
 }
