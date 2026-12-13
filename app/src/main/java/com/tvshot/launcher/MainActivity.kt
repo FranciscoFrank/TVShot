@@ -351,7 +351,7 @@ class MainActivity : ComponentActivity() {
 
     /**
      * Кнопка екрана «Трансляція» (LN-11.1): приймач запускається через батьківський контроль,
-     * а якщо приймача немає, відкривається AirScreen у Play Маркеті.
+     * а якщо приймача немає, відкривається «Медіа»: APK приймача ставиться з флешки (Play Маркет вимкнено).
      */
     private fun openCastReceiver(receiver: CastReceiver) {
         val pkg = when (receiver) {
@@ -361,7 +361,7 @@ class MainActivity : ComponentActivity() {
                 return
             }
             CastReceiver.None -> {
-                launch(Intent(Intent.ACTION_VIEW, "market://details?id=${CastLogic.AIRSCREEN}".toUri()))
+                navVm.navigator.push(Screen.Media)
                 return
             }
         }

@@ -12,7 +12,7 @@ enum class CastReceiver {
     /** Системний приймач Miracast від droidlogic (Wi-Fi Direct). */
     Miracast,
 
-    /** Нічого немає: пропонуємо встановити AirScreen. */
+    /** Нічого немає: підказуємо встановити APK приймача з флешки (Play Маркет вимкнено). */
     None,
 }
 
@@ -39,7 +39,7 @@ object CastLogic {
             CastReceiver.AirScreen -> "Оберіть назву, яку показує AirScreen"
             else -> "Оберіть «$shown»"
         }
-        val needAirScreen = listOf("Потрібен застосунок AirScreen на приставці")
+        val needAirScreen = listOf("Потрібен приймач на приставці: APK ставиться з флешки")
         val iphone = CastPlatform(
             "iPhone / iPad", "AirPlay", ShellIcons.Smartphone,
             if (receiver == CastReceiver.AirScreen) {
@@ -78,7 +78,7 @@ object CastLogic {
                 CastReceiver.AirScreen -> "Телефон і приставка мають бути в одній домашній мережі."
                 CastReceiver.Miracast ->
                     "Приставку видно, поки відкритий екран Miracast. Спільна мережа Wi-Fi не потрібна."
-                CastReceiver.None -> "AirScreen безкоштовний, встановлюється з Play Маркету."
+                CastReceiver.None -> "Скопіюйте APK приймача (наприклад, AirScreen) на флешку й відкрийте його в «Медіа» → «Файли»."
             },
         )
     }

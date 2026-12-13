@@ -115,7 +115,7 @@ import com.tvshot.launcher.feature.weather.rememberWeatherWidget
 
 /** Дії платформи (Intent-и), які навігація не знає: їх надає Activity. */
 internal class PlatformActions(
-    /** Запускає приймач трансляції (через PIN) або відкриває AirScreen у Play Маркеті. */
+    /** Запускає приймач трансляції (через PIN) або відкриває «Медіа», щоб встановити APK приймача. */
     val openCastReceiver: (CastReceiver) -> Unit,
     val openAndroidSetting: (action: String) -> Unit,
     val openHomePicker: () -> Unit,

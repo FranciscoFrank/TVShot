@@ -64,17 +64,17 @@ internal fun CastReceiver.statusLabel(): String = when (this) {
     CastReceiver.None -> "Немає приймача"
 }
 
-/** Головна кнопка: запустити приймач або встановити AirScreen. */
+/** Головна кнопка: запустити приймач або відкрити «Медіа», щоб встановити APK приймача. */
 internal fun CastReceiver.actionLabel(): String = when (this) {
     CastReceiver.AirScreen -> "Відкрити AirScreen"
     CastReceiver.Miracast -> "Увімкнути Miracast"
-    CastReceiver.None -> "Встановити AirScreen"
+    CastReceiver.None -> "Відкрити «Медіа»"
 }
 
 /**
  * Екран-інструкція «Трансляція» (LN-11.2, макет Cast). Три картки показано одразу, як у макеті:
  * D-pad-перемикання між ними не потрібне, бо вміст статичний. Фокусних елементів два: «Назад» і
- * кнопка приймача (стартовий фокус: «Відкрити AirScreen», «Увімкнути Miracast» або «Встановити AirScreen»). QR-коду в макеті немає, тому заглушки немає.
+ * кнопка приймача (стартовий фокус: «Відкрити AirScreen», «Увімкнути Miracast» або «Відкрити «Медіа»»). QR-коду в макеті немає, тому заглушки немає.
  * Back закриває екран ([onBack]).
  */
 @Composable
