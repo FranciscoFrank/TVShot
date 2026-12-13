@@ -151,6 +151,14 @@ class AppGraph(context: Context) {
     // Холодний потік: опитує /proc, лише поки його збирають (рядок стану на STARTED).
     val systemMonitor = SystemMonitor()
     val inputActivity = InputActivity()
+    // Зарядна станція EcoFlow (LN-25.3): акаунт у DataStore, пароль і сесія — зашифровані Keystore.
+    val ecoflowStore = com.tvshot.launcher.core.data.ecoflow.EcoFlowStore(appContext.settingsDataStore)
+    val ecoflowRepository by lazy {
+        com.tvshot.launcher.core.data.ecoflow.EcoFlowRepository(
+            ecoflowStore,
+            com.tvshot.launcher.core.data.ecoflow.EcoFlowSecrets(appContext),
+        )
+    }
     /** Пам'ять розгортань острівця (LN-25.1): переживає вихід з головного екрана. */
     val islandMemory = com.tvshot.launcher.feature.island.IslandMemory()
 }
