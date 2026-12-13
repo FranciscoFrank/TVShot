@@ -269,3 +269,26 @@ private fun toneColors(tone: IslandTone): ToneColors {
         IslandTone.Calm -> ToneColors(c.calm, c.onCalm, c.onCalm.copy(alpha = 0.85f))
     }
 }
+
+/**
+ * Острівець поза головним (LN-25.5): на заставці й у плеєрі лише значок тривоги з хвилинами —
+ * без спокою, розгортання, фокуса й звуку. [offsetX]/[offsetY] — зсув від вигорання на заставці.
+ */
+@Composable
+fun BoxScope.IslandBadge(state: IslandUiState, modifier: Modifier = Modifier, offsetX: Int = 0, offsetY: Int = 0) {
+    val alerts = state.items.filter { it.tone == IslandTone.Alert }
+    if (alerts.isEmpty()) return
+    Box(
+        modifier
+            .align(Alignment.CenterEnd)
+            .padding(end = EdgeGap)
+            .graphicsLayer {
+                translationX = offsetX.dp.toPx()
+                translationY = offsetY.dp.toPx()
+            }
+            .semantics(mergeDescendants = true) {
+                contentDescription = alerts.first().description
+                liveRegion = LiveRegionMode.Polite
+            },
+    ) { Capsule(alerts) }
+}

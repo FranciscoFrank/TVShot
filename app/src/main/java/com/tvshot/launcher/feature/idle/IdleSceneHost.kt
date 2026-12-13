@@ -24,6 +24,8 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import com.tvshot.launcher.core.data.AppGraph
+import com.tvshot.launcher.feature.island.IslandBadge
+import com.tvshot.launcher.feature.island.rememberIslandState
 import com.tvshot.launcher.core.design.AnimationMode
 import com.tvshot.launcher.core.design.LocalAnimationMode
 import com.tvshot.launcher.core.design.ThemeMode
@@ -111,6 +113,8 @@ fun IdleSceneHost(graph: AppGraph, onDismiss: () -> Unit, modifier: Modifier = M
     val time = IdleSceneLogic.time(now, settings.seconds)
     val date = if (plan.showDate) IdleSceneLogic.date(now) else ""
     val actions = remember(onDismiss) { IdleActions(onDismiss) }
+    val island by rememberIslandState(graph)
+    Box(Modifier.fillMaxSize()) {
     when (plan.kind) {
         IdleSceneKind.Clock -> IdleScreen(
             IdleUiState(time, date, weather, playing, shift, showClock = plan.showClock),
@@ -124,6 +128,9 @@ fun IdleSceneHost(graph: AppGraph, onDismiss: () -> Unit, modifier: Modifier = M
                 modifier,
             ) { SlideshowLayers(slideshow, settings.tint, dim = source != IdlePhotoSource.Scenes) }
         }
+    }
+    // LN-25.5: тривога на заставці лише значком.
+    IslandBadge(island, offsetX = shift.dx, offsetY = shift.dy)
     }
 }
 

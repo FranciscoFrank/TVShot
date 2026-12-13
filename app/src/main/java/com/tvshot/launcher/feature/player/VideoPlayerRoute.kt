@@ -29,6 +29,8 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.tvshot.launcher.core.data.media.EntrySort
 import com.tvshot.launcher.core.data.AppGraph
+import com.tvshot.launcher.feature.island.IslandBadge
+import com.tvshot.launcher.feature.island.rememberIslandState
 import com.tvshot.launcher.core.design.ThemeMode
 import com.tvshot.launcher.core.design.TvShotTheme
 import com.tvshot.launcher.core.design.TvText
@@ -95,6 +97,7 @@ internal fun VideoPlayerRoute(path: String, sort: EntrySort, graph: AppGraph, on
         }
         return
     }
+    val island by rememberIslandState(graph)
     Box(
         Modifier
             .fillMaxSize()
@@ -122,6 +125,8 @@ internal fun VideoPlayerRoute(path: String, sort: EntrySort, graph: AppGraph, on
                 )
             },
         )
+        // LN-25.5: тривога поверх відео лише значком.
+        IslandBadge(island)
         playback.cue?.let { text ->
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
                 val textColor = if (c.mode == ThemeMode.Light) c.bg else c.text
