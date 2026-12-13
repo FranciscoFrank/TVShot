@@ -471,7 +471,7 @@ private fun Footer(readiness: MiracastReadiness, airScreen: Boolean) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
         KeyHintRow(
             listOf(
-                KeyHint("OK", primaryLabel(readiness).lowercase()),
+                KeyHint("OK", primaryLabel(readiness).replaceFirstChar { it.lowercase() }),
                 KeyHint("↓", "налаштування"),
                 KeyHint("→", "інструкції").takeIf { airScreen },
                 KeyHint("Back", "назад"),
