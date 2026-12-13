@@ -83,6 +83,8 @@ import com.tvshot.launcher.feature.media.openExternalFile
 import com.tvshot.launcher.core.system.storage.action
 import com.tvshot.launcher.feature.onboarding.OnboardingRoute
 import com.tvshot.launcher.feature.player.MusicPlayerRoute
+import com.tvshot.launcher.feature.player.PdfLogic
+import com.tvshot.launcher.feature.player.PdfViewerRoute
 import com.tvshot.launcher.feature.player.PhotoViewerRoute
 import com.tvshot.launcher.feature.player.VideoPlayerRoute
 import com.tvshot.launcher.feature.settings.AndroidSettingItem
@@ -287,6 +289,7 @@ internal fun AppNavHost(
             is Screen.VideoPlayer -> VideoPlayerRoute(screen.path, screen.sort, graph, pop)
             is Screen.MusicPlayer -> MusicPlayerRoute(screen.path, screen.sort, graph, pop)
             is Screen.PhotoViewer -> PhotoViewerRoute(screen.path, screen.sort, graph, pop, gallery = screen.gallery)
+            is Screen.PdfViewer -> PdfViewerRoute(screen.path, pop)
             Screen.Idle -> IdleSceneHost(graph, onDismiss = pop)
             Screen.Pin -> PinEntry(lockVm, uiMode, pop, platform.launchPackage)
             Screen.Onboarding -> OnboardingEntry(navigator, graph, pop, platform)
@@ -506,6 +509,9 @@ private fun MediaEntry(
                         MediaKind.Audio -> navigator.push(Screen.MusicPlayer(target.path, target.sort))
                         MediaKind.Photo -> navigator.push(Screen.PhotoViewer(target.path, target.sort, target.gallery))
                         MediaKind.Folder -> Unit
+                        MediaKind.File if PdfLogic.isPdf(target.path) -> navigator.push(Screen.PdfViewer(target.path))
+                        MediaKind.File if PdfLogic.isPresentation(target.path) ->
+                            vm.showNotice("Презентацію можна показати тут, якщо зберегти її як PDF")
                         MediaKind.File -> when (openExternalFile(context, target.path, advanced)) {
                             FileOpenResult.NoHandler -> vm.showNotice("Немає застосунку, що відкриває цей файл")
                             FileOpenResult.AdvancedOnly -> vm.showNotice("Встановлення застосунків — лише в розширеному режимі")

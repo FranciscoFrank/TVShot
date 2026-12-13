@@ -28,6 +28,8 @@ sealed interface Screen {
     data class VideoPlayer(val path: String, val sort: EntrySort = EntrySort.NameAsc) : Screen
     data class MusicPlayer(val path: String, val sort: EntrySort = EntrySort.NameAsc) : Screen
     data class PhotoViewer(val path: String, val sort: EntrySort = EntrySort.NameAsc, val gallery: Boolean = false) : Screen
+    /** Показ PDF-презентації на весь екран (LN-32). */
+    data class PdfViewer(val path: String) : Screen
     data object Idle : Screen
     data object Pin : Screen
     data object Onboarding : Screen
