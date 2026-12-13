@@ -15,6 +15,10 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.platform.LocalFocusManager
+import com.tvshot.launcher.feature.island.IslandFocus
 import androidx.compose.ui.input.key.type
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -357,6 +361,8 @@ private fun HomeEntry(
     }
     // Фокус повертається на елемент, що мав його перед відкриттям екрана чи меню.
     val restoreKey = remember(restoreTick) { vm.focusedKey }
+    val islandFocus = remember { IslandFocus() }
+    val focusManager = LocalFocusManager.current
     Box {
         HomeScreen(
             state = state,
@@ -372,10 +378,16 @@ private fun HomeEntry(
                     quick = fakeQuickMenuState().copy(backgroundApps = null, estimatedFreeMb = 0, advancedMode = advanced)
                     true
                 } else false
+            }.onKeyEvent {
+                // LN-25.6: → з краю (праворуч більше нічого) переходить на острівець.
+                if (it.type != KeyEventType.KeyDown || it.key != Key.DirectionRight) return@onKeyEvent false
+                focusManager.moveFocus(FocusDirection.Right) || islandFocus.enterFromEdge()
             },
             background = { HomeBackground(enabled = backgroundPattern) },
             weather = weatherWidget?.let { w -> { WeatherWidget(w.now, w.fahrenheit) } },
-            island = { IslandHost(islandState, graph.islandMemory) },
+            island = {
+                IslandHost(islandState, graph.islandMemory, onOpen = { navigator.push(Screen.AlertSettings) }, focus = islandFocus)
+            },
             advanced = uiMode == UiMode.Advanced,
             layout = layout,
             statusRow = {

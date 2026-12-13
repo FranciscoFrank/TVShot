@@ -23,6 +23,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
@@ -36,6 +39,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tvshot.launcher.core.design.FocusPolicy
 import com.tvshot.launcher.core.design.LocalAnimationMode
+import com.tvshot.launcher.core.design.PillRadius
+import com.tvshot.launcher.core.design.TvFocusSurface
 import com.tvshot.launcher.core.design.TvIcon
 import com.tvshot.launcher.core.design.TvShotTheme
 import com.tvshot.launcher.core.design.TvText
@@ -44,17 +49,46 @@ import kotlinx.coroutines.delay
 private val CapsuleWidth = 52.dp
 private val GlyphCircle = 36.dp
 private val EdgeGap = 16.dp
+private val ExpandedRadius = 28.dp
 
 private enum class Form { Capsule, Expanded }
 
 /**
+ * Як фокус потрапляє на острівець (LN-25.6): лише → з краю, коли праворуч більше нічого немає
+ * ([enterFromEdge]). Інакше геометричний пошук віддавав би йому й ↓ з крайньої плитки першого ряду.
+ */
+class IslandFocus {
+    internal val requester = FocusRequester()
+
+    /** Звичайне поле, не стан: `focusProperties` читає його в момент пошуку фокуса. */
+    internal var armed = false
+
+    /** Викликати, коли → нікуди не перемістив фокус. `true`, якщо фокус перейшов на острівець. */
+    fun enterFromEdge(): Boolean {
+        armed = true
+        val ok = runCatching { requester.requestFocus(); true }.getOrDefault(false)
+        if (!ok) armed = false
+        return ok
+    }
+}
+
+/**
  * Бічний «острівець» (LN-25.1, макет IslandSpec): капсула біля правого краю по центру висоти.
- * Не фокусується й не бере клавіш: це лише індикатор. У спокої кругла капсула із синьою сиреною, під час події значок з
- * підписом, на нову подію на [IslandItem.expandMillis] розгортається в плашку. Анімація лише
- * через `graphicsLayer` (alpha, scale), розмір міняється миттєво; у режимі «Вимкнені» без анімації.
+ * У спокої кругла капсула із синьою сиреною, під час події значок з підписом, на нову подію на
+ * [IslandItem.expandMillis] розгортається в плашку. Анімація лише через `graphicsLayer` (alpha,
+ * scale), розмір міняється миттєво; у режимі «Вимкнені» без анімації.
+ *
+ * Фокус (LN-25.6): з [onOpen] острівець фокусується, як звичайний елемент (→ з крайньої плитки,
+ * геометричний пошук фокуса). У фокусі він розгортається в плашку з подробицями, OK = [onOpen].
  */
 @Composable
-fun BoxScope.IslandHost(state: IslandUiState, memory: IslandMemory, modifier: Modifier = Modifier) {
+fun BoxScope.IslandHost(
+    state: IslandUiState,
+    memory: IslandMemory,
+    modifier: Modifier = Modifier,
+    onOpen: (() -> Unit)? = null,
+    focus: IslandFocus? = null,
+) {
     if (!state.visible) return
     val lead = IslandLogic.lead(state.items)
     var expanded by remember { mutableStateOf(false) }
@@ -65,11 +99,13 @@ fun BoxScope.IslandHost(state: IslandUiState, memory: IslandMemory, modifier: Mo
         }
         expanded = false
     }
-    val form = if (lead != null && expanded) Form.Expanded else Form.Capsule
+    var focused by remember { mutableStateOf(false) }
+    val details = if (focused) lead ?: state.calm else lead?.takeIf { expanded }
+    val form = if (details != null) Form.Expanded else Form.Capsule
 
     val mode = LocalAnimationMode.current
     val progress = remember { Animatable(1f) }
-    LaunchedEffect(form, lead?.id) {
+    LaunchedEffect(form, details?.id) {
         val spec = FocusPolicy.animationSpec(mode)
         if (spec == null) {
             progress.snapTo(1f)
@@ -80,8 +116,9 @@ fun BoxScope.IslandHost(state: IslandUiState, memory: IslandMemory, modifier: Mo
     }
 
     val description = when {
-        lead == null -> "Острівець: спокійно"
-        else -> "Острівець: ${lead.description}"
+        lead != null -> "Острівець: ${lead.description}"
+        state.calm != null -> "Острівець: ${state.calm.description}"
+        else -> "Острівець: спокійно"
     }
     Box(
         modifier = modifier
@@ -95,12 +132,32 @@ fun BoxScope.IslandHost(state: IslandUiState, memory: IslandMemory, modifier: Mo
                 scaleY = s
                 transformOrigin = TransformOrigin(1f, 0.5f)
             }
-            .semantics(mergeDescendants = true) {
-                contentDescription = description
-                liveRegion = LiveRegionMode.Polite
-            },
+            .semantics { liveRegion = LiveRegionMode.Polite },
     ) {
-        if (form == Form.Expanded && lead != null) ExpandedPill(lead) else Capsule(state.items)
+        val content: @Composable () -> Unit = {
+            if (details != null) ExpandedPill(details) else Capsule(state.items)
+        }
+        if (onOpen == null) {
+            Box(Modifier.semantics(mergeDescendants = true) { contentDescription = description }) { content() }
+        } else {
+            TvFocusSurface(
+                onClick = onOpen,
+                contentDescription = description,
+                modifier = Modifier
+                    .focusProperties { canFocus = focus == null || focus.armed }
+                    .onFocusChanged {
+                        focused = it.isFocused
+                        if (!it.isFocused) focus?.armed = false
+                    },
+                focusRequester = focus?.requester,
+                radius = if (details != null) ExpandedRadius else PillRadius,
+                scale = 1f,
+                restColor = Color.Transparent,
+                restBorder = null,
+                focusedColor = Color.Transparent,
+                shadowElevation = 0.dp,
+            ) { content() }
+        }
     }
 }
 
@@ -169,7 +226,7 @@ private fun CapsuleItem(item: IslandItem) {
 private fun ExpandedPill(item: IslandItem) {
     val colors = toneColors(item.tone)
     val t = TvShotTheme.typography
-    val shape = RoundedCornerShape(28.dp)
+    val shape = RoundedCornerShape(ExpandedRadius)
     Row(
         modifier = Modifier
             .widthIn(min = 300.dp, max = 460.dp)
@@ -209,5 +266,6 @@ private fun toneColors(tone: IslandTone): ToneColors {
     return when (tone) {
         IslandTone.Alert -> ToneColors(c.alert, c.onAlert, c.onAlert.copy(alpha = 0.85f))
         IslandTone.Accent -> ToneColors(c.strong, c.onStrong, c.onStrongMuted)
+        IslandTone.Calm -> ToneColors(c.calm, c.onCalm, c.onCalm.copy(alpha = 0.85f))
     }
 }

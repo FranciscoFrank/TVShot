@@ -9,6 +9,20 @@ object AlertIsland {
     const val ALERT_EXPAND_MS = 10_000L
     const val CLEAR_EXPAND_MS = 60_000L
 
+    /** Подробиці спокою для фокуса на острівці (LN-25.6): та сама сирена, синя. */
+    fun calm(place: String, placeFull: String = place): IslandItem = IslandItem(
+        id = ID,
+        glyph = IslandGlyph.Siren,
+        tone = IslandTone.Calm,
+        priority = 0,
+        compactLabel = null,
+        title = "Тривоги немає",
+        subtitle = place,
+        description = "Тривоги немає, $placeFull",
+        expandToken = 0,
+        expandMillis = 0,
+    )
+
     /**
      * [place] — короткий підпис місцевості («Ковельський р-н», «Волинська обл.»), [placeFull] —
      * повна назва для озвучення.

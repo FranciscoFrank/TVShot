@@ -2,8 +2,8 @@ package com.tvshot.launcher.feature.island
 
 import androidx.compose.runtime.Immutable
 
-/** Колірний тон плашки: сигнальний (тривога) чи акцентний (відбій, у майбутньому заряд). */
-enum class IslandTone { Alert, Accent }
+/** Колірний тон плашки: сигнальний (тривога), акцентний (відбій, у майбутньому заряд) чи спокій (синій). */
+enum class IslandTone { Alert, Accent, Calm }
 
 /** Значок плашки; малюнки в [IslandIcons]. */
 enum class IslandGlyph { Siren, Check }
@@ -37,6 +37,8 @@ data class IslandUiState(
     val items: List<IslandItem> = emptyList(),
     /** Крапка «спокій», коли елементів немає (сховати можна в налаштуваннях). */
     val showDot: Boolean = false,
+    /** Що показати в подробицях у спокої (фокус на острівці, LN-25.6); `null` = лише значок. */
+    val calm: IslandItem? = null,
 ) {
     val visible: Boolean get() = items.isNotEmpty() || showDot
 

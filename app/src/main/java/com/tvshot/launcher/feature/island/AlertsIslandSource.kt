@@ -27,9 +27,11 @@ fun rememberIslandState(graph: AppGraph): State<IslandUiState> {
     val selection by graph.alertsStore.selection.collectAsStateWithLifecycle(initialValue = null)
     val calmDot by graph.alertsStore.calmDot.collectAsStateWithLifecycle(initialValue = true)
     val items = remember { mutableStateOf(emptyList<IslandItem>()) }
+    val calm = remember { mutableStateOf<IslandItem?>(null) }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     LaunchedEffect(selection, lifecycle) {
         items.value = emptyList()
+        calm.value = null
         val selected = selection
         if (selected == null) {
             repo.forget()
@@ -44,6 +46,7 @@ fun rememberIslandState(graph: AppGraph): State<IslandUiState> {
                     nextPoll = SystemClock.elapsedRealtime() + AlertsRepository.POLL_MILLIS
                 }
                 val area = repo.area()
+                calm.value = area?.let { AlertIsland.calm(it.shortLabel, it.fullLabel) }
                 items.value = if (area == null) {
                     emptyList()
                 } else {
@@ -54,7 +57,7 @@ fun rememberIslandState(graph: AppGraph): State<IslandUiState> {
             }
         }
     }
-    return remember { derivedStateOf { IslandUiState(items.value, showDot = selection != null && calmDot) } }
+    return remember { derivedStateOf { IslandUiState(items.value, showDot = selection != null && calmDot, calm = calm.value) } }
 }
 
 private const val MIN_WAIT_MS = 500L
