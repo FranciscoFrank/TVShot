@@ -279,7 +279,7 @@ class MainActivity : ComponentActivity() {
     private fun openTile(tile: HomeTile) {
         when ((tile as? HomeTile.Builtin)?.id) {
             BuiltinId.Media -> navVm.navigator.push(Screen.Media)
-            BuiltinId.Cast -> navVm.navigator.push(Screen.Cast)
+            BuiltinId.Cast -> openCastTile()
             BuiltinId.Radio -> navVm.navigator.push(Screen.Radio)
             null -> vm.intentFor(tile)?.let(::launchGated)
         }
@@ -335,6 +335,17 @@ class MainActivity : ComponentActivity() {
                     navVm.navigator.push(Screen.Pin)
                 }
             }
+        }
+    }
+
+    /**
+     * Плитка «Трансляція»: одразу власна сторінка Miracast (LN-11.7), якщо збірка її має;
+     * інакше екран-інструкція з вибором приймача.
+     */
+    private fun openCastTile() {
+        lifecycleScope.launch {
+            val own = withContext(Dispatchers.IO) { MiracastSupport.isAvailable(applicationContext) }
+            if (own) openMiracast() else navVm.navigator.push(Screen.Cast)
         }
     }
 
