@@ -15,8 +15,24 @@ internal object IslandIcons {
         )
     }
 
+    /** Батарея станції (LN-25.3): контур і клема, без рівня заряду — його пише підпис. */
+    private val Battery: ImageVector by lazy {
+        svgIcon("Battery", "M4 7h13a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z", "M22 11v2")
+    }
+
+    /** Блискавка: заряджається або світло є. */
+    private val Bolt: ImageVector by lazy { svgIcon("Bolt", "M13 2 4 14h7l-1 8 9-12h-7l1-8z") }
+
+    /** Перекреслена вилка: світло зникло. */
+    private val PlugOff: ImageVector by lazy {
+        svgIcon("PlugOff", "M9 2v4M15 2v4M6 6h12v4a6 6 0 0 1-12 0z", "M12 16v6", "M3 3l18 18")
+    }
+
     fun of(glyph: IslandGlyph): ImageVector = when (glyph) {
         IslandGlyph.Siren -> Siren
         IslandGlyph.Check -> TvIcons.Check
+        IslandGlyph.Battery -> Battery
+        IslandGlyph.Bolt -> Bolt
+        IslandGlyph.PlugOff -> PlugOff
     }
 }

@@ -19,7 +19,7 @@ import kotlinx.coroutines.delay
 /**
  * Стан острівця на головному (LN-25.1/25.2/25.10). Тривоги опитуються, лише поки життєвий цикл
  * не нижче STARTED, раз на [AlertsRepository.POLL_MILLIS]; місцевість не вибрана = нічого не
- * робиться. Нові джерела (LN-25.3/25.4) додають свої елементи в цьому ж місці.
+ * робиться. Станція EcoFlow (LN-25.3) додає свій елемент тут же; світло (LN-25.4) — так само.
  */
 @Composable
 fun rememberIslandState(graph: AppGraph): State<IslandUiState> {
@@ -57,7 +57,19 @@ fun rememberIslandState(graph: AppGraph): State<IslandUiState> {
             }
         }
     }
-    return remember { derivedStateOf { IslandUiState(items.value, showDot = selection != null && calmDot, calm = calm.value) } }
+    // LN-25.3: станція EcoFlow — одне MQTT-з'єднання, лише поки екран STARTED.
+    val account by graph.ecoflowStore.account.collectAsStateWithLifecycle(initialValue = null)
+    LaunchedEffect(account, lifecycle) {
+        val acc = account ?: return@LaunchedEffect
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { graph.ecoflowRepository.watch(acc) }
+    }
+    val station by graph.ecoflowRepository.state.collectAsStateWithLifecycle()
+    return remember {
+        derivedStateOf {
+            val stationItem = if (account != null) EcoFlowIsland.item(station) else null
+            IslandUiState(items.value + listOfNotNull(stationItem), showDot = selection != null && calmDot, calm = calm.value)
+        }
+    }
 }
 
 private const val MIN_WAIT_MS = 500L

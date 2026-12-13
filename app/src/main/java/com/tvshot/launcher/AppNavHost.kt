@@ -19,6 +19,7 @@ import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.platform.LocalFocusManager
 import com.tvshot.launcher.feature.island.IslandFocus
+import com.tvshot.launcher.feature.island.EcoFlowIsland
 import androidx.compose.ui.input.key.type
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -201,6 +202,7 @@ internal fun AppNavHost(
                     onOpenIdleTab = { navigator.replace(Screen.Settings(SettingsPage.IdleTab)) },
                     onOpenWeather = { navigator.push(Screen.WeatherSettings) },
                     onOpenAlerts = { navigator.push(Screen.AlertSettings) },
+                    onOpenEcoFlow = { navigator.push(Screen.EcoFlowSettings) },
                     )
                 }
                 SettingsPage.IdleTab -> {
@@ -286,6 +288,10 @@ internal fun AppNavHost(
             Screen.AlertSettings -> {
                 val topBar by vm.topBar.collectAsStateWithLifecycle()
                 AlertSettingsRoute(graph, uiMode, clockText = topBar.clock.headerTime, onBack = pop)
+            }
+            Screen.EcoFlowSettings -> {
+                val topBar by vm.topBar.collectAsStateWithLifecycle()
+                com.tvshot.launcher.feature.ecoflow.EcoFlowSettingsRoute(graph, clockText = topBar.clock.headerTime, onBack = pop)
             }
             Screen.Media -> MediaEntry(navigator, graph, platform, pop, advanced = uiMode == UiMode.Advanced)
             Screen.Cast -> CastRoute(onBack = pop, onOpenReceiver = platform.openCastReceiver)
@@ -386,7 +392,9 @@ private fun HomeEntry(
             background = { HomeBackground(enabled = backgroundPattern) },
             weather = weatherWidget?.let { w -> { WeatherWidget(w.now, w.fahrenheit) } },
             island = {
-                IslandHost(islandState, graph.islandMemory, onOpen = { navigator.push(Screen.AlertSettings) }, focus = islandFocus)
+                IslandHost(islandState, graph.islandMemory, onOpen = { id ->
+                    navigator.push(if (id == EcoFlowIsland.ID) Screen.EcoFlowSettings else Screen.AlertSettings)
+                }, focus = islandFocus)
             },
             advanced = uiMode == UiMode.Advanced,
             layout = layout,

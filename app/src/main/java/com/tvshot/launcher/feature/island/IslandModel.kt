@@ -6,7 +6,7 @@ import androidx.compose.runtime.Immutable
 enum class IslandTone { Alert, Accent, Calm }
 
 /** Значок плашки; малюнки в [IslandIcons]. */
-enum class IslandGlyph { Siren, Check }
+enum class IslandGlyph { Siren, Check, Battery, Bolt, PlugOff }
 
 /**
  * Один короткий статус на острівці. Джерела (тривоги зараз, EcoFlow і відключення світла пізніше,

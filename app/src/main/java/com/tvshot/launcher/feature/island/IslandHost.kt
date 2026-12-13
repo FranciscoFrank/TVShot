@@ -79,14 +79,14 @@ class IslandFocus {
  * scale), розмір міняється миттєво; у режимі «Вимкнені» без анімації.
  *
  * Фокус (LN-25.6): з [onOpen] острівець фокусується, як звичайний елемент (→ з крайньої плитки,
- * геометричний пошук фокуса). У фокусі він розгортається в плашку з подробицями, OK = [onOpen].
+ * геометричний пошук фокуса). У фокусі він розгортається в плашку з подробицями, OK = [onOpen] з id показаного елемента (тривога чи станція).
  */
 @Composable
 fun BoxScope.IslandHost(
     state: IslandUiState,
     memory: IslandMemory,
     modifier: Modifier = Modifier,
-    onOpen: (() -> Unit)? = null,
+    onOpen: ((itemId: String?) -> Unit)? = null,
     focus: IslandFocus? = null,
 ) {
     if (!state.visible) return
@@ -141,7 +141,7 @@ fun BoxScope.IslandHost(
             Box(Modifier.semantics(mergeDescendants = true) { contentDescription = description }) { content() }
         } else {
             TvFocusSurface(
-                onClick = onOpen,
+                onClick = { onOpen(details?.id ?: lead?.id) },
                 contentDescription = description,
                 modifier = Modifier
                     .focusProperties { canFocus = focus == null || focus.armed }
