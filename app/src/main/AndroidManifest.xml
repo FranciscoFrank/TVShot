@@ -56,6 +56,20 @@
     <!-- Сервіс Amlogic system_control (лише збірка system, платформний підпис): частота CPU, LN-14.6. -->
     <uses-permission android:name="droidlogic.permission.SYSTEM_CONTROL" />
 
+    <!-- Власний Miracast-приймач (LN-11.6): оголосити приставку WFD-приймачем (setWFDInfo) і керувати
+         групою Wi-Fi Direct. Обидва захищені, дає платформний підпис (збірка system). -->
+    <uses-permission
+        android:name="android.permission.CONFIGURE_WIFI_DISPLAY"
+        tools:ignore="ProtectedPermissions" />
+    <uses-permission
+        android:name="android.permission.CONNECTIVITY_INTERNAL"
+        tools:ignore="ProtectedPermissions" />
+    <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE" />
+    <!-- Нативний TunnelRenderer приймача створює SurfaceComposerClient; без цього initCheck = NO_INIT. -->
+    <uses-permission
+        android:name="android.permission.ACCESS_SURFACE_FLINGER"
+        tools:ignore="ProtectedPermissions" />
+
     <!-- «Вмикати через» у налаштуваннях заставки (LN-12.12): screen_off_timeout і вибір нашої
          заставки системною. Обидва дає платформний підпис (збірка system); інакше лише читання. -->
     <uses-permission
@@ -202,6 +216,17 @@
                 <data android:mimeType="image/*" />
             </intent-filter>
         </activity>
+
+        <!-- Прототип Miracast-приймача (LN-11.6): лише для запуску з ADB, оболонка має DUMP.
+             Окремий процес: нативний приймач може впасти (SIGSEGV), і це не має валити головний екран. -->
+        <activity
+            android:name=".feature.cast.miracast.MiracastProbeActivity"
+            android:process=":miracast"
+            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|screenLayout|smallestScreenSize|uiMode|density"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:permission="android.permission.DUMP"
+            android:theme="@style/Theme.TvShot" />
 
         <receiver
             android:name=".core.system.autostart.BootReceiver"
