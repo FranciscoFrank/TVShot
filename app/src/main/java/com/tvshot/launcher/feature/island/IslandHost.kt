@@ -48,6 +48,10 @@ import kotlinx.coroutines.delay
 private object IslandColors {
     val alert = Color(0xFFA84B2B)
     val onAlert = Color(0xFFFBEDE4)
+
+    /** Сирена в спокої (LN-25.12): той самий значок, що й під час тривоги, але синій — «відбій, усе тихо». */
+    val calm = Color(0xFF3F6E9C)
+    val onCalm = Color(0xFFEEF3F8)
 }
 
 private val CapsuleWidth = 52.dp
@@ -58,7 +62,7 @@ private enum class Form { Capsule, Expanded }
 
 /**
  * Бічний «острівець» (LN-25.1, макет IslandSpec): капсула біля правого краю по центру висоти.
- * Не фокусується й не бере клавіш: це лише індикатор. У спокої крапка, під час події значок з
+ * Не фокусується й не бере клавіш: це лише індикатор. У спокої кругла капсула із синьою сиреною, під час події значок з
  * підписом, на нову подію на [IslandItem.expandMillis] розгортається в плашку. Анімація лише
  * через `graphicsLayer` (alpha, scale), розмір міняється миттєво; у режимі «Вимкнені» без анімації.
  */
@@ -116,6 +120,10 @@ fun BoxScope.IslandHost(state: IslandUiState, memory: IslandMemory, modifier: Mo
 @Composable
 private fun Capsule(items: List<IslandItem>) {
     val c = TvShotTheme.colors
+    if (items.isEmpty()) {
+        CalmCircle()
+        return
+    }
     val shape = RoundedCornerShape(26.dp)
     Column(
         modifier = Modifier
@@ -128,12 +136,27 @@ private fun Capsule(items: List<IslandItem>) {
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         val ordered = IslandLogic.collapsedOrder(items)
-        if (ordered.isEmpty()) {
-            Box(Modifier.padding(vertical = 4.dp).size(10.dp).background(c.soft, CircleShape))
-        }
         ordered.forEachIndexed { index, item ->
             if (index > 0) Box(Modifier.size(width = 20.dp, height = 2.dp).background(c.pattern.ring, CircleShape))
             CapsuleItem(item)
+        }
+    }
+}
+
+/** Спокій (LN-25.12): кругла капсула 52×52, у ній синя сирена замість крапки. */
+@Composable
+private fun CalmCircle() {
+    val c = TvShotTheme.colors
+    Box(
+        modifier = Modifier
+            .size(CapsuleWidth)
+            .shadow(14.dp, CircleShape)
+            .background(c.surface, CircleShape)
+            .border(2.dp, c.pattern.ring, CircleShape),
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(Modifier.size(GlyphCircle).background(IslandColors.calm, CircleShape), contentAlignment = Alignment.Center) {
+            TvIcon(IslandIcons.of(IslandGlyph.Siren), IslandColors.onCalm, size = 20.dp)
         }
     }
 }
