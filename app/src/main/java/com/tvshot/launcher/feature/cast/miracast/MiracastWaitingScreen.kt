@@ -113,7 +113,14 @@ fun MiracastWaitingScreen(
                 MainCard(
                     state, wifiOff, primary, firstSetting,
                     if (state.airScreenInstalled) airScreen else null,
-                    onPrimary = { if (wifiOff) actions.onEnableWifi() else renaming = true },
+                    onPrimary = {
+                        when (state.readiness) {
+                            MiracastReadiness.Off -> actions.onToggleReceive()
+                            MiracastReadiness.WifiOff -> actions.onEnableWifi()
+                            else -> renaming = true
+                        }
+                    },
+                    onTurnOff = { actions.onToggleReceive(); returnTo = primary },
                     modifier = Modifier.weight(1f).fillMaxSize(),
                 )
                 HowToColumn(state, airScreen, actions.onOpenAirScreen)
@@ -125,7 +132,7 @@ fun MiracastWaitingScreen(
                 onAfter = actions.onToggleAfter,
                 onKeepScreen = actions.onToggleKeepScreenOn,
             )
-            Footer(wifiOff, state.airScreenInstalled)
+            Footer(state.readiness, state.airScreenInstalled)
         }
         if (renaming) {
             RenameDialog(
@@ -161,11 +168,13 @@ private fun MainCard(
     down: FocusRequester,
     right: FocusRequester?,
     onPrimary: () -> Unit,
+    onTurnOff: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val c = TvShotTheme.colors
     val t = TvShotTheme.typography
     val shape = RoundedCornerShape(36.dp)
+    val secondary = remember { FocusRequester() }
     Row(
         modifier
             .background(c.surface, shape)
@@ -186,30 +195,55 @@ private fun MainCard(
                     overflow = TextOverflow.Ellipsis,
                 )
             }
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(28.dp)) {
+            val off = state.readiness == MiracastReadiness.Off
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 TvButton(
-                    text = if (wifiOff) "Увімкнути Wi-Fi" else "Перейменувати",
+                    text = primaryLabel(state.readiness),
                     onClick = onPrimary,
                     primary = true,
-                    leadingIcon = if (wifiOff) TvIcons.WiFi else TvIcons.Pencil,
+                    leadingIcon = when {
+                        off -> TvIcons.Cast
+                        wifiOff -> TvIcons.WiFi
+                        else -> TvIcons.Pencil
+                    },
                     focusRequester = primary,
                     modifier = Modifier.focusProperties {
                         this.down = down
-                        if (right != null) this.right = right
+                        this.right = if (!off) secondary else right ?: FocusRequester.Default
                     },
                 )
-                TvText(
-                    if (wifiOff) "Wi-Fi Direct працює лише з увімкненим Wi-Fi" else "так приставку бачать телефони",
-                    style = t.metaS,
-                    color = c.textMuted,
-                    modifier = Modifier.weight(1f, fill = false),
-                )
+                if (off) {
+                    TvText(
+                        "поки прийом вимкнено, телефони приставку не бачать",
+                        style = t.metaS,
+                        color = c.textMuted,
+                        modifier = Modifier.padding(start = 12.dp).weight(1f, fill = false),
+                    )
+                } else {
+                    TvButton(
+                        text = "Вимкнути прийом",
+                        onClick = onTurnOff,
+                        focusRequester = secondary,
+                        modifier = Modifier.focusProperties {
+                            this.down = down
+                            if (right != null) this.right = right
+                        },
+                    )
+                }
             }
+            if (wifiOff) TvText("Wi-Fi Direct працює лише з увімкненим Wi-Fi", style = t.metaS, color = c.textMuted)
             HorizontalDivider()
             StatsRow(state.prefs.confirm)
             if (state.note != null) TvText(state.note, style = t.meta, color = c.textMuted)
         }
     }
+}
+
+/** Головна кнопка картки: увімкнути прийом, увімкнути Wi-Fi або перейменувати. */
+internal fun primaryLabel(readiness: MiracastReadiness): String = when (readiness) {
+    MiracastReadiness.Off -> "Увімкнути прийом"
+    MiracastReadiness.WifiOff -> "Увімкнути Wi-Fi"
+    else -> "Перейменувати"
 }
 
 @Composable
@@ -238,19 +272,26 @@ private fun Stat(value: String, caption: String) {
 private fun ReadinessPill(readiness: MiracastReadiness) {
     val c = TvShotTheme.colors
     val (label, bad) = when (readiness) {
+        MiracastReadiness.Off -> "Прийом вимкнено" to false
         MiracastReadiness.Ready -> "Готово до підключення" to false
         MiracastReadiness.Starting -> "Запуск…" to false
         MiracastReadiness.WifiOff -> "Wi-Fi вимкнено" to true
         MiracastReadiness.Unsupported -> "Недоступно на цій прошивці" to true
     }
-    val dot = if (bad) c.error else c.mid
+    // Вимкнений прийом — не помилка: сіра крапка без акценту.
+    val idle = readiness == MiracastReadiness.Off
+    val dot = when {
+        bad -> c.error
+        idle -> c.textMuted
+        else -> c.mid
+    }
     Row(
         Modifier.background(c.surfaceMuted, RoundedCornerShape(16.dp)).padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         // Крапка 10 dp з ореолом 5 dp (макет: box-shadow 0 0 0 5px).
-        Box(Modifier.size(20.dp).background((if (bad) c.error else c.soft).copy(alpha = 0.35f), CircleShape), Alignment.Center) {
+        Box(Modifier.size(20.dp).background((if (bad) c.error else if (idle) c.outline else c.soft).copy(alpha = 0.35f), CircleShape), Alignment.Center) {
             Box(Modifier.size(10.dp).background(dot, CircleShape))
         }
         TvText(label, style = TvShotTheme.typography.label, color = if (bad) c.error else c.text, uppercase = true, maxLines = 1)
@@ -425,12 +466,12 @@ private fun SettingTile(
 }
 
 @Composable
-private fun Footer(wifiOff: Boolean, airScreen: Boolean) {
+private fun Footer(readiness: MiracastReadiness, airScreen: Boolean) {
     val c = TvShotTheme.colors
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
         KeyHintRow(
             listOf(
-                KeyHint("OK", if (wifiOff) "увімкнути Wi-Fi" else "перейменувати"),
+                KeyHint("OK", primaryLabel(readiness).lowercase()),
                 KeyHint("↓", "налаштування"),
                 KeyHint("→", "інструкції").takeIf { airScreen },
                 KeyHint("Back", "назад"),
@@ -458,7 +499,7 @@ internal fun fakeMiracastState(readiness: MiracastReadiness = MiracastReadiness.
     airScreenInstalled = true,
 )
 
-private val noActions = MiracastWaitingActions({}, {}, {}, {}, {}, {}, {}, {})
+private val noActions = MiracastWaitingActions({}, {}, {}, {}, {}, {}, {}, {}, {})
 
 @Preview(name = "Miracast light", widthDp = 1920, heightDp = 1080)
 @Composable

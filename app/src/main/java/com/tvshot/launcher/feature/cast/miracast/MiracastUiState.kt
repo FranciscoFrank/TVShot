@@ -19,10 +19,15 @@ data class MiracastPrefs(
     val trusted: List<TrustedDevice> = emptyList(),
     val after: MiracastAfter = MiracastAfter.Here,
     val keepScreenOn: Boolean = true,
+    /** Чи приймати трансляцію (LN-11.11): типово вимкнено, Wi-Fi Direct не чіпаємо, поки не ввімкнуть. */
+    val receive: Boolean = false,
 )
 
 /** Стан приймача для пігулки на екрані очікування. */
 enum class MiracastReadiness {
+    /** Прийом вимкнено перемикачем (LN-11.11): приставку не видно. */
+    Off,
+
     /** Wi-Fi Direct піднімається (перші ~1–2 с). */
     Starting,
 
@@ -63,6 +68,7 @@ class MiracastWaitingActions(
     val onToggleAfter: () -> Unit,
     val onToggleKeepScreenOn: () -> Unit,
     val onEnableWifi: () -> Unit,
+    val onToggleReceive: () -> Unit,
     val onOpenAirScreen: () -> Unit,
 )
 

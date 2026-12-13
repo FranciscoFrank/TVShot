@@ -26,6 +26,7 @@ internal class MiracastPrefsStore(private val context: Context) {
             p[AFTER] = next.after.name
             p[KEEP_SCREEN] = next.keepScreenOn
             p[TRUSTED] = MiracastTrust.encode(next.trusted)
+            p[RECEIVE] = next.receive
         }
     }
 
@@ -34,6 +35,7 @@ internal class MiracastPrefsStore(private val context: Context) {
         trusted = MiracastTrust.decode(p[TRUSTED].orEmpty()),
         after = enumOr(p[AFTER], MiracastAfter.Here),
         keepScreenOn = p[KEEP_SCREEN] ?: true,
+        receive = p[RECEIVE] ?: false,
     )
 
     private inline fun <reified E : Enum<E>> enumOr(raw: String?, default: E): E =
@@ -44,6 +46,7 @@ internal class MiracastPrefsStore(private val context: Context) {
         val AFTER = stringPreferencesKey("after")
         val KEEP_SCREEN = booleanPreferencesKey("keep_screen_on")
         val TRUSTED = stringPreferencesKey("trusted")
+        val RECEIVE = booleanPreferencesKey("receive")
     }
 }
 

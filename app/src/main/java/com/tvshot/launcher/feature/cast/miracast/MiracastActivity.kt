@@ -77,6 +77,7 @@ class MiracastActivity : ComponentActivity() {
         onToggleAfter = vm::toggleAfter,
         onToggleKeepScreenOn = vm::toggleKeepScreenOn,
         onEnableWifi = vm::enableWifi,
+        onToggleReceive = vm::toggleReceive,
         onOpenAirScreen = {
             packageManager.getLaunchIntentForPackage(CastLogic.AIRSCREEN)?.let { runCatching { startActivity(it) } }
         },

@@ -20,6 +20,8 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -44,7 +46,7 @@ internal class MiracastViewModel(app: Application) : AndroidViewModel(app) {
     private val store = MiracastPrefsStore(app)
     private val wifi = app.getSystemService(Context.WIFI_SERVICE) as WifiManager
 
-    private val readiness = MutableStateFlow(MiracastReadiness.Starting)
+    private val readiness = MutableStateFlow(MiracastReadiness.Off)
     private val deviceName = MutableStateFlow(storedP2pName(app) ?: "")
     private val network = MutableStateFlow(networkLabel(app))
     private val note = MutableStateFlow<String?>(null)
@@ -92,15 +94,31 @@ internal class MiracastViewModel(app: Application) : AndroidViewModel(app) {
                 CastLogic.AIRSCREEN in context.packageManager.installedOf(CastLogic.AIRSCREEN)
             }
         }
-        onWifiState()
+        // Справжнє значення перемикача з DataStore, а не типове з `prefs`: до першого читання приймач
+        // не стартує й не зупиняється даремно.
+        viewModelScope.launch {
+            store.prefs.map { it.receive }.distinctUntilChanged().collect { on ->
+                receiveOn = on
+                onWifiState()
+            }
+        }
     }
 
+    /** `null` — перемикач ще не прочитано. */
+    private var receiveOn: Boolean? = null
+
     private fun onWifiState() {
-        if (wifi.isWifiEnabled) {
-            if (receiver == null) startReceiver()
-        } else {
-            stopReceiver()
-            readiness.value = MiracastReadiness.WifiOff
+        val on = receiveOn ?: return
+        when {
+            !on -> {
+                stopReceiver()
+                readiness.value = MiracastReadiness.Off
+            }
+            wifi.isWifiEnabled -> if (receiver == null) startReceiver()
+            else -> {
+                stopReceiver()
+                readiness.value = MiracastReadiness.WifiOff
+            }
         }
     }
 
@@ -153,6 +171,9 @@ internal class MiracastViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun toggleKeepScreenOn() = edit { it.copy(keepScreenOn = !it.keepScreenOn) }
+
+    /** Увімкнути чи вимкнути прийом (LN-11.11); сам приймач перезапускає підписка на налаштування. */
+    fun toggleReceive() = edit { it.copy(receive = !it.receive) }
 
     fun removeTrusted(device: TrustedDevice) = edit { it.copy(trusted = MiracastTrust.remove(it.trusted, device)) }
 
