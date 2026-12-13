@@ -30,6 +30,17 @@ object BackupPreview {
             w.enabled?.let { list += BackupDiff.transition("Погода", onOff(cw?.enabled), onOff(it)) }
             w.fahrenheit?.let { list += BackupDiff.transition("Градуси", degrees(cw?.fahrenheit), degrees(it)) }
         }
+        incoming.alerts?.let { a ->
+            val ca = current.alerts
+            a.enabled?.let { on ->
+                if (on != (ca?.enabled == true)) {
+                    list += BackupDiff.transition("Тривоги", onOff(ca?.enabled == true), onOff(on))
+                } else if (on && (a.stateId != ca?.stateId || a.districtId != ca?.districtId)) {
+                    list += BackupChange("Регіон тривог", "інший")
+                }
+            }
+            a.calmDot?.let { list += BackupDiff.transition("Сирена в спокої", onOff(ca?.calmDot), onOff(it)) }
+        }
         return BackupDiff.summary(list)
     }
 

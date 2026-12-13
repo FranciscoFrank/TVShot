@@ -2,6 +2,8 @@ package com.tvshot.launcher.core.data.backup
 
 import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
+import com.tvshot.launcher.core.data.alerts.AlertSelection
+import com.tvshot.launcher.core.data.alerts.AlertsStore
 import com.tvshot.launcher.core.data.apps.HiddenAppsStore
 import com.tvshot.launcher.core.data.apps.HiddenCodec
 import com.tvshot.launcher.core.data.pins.PinCodec
@@ -42,6 +44,9 @@ object BackupMerge {
             pinned = prefs[PinnedStore.Key]?.let { PinCodec.decode(it).map(::pinToken) },
             hiddenApps = HiddenCodec.decode(prefs[HiddenAppsStore.Key].orEmpty()).sorted(),
             weather = WeatherSection(city, prefs[W.enabled] ?: true, prefs[W.fahrenheit] ?: false),
+            alerts = AlertsStore.selectionOf(prefs).let { sel ->
+                AlertsSection(sel != null, sel?.stateId, sel?.districtId, prefs[AlertsStore.CalmDotKey] ?: true)
+            },
         )
     }
 
@@ -86,6 +91,27 @@ object BackupMerge {
             }
             w.enabled?.let { prefs[W.enabled] = it }
             w.fahrenheit?.let { prefs[W.fahrenheit] = it }
+        }
+        doc.alerts?.let { a ->
+            when {
+                a.enabled == false -> setAlerts(prefs, null)
+                a.enabled == true && !a.stateId.isNullOrBlank() ->
+                    setAlerts(prefs, AlertSelection(a.stateId, a.districtId?.takeIf(String::isNotBlank)))
+            }
+            a.calmDot?.let { prefs[AlertsStore.CalmDotKey] = it }
+        }
+    }
+
+    /** Те саме, що [AlertsStore.setSelection], але всередині вже відкритого `edit`. */
+    private fun setAlerts(prefs: MutablePreferences, selection: AlertSelection?) {
+        prefs.remove(AlertsStore.LegacyRegionKey)
+        if (selection == null) {
+            prefs.remove(AlertsStore.StateKey)
+            prefs.remove(AlertsStore.DistrictKey)
+        } else {
+            prefs[AlertsStore.StateKey] = selection.stateId
+            val d = selection.districtId
+            if (d == null) prefs.remove(AlertsStore.DistrictKey) else prefs[AlertsStore.DistrictKey] = d
         }
     }
 

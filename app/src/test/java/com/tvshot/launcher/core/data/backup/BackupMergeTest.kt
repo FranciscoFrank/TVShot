@@ -96,6 +96,34 @@ class BackupMergeTest {
     }
 
     @Test
+    fun alerts_roundTripRegionAndCalmDot() {
+        val prefs = mutablePreferencesOf()
+        BackupMerge.apply(prefs, BackupDocument(1, alerts = AlertsSection(true, "12", "345", calmDot = false)))
+        val back = BackupMerge.fromPreferences(prefs, "v", "t").alerts
+        assertEquals(AlertsSection(true, "12", "345", false), back)
+    }
+
+    @Test
+    fun alerts_disabledClearsRegionAndLegacyName() {
+        val prefs = mutablePreferencesOf().also {
+            it[com.tvshot.launcher.core.data.alerts.AlertsStore.StateKey] = "12"
+            it[com.tvshot.launcher.core.data.alerts.AlertsStore.LegacyRegionKey] = "Волинська область"
+        }
+        BackupMerge.apply(prefs, BackupDocument(1, alerts = AlertsSection(enabled = false)))
+        val back = BackupMerge.fromPreferences(prefs, "v", "t").alerts
+        assertEquals(false, back?.enabled)
+        assertEquals(null, back?.stateId)
+        assertEquals(true, back?.calmDot) // типове: лишилось
+    }
+
+    @Test
+    fun alerts_missingSectionKeepsCurrent() {
+        val prefs = mutablePreferencesOf().also { it[com.tvshot.launcher.core.data.alerts.AlertsStore.StateKey] = "7" }
+        BackupMerge.apply(prefs, BackupDocument(1))
+        assertEquals("7", BackupMerge.fromPreferences(prefs, "v", "t").alerts?.stateId)
+    }
+
+    @Test
     fun sanitize_dropsMissingAppsButKeepsBuiltins() {
         val doc = BackupDocument(1, pinned = listOf("have", "gone", "builtin:cast", "builtin:zzz"), hiddenApps = listOf("b", "a", "a"))
         val out = BackupMerge.sanitize(doc, installed = setOf("have"))
