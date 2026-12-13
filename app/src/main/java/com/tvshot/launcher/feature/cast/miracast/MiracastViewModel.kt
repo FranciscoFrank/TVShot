@@ -30,11 +30,16 @@ import kotlinx.coroutines.withContext
 sealed interface MiracastPhase {
     data object Waiting : MiracastPhase
 
+    /** [step] — крок, що триває зараз (макет MiracastStates, стан 2). */
     @Immutable
-    data class Connecting(val source: TrustedDevice) : MiracastPhase
+    data class Connecting(val source: TrustedDevice, val step: MiracastStep) : MiracastPhase
 
     @Immutable
     data class Casting(val source: TrustedDevice) : MiracastPhase
+
+    /** Обрив, тайм-аут чи відмова (стан 4): за 10 с назад в очікування. */
+    @Immutable
+    data class Lost(val source: TrustedDevice?, val reason: MiracastEnd) : MiracastPhase
 }
 
 /**
@@ -142,13 +147,21 @@ internal class MiracastViewModel(app: Application) : AndroidViewModel(app) {
             is MiracastEvent.Connecting -> {
                 note.value = null
                 _ended.value = null
-                _phase.value = MiracastPhase.Connecting(event.source)
+                _phase.value = MiracastPhase.Connecting(event.source, MiracastStep.Rtsp)
             }
+            is MiracastEvent.AwaitingFrame -> _phase.value = MiracastPhase.Connecting(event.source, MiracastStep.FirstFrame)
             is MiracastEvent.Casting -> _phase.value = MiracastPhase.Casting(event.source)
             is MiracastEvent.Ended -> {
-                _phase.value = MiracastPhase.Waiting
-                note.value = MiracastLogic.endNote(event)
-                _ended.value = event
+                val byUs = stoppedByUser
+                stoppedByUser = false
+                note.value = if (byUs) "Трансляцію завершено" else MiracastLogic.endNote(event)
+                // Обрив, тайм-аут чи відмова — окремий стан із причиною; звичайне завершення — одразу очікування.
+                if (!byUs && event.reason != MiracastEnd.Stopped) {
+                    _phase.value = MiracastPhase.Lost(event.source, event.reason)
+                } else {
+                    _phase.value = MiracastPhase.Waiting
+                    _ended.value = event
+                }
             }
             is MiracastEvent.Unavailable -> {
                 readiness.value = MiracastReadiness.Unsupported
@@ -187,15 +200,26 @@ internal class MiracastViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Завершити трансляцію з приставки. */
     fun disconnect() {
+        stoppedByUser = true
         receiver?.disconnect()
         // Якщо група вже зникла й подія не прийде, не лишаємо людину перед чорним екраном.
         viewModelScope.launch {
             delay(FORCE_END_MS)
-            if (_phase.value != MiracastPhase.Waiting) {
+            val p = _phase.value
+            if (p is MiracastPhase.Connecting || p is MiracastPhase.Casting) {
+                stoppedByUser = false
                 _phase.value = MiracastPhase.Waiting
                 note.value = "Трансляцію завершено"
             }
         }
+    }
+
+    /** Завершення попросили з приставки (Back): це не обрив, стан «Зв'язок втрачено» не потрібен. */
+    private var stoppedByUser = false
+
+    /** «Чекати знову» чи 10 с без дії на стані «Зв'язок втрачено». */
+    fun dismissLost() {
+        if (_phase.value is MiracastPhase.Lost) _phase.value = MiracastPhase.Waiting
     }
 
     fun consumeEnded() {

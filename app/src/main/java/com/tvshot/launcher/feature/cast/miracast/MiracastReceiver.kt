@@ -30,6 +30,9 @@ enum class MiracastEnd {
 
     /** Телефон не отримав адреси, або нативний приймач не стартував. */
     Failed,
+
+    /** Не вклалися у 20 с від Wi-Fi Direct до запуску приймача (макет MiracastStates, стан 4). */
+    Timeout,
 }
 
 /** Події приймача; усі приходять у головний потік. */
@@ -40,7 +43,10 @@ sealed interface MiracastEvent {
     /** Wi-Fi Direct з'єднано, шукаємо адресу джерела. */
     data class Connecting(val source: TrustedDevice) : MiracastEvent
 
-    /** Нативний приймач запущено: картинка йде апаратним шаром. */
+    /** Нативний приймач запущено (RTSP домовлено), чекаємо першого кадру. */
+    data class AwaitingFrame(val source: TrustedDevice) : MiracastEvent
+
+    /** Перший кадр уже на апаратному шарі: показуємо трансляцію. */
     data class Casting(val source: TrustedDevice) : MiracastEvent
 
     data class Ended(val source: TrustedDevice?, val reason: MiracastEnd, val detail: String) : MiracastEvent
@@ -93,6 +99,12 @@ class MiracastReceiver(
                     // Пошук сам зупиняється (~2 хв); без нього телефон приставку не бачить.
                     if (state == WifiP2pManager.WIFI_P2P_DISCOVERY_STOPPED && !sessionActive) scheduleDiscover()
                 }
+                WifiP2pManager.WIFI_P2P_PEERS_CHANGED_ACTION -> {
+                    // Хто зараз проситься (статус INVITED): запит на підключення перевіряє довірених за MAC.
+                    val list = intent.getParcelableExtra<android.net.wifi.p2p.WifiP2pDeviceList>(WifiP2pManager.EXTRA_P2P_DEVICE_LIST)
+                    val invited = list?.deviceList?.firstOrNull { it.status == WifiP2pDevice.INVITED }
+                    MiracastSession.invited = invited?.let { TrustedDevice(it.deviceAddress, it.deviceName.orEmpty()) }
+                }
                 WifiP2pManager.WIFI_P2P_THIS_DEVICE_CHANGED_ACTION -> {
                     val me = intent.getParcelableExtra<WifiP2pDevice>(WifiP2pManager.EXTRA_WIFI_P2P_DEVICE)
                     if (me != null) {
@@ -117,10 +129,12 @@ class MiracastReceiver(
                 addAction(WifiP2pManager.WIFI_P2P_CONNECTION_CHANGED_ACTION)
                 addAction(WifiP2pManager.WIFI_P2P_DISCOVERY_CHANGED_ACTION)
                 addAction(WifiP2pManager.WIFI_P2P_THIS_DEVICE_CHANGED_ACTION)
+                addAction(WifiP2pManager.WIFI_P2P_PEERS_CHANGED_ACTION)
             },
         )
         registered = true
         CertMode.disable(context)
+        MiracastAccess.enable(context)
         setWfdInfo(ch, enabled = true)
         discover()
     }
@@ -137,6 +151,8 @@ class MiracastReceiver(
         }
         channel = null
         CertMode.restore(context)
+        MiracastAccess.restore(context)
+        MiracastSession.invited = null
     }
 
     /** Завершити поточну трансляцію з боку приставки (утримання Back, LN-11.8). */
@@ -228,6 +244,13 @@ class MiracastReceiver(
         if (peer && group != null && info != null) {
             if (sessionActive) return
             sessionActive = true
+            MiracastSession.invited = null
+            // Від Wi-Fi Direct до запуску приймача — не довше за 20 с (стан «Зв'язок втрачено»).
+            main.postAtTime(
+                { if (sessionActive && sink == null) ended(MiracastEnd.Timeout, "приймач не стартував за 20 с") },
+                CONNECT_TIMEOUT_TOKEN,
+                SystemClock.uptimeMillis() + MiracastRequestLogic.CONNECT_TIMEOUT_MS,
+            )
             if (group.isGroupOwner) {
                 val client = group.clientList.firstOrNull()
                 val src = client.toSource()
@@ -249,6 +272,8 @@ class MiracastReceiver(
         } else {
             if (sessionActive) {
                 sessionActive = false
+                main.removeCallbacksAndMessages(CONNECT_TIMEOUT_TOKEN)
+                main.removeCallbacksAndMessages(FRAME_TOKEN)
                 val wasCasting = sink != null
                 stopSink()
                 emit(
@@ -304,12 +329,36 @@ class MiracastReceiver(
         // ще є, вважаємо, що джерело зупинило трансляцію саме.
         val s = SinkActivity.create { main.post { ended(MiracastEnd.Stopped, "RTSP завершено (notifyWfdError)") } }
         sink = s
-        main.post { source?.let { emit(MiracastEvent.Casting(it)) } }
+        val baseline = readFrameCount()
+        main.post {
+            main.removeCallbacksAndMessages(CONNECT_TIMEOUT_TOKEN)
+            source?.let { emit(MiracastEvent.AwaitingFrame(it)) }
+            watchFirstFrame(baseline, SystemClock.uptimeMillis())
+        }
         Log.i(TAG, "sink → $ip:$port")
         // connect блокує цей потік на всю сесію (нативний цикл повідомлень), тож після нього нічого
         // не викликаємо: setResolution до connect падає з SIGSEGV, а після — не потрібен (1080p типово).
         runCatching { s.connect(ip, port) }.onFailure { main.post { failed("nativeConnectWifiSource: $it") } }
     }
+
+    /**
+     * Перший кадр: лічильник `amvideo` (`new_frame_count`) зрушив із місця. Якщо прошивка його не
+     * рахує, через [FIRST_FRAME_FALLBACK_MS] однаково показуємо трансляцію: краще чорний екран на мить,
+     * ніж кроки поверх відео.
+     */
+    private fun watchFirstFrame(baseline: Long?, startedAt: Long) {
+        if (!sessionActive || sink == null) return
+        val now = readFrameCount()
+        val moved = now != null && baseline != null && now != baseline
+        if (moved || SystemClock.uptimeMillis() - startedAt >= FIRST_FRAME_FALLBACK_MS) {
+            Log.i(TAG, "first frame: $baseline → $now")
+            source?.let { emit(MiracastEvent.Casting(it)) }
+            return
+        }
+        main.postAtTime({ watchFirstFrame(baseline, startedAt) }, FRAME_TOKEN, SystemClock.uptimeMillis() + FRAME_POLL_MS)
+    }
+
+    private fun readFrameCount(): Long? = runCatching { File(FRAME_COUNT).readText().trim().toLong() }.getOrNull()
 
     /**
      * Потік сесії зайнятий сесією, тож відключаємо з потоку, що викликав (як стоковий
@@ -357,6 +406,11 @@ class MiracastReceiver(
         const val RESTART_DISCOVERY_MS = 3_000L
         const val NEGOTIATION_WAIT_MS = 10_000L
         val DISCOVER_TOKEN = Any()
+        val CONNECT_TIMEOUT_TOKEN = Any()
+        val FRAME_TOKEN = Any()
+        const val FRAME_COUNT = "/sys/module/amvideo/parameters/new_frame_count"
+        const val FRAME_POLL_MS = 250L
+        const val FIRST_FRAME_FALLBACK_MS = 8_000L
         const val ARP_ATTEMPTS = 30
         const val ARP_STEP_MS = 500L
     }

@@ -46,6 +46,7 @@ class MiracastActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val theme = MiracastSupport.theme(intent)
+        MiracastSession.theme = theme
         setContent {
             TvShotTheme(mode = theme.mode, accent = theme.accent, animationMode = theme.animation) {
                 val phase by vm.phase.collectAsStateWithLifecycle()
@@ -62,8 +63,20 @@ class MiracastActivity : ComponentActivity() {
                         val state by vm.waiting.collectAsStateWithLifecycle()
                         MiracastWaitingScreen(state, remember { actions() })
                     }
-                    is MiracastPhase.Connecting -> CastingLayer(p.source.name, "підключається… · Back — скасувати", plateRequests)
+                    is MiracastPhase.Connecting -> MiracastConnectingScreen(p.source.name, p.step)
                     is MiracastPhase.Casting -> CastingLayer(p.source.name, "Back двічі або утримати — завершити", plateRequests)
+                    is MiracastPhase.Lost -> {
+                        LaunchedEffect(p) {
+                            delay(MiracastRequestLogic.LOST_AUTO_RETURN_S * 1000L)
+                            if (prefs.after == MiracastAfter.Home) goHome() else vm.dismissLost()
+                        }
+                        MiracastLostScreen(
+                            title = MiracastRequestLogic.lostTitle(p.source?.name, p.reason),
+                            reason = MiracastRequestLogic.lostReason(p.reason),
+                            onRetry = vm::dismissLost,
+                            onHome = ::goHome,
+                        )
+                    }
                 }
             }
         }
@@ -93,7 +106,7 @@ class MiracastActivity : ComponentActivity() {
     @SuppressLint("GestureBackNavigation", "RestrictedApi")
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         val phase = vm.phase.value
-        if (phase == MiracastPhase.Waiting) return super.dispatchKeyEvent(event)
+        if (phase == MiracastPhase.Waiting || phase is MiracastPhase.Lost) return super.dispatchKeyEvent(event)
         when (event.keyCode) {
             KeyEvent.KEYCODE_BACK, KeyEvent.KEYCODE_ESCAPE -> {
                 val held = event.action == KeyEvent.ACTION_DOWN && event.repeatCount > 0 &&

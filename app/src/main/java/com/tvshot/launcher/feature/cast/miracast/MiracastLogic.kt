@@ -87,6 +87,7 @@ object MiracastLogic {
             MiracastEnd.Stopped -> "$who завершив трансляцію"
             MiracastEnd.LinkLost -> "$who відключився: сигнал слабкий або трансляцію зупинили"
             MiracastEnd.Failed -> "Не вдалося підключити «$who»"
+            MiracastEnd.Timeout -> "«$who» не відповів за 20 секунд"
         }
     }
 }

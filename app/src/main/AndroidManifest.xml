@@ -227,6 +227,21 @@
             android:exported="false"
             android:theme="@style/Theme.TvShot" />
 
+        <!-- Запити Miracast (LN-11.8): вмикається приймачем через Settings.Secure лише на час прийому. -->
+        <service
+            android:name=".feature.cast.miracast.MiracastRequestService"
+            android:process=":miracast"
+            android:exported="true"
+            android:label="@string/miracast_request_service_label"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/miracast_request_service" />
+        </service>
+
         <receiver
             android:name=".core.system.autostart.BootReceiver"
             android:exported="true">
