@@ -12,15 +12,32 @@ object MiracastLogic {
     const val WFD_MAX_THROUGHPUT = 50
 
     /**
-     * IP джерела з `/proc/net/arp`, коли приставка — власник групи (GO): телефон отримав адресу від
-     * нашого DHCP на інтерфейсі `p2p-*`. Беремо перший повний запис (прапор `0x2`) на цьому інтерфейсі.
+     * IP джерела з `/proc/net/arp`, коли приставка — власник групи (GO): джерело отримало адресу від
+     * нашого DHCP на інтерфейсі `p2p-*`. Група живе між сесіями, тож у таблиці лишаються записи
+     * попередніх пристроїв: беремо запис, чия MAC інтерфейсу відрізняється від [deviceAddress]
+     * (адреса пристрою Wi-Fi Direct) щонайбільше одним байтом (телефон `3e`→`be`, Windows `ee`→`e2`).
+     * Без збігу ([strict] = false) — лише якщо повний запис на `p2p` єдиний.
      */
-    fun sourceIpFromArp(arp: String, ifacePrefix: String = "p2p"): String? =
-        arp.lineSequence()
+    fun sourceIpFromArp(arp: String, deviceAddress: String? = null, strict: Boolean = false, ifacePrefix: String = "p2p"): String? {
+        val entries = arp.lineSequence()
             .drop(1)
             .map { it.trim().split(Regex("\\s+")) }
-            .firstOrNull { f -> f.size >= 6 && f[5].startsWith(ifacePrefix) && f[2] == "0x2" && f[3] != "00:00:00:00:00:00" }
-            ?.get(0)
+            .filter { f -> f.size >= 6 && f[5].startsWith(ifacePrefix) && f[2] == "0x2" && f[3] != "00:00:00:00:00:00" }
+            .toList()
+        if (deviceAddress != null) {
+            entries.firstOrNull { macDistance(it[3], deviceAddress) <= 1 }?.let { return it[0] }
+            if (strict) return null
+        }
+        return entries.singleOrNull()?.get(0)
+    }
+
+    /** Скільки байтів MAC різняться (6, якщо формат інший). */
+    fun macDistance(a: String, b: String): Int {
+        val x = a.lowercase().split(":")
+        val y = b.lowercase().split(":")
+        if (x.size != 6 || y.size != 6) return 6
+        return x.indices.count { x[it] != y[it] }
+    }
 
     /** Порт RTSP джерела: з WFD-інформації пристрою, інакше стандартний. */
     fun rtspPort(reported: Int?): Int = reported?.takeIf { it in 1..65535 } ?: DEFAULT_RTSP_PORT
@@ -61,5 +78,15 @@ object MiracastLogic {
         "Y", "y" -> "1"
         "N", "n", "" -> "0"
         else -> raw.trim()
+    }
+
+    /** Підпис на екрані очікування після сесії: людською мовою, без кодів (макет MiracastStates). */
+    fun endNote(e: MiracastEvent.Ended): String {
+        val who = e.source?.name ?: "Пристрій"
+        return when (e.reason) {
+            MiracastEnd.Stopped -> "$who завершив трансляцію"
+            MiracastEnd.LinkLost -> "$who відключився: сигнал слабкий або трансляцію зупинили"
+            MiracastEnd.Failed -> "Не вдалося підключити «$who»"
+        }
     }
 }

@@ -45,6 +45,7 @@ import com.tvshot.launcher.core.nav.SettingsPage
 import com.tvshot.launcher.feature.home.HomeTile
 import com.tvshot.launcher.feature.cast.CastLogic
 import com.tvshot.launcher.feature.cast.CastReceiver
+import com.tvshot.launcher.feature.cast.miracast.MiracastSupport
 import com.tvshot.launcher.feature.home.HomeActions
 import com.tvshot.launcher.feature.home.HomeViewModel
 import com.tvshot.launcher.core.system.storage.StoragePermission
@@ -301,11 +302,12 @@ class MainActivity : ComponentActivity() {
      * застосунок спершу просить PIN. Це зручність, а не захист: системні налаштування й інші
      * лаунчери ворота обходять.
      */
-    private fun launchGated(intent: Intent, resumeAfterPin: Boolean = false) {
+    private fun launchGated(intent: Intent, resumeAfterPin: Boolean = false, gatePackage: String? = null) {
         // Кожен запуск перезаписує intent, що чекає PIN: скасований кліп не має «вистрілити»
         // пізніше, коли той самий застосунок відкриють із плитки.
+        val pkg = gatePackage ?: intent.component?.packageName ?: intent.`package`
         pendingGated = if (resumeAfterPin) intent else null
-        val pkg = intent.component?.packageName ?: intent.`package`
+        pendingGatePkg = if (resumeAfterPin) pkg ?: intent.`package` else null
         if (pkg == null) {
             launch(intent)
             return
@@ -343,13 +345,38 @@ class MainActivity : ComponentActivity() {
     private fun openCastReceiver(receiver: CastReceiver) {
         val pkg = when (receiver) {
             CastReceiver.AirScreen -> CastLogic.AIRSCREEN
-            CastReceiver.Miracast -> CastLogic.MIRACAST
+            CastReceiver.Miracast -> {
+                openMiracast()
+                return
+            }
             CastReceiver.None -> {
                 launch(Intent(Intent.ACTION_VIEW, "market://details?id=${CastLogic.AIRSCREEN}".toUri()))
                 return
             }
         }
         openAppGated(pkg)
+    }
+
+    /**
+     * Власний приймач (LN-11.7) у збірці `system`, інакше стоковий `com.droidlogic.miracast`.
+     * Батьківський контроль рахує обидва як стоковий пакет: обмеження для Miracast однакове.
+     */
+    private fun openMiracast() {
+        lifecycleScope.launch {
+            val own = withContext(Dispatchers.IO) { MiracastSupport.isAvailable(applicationContext) }
+            if (!own) {
+                openAppGated(CastLogic.MIRACAST)
+                return@launch
+            }
+            val s = graph.launcherSettings.settings.first()
+            val intent = MiracastSupport.intent(
+                this@MainActivity,
+                s.theme.resolve(LocalTime.now()),
+                s.accent,
+                s.animationMode,
+            )
+            launchGated(intent, resumeAfterPin = true, gatePackage = CastLogic.MIRACAST)
+        }
     }
 
     /** Запускає застосунок за пакетом через батьківський контроль. */
@@ -363,11 +390,14 @@ class MainActivity : ComponentActivity() {
     /** Intent, що чекає PIN (кліп з радіо): після розблокування запускаємо саме його, а не головний екран застосунку. */
     private var pendingGated: Intent? = null
 
+    /** Пакет, за яким ворота перевіряли [pendingGated] (власний Miracast перевіряється як стоковий). */
+    private var pendingGatePkg: String? = null
+
     private fun launchClip(intent: Intent) = launchGated(intent, resumeAfterPin = true)
 
     /** Після правильного PIN: запускає застосунок без повторної перевірки. */
     private fun launchAfterUnlock(packageName: String) {
-        pendingGated?.takeIf { it.`package` == packageName }?.let {
+        pendingGated?.takeIf { (pendingGatePkg ?: it.`package`) == packageName }?.let {
             pendingGated = null
             launch(it)
             return

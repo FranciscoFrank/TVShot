@@ -13,33 +13,76 @@ import android.net.wifi.p2p.WifiP2pManager
 import android.os.Handler
 import android.os.HandlerThread
 import android.os.Looper
-import com.tvshot.launcher.core.system.systemProperty
+import android.os.SystemClock
 import android.util.Log
 import com.droidlogic.miracast.SinkActivity
 import com.tvshot.launcher.core.system.cpu.SystemControl
+import com.tvshot.launcher.core.system.systemProperty
 import java.io.File
 
+/** Чому сесія завершилась. */
+enum class MiracastEnd {
+    /** Джерело саме зупинило трансляцію (RTSP обірвався, поки Wi-Fi Direct ще був). */
+    Stopped,
+
+    /** Wi-Fi Direct зник посеред трансляції: слабкий сигнал чи телефон пішов. */
+    LinkLost,
+
+    /** Телефон не отримав адреси, або нативний приймач не стартував. */
+    Failed,
+}
+
+/** Події приймача; усі приходять у головний потік. */
+sealed interface MiracastEvent {
+    /** Приставку видно під назвою [deviceName]. */
+    data class Ready(val deviceName: String) : MiracastEvent
+
+    /** Wi-Fi Direct з'єднано, шукаємо адресу джерела. */
+    data class Connecting(val source: TrustedDevice) : MiracastEvent
+
+    /** Нативний приймач запущено: картинка йде апаратним шаром. */
+    data class Casting(val source: TrustedDevice) : MiracastEvent
+
+    data class Ended(val source: TrustedDevice?, val reason: MiracastEnd, val detail: String) : MiracastEvent
+
+    /** Прошивка чи дозволи не дають власного приймача. [detail] — для «Розширеного» режиму. */
+    data class Unavailable(val detail: String) : MiracastEvent
+}
+
 /**
- * Прототип власного Miracast-приймача (LN-11.6, лише збірка `system`).
+ * Власний Miracast-приймач (LN-11.6, лише збірка `system`).
  *
  * Повторює стоковий `com.droidlogic.miracast`: оголошує приставку WFD-приймачем через Wi-Fi Direct,
  * чекає підключення джерела, знаходить його IP і порт RTSP і віддає їх системній `libwfd_jni.so`
  * через [SinkActivity]. Відео й звук відтворює нативний приймач Amlogic апаратним шаром.
- * Приховані API (`setWFDInfo`, `WifiP2pWfdInfo`) — через рефлексію: на API 23 обмежень немає.
+ * Приховані API (`setWFDInfo`, `setDeviceName`, `WifiP2pWfdInfo`) — через рефлексію: на API 23
+ * обмежень немає.
  */
 class MiracastReceiver(
     private val context: Context,
-    private val onStatus: (String) -> Unit,
+    private val onEvent: (MiracastEvent) -> Unit,
 ) {
     private val manager = context.getSystemService(Context.WIFI_P2P_SERVICE) as WifiP2pManager
     private val main = Handler(Looper.getMainLooper())
-    private val sinkThread = HandlerThread("wfd-sink").apply { start() }
-    private val sinkHandler = Handler(sinkThread.looper)
+    private var sessionNo = 0
+
+    /**
+     * Новий потік на кожну сесію: nativeConnectWifiSource крутить `ALooper::start(runOnCallingThread)`,
+     * а nativeDisconnectSink зупиняє приймач, але не цей цикл. Старий потік лишається спати в
+     * `pthread_cond_wait` (без навантаження), інакше наступна сесія не стартує.
+     */
+    private fun sessionHandler(): Handler =
+        Handler(HandlerThread("wfd-sink-${++sessionNo}").apply { start() }.looper)
     private var channel: WifiP2pManager.Channel? = null
     private var sink: SinkActivity? = null
     private var saved: List<String>? = null
+    private var source: TrustedDevice? = null
     private var sessionActive = false
     private var registered = false
+
+    /** Назва з останнього `THIS_DEVICE_CHANGED`. */
+    var deviceName: String? = null
+        private set
 
     private val receiver = object : BroadcastReceiver() {
         override fun onReceive(c: Context, intent: Intent) {
@@ -48,14 +91,14 @@ class MiracastReceiver(
                 WifiP2pManager.WIFI_P2P_DISCOVERY_CHANGED_ACTION -> {
                     val state = intent.getIntExtra(WifiP2pManager.EXTRA_DISCOVERY_STATE, 0)
                     // Пошук сам зупиняється (~2 хв); без нього телефон приставку не бачить.
-                    if (state == WifiP2pManager.WIFI_P2P_DISCOVERY_STOPPED && !sessionActive) {
-                        main.removeCallbacksAndMessages(DISCOVER_TOKEN)
-                        main.postAtTime({ discover() }, DISCOVER_TOKEN, android.os.SystemClock.uptimeMillis() + RESTART_DISCOVERY_MS)
-                    }
+                    if (state == WifiP2pManager.WIFI_P2P_DISCOVERY_STOPPED && !sessionActive) scheduleDiscover()
                 }
                 WifiP2pManager.WIFI_P2P_THIS_DEVICE_CHANGED_ACTION -> {
                     val me = intent.getParcelableExtra<WifiP2pDevice>(WifiP2pManager.EXTRA_WIFI_P2P_DEVICE)
-                    if (me != null && !sessionActive) status("Очікування · «${me.deviceName}»")
+                    if (me != null) {
+                        deviceName = me.deviceName
+                        if (!sessionActive) emit(MiracastEvent.Ready(me.deviceName))
+                    }
                 }
             }
         }
@@ -63,7 +106,7 @@ class MiracastReceiver(
 
     fun start() {
         if (!SinkActivity.load()) {
-            status("libwfd_jni.so не завантажилась: ця прошивка не підтримується")
+            emit(MiracastEvent.Unavailable("libwfd_jni.so не завантажилась"))
             return
         }
         val ch = manager.initialize(context, Looper.getMainLooper(), null)
@@ -77,6 +120,7 @@ class MiracastReceiver(
             },
         )
         registered = true
+        CertMode.disable(context)
         setWfdInfo(ch, enabled = true)
         discover()
     }
@@ -92,22 +136,65 @@ class MiracastReceiver(
             setWfdInfo(ch, enabled = false)
         }
         channel = null
-        sinkThread.quitSafely()
+        CertMode.restore(context)
+    }
+
+    /** Завершити поточну трансляцію з боку приставки (утримання Back, LN-11.8). */
+    fun disconnect() {
+        channel?.let { manager.removeGroup(it, null) }
     }
 
     /**
-     * Пошук лише без групи: discoverPeers під час її утворення переводить радіо на інші канали,
-     * телефон не встигає приєднатися (P2P-GROUP-FORMATION-FAILURE за 15 с).
+     * Нова назва Wi-Fi Direct (прихований `setDeviceName`): система зберігає її в
+     * `Settings.Global.wifi_p2p_device_name` і розсилає `THIS_DEVICE_CHANGED`.
+     */
+    fun rename(name: String, done: (Boolean) -> Unit) {
+        val ch = channel ?: return done(false)
+        runCatching {
+            WifiP2pManager::class.java
+                .getMethod("setDeviceName", WifiP2pManager.Channel::class.java, String::class.java, WifiP2pManager.ActionListener::class.java)
+                .invoke(manager, ch, name, object : WifiP2pManager.ActionListener {
+                    override fun onSuccess() = done(true)
+                    override fun onFailure(reason: Int) {
+                        Log.w(TAG, "setDeviceName: відмова $reason")
+                        done(false)
+                    }
+                })
+        }.onFailure {
+            Log.w(TAG, "setDeviceName недоступний", it)
+            done(false)
+        }
+    }
+
+    private fun scheduleDiscover(delayMs: Long = RESTART_DISCOVERY_MS) {
+        main.removeCallbacksAndMessages(DISCOVER_TOKEN)
+        main.postAtTime({ discover() }, DISCOVER_TOKEN, SystemClock.uptimeMillis() + delayMs)
+    }
+
+    /**
+     * Без власної групи: група з приставкою-власником роздає через dnsmasq шлюз 192.168.49.1, і
+     * Windows (метрика Wi-Fi Direct 25 < 35) жене туди весь інтернет — у ноутбука лягає мережа.
+     * Тож власника обирають переговори (Windows з go_intent 14 стає власником сам).
+     * Пошук не запускаємо, поки йдуть переговори (є пір у стані INVITED) чи існує група:
+     * discoverPeers під час утворення групи збиває канал, і приставка не встигає під’єднатися.
      */
     @SuppressLint("MissingPermission") // NEARBY_WIFI_DEVICES — API 33; на API 23 досить ACCESS_WIFI_STATE
     private fun discover() {
         val ch = channel ?: return
         if (sessionActive) return
         manager.requestGroupInfo(ch) { group ->
-            if (group == null && !sessionActive && channel != null) {
-                manager.discoverPeers(ch, listener("discoverPeers"))
-            } else {
+            if (sessionActive || channel == null) return@requestGroupInfo
+            if (group != null) {
                 Log.i(TAG, "discoverPeers пропущено: група вже є")
+                return@requestGroupInfo
+            }
+            manager.requestPeers(ch) { peers ->
+                if (peers.deviceList.any { it.status == WifiP2pDevice.INVITED }) {
+                    Log.i(TAG, "discoverPeers відкладено: йдуть переговори")
+                    scheduleDiscover(NEGOTIATION_WAIT_MS)
+                } else if (!sessionActive && channel != null) {
+                    manager.discoverPeers(ch, listener("discoverPeers"))
+                }
             }
         }
     }
@@ -126,71 +213,106 @@ class MiracastReceiver(
             WifiP2pManager::class.java
                 .getMethod("setWFDInfo", WifiP2pManager.Channel::class.java, cls, WifiP2pManager.ActionListener::class.java)
                 .invoke(manager, ch, info, listener("setWFDInfo($enabled)"))
-        }.onFailure { status("setWFDInfo недоступний: ${it.cause ?: it}") }
+        }.onFailure { if (enabled) emit(MiracastEvent.Unavailable("setWFDInfo: ${it.cause ?: it}")) }
     }
 
     private fun onConnectionChanged(intent: Intent) {
         val net = intent.getParcelableExtra<NetworkInfo>(WifiP2pManager.EXTRA_NETWORK_INFO)
         val info = intent.getParcelableExtra<WifiP2pInfo>(WifiP2pManager.EXTRA_WIFI_P2P_INFO)
         val group = intent.getParcelableExtra<WifiP2pGroup>(WifiP2pManager.EXTRA_WIFI_P2P_GROUP)
-        Log.i(TAG, "connection: connected=${net?.isConnected} info=$info group=$group")
-        if (net?.isConnected == true && group != null && info != null) {
+        Log.i(TAG, "connection: connected=${net?.isConnected} go=${group?.isGroupOwner}")
+        Log.i(TAG, " clients=${group?.clientList?.size}")
+        // Автономна група «з'єднана» й без гостей: сесія — лише коли в ній є джерело.
+        val peer = net?.isConnected == true && group != null && info != null &&
+            (!group.isGroupOwner || group.clientList.isNotEmpty())
+        if (peer && group != null && info != null) {
             if (sessionActive) return
             sessionActive = true
             if (group.isGroupOwner) {
                 val client = group.clientList.firstOrNull()
+                val src = client.toSource()
+                source = src
                 val port = MiracastLogic.rtspPort(client?.let(::wfdPort))
-                status("«${client?.deviceName ?: "джерело"}» підключається… (ми власник групи)")
+                emit(MiracastEvent.Connecting(src))
                 // Адресу телефон отримує від нашого DHCP за мить після з'єднання: чекаємо її в ARP.
-                sinkHandler.post { waitForArpIp()?.let { startSink(it, port) } ?: failed("телефон не отримав IP") }
+                val address = client?.deviceAddress
+                sessionHandler().post { waitForArpIp(address)?.let { startSink(it, port) } ?: failed("телефон не отримав IP") }
             } else {
                 val owner = group.owner
+                val src = owner.toSource()
+                source = src
                 val ip = info.groupOwnerAddress?.hostAddress
                 val port = MiracastLogic.rtspPort(owner?.let(::wfdPort))
-                status("«${owner?.deviceName ?: "джерело"}» підключається… (телефон — власник групи)")
-                if (ip != null) sinkHandler.post { startSink(ip, port) } else failed("немає адреси власника групи")
+                emit(MiracastEvent.Connecting(src))
+                if (ip != null) sessionHandler().post { startSink(ip, port) } else failed("немає адреси власника групи")
             }
-        } else if (net?.isConnected != true) {
+        } else {
             if (sessionActive) {
                 sessionActive = false
+                val wasCasting = sink != null
                 stopSink()
-                status("Зв'язок завершено, знову очікування")
+                emit(
+                    MiracastEvent.Ended(
+                        source,
+                        pendingEnd ?: if (wasCasting) MiracastEnd.LinkLost else MiracastEnd.Failed,
+                        pendingDetail ?: "Wi-Fi Direct роз'єднано",
+                    ),
+                )
+                pendingEnd = null
+                pendingDetail = null
+                source = null
+                deviceName?.let { emit(MiracastEvent.Ready(it)) }
             }
             // І після обірваної сесії, і після невдалого утворення групи пошук треба повернути.
-            main.removeCallbacksAndMessages(DISCOVER_TOKEN)
-            main.postAtTime({ discover() }, DISCOVER_TOKEN, android.os.SystemClock.uptimeMillis() + RESTART_DISCOVERY_MS)
+            scheduleDiscover()
         }
     }
+
+    private var pendingEnd: MiracastEnd? = null
+    private var pendingDetail: String? = null
+
+    private fun WifiP2pDevice?.toSource() = TrustedDevice(
+        address = this?.deviceAddress.orEmpty(),
+        name = this?.deviceName?.takeIf { it.isNotBlank() } ?: "Пристрій",
+    )
 
     private fun wfdPort(device: WifiP2pDevice): Int? = runCatching {
         val wfd = WifiP2pDevice::class.java.getField("wfdInfo").get(device) ?: return null
         wfd.javaClass.getMethod("getControlPort").invoke(wfd) as Int
     }.getOrNull()
 
-    private fun waitForArpIp(): String? {
-        repeat(ARP_ATTEMPTS) {
-            val ip = runCatching { MiracastLogic.sourceIpFromArp(File("/proc/net/arp").readText()) }.getOrNull()
+    /** Перші 2/3 спроб — лише запис саме цього пристрою, далі будь-який єдиний (див. [MiracastLogic.sourceIpFromArp]). */
+    private fun waitForArpIp(deviceAddress: String?): String? {
+        repeat(ARP_ATTEMPTS) { attempt ->
+            val strict = attempt < ARP_ATTEMPTS * 2 / 3
+            val ip = runCatching {
+                MiracastLogic.sourceIpFromArp(File("/proc/net/arp").readText(), deviceAddress, strict)
+            }.getOrNull()
+            Log.i(TAG, "arp[$attempt] $deviceAddress → $ip")
             if (ip != null) return ip
             Thread.sleep(ARP_STEP_MS)
         }
         return null
     }
 
-    /** Потік [sinkThread]: має `Looper`, як `MiracastThread` у стоковому приймачі. */
+    /** Потік сесії: має `Looper`, як `MiracastThread` у стоковому приймачі. */
     private fun startSink(ip: String, port: Int) {
         saved = listOf(MiracastLogic.DI_CUE, MiracastLogic.DI_BYPASS_DYNAMIC, MiracastLogic.DI_BYPASS_PROG)
             .map { runCatching { File(it).readText().trim() }.getOrDefault("0") }
         MiracastLogic.sinkOn().forEach { SystemControl.writeSysFs(it.path, it.value) }
-        val s = SinkActivity.create { main.post { failed("RTSP обірвався (notifyWfdError)") } }
+        // notifyWfdError приходить і на TEARDOWN від джерела, і на тишу RTP 12 с: поки Wi-Fi Direct
+        // ще є, вважаємо, що джерело зупинило трансляцію саме.
+        val s = SinkActivity.create { main.post { ended(MiracastEnd.Stopped, "RTSP завершено (notifyWfdError)") } }
         sink = s
-        status("Трансляція: $ip:$port")
+        main.post { source?.let { emit(MiracastEvent.Casting(it)) } }
+        Log.i(TAG, "sink → $ip:$port")
         // connect блокує цей потік на всю сесію (нативний цикл повідомлень), тож після нього нічого
         // не викликаємо: setResolution до connect падає з SIGSEGV, а після — не потрібен (1080p типово).
-        runCatching { s.connect(ip, port) }.onFailure { failed("nativeConnectWifiSource: $it") }
+        runCatching { s.connect(ip, port) }.onFailure { main.post { failed("nativeConnectWifiSource: $it") } }
     }
 
     /**
-     * Потік [sinkThread] зайнятий сесією, тож відключаємо з потоку, що викликав (як стоковий
+     * Потік сесії зайнятий сесією, тож відключаємо з потоку, що викликав (як стоковий
      * `stopMiracast` з головного): це розблоковує connect. Відновлення sysfs — у фоні (binder).
      */
     private fun stopSink() {
@@ -204,8 +326,15 @@ class MiracastReceiver(
         }.start()
     }
 
-    private fun failed(reason: String) {
-        status("Помилка: $reason")
+    private fun failed(detail: String) = ended(MiracastEnd.Failed, detail)
+
+    /** Причину запам'ятовуємо до `CONNECTION_CHANGED`: подію [MiracastEvent.Ended] шле лише він. */
+    private fun ended(reason: MiracastEnd, detail: String) {
+        if (pendingEnd == null) {
+            pendingEnd = reason
+            pendingDetail = detail
+        }
+        Log.i(TAG, "ended: $reason ($detail)")
         channel?.let { manager.removeGroup(it, null) }
     }
 
@@ -213,18 +342,21 @@ class MiracastReceiver(
         override fun onSuccess() {
             Log.i(TAG, "$what: ok")
         }
-        override fun onFailure(reason: Int) = status("$what: відмова $reason")
+        override fun onFailure(reason: Int) {
+            Log.w(TAG, "$what: відмова $reason")
+        }
     }
 
-    private fun status(text: String) {
-        Log.i(TAG, text)
-        main.post { onStatus(text) }
+    private fun emit(event: MiracastEvent) {
+        Log.i(TAG, event.toString())
+        if (Looper.myLooper() == Looper.getMainLooper()) onEvent(event) else main.post { onEvent(event) }
     }
 
     private companion object {
         const val TAG = "TvShotWfd"
         const val RESTART_DISCOVERY_MS = 3_000L
-        private val DISCOVER_TOKEN = Any()
+        const val NEGOTIATION_WAIT_MS = 10_000L
+        val DISCOVER_TOKEN = Any()
         const val ARP_ATTEMPTS = 30
         const val ARP_STEP_MS = 500L
     }

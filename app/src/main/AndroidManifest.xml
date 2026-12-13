@@ -217,15 +217,14 @@
             </intent-filter>
         </activity>
 
-        <!-- Прототип Miracast-приймача (LN-11.6): лише для запуску з ADB, оболонка має DUMP.
-             Окремий процес: нативний приймач може впасти (SIGSEGV), і це не має валити головний екран. -->
+        <!-- Власний приймач Miracast (LN-11.7, лише збірка system). Окремий процес: нативний
+             приймач може впасти (SIGSEGV), і це не має валити головний екран. -->
         <activity
-            android:name=".feature.cast.miracast.MiracastProbeActivity"
+            android:name=".feature.cast.miracast.MiracastActivity"
             android:process=":miracast"
             android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|screenLayout|smallestScreenSize|uiMode|density"
             android:excludeFromRecents="true"
-            android:exported="true"
-            android:permission="android.permission.DUMP"
+            android:exported="false"
             android:theme="@style/Theme.TvShot" />
 
         <receiver

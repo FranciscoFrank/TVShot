@@ -103,6 +103,16 @@ object TvIcons {
         svgIcon("Cloud", 1.6f, "M7 18h10a4 4 0 0 0 .5-7.97A6 6 0 0 0 6.1 11.1 3.5 3.5 0 0 0 7 18z")
     }
     val ArrowUpRight: ImageVector by lazy { svgIcon("ArrowUpRight", "M7 17L17 7M9 7h8v8") }
+    /** Посилання (Wi-Fi Direct у заголовку Miracast). */
+    val Link: ImageVector by lazy {
+        svgIcon("Link", "M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1", "M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1")
+    }
+    /** Телефон (картки Android і iPhone в Miracast). */
+    val Phone: ImageVector by lazy {
+        svgIcon("Phone", "M9.5 2.5h5A2.5 2.5 0 0 1 17 5v14a2.5 2.5 0 0 1-2.5 2.5h-5A2.5 2.5 0 0 1 7 19V5a2.5 2.5 0 0 1 2.5-2.5z", "M11 18.5h2")
+    }
+    /** Олівець («Перейменувати»). */
+    val Pencil: ImageVector by lazy { svgIcon("Pencil", "M4 20h4L19 9l-4-4L4 16z", "M13 7l4 4") }
     val Trash: ImageVector by lazy { svgIcon("Trash", "M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3") }
 }
 
