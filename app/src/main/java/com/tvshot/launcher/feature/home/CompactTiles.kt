@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -36,9 +35,13 @@ import com.tvshot.launcher.core.data.apps.AppEntry
 import com.tvshot.launcher.core.data.image.AppImage
 import com.tvshot.launcher.core.data.image.AppImageLoader
 import com.tvshot.launcher.core.data.image.ImageKind
-import com.tvshot.launcher.core.data.image.rememberAppImage
+import com.tvshot.launcher.core.data.apps.AppVisual
+import com.tvshot.launcher.core.data.apps.subtitle
 import com.tvshot.launcher.core.data.pins.BuiltinId
+import com.tvshot.launcher.core.design.AppVisualMark
 import com.tvshot.launcher.core.design.SectionLabel
+import com.tvshot.launcher.core.design.rememberAppVisual
+import com.tvshot.launcher.core.design.rememberOriginalImage
 import com.tvshot.launcher.core.design.ThemeMode
 import com.tvshot.launcher.core.design.TvFocusSurface
 import com.tvshot.launcher.core.design.TvIcon
@@ -290,6 +293,7 @@ internal fun CompactAppTile(
 ) {
     val c = TvShotTheme.colors
     val density = LocalDensity.current
+    val visual = rememberAppVisual(entryIn)
     val entry = remember(entryIn, pinned) { if (pinned) entryIn else entryIn.copy(hasBanner = false) }
     val plate = if (pinned) spec.pinnedPlate else spec.gridPlate
     val (reqW, reqH) = remember(entry.hasBanner, pinned, spec, density) {
@@ -298,7 +302,8 @@ internal fun CompactAppTile(
             else ((plate * 0.75f).dp.roundToPx()).let { it to it }
         }
     }
-    val image by rememberAppImage(loader, entry, reqW, reqH)
+    // Власний значок чи монограма: зображення з PackageManager не вантажимо взагалі (LN-30).
+    val image = rememberOriginalImage(visual, loader, entry, reqW, reqH)
     val radius = (if (pinned) spec.pinnedRadius else spec.gridRadius).dp
     TvFocusSurface(
         onClick = onClick,
@@ -316,9 +321,17 @@ internal fun CompactAppTile(
             CompactBannerFill(img, radius)
         } else {
             val plateContent: @Composable () -> Unit = {
-                if (img != null) CompactIconImage(img, (plate * 0.75f).dp)
+                if (visual is AppVisual.Original) {
+                    if (img != null) CompactIconImage(img, (plate * 0.75f).dp)
+                } else {
+                    AppVisualMark(
+                        visual,
+                        if (focused) c.onStrong else c.text,
+                        (if (pinned) spec.pinnedIcon else spec.gridIcon).dp,
+                    )
+                }
             }
-            if (pinned) PinnedBody(spec, focused, entry.label, null, plateContent)
+            if (pinned) PinnedBody(spec, focused, entry.label, visual.subtitle(), plateContent)
             else GridBody(spec, focused, entry.label, plateContent)
         }
     }

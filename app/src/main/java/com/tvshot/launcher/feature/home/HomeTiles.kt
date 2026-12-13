@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -27,9 +26,13 @@ import com.tvshot.launcher.core.data.apps.AppEntry
 import com.tvshot.launcher.core.data.image.AppImage
 import com.tvshot.launcher.core.data.image.AppImageLoader
 import com.tvshot.launcher.core.data.image.ImageKind
-import com.tvshot.launcher.core.data.image.rememberAppImage
+import com.tvshot.launcher.core.data.apps.AppVisual
+import com.tvshot.launcher.core.data.apps.subtitle
 import com.tvshot.launcher.core.data.pins.BuiltinId
+import com.tvshot.launcher.core.design.AppVisualMark
 import com.tvshot.launcher.core.design.Radii
+import com.tvshot.launcher.core.design.rememberAppVisual
+import com.tvshot.launcher.core.design.rememberOriginalImage
 import com.tvshot.launcher.core.design.TvFocusSurface
 import com.tvshot.launcher.core.design.TvIcon
 import com.tvshot.launcher.core.design.TvIcons
@@ -69,6 +72,7 @@ internal fun AppTile(
     val plate = if (large) TileSpec.largePlate else TileSpec.smallPlate
     val pad = if (large) TileSpec.largePad else TileSpec.smallPad
     val density = LocalDensity.current
+    val visual = rememberAppVisual(entryIn)
     // У сітці показуємо значки без банерів (як у макеті): банер 16:9 обрізався б у плитці 204×150.
     val entry = remember(entryIn, large) { if (large) entryIn else entryIn.copy(hasBanner = false) }
     // Банер вантажимо під розмір плитки, іконку під розмір значка на підкладці (екон. пам'яті).
@@ -83,7 +87,8 @@ internal fun AppTile(
             }
         }
     }
-    val image by rememberAppImage(loader, entry, reqW, reqH)
+    // Власний значок чи монограма: зображення з PackageManager не вантажимо взагалі (LN-30).
+    val image = rememberOriginalImage(visual, loader, entry, reqW, reqH)
     TvFocusSurface(
         onClick = onClick,
         onLongClick = onLongClick,
@@ -112,15 +117,28 @@ internal fun AppTile(
                         ),
                     contentAlignment = Alignment.Center,
                 ) {
-                    if (img != null) IconImage(img, plate * 0.75f)
+                    if (visual is AppVisual.Original) {
+                        if (img != null) IconImage(img, plate * 0.75f)
+                    } else {
+                        AppVisualMark(visual, if (focused) c.onStrong else c.text, if (large) 36.dp else 28.dp)
+                    }
                 }
-                TvText(
-                    entry.label,
-                    style = if (large) t.titleL else t.body,
-                    color = if (focused) c.onStrong else c.text,
-                    maxLines = if (large) 1 else 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
+                val subtitle = if (large) visual.subtitle() else null
+                if (subtitle == null) {
+                    TvText(
+                        entry.label,
+                        style = if (large) t.titleL else t.body,
+                        color = if (focused) c.onStrong else c.text,
+                        maxLines = if (large) 1 else 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                } else {
+                    // Назва й підпис, як у вбудованих плитках: інакше назва сідає нижче за сусідні.
+                    Column(verticalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.stackGapLarge)) {
+                        TvText(entry.label, style = t.titleL, color = if (focused) c.onStrong else c.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        TvText(subtitle, style = t.meta, color = if (focused) c.onStrongMuted else c.textMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                }
             }
         }
     }

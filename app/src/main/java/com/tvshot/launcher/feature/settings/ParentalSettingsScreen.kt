@@ -1,14 +1,10 @@
 package com.tvshot.launcher.feature.settings
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.padding
-import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalDensity
 import com.tvshot.launcher.core.data.apps.AppEntry
 import com.tvshot.launcher.core.data.image.AppImageLoader
-import com.tvshot.launcher.core.data.image.rememberAppImage
+import com.tvshot.launcher.core.design.AppPlateContent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -212,14 +208,7 @@ private fun AppLockRow(app: AppLockItem, loader: AppImageLoader?, onClick: () ->
             ) {
                 val entry = app.entry
                 if (loader != null && entry != null) {
-                    val side = 33.dp
-                    val px = with(LocalDensity.current) { side.roundToPx() }
-                    val icon = remember(entry) { entry.copy(hasBanner = false) }
-                    val image by rememberAppImage(loader, icon, px, px)
-                    image?.let {
-                        val bitmap = remember(it.bitmap) { it.bitmap.asImageBitmap() }
-                        Image(bitmap, contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.size(side))
-                    }
+                    AppPlateContent(entry, loader, 44.dp, c.text)
                 } else {
                     TvText(app.initials, style = t.metaS.copy(fontWeight = FontWeight.SemiBold))
                 }

@@ -5,7 +5,6 @@ import android.content.Intent
 import android.provider.Settings
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -33,8 +32,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
@@ -47,7 +44,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.tvshot.launcher.core.data.AppGraph
-import com.tvshot.launcher.core.data.image.rememberAppImage
+import com.tvshot.launcher.core.design.AppPlateContent
 import com.tvshot.launcher.core.data.settings.UiMode
 import com.tvshot.launcher.core.design.Chip
 import com.tvshot.launcher.core.design.RequestInitialFocus
@@ -370,14 +367,7 @@ private fun AppPlate(
         contentAlignment = Alignment.Center,
     ) {
         if (entry != null) {
-            val inner = plateIconSide(side)
-            val px = with(LocalDensity.current) { inner.dp.roundToPx() }
-            val icon = remember(entry) { entry.copy(hasBanner = false) }
-            val image by rememberAppImage(graph.imageLoader, icon, px, px)
-            image?.let {
-                val bitmap = remember(it.bitmap) { it.bitmap.asImageBitmap() }
-                Image(bitmap, contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.size(inner.dp))
-            }
+            AppPlateContent(entry, graph.imageLoader, side.dp, c.text)
         } else {
             TvText(AppsLogic.initials(row.label), style = TvShotTheme.typography.metaS.copy(fontWeight = FontWeight.SemiBold))
         }
@@ -583,6 +573,3 @@ private fun uninstall(context: Context, packageName: String) {
 }
 
 private const val PLATE_ICON_DP = 33
-
-/** Сторона значка всередині підкладки [side]: ¾ підкладки. */
-private fun plateIconSide(side: Int): Int = (side * 0.75f).toInt()

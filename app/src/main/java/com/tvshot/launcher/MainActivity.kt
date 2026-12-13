@@ -12,7 +12,9 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import android.view.MotionEvent
 import androidx.compose.runtime.CompositionLocalProvider
+import com.tvshot.launcher.core.design.AppIconConfig
 import com.tvshot.launcher.core.design.HintSink
+import com.tvshot.launcher.core.design.LocalAppIconConfig
 import com.tvshot.launcher.core.design.LocalHintSink
 import com.tvshot.launcher.feature.input.InputController
 import com.tvshot.launcher.feature.input.InputOverlay
@@ -162,12 +164,16 @@ class MainActivity : ComponentActivity() {
                     launchGated = ::launchClip,
                 )
             }
+            val iconConfig = remember(settings.appIconStyle, settings.monogramsForUnmapped) {
+                AppIconConfig(settings.appIconStyle, settings.monogramsForUnmapped)
+            }
             TvShotTheme(mode = themeMode, accent = settings.accent, animationMode = settings.animationMode) {
                 // Кожна кнопка на будь-якому екрані відкладає автоповернення з «Розширеного» (LN-3.4).
                 CompositionLocalProvider(
                     LocalHintSink provides hintSink,
                     LocalTypeTargets provides input.typeTargets,
                     LocalCursorBusy provides input.busy,
+                    LocalAppIconConfig provides iconConfig,
                 ) {
                 Box(
                     Modifier.onPreviewKeyEvent {

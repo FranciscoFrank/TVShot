@@ -8,6 +8,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.tvshot.launcher.core.data.AppGraph
 import com.tvshot.launcher.core.data.settings.LauncherSettingsState
 import com.tvshot.launcher.core.data.settings.ThemePreference
+import com.tvshot.launcher.core.data.apps.AppIconStyle
 import com.tvshot.launcher.core.data.settings.TileSizePreference
 import com.tvshot.launcher.core.system.ClockContent
 import com.tvshot.launcher.core.system.DateFormatChoice
@@ -61,6 +62,8 @@ fun AppearanceUiState.withSettings(s: LauncherSettingsState): AppearanceUiState 
     statusBar = s.statusBar,
     showHints = s.showHints,
     fastCpu = s.fastCpu,
+    iconStyle = s.appIconStyle,
+    monograms = s.monogramsForUnmapped,
 )
 
 /** Накладає збережені налаштування на стан сторінки «Годинник → Головний екран». */
@@ -90,6 +93,8 @@ class SettingsViewModel(private val graph: AppGraph) : ViewModel() {
     fun setPatterns(enabled: Boolean) = launch { store.setBackgroundPattern(enabled) }
     fun setShowHints(enabled: Boolean) = launch { store.setShowHints(enabled) }
     fun setFastCpu(enabled: Boolean) = launch { store.setFastCpu(enabled) }
+    fun setIconStyle(style: AppIconStyle) = launch { store.setAppIconStyle(style) }
+    fun setMonograms(enabled: Boolean) = launch { store.setMonogramsForUnmapped(enabled) }
     fun setUiMode(mode: UiMode) = launch { store.setUiMode(mode) }
     fun setTileSize(size: TileSize) = launch { store.setTileSize(size.toPreference()) }
     fun setStatusBar(enabled: Boolean) = launch { store.setStatusBar(enabled) }

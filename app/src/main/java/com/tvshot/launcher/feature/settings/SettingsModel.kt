@@ -1,6 +1,7 @@
 package com.tvshot.launcher.feature.settings
 
 import androidx.compose.runtime.Immutable
+import com.tvshot.launcher.core.data.apps.AppIconStyle
 import com.tvshot.launcher.core.design.AnimationMode
 
 /**
@@ -138,4 +139,15 @@ enum class ThemeChoice(val label: String) {
 enum class TileSize(val label: String, val hint: String) {
     Compact("Компактні", "10 застосунків у рядку"),
     Regular("Звичайні", "8 застосунків у рядку"),
+}
+
+/** Підпис вибору «Іконки застосунків» (LN-30). */
+fun AppIconStyle.label(): String = when (this) {
+    AppIconStyle.Original -> "Оригінальні"
+    AppIconStyle.TvShot -> "TV-Shot"
+}
+
+fun AppIconStyle.hint(): String = when (this) {
+    AppIconStyle.Original -> "Такі, як їх зробив автор застосунку"
+    AppIconStyle.TvShot -> "Єдиний стиль: однотонні значки на підкладці"
 }

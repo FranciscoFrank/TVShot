@@ -39,6 +39,8 @@ internal fun SettingsDemo(nav: SettingsNavActions = demoNav(), onAdb: () -> Unit
             onClock24 = { s = s.copy(clock24 = it) },
             onPatterns = { s = s.copy(patterns = it) },
             onStatusBar = { s = s.copy(statusBar = it) },
+            onIconStyle = { s = s.copy(iconStyle = it) },
+            onMonograms = { s = s.copy(monograms = it) },
             onAdb = onAdb,
         )
     }
@@ -128,6 +130,8 @@ internal fun AppearanceEntry(
             onShowHints = vm::setShowHints,
             onStatusBar = vm::setStatusBar,
             onFastCpu = vm::setFastCpu,
+            onIconStyle = vm::setIconStyle,
+            onMonograms = vm::setMonograms,
             onAdb = onAdb,
             onOnboarding = onOnboarding,
         )

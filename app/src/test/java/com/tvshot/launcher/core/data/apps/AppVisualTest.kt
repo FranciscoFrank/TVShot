@@ -48,4 +48,11 @@ class AppVisualTest {
         assertEquals(AppVisual.Monogram("FB"), AppVisualResolver.resolve("x.y", "Foo Bar", AppIconStyle.TvShot, true))
         assertEquals(AppVisual.Original, AppVisualResolver.resolve("x.y", "123", AppIconStyle.TvShot, true))
     }
+
+    @Test fun subtitles() {
+        assertEquals("відео онлайн", AppVisual.Glyph(AppGlyph.VideoStream).subtitle())
+        assertEquals("застосунок", AppVisual.Monogram("ST").subtitle())
+        assertNull(AppVisual.Original.subtitle())
+        AppGlyph.entries.forEach { assert(it.subtitle.isNotBlank()) { "$it has no subtitle" } }
+    }
 }

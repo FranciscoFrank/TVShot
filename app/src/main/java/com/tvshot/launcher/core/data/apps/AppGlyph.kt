@@ -3,10 +3,31 @@ package com.tvshot.launcher.core.data.apps
 /** Стиль іконок застосунків (LN-30): оригінальні з PackageManager або власні в стилі TV-Shot. */
 enum class AppIconStyle { Original, TvShot }
 
-/** Узагальнена категорія застосунку, якій відповідає власний значок (без логотипів брендів). */
-enum class AppGlyph {
-    Settings, ScreenMirror, VideoStream, Browser, Music, VideoPlayer, Files,
-    Gallery, Clock, Store, Messenger, Tv, Terminal,
+/**
+ * Узагальнена категорія застосунку, якій відповідає власний значок (без логотипів брендів).
+ * [subtitle] — підпис під назвою на великій плитці, як у вбудованих («ТАВР Медіа · онлайн»).
+ */
+enum class AppGlyph(val subtitle: String) {
+    Settings("налаштування Android"),
+    ScreenMirror("дзеркало екрана"),
+    VideoStream("відео онлайн"),
+    Browser("браузер"),
+    Music("музика"),
+    VideoPlayer("відеоплеєр"),
+    Files("файли"),
+    Gallery("фото"),
+    Clock("годинник"),
+    Store("застосунки"),
+    Messenger("повідомлення"),
+    Tv("телебачення"),
+    Terminal("термінал"),
+}
+
+/** Підпис великої плитки для власного вигляду; `null` для оригінальної іконки чи банера. */
+fun AppVisual.subtitle(): String? = when (this) {
+    is AppVisual.Glyph -> glyph.subtitle
+    is AppVisual.Monogram -> "застосунок"
+    AppVisual.Original -> null
 }
 
 /** Що малювати на підкладці застосунку. */

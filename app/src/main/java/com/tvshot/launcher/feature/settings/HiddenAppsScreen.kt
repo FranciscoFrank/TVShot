@@ -1,7 +1,6 @@
 package com.tvshot.launcher.feature.settings
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -29,14 +28,11 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.tvshot.launcher.core.data.apps.AppEntry
 import com.tvshot.launcher.core.data.image.AppImageLoader
-import com.tvshot.launcher.core.data.image.rememberAppImage
+import com.tvshot.launcher.core.design.AppPlateContent
 import com.tvshot.launcher.core.design.HintCard
 import com.tvshot.launcher.core.design.tryFocus
 import com.tvshot.launcher.core.design.EdgeFocusScroll
@@ -220,25 +216,13 @@ private fun HiddenRow(app: AppEntry, loader: AppImageLoader, requester: FocusReq
                 horizontalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.l),
             ) {
                 val plate = 44.dp
-                val side = plate * 0.75f
-                val px = with(LocalDensity.current) { side.roundToPx() }
-                val entry = remember(app) { app.copy(hasBanner = false) }
-                val image by rememberAppImage(loader, entry, px, px)
                 Box(
                     modifier = Modifier
                         .size(plate)
                         .background(if (focused) c.mid else c.surfaceMuted, RoundedCornerShape(13.dp)),
                     contentAlignment = Alignment.Center,
                 ) {
-                    image?.let {
-                        val bitmap = remember(it.bitmap) { it.bitmap.asImageBitmap() }
-                        Image(
-                            bitmap = bitmap,
-                            contentDescription = null,
-                            contentScale = ContentScale.Fit,
-                            modifier = Modifier.size(side),
-                        )
-                    }
+                    AppPlateContent(app, loader, plate, if (focused) c.onStrong else c.text)
                 }
                 TvText(
                     app.label,

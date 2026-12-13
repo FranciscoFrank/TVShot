@@ -22,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.tvshot.launcher.core.design.SectionLabel
+import com.tvshot.launcher.core.data.apps.AppIconStyle
 import com.tvshot.launcher.core.design.label
 import com.tvshot.launcher.core.design.AnimationMode
 import com.tvshot.launcher.core.design.Radii
@@ -35,6 +36,7 @@ import com.tvshot.launcher.core.design.TvText
 private val animationOptions = AnimationMode.entries.map { it.label() }
 private val themeOptions = ThemeChoice.entries.map { it.label }
 private val tileOptions = TileSize.entries.map { it.label }
+private val iconStyleOptions = AppIconStyle.entries.map { it.label() }
 
 /** «Вигляд і анімації» (макет Settings): налаштування посередині, «Про пристрій» і ADB праворуч. */
 @Composable
@@ -92,6 +94,25 @@ fun SettingsScreen(
                     selectedIndex = state.tileSize.ordinal,
                     onSelect = { actions.onTileSize(TileSize.entries[it]) },
                 )
+            }
+            item(key = "iconStyle") {
+                SegmentedSettingRow(
+                    title = "Іконки застосунків",
+                    subtitle = state.iconStyle.hint(),
+                    options = iconStyleOptions,
+                    selectedIndex = state.iconStyle.ordinal,
+                    onSelect = { actions.onIconStyle(AppIconStyle.entries[it]) },
+                )
+            }
+            if (state.iconStyle == AppIconStyle.TvShot) {
+                item(key = "monograms") {
+                    SettingToggleRow(
+                        title = "Монограми для решти застосунків",
+                        subtitle = "дві літери замість чужої іконки",
+                        checked = state.monograms,
+                        onCheckedChange = actions.onMonograms,
+                    )
+                }
             }
             item(key = "clock24") {
                 SettingToggleRow(

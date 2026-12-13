@@ -3,6 +3,7 @@ package com.tvshot.launcher.feature.settings
 import com.tvshot.launcher.core.system.ClockContent
 import com.tvshot.launcher.core.system.DateFormatChoice
 import androidx.compose.runtime.Immutable
+import com.tvshot.launcher.core.data.apps.AppIconStyle
 import com.tvshot.launcher.core.design.Accent
 import com.tvshot.launcher.core.design.AnimationMode
 import com.tvshot.launcher.feature.idle.IdlePhotoInterval
@@ -44,6 +45,10 @@ data class AppearanceUiState(
     val fastCpu: Boolean = true,
     /** Чи можна керувати процесором (лише збірка `system`); інакше рядка немає. */
     val cpuTunable: Boolean = false,
+    /** «Іконки застосунків» (LN-30). */
+    val iconStyle: AppIconStyle = AppIconStyle.TvShot,
+    /** «Монограми для решти застосунків» (LN-30). */
+    val monograms: Boolean = false,
 )
 
 /** «Годинник і заставка → Головний екран» (LN-7.6). */
@@ -118,6 +123,8 @@ class SettingsActions(
     val onOnboarding: () -> Unit = {},
     val onShowHints: (Boolean) -> Unit = {},
     val onFastCpu: (Boolean) -> Unit = {},
+    val onIconStyle: (AppIconStyle) -> Unit = {},
+    val onMonograms: (Boolean) -> Unit = {},
 )
 
 @Immutable
