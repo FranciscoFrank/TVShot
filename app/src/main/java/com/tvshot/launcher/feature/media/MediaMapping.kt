@@ -1,5 +1,6 @@
 package com.tvshot.launcher.feature.media
 
+import com.tvshot.launcher.feature.player.PdfLogic
 import com.tvshot.launcher.core.data.media.EntrySort
 import com.tvshot.launcher.core.data.media.GallerySection
 import com.tvshot.launcher.core.data.media.MediaEntry
@@ -81,15 +82,17 @@ internal fun MediaEntry.toKind(): MediaKind? = when {
 }
 
 /**
- * Картка: id = шлях. Файли не медіа-типів (`Other`) видно лише з [allFiles] (фільтр «Файли»);
+ * Картка: id = шлях. Файли не медіа-типів (`Other`) видно лише з [allFiles] (фільтр «Файли»), крім PDF;
  * там у підписі ще й дата зміни.
  */
 internal fun MediaEntry.toItem(positions: PositionBook = PositionBook.Empty, allFiles: Boolean = false): MediaItem? {
     val kind = toKind() ?: return null
-    if (kind == MediaKind.File && !allFiles) return null
+    // PDF показує власний переглядач (LN-32), тож у «Усе» він поряд із медіа, а не лише у «Файлах».
+    val viewable = kind == MediaKind.File && PdfLogic.isPdf(name)
+    if (kind == MediaKind.File && !allFiles && !viewable) return null
     val meta = when {
         isDirectory -> "Папка"
-        allFiles -> FileOpenLogic.fileMeta(formatSize(sizeBytes), modifiedMs)
+        allFiles || viewable -> FileOpenLogic.fileMeta(formatSize(sizeBytes), modifiedMs)
         unsupported -> "Формат не підтримується"
         else -> formatSize(sizeBytes)
     }

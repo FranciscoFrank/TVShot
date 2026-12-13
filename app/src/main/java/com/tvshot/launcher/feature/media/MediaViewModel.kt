@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import com.tvshot.launcher.feature.player.PdfLogic
 import com.tvshot.launcher.core.data.AppGraph
 import com.tvshot.launcher.core.data.media.ContinueWatching
 import com.tvshot.launcher.core.data.media.EntrySort
@@ -182,7 +183,7 @@ class MediaViewModel(
             return null
         }
         val kind = entry.toKind() ?: return null
-        if (kind == MediaKind.File) {
+        if (kind == MediaKind.File && !PdfLogic.isPdf(path)) {
             // Інший застосунок чи встановлювач: після повернення фокус стане на цей файл.
             model.update { it.copy(nav = it.nav.copy(focusPath = path), notice = null) }
             return MediaOpenTarget(kind, path)

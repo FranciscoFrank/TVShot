@@ -12,6 +12,14 @@ import org.junit.Test
 
 class FileManagerTest {
     private val apk = MediaEntry("SmartTube.APK", "/u/SmartTube.APK", false, 2048, 0, MediaType.Other)
+    private val pdf = MediaEntry("Курсова.pdf", "/u/Курсова.pdf", false, 2048, 0, MediaType.Other)
+
+    @Test
+    fun pdfShowsInAllFilterBecauseItHasOwnViewer() {
+        val item = pdf.toItem()!!
+        assertEquals(MediaKind.File, item.kind)
+        assertTrue(item.meta.startsWith("2"))
+    }
 
     @Test
     fun otherFilesShowOnlyWithFilesFilter() {
