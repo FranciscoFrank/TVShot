@@ -99,10 +99,11 @@ class MediaBrowseTest {
             permission = StoragePermissionState.Granted,
         )
         val ui = buildMediaUiState(m)
-        assertTrue(ui.sources.single().lowSpace)
+        assertTrue(ui.sources.single { !it.gallery }.lowSpace)
+        assertTrue(ui.sources.last().gallery)
         assertTrue(ui.warning!!.startsWith("Мало вільного місця"))
         val ok = buildMediaUiState(m.copy(internal = internal.copy(freeBytes = 2L shl 30)))
-        assertFalse(ok.sources.single().lowSpace)
+        assertFalse(ok.sources.single { !it.gallery }.lowSpace)
         assertNull(ok.warning)
     }
 

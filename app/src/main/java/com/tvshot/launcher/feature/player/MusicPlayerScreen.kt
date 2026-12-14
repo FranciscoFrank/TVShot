@@ -2,6 +2,7 @@ package com.tvshot.launcher.feature.player
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -30,11 +31,13 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.vector.PathParser
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -67,6 +70,7 @@ fun MusicPlayerScreen(
     state: MusicPlayerUiState,
     actions: MusicPlayerActions,
     modifier: Modifier = Modifier,
+    cover: ImageBitmap? = null,
 ) {
     val c = TvShotTheme.colors
     val t = TvShotTheme.typography
@@ -98,7 +102,16 @@ fun MusicPlayerScreen(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(72.dp),
         ) {
-            CoverPlaceholder(state.coverLabel)
+            if (cover != null) {
+                Image(
+                    cover,
+                    contentDescription = "Обкладинка",
+                    modifier = Modifier.size(CoverSize).clip(RoundedCornerShape(36.dp)),
+                    contentScale = ContentScale.Crop,
+                )
+            } else {
+                CoverPlaceholder(state.coverLabel)
+            }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(36.dp)) {
                 Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                     TvText(state.title, style = titleStyle, maxLines = 1, overflow = TextOverflow.Ellipsis)

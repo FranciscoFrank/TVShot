@@ -43,8 +43,10 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.tvshot.launcher.core.data.apps.AppEntry
+import com.tvshot.launcher.feature.media.MediaIcons
 import com.tvshot.launcher.core.data.image.AppImageLoader
 import com.tvshot.launcher.core.design.SectionLabel
 import com.tvshot.launcher.core.design.KeyHint
@@ -71,12 +73,20 @@ internal data class HomeActions(
     val onUsb: () -> Unit,
     val onSettings: () -> Unit,
     val onFocusKey: (String) -> Unit,
+    /** Плитка «Продовжити»: шлях відео для плеєра (LN-10.4). */
+    val onContinue: (String) -> Unit = {},
 )
 
 private val SidePadding = 72.dp
 
 /** Поле під кільце фокуса, масштаб і тінь: списки обрізають вміст за своїми межами. */
 private val FocusMargin = 28.dp
+
+/** Висота рядка стану (LN-2.9). */
+private val StatusRowHeight = 76.dp
+
+/** Запас під тінь фокусованої плитки нижнього ряду (тінь 20 dp з відступом униз). */
+private val ShadowAllowance = 48.dp
 
 /**
  * `FocusRequester`-и плиток за ключем. Перші плитки рядка й сітки мають постійні [firstPinned] і
@@ -87,7 +97,18 @@ private val FocusMargin = 28.dp
 internal class TileRequesters(val firstPinned: FocusRequester, val firstGrid: FocusRequester) {
     var firstPinnedKey: String? = null
     var firstGridKey: String? = null
+    /** Плитка, на яку повертаємо фокус після іншого екрана (див. [restorerFallback]). */
+    var restoreKey: String? = null
     private val others = HashMap<String, FocusRequester>()
+
+    /**
+     * Запасна ціль `focusRestorer` групи з ключами [keys]. Щойно скомпонована група ще не має
+     * збереженого елемента, тож `requestFocus` на будь-якій її плитці `focusRestorer`
+     * перенаправляє на запасну ціль. Тому, поки повертаємо фокус на плитку цієї групи, запасною
+     * ціллю є саме вона, а не перша плитка.
+     */
+    fun restorerFallback(default: FocusRequester, keys: Sequence<String>): FocusRequester =
+        restoreKey?.takeIf { it in keys }?.let(::forKey) ?: default
 
     fun forKey(key: String): FocusRequester = when (key) {
         firstPinnedKey -> firstPinned
@@ -126,6 +147,8 @@ internal fun HomeScreen(
     statusRow: @Composable BoxScope.() -> Unit = {},
     /** Віджет погоди біля годинника (LN-6.3); `null` = прихований. */
     weather: (@Composable () -> Unit)? = null,
+    /** Бічний острівець сповіщень (LN-25.1): малюється поверх усього, не фокусується. */
+    island: @Composable BoxScope.() -> Unit = {},
 
     /** `false` у «Простому» режимі: меню дій скорочене до «Про застосунок» (LN-3.2). */
     advanced: Boolean = true,
@@ -139,6 +162,7 @@ internal fun HomeScreen(
     val requesters = remember { TileRequesters(FocusRequester(), FocusRequester()) }
     requesters.firstPinnedKey = state.pinned.firstOrNull()?.key
     requesters.firstGridKey = state.apps.firstOrNull()?.let { gridKey(it.packageName) }
+    requesters.restoreKey = restoreFocusKey
     var doneTick by remember { mutableIntStateOf(-1) }
 
     // Стартовий фокус: шестерня після повернення з її екрана; інакше перша закріплена плитка,
@@ -159,14 +183,17 @@ internal fun HomeScreen(
                 TopBarKeys.USB -> null
                 else -> requesters.forKey(restoreFocusKey)
             }
-            repeat(5) {
-                for (r in listOfNotNull(restore, target)) {
+            // Спершу кілька кадрів чекаємо саме на збережену плитку: одразу після повернення з
+            // іншого екрана її ряд ще не скомпонований, і requestFocus відмовляє. Лише потім
+            // стартовий фокус, інакше він перехоплює повернення (CLAUDE.md §5).
+            for (r in listOfNotNull(restore, target)) {
+                repeat(5) {
                     if (runCatching { r.requestFocus() }.getOrDefault(false)) {
                         doneTick = restoreFocusTick
                         return@LaunchedEffect
                     }
+                    withFrameNanos { }
                 }
-                withFrameNanos { }
             }
         }
     }
@@ -295,18 +322,29 @@ internal fun HomeScreen(
                 Spacer(Modifier.height(12.dp))
                 SectionLabel("Головне", Modifier.padding(horizontal = SidePadding))
                 Spacer(Modifier.height(18.dp))
-                PinnedRow(state.pinned, loader, requesters, pinnedState, actions, openMenu, onPinnedFocused, layout)
+                PinnedRow(state.pinned, state.continueTile, loader, requesters, pinnedState, actions, openMenu, onPinnedFocused, layout)
                 Spacer(Modifier.height(12.dp))
                 SectionLabel("Усі застосунки", Modifier.padding(horizontal = SidePadding))
-                AppGrid(state.apps, loader, requesters, gridState, actions, openMenu, layout, Modifier.weight(1f))
-                Spacer(Modifier.height(sp.m))
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(76.dp)
-                        .padding(horizontal = SidePadding),
-                    content = statusRow,
-                )
+                // Сітка заходить під рядок стану на ShadowAllowance: інакше межа прокрутки
+                // обрізає тінь фокусованої плитки нижнього ряду рівною лінією. Рядок стану
+                // малюється поверх сітки, тож у спокої вигляд той самий.
+                Box(Modifier.weight(1f).fillMaxWidth()) {
+                    EdgeFocusScroll(margin = FocusMargin, endMargin = FocusMargin + ShadowAllowance) {
+                        AppGrid(
+                            state.apps, loader, requesters, gridState, actions, openMenu, layout,
+                            Modifier.fillMaxSize().padding(bottom = StatusRowHeight + sp.m - ShadowAllowance),
+                            bottomExtra = ShadowAllowance,
+                        )
+                    }
+                    Box(
+                        modifier = Modifier
+                            .align(Alignment.BottomCenter)
+                            .fillMaxWidth()
+                            .height(StatusRowHeight)
+                            .padding(horizontal = SidePadding),
+                        content = statusRow,
+                    )
+                }
                 Spacer(Modifier.height(sp.safeVertical))
             }
             if (movingKey != null) HintOverride(MovingHints)
@@ -319,6 +357,7 @@ internal fun HomeScreen(
                     onSelect = runAction,
                 )
             }
+            island()
         }
     }
 }
@@ -358,6 +397,7 @@ private fun handleMoveKey(
 @Composable
 private fun PinnedRow(
     pinned: List<HomeTile>,
+    continueTile: ContinueTile?,
     loader: AppImageLoader,
     requesters: TileRequesters,
     state: LazyListState,
@@ -372,7 +412,12 @@ private fun PinnedRow(
         state = state,
         modifier = Modifier
             .fillMaxWidth()
-            .focusRestorer(requesters.firstPinned)
+            .focusRestorer(
+                requesters.restorerFallback(
+                    requesters.firstPinned,
+                    pinned.asSequence().map { it.key } + listOfNotNull(continueTile?.let { ContinueTile.KEY }),
+                ),
+            )
             .onFocusChanged { if (it.hasFocus) onFocused() },
         contentPadding = PaddingValues(horizontal = SidePadding, vertical = FocusMargin),
         horizontalArrangement = Arrangement.spacedBy(layout.pinnedGap.dp),
@@ -418,6 +463,18 @@ private fun PinnedRow(
                 )
             }
         }
+        // Не закріплюється й не має меню: з'являється, лише коли є що продовжити.
+        if (continueTile != null) {
+            item(key = ContinueTile.KEY) {
+                val focusMod = Modifier.onFocusChanged { if (it.hasFocus) actions.onFocusKey(ContinueTile.KEY) }
+                val open = { actions.onContinue(continueTile.path) }
+                if (compact) {
+                    CompactPinnedTile("Продовжити", continueTile.title, MediaIcons.PlayOutline, layout, open, focusMod, null, requesters.forKey(ContinueTile.KEY))
+                } else {
+                    LargeTextTile("Продовжити", continueTile.title, MediaIcons.PlayOutline, open, focusMod, null, requesters.forKey(ContinueTile.KEY))
+                }
+            }
+        }
     }
 }
 
@@ -435,6 +492,7 @@ private fun AppGrid(
     onMenu: (MenuTarget) -> Unit,
     layout: HomeLayoutSpec,
     modifier: Modifier = Modifier,
+    bottomExtra: Dp = 0.dp,
 ) {
     val compact = layout !== HomeLayoutSpec.Normal
     LazyVerticalGrid(
@@ -442,8 +500,12 @@ private fun AppGrid(
         state = state,
         modifier = modifier
             .fillMaxWidth()
-            .focusRestorer(requesters.firstGrid),
-        contentPadding = PaddingValues(horizontal = SidePadding, vertical = FocusMargin),
+            .focusRestorer(
+                requesters.restorerFallback(requesters.firstGrid, apps.asSequence().map { gridKey(it.packageName) }),
+            ),
+        contentPadding = PaddingValues(
+            start = SidePadding, end = SidePadding, top = FocusMargin, bottom = FocusMargin + bottomExtra,
+        ),
         horizontalArrangement = Arrangement.spacedBy(layout.gridGap.dp),
         verticalArrangement = Arrangement.spacedBy(layout.gridGap.dp),
     ) {

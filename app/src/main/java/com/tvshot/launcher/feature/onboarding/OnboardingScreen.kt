@@ -113,7 +113,7 @@ private fun Intro(step: OnboardingStep, modifier: Modifier = Modifier) {
     }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(34.dp)) {
         TvText(
-            "Крок ${step.number} з ${OnboardingStep.COUNT}",
+            "Крок ${step.number} / ${OnboardingStep.COUNT}",
             style = stepLabel, color = c.textMuted, uppercase = true,
         )
         TvText(title, style = h1)
@@ -347,7 +347,7 @@ private fun CityStep(state: OnboardingUiState, actions: OnboardingActions) {
     // `null` у кінці = плитка «Інше місто…».
     val rows = remember(state.cities) { (state.cities + listOf<String?>(null)).chunked(3) }
     val initial = state.selectedCity?.takeIf { it in state.cities } ?: state.cities.firstOrNull()
-    SectionTitle("Місто для погоди")
+    SectionTitle("Оберіть місто")
     Column(
         Modifier.fillMaxWidth().focusGroup().focusRestorer(first),
         verticalArrangement = Arrangement.spacedBy(16.dp),

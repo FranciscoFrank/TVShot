@@ -48,6 +48,7 @@ import com.tvshot.launcher.core.design.TvIcon
 import com.tvshot.launcher.core.design.TvIcons
 import com.tvshot.launcher.core.design.TvShotTheme
 import com.tvshot.launcher.core.design.TvText
+import com.tvshot.launcher.core.system.PowerLogic
 
 private const val KEYCODE_MENU = android.view.KeyEvent.KEYCODE_MENU
 
@@ -75,6 +76,7 @@ fun QuickMenu(
 ) {
     val c = TvShotTheme.colors
     val first = remember { FocusRequester() }
+    val menuKey = remember { MenuKeyToggle() }
     val mode = LocalAnimationMode.current
     val spec = remember(mode) { FocusPolicy.animationSpec(mode) }
     val enter = remember { Animatable(if (spec == null) 1f else 0f) }
@@ -88,7 +90,8 @@ fun QuickMenu(
             .background(c.scrim)
             .onPreviewKeyEvent { e ->
                 if (e.nativeKeyEvent.keyCode != KEYCODE_MENU) return@onPreviewKeyEvent false
-                if (e.type == KeyEventType.KeyUp) onDismiss()
+                val down = e.type == KeyEventType.KeyDown
+                if (menuKey.onMenuKey(down, e.nativeKeyEvent.repeatCount)) onDismiss()
                 true
             },
     ) {
@@ -122,12 +125,15 @@ fun QuickMenu(
                     onClick = { onAction(QuickAction.FreeMemory) },
                 )
                 QuickRow(ShellIcons.Moon, "Сон", null, "Сон", null) { onAction(QuickAction.Sleep) }
-                QuickRow(
-                    ShellIcons.Restart, "Перезавантажити",
-                    if (state.advancedMode) null else "розшир.",
-                    if (state.advancedMode) "Перезавантажити" else "Перезавантажити, лише в розширеному режимі",
-                    null,
-                ) { onAction(QuickAction.Restart) }
+                QuickMenuLogic.ps3Label(state.ps3Power)?.let { label ->
+                    QuickRow(ShellIcons.Gamepad, label, null, label, null) { onAction(QuickAction.Ps3) }
+                }
+                if (PowerLogic.entryVisible(state.advancedMode)) {
+                    QuickRow(
+                        ShellIcons.Restart, "Живлення", state.sleepTimerText,
+                        "Живлення, сон і перезавантаження" + (state.sleepTimerText?.let { ", таймер сну: $it" } ?: ""), null,
+                    ) { onAction(QuickAction.Power) }
+                }
                 QuickRow(TvIcons.Gear, "Налаштування", null, "Налаштування", null) { onAction(QuickAction.Settings) }
                 QuickRow(
                     TvIcons.Home, QuickMenuLogic.modeLabel(state.advancedMode), QuickMenuLogic.modeTag(state.advancedMode),

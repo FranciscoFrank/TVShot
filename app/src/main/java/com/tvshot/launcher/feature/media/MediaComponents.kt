@@ -22,6 +22,17 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import com.tvshot.launcher.core.data.media.MediaThumbnails
+import com.tvshot.launcher.core.data.media.MediaType
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -77,6 +88,7 @@ internal fun SourceCard(
                 contentAlignment = Alignment.Center,
             ) {
                 if (source.usb) TvIcon(TvIcons.Usb, if (on) c.onStrong else c.text, size = 26.dp)
+                else if (source.gallery) TvIcon(MediaIcons.Photo, if (on) c.onStrong else c.text, size = 26.dp)
                 else TvText(source.mono, style = monoStyle, color = if (on) c.onStrong else c.text, maxLines = 1)
             }
             Column(
@@ -210,7 +222,8 @@ internal fun AddNetworkButton(onClick: () -> Unit, modifier: Modifier = Modifier
 /**
  * Картка медіа (макет Media): мініатюра 140 dp зверху, назва й метадані знизу, смужка
  * «Продовжити» 5 dp по низу мініатюри. Фокус: scale 1.05 ([Focus.MEDIA_CARD_SCALE]).
- * Мініатюра — заглушка за типом, доки не підключено завантажувач (LN-9.4).
+ * Мініатюра з [thumbnails] (LN-9.4) вантажиться, лише поки картка в композиції (тобто видима
+ * в сітці); до того і для папок — значок за типом.
  */
 @Composable
 internal fun MediaCard(
@@ -219,7 +232,11 @@ internal fun MediaCard(
     onLongClick: () -> Unit,
     modifier: Modifier = Modifier,
     focusRequester: FocusRequester? = null,
+    thumbnails: MediaThumbnails? = null,
 ) {
+    val thumb = rememberCardThumbnail(item, thumbnails)
+    // Метадані лише на справжньому екрані (там є мініатюри), не в превʼю.
+    val meta = rememberCardDetails(item, enabled = thumbnails != null) ?: item.meta
     val c = TvShotTheme.colors
     val t = TvShotTheme.typography
     val nameStyle = t.bodyStrong
@@ -229,11 +246,12 @@ internal fun MediaCard(
         MediaKind.Video -> "Відео"
         MediaKind.Audio -> "Музика"
         MediaKind.Photo -> "Фото"
+        MediaKind.File -> if (FileOpenLogic.isApk(item.name)) "Застосунок" else "Файл"
     }
     TvFocusSurface(
         onClick = onClick,
         onLongClick = onLongClick,
-        contentDescription = "$kindLabel ${item.name}, ${item.meta}" +
+        contentDescription = "$kindLabel ${item.name}, $meta" +
             if (item.progress != null) ", переглянуто ${(item.progress * 100).toInt()}%" else "",
         hint = com.tvshot.launcher.core.design.HintKind.MediaCard,
         modifier = modifier.fillMaxWidth().height(236.dp),
@@ -261,8 +279,20 @@ internal fun MediaCard(
                     MediaKind.Video -> if (focused) MediaIcons.PlayFilled else MediaIcons.PlayOutline
                     MediaKind.Audio -> MediaIcons.Music
                     MediaKind.Photo -> MediaIcons.Photo
+                    MediaKind.File -> if (FileOpenLogic.isApk(item.name)) MediaIcons.Package else MediaIcons.File
                 }
-                TvIcon(icon, fg, size = 44.dp)
+                if (thumb != null) {
+                    Image(thumb, contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                    // На превʼю відео у фокусі — кнопка «грати» на плашці, щоб було видно, що OK запустить.
+                    if (focused && item.kind == MediaKind.Video) {
+                        Box(
+                            Modifier.size(72.dp).background(c.strong.copy(alpha = 0.85f), CircleShape),
+                            contentAlignment = Alignment.Center,
+                        ) { TvIcon(MediaIcons.PlayFilled, c.onStrong, size = 36.dp) }
+                    }
+                } else {
+                    TvIcon(icon, fg, size = 44.dp)
+                }
                 if (item.progress != null) {
                     val bar = if (focused) c.onStrong else c.strong
                     val frac = item.progress.coerceIn(0f, 1f)
@@ -280,7 +310,7 @@ internal fun MediaCard(
                 verticalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.stackGap),
             ) {
                 TvText(item.name, style = nameStyle, color = if (focused) c.onStrong else c.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                TvText(item.meta, style = t.meta, color = if (focused) c.onStrongMuted else c.textMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                TvText(meta, style = t.meta, color = if (focused) c.onStrongMuted else c.textMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }
@@ -310,4 +340,39 @@ internal fun Breadcrumbs(segments: List<String>, modifier: Modifier = Modifier) 
             )
         }
     }
+}
+
+/** Завантажувач мініатюр на час екрана Медіа: пам'ять звільняється, щойно екран закрито. */
+@Composable
+internal fun rememberMediaThumbnails(): MediaThumbnails {
+    val context = LocalContext.current.applicationContext
+    val thumbnails = remember(context) { MediaThumbnails(context) }
+    DisposableEffect(thumbnails) { onDispose(thumbnails::clear) }
+    return thumbnails
+}
+
+/** Метадані картки (LN-9.5) або `null`, поки читаються чи коли їх немає: тоді лишається розмір. */
+@Composable
+private fun rememberCardDetails(item: MediaItem, enabled: Boolean): String? {
+    if (!enabled || item.unsupported || item.kind == MediaKind.Folder || item.kind == MediaKind.File) return null
+    val details by produceState(MediaDetails.cached(item.id), item.id) {
+        if (value == null) value = MediaDetails.load(item.id, item.kind, item.meta)
+    }
+    return details
+}
+
+/** Мініатюра картки або `null` (папка, непідтримуваний формат, ще вантажиться, помилка). */
+@Composable
+private fun rememberCardThumbnail(item: MediaItem, thumbnails: MediaThumbnails?): ImageBitmap? {
+    val type = when (item.kind) {
+        MediaKind.Video -> MediaType.Video
+        MediaKind.Audio -> MediaType.Music
+        MediaKind.Photo -> MediaType.Photo
+        MediaKind.Folder, MediaKind.File -> null
+    }
+    if (thumbnails == null || type == null || item.unsupported) return null
+    val bitmap by produceState(thumbnails.cached(item.id), item.id, thumbnails) {
+        if (value == null) value = thumbnails.load(item.id, type)
+    }
+    return remember(bitmap) { bitmap?.asImageBitmap() }
 }

@@ -21,6 +21,7 @@ import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.SeekParameters
+import com.tvshot.launcher.core.data.media.EntrySort
 import com.tvshot.launcher.core.data.media.MediaBrowser
 import com.tvshot.launcher.core.data.media.MediaEntry
 import com.tvshot.launcher.core.data.media.MediaType
@@ -57,6 +58,7 @@ internal class VideoPlayback(
     private val browser: MediaBrowser,
     private val scope: CoroutineScope,
     initialPath: String,
+    private val sort: EntrySort = EntrySort.NameAsc,
 ) {
     var ui by mutableStateOf(initialState(initialPath))
         private set
@@ -116,19 +118,28 @@ internal class VideoPlayback(
     }
 
     private suspend fun load(resumeMs: Long?) {
+        // Зовнішній `VIEW` (LN-10.8): content:// і http(s):// без папки, черги й збереження позиції.
+        val remote = isUriSource(path)
         val file = File(path)
-        val (size, mtime) = withContext(Dispatchers.IO) { file.length() to file.lastModified() }
+        val (size, mtime) = if (remote) 0L to 0L else withContext(Dispatchers.IO) { file.length() to file.lastModified() }
         fileSize = size
         fileMtime = mtime
         if (siblings == null) {
-            val list = listSiblings(file)
-            siblings = list.entries
-            index = list.index
+            if (remote) {
+                siblings = emptyList()
+                index = 0
+            } else {
+                val list = listSiblings(file)
+                siblings = list.entries
+                index = list.index
+            }
         }
-        val resume = resumeMs ?: store.current().resumeFor(path, size, mtime)
-        val sub = File(file.parentFile, titleFromFileName(file.name) + ".srt").takeIf { it.isFile }
+        val resume = if (remote) null else resumeMs ?: store.current().resumeFor(path, size, mtime)
+        val sub = if (remote) null else withContext(Dispatchers.IO) {
+            File(file.parentFile, titleFromFileName(file.name) + ".srt").takeIf { it.isFile }
+        }
         val item = MediaItem.Builder()
-            .setUri(Uri.fromFile(file))
+            .setUri(if (remote) Uri.parse(path) else Uri.fromFile(file))
             .apply {
                 if (sub != null) {
                     setSubtitleConfigurations(
@@ -151,8 +162,8 @@ internal class VideoPlayback(
         p.prepare()
         p.playWhenReady = true
         ui = initialState(path).copy(
-            title = titleFromFileName(file.name),
-            meta = file.parentFile?.name.orEmpty(),
+            title = titleFromFileName(sourceName(path)),
+            meta = if (remote) sourceFolderLabel(path) else folderLabel(file.parentFile),
             positionMs = resume ?: 0L,
             resumeFromMs = resume,
             speedValue = formatSpeed(speed),
@@ -170,7 +181,7 @@ internal class VideoPlayback(
     }
 
     private suspend fun listSiblings(file: File) =
-        siblingsOfType(file.parentFile?.let { browser.list(it) }.orEmpty(), MediaType.Video, file.path)
+        siblingsOfType(file.parentFile?.let { browser.list(it) }.orEmpty(), MediaType.Video, file.path, sort)
 
     @androidx.annotation.OptIn(UnstableApi::class)
     private fun buildPlayer(): ExoPlayer =
@@ -385,7 +396,7 @@ internal class VideoPlayback(
             val audio = audioGroups.getOrNull(audioIdx)?.getTrackFormat(0)
             audioChannels = audio?.channelCount?.takeIf { it > 0 } ?: 0
             val textIdx = textGroups.indexOfFirst { it.isSelected }
-            val folder = File(path).parentFile?.name
+            val folder = sourceFolderLabel(path)
             ui = ui.copy(
                 meta = videoMeta(folder, videoHeight, videoMime, audioChannels),
                 audioValue = if (audio == null) "—" else audioValue(trackLabel(audio.language, audioIdx + 1), audioChannels),
@@ -397,7 +408,7 @@ internal class VideoPlayback(
     }
 
     private fun initialState(p: String) = VideoPlayerUiState(
-        title = titleFromFileName(File(p).name),
+        title = titleFromFileName(sourceName(p)),
         meta = "",
         positionMs = 0L,
         durationMs = 0L,

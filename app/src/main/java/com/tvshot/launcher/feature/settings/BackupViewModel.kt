@@ -48,6 +48,8 @@ private data class Local(
     val pending: BackupDocument? = null,
     val message: BackupMessage? = null,
     val pickRequested: Boolean = false,
+    /** Після вибору папки одразу зберегти копію («Зберегти»), а не лише змінити папку. */
+    val exportAfterPick: Boolean = false,
 )
 
 private data class Sources(val hasUsb: Boolean, val tree: String?, val files: List<BackupFileRef>)
@@ -86,15 +88,15 @@ class BackupViewModel(private val graph: AppGraph) : ViewModel() {
             val usb = withContext(Dispatchers.IO) { graph.storageMonitor.snapshot().isNotEmpty() }
             when {
                 tree != null -> runExport(tree)
-                usb -> local.update { it.copy(status = ExportStatus.Picking, pickRequested = true) }
+                usb -> local.update { it.copy(status = ExportStatus.Picking, pickRequested = true, exportAfterPick = true) }
                 else -> runExport(null)
             }
         }
     }
 
-    /** «Інша папка»: завжди відкриває вибір. */
+    /** «Інша папка»: завжди відкриває вибір і лише змінює папку, без експорту. */
     fun changeFolder() {
-        local.update { it.copy(status = ExportStatus.Picking, pickRequested = true) }
+        local.update { it.copy(status = ExportStatus.Picking, pickRequested = true, exportAfterPick = false) }
     }
 
     fun pickLaunched() = local.update { it.copy(pickRequested = false) }
@@ -112,7 +114,12 @@ class BackupViewModel(private val graph: AppGraph) : ViewModel() {
                 local.update { it.copy(status = ExportStatus.Error("Не вдалося запам'ятати доступ до папки. Спробуйте обрати її ще раз.")) }
                 return@launch
             }
-            runExport(uri.toString())
+            if (local.value.exportAfterPick) {
+                runExport(uri.toString())
+            } else {
+                local.update { it.copy(status = ExportStatus.Idle) }
+                refresh.update { it + 1 }
+            }
         }
     }
 

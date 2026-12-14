@@ -13,6 +13,7 @@ object ModeVisibility {
         SettingsSections.HOME,
         SettingsSections.BACKUP,
         SettingsSections.FTP,
+        SettingsSections.STOCK,
     )
 
     /** Рядок стану: лише в «Розширеному» і якщо користувач не вимкнув його в «Вигляді». */

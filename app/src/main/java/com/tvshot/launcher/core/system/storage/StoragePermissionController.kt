@@ -23,8 +23,18 @@ class StoragePermissionController(
     )
     val state: StateFlow<StoragePermissionState> = _state
 
+    /** Запис просимо щонайбільше раз за процес: без діалогу, але й без циклу, якщо система відмовить. */
+    private var writeRequested = false
+
     fun refresh() {
-        scope.launch { _state.value = StoragePermission.state(activity, prefs.askedBefore.first()) }
+        scope.launch {
+            val state = StoragePermission.state(activity, prefs.askedBefore.first())
+            _state.value = state
+            if (state == StoragePermissionState.Granted && !writeRequested && !StoragePermission.isWriteGranted(activity)) {
+                writeRequested = true
+                StoragePermission.requestWrite(activity)
+            }
+        }
     }
 
     fun perform(action: StoragePermissionAction) {

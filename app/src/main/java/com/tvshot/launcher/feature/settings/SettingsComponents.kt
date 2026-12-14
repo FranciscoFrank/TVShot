@@ -1,5 +1,9 @@
 package com.tvshot.launcher.feature.settings
 
+import com.tvshot.launcher.core.design.EdgeFocusScroll
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.focusGroup
@@ -52,6 +56,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.tvshot.launcher.core.design.scrollShade
+import com.tvshot.launcher.core.design.scrollShadeColor
 import com.tvshot.launcher.core.design.ScreenHeader
 import com.tvshot.launcher.core.design.SectionLabel
 import com.tvshot.launcher.core.design.label
@@ -94,7 +100,14 @@ internal fun SettingsScaffold(
     modifier: Modifier = Modifier,
     sections: List<SettingsSection> = SettingsSections.launcher,
     androidItems: List<AndroidSettingItem> = AndroidSettingsLinks.items,
+    /**
+     * Сторінка блоку Android: вибраним у сайдбарі стає цей пункт, жоден розділ лаунчера
+     * не підсвічується, а заголовок і підзаголовок беруться з пункту.
+     */
+    selectedAndroidId: String? = null,
     aside: @Composable ColumnScope.() -> Unit,
+    /** Куди поставити фокус на вході замість першого рядка (наприклад, повернення з вибору папки). */
+    initialFocus: FocusRequester? = null,
     content: @Composable ColumnScope.(first: FocusRequester) -> Unit,
 ) {
     val c = TvShotTheme.colors
@@ -103,12 +116,19 @@ internal fun SettingsScaffold(
     val selectedItem = remember { FocusRequester() }
     val mode = LocalUiMode.current
     val visible = remember(sections, mode) { ModeVisibility.sections(mode, sections) }
-    val section = SettingsSections.find(selectedSectionId, visible)
+    val androidItem = selectedAndroidId?.let { id -> androidItems.firstOrNull { it.id == id } }
+    val section = if (androidItem != null) {
+        SettingsSection(androidItem.id, androidItem.title, androidItem.subtitle)
+    } else {
+        SettingsSections.find(selectedSectionId, visible)
+    }
 
     LaunchedEffect(Unit) {
-        repeat(5) {
-            if (runCatching { first.requestFocus() }.getOrDefault(false)) return@LaunchedEffect
-            withFrameNanos { }
+        for (target in listOfNotNull(initialFocus, first)) {
+            repeat(5) {
+                if (runCatching { target.requestFocus() }.getOrDefault(false)) return@LaunchedEffect
+                withFrameNanos { }
+            }
         }
     }
 
@@ -129,8 +149,9 @@ internal fun SettingsScaffold(
         ) {
             SettingsSidebar(
                 sections = visible,
-                selectedId = section.id,
+                selectedId = if (androidItem != null) "" else section.id,
                 androidItems = androidItems,
+                selectedAndroidId = androidItem?.id,
                 selectedItem = selectedItem,
                 nav = nav,
                 modifier = Modifier.width(NavWidth).fillMaxHeight(),
@@ -140,7 +161,20 @@ internal fun SettingsScaffold(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxHeight()
-                    .focusRestorer(first),
+                    // Без збереженого елемента focusRestorer веде на свій запасний вузол навіть
+                    // при requestFocus на інший рядок групи, тож запасним стає initialFocus.
+                    .then(
+                        if (androidItem == null) Modifier else Modifier.focusProperties {
+                            // На сторінках Android обране в блоці, а не в списку: ← веде туди.
+                            onExit = {
+                                if (requestedFocusDirection == FocusDirection.Left) {
+                                    cancelFocusChange()
+                                    selectedItem.requestFocus()
+                                }
+                            }
+                        },
+                    )
+                    .focusRestorer(initialFocus ?: first),
                 verticalArrangement = Arrangement.spacedBy(sp.m),
             ) {
                 SectionHeader(section)
@@ -172,6 +206,7 @@ private fun SettingsSidebar(
     sections: List<SettingsSection>,
     selectedId: String,
     androidItems: List<AndroidSettingItem>,
+    selectedAndroidId: String?,
     selectedItem: FocusRequester,
     nav: SettingsNavActions,
     modifier: Modifier = Modifier,
@@ -180,12 +215,28 @@ private fun SettingsSidebar(
     // пункти стають нижчими, а список прокручується, щоб блок Android завжди був на екрані.
     val compact = sections.size > CompactSidebarThreshold
     val gap = if (compact) 4.dp else 6.dp
+    // Кожен вибір розділу пересоздає екран (`replace`): без пам'яті прокрутка скидалася б на 0, і
+    // вибраний нижній розділ ховався б за краєм (LN-25.19).
+    val scroll = rememberScrollState(SidebarScrollMemory.value)
+    LaunchedEffect(scroll) { snapshotFlow { scroll.value }.collect { SidebarScrollMemory.value = it } }
+    val selectedInView = remember { BringIntoViewRequester() }
+    LaunchedEffect(selectedId) {
+        withFrameNanos { } // після першого layout
+        selectedInView.bringIntoView()
+    }
+    val shade = scrollShadeColor()
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(gap)) {
+        // Поля під згасання країв: пункт у фокусі чи вибраний не тоне в ньому.
+        EdgeFocusScroll(margin = SidebarFadeTop + 8.dp, endMargin = SidebarFadeBottom + 8.dp) {
         Column(
             modifier = Modifier
                 .weight(1f)
-                .focusRestorer(selectedItem)
-                .verticalScroll(rememberScrollState()),
+                .then(if (selectedAndroidId == null) Modifier.focusRestorer(selectedItem) else Modifier)
+                .scrollShade(
+                    shade, { scroll.canScrollBackward }, { scroll.canScrollForward },
+                    bottom = SidebarFadeBottom, top = SidebarFadeTop,
+                )
+                .verticalScroll(scroll),
             verticalArrangement = Arrangement.spacedBy(gap),
         ) {
             TvText(
@@ -203,10 +254,12 @@ private fun SettingsSidebar(
                     onClick = { nav.onSelectSection(s.id) },
                     focusRequester = if (selected) selectedItem else null,
                     height = if (compact) 52.dp else 60.dp,
+                    modifier = if (selected) Modifier.bringIntoViewRequester(selectedInView) else Modifier,
                 )
             }
         }
-        AndroidBlock(androidItems, nav.onAndroidItem, nav.onAllAndroid)
+        }
+        AndroidBlock(androidItems, selectedAndroidId, selectedItem, nav.onAndroidItem, nav.onAllAndroid)
     }
 }
 
@@ -217,12 +270,13 @@ private fun SidebarItem(
     onClick: () -> Unit,
     focusRequester: FocusRequester?,
     height: Dp,
+    modifier: Modifier = Modifier,
 ) {
     val c = TvShotTheme.colors
     TvFocusSurface(
         onClick = onClick,
         contentDescription = if (selected) "$title, вибрано" else title,
-        modifier = Modifier.fillMaxWidth().height(height),
+        modifier = modifier.fillMaxWidth().height(height),
         radius = 18.dp,
         scale = 1f,
         restColor = if (selected) c.strong else Color.Transparent,
@@ -254,6 +308,8 @@ private fun SidebarItem(
 @Composable
 private fun AndroidBlock(
     items: List<AndroidSettingItem>,
+    selectedId: String?,
+    selectedItem: FocusRequester,
     onItem: (AndroidSettingItem) -> Unit,
     onAll: () -> Unit,
 ) {
@@ -278,7 +334,14 @@ private fun AndroidBlock(
             for (pair in items.chunked(2)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.s)) {
                     for (item in pair) {
-                        AndroidChip(item.title, { onItem(item) }, Modifier.weight(1f))
+                        val selected = item.id == selectedId
+                        AndroidChip(
+                            item.title,
+                            { onItem(item) },
+                            Modifier.weight(1f),
+                            selected = selected,
+                            focusRequester = if (selected) selectedItem else null,
+                        )
                     }
                     if (pair.size == 1) Spacer(Modifier.weight(1f))
                 }
@@ -309,15 +372,23 @@ private fun AndroidBlock(
 }
 
 @Composable
-private fun AndroidChip(title: String, onClick: () -> Unit, modifier: Modifier) {
+private fun AndroidChip(
+    title: String,
+    onClick: () -> Unit,
+    modifier: Modifier,
+    selected: Boolean = false,
+    focusRequester: FocusRequester? = null,
+) {
     val c = TvShotTheme.colors
     TvFocusSurface(
         onClick = onClick,
-        contentDescription = "$title, налаштування Android",
+        contentDescription = if (selected) "$title, вибрано" else "$title, налаштування Android",
         modifier = modifier.height(46.dp),
         radius = Radii.chip,
         scale = 1f,
+        restColor = if (selected) c.strong else c.surface,
         restBorder = null,
+        focusRequester = focusRequester,
         ringGap = 2.dp,
         shadowElevation = 0.dp,
         contentAlignment = Alignment.CenterStart,
@@ -326,7 +397,7 @@ private fun AndroidChip(title: String, onClick: () -> Unit, modifier: Modifier) 
             title,
             modifier = Modifier.padding(horizontal = TvShotTheme.spacing.m),
             style = TvShotTheme.typography.bodyS,
-            color = if (focused) c.onStrong else c.text,
+            color = if (focused || selected) c.onStrong else c.text,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
@@ -391,7 +462,7 @@ internal fun FocusWithinRow(
 }
 
 @Composable
-private fun RowTitle(title: String, subtitle: String?, modifier: Modifier = Modifier) {
+internal fun RowTitle(title: String, subtitle: String?, modifier: Modifier = Modifier) {
     Column(
         modifier = modifier,
         verticalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.stackGap),
@@ -558,4 +629,13 @@ internal fun HintLink(text: String, onClick: () -> Unit, modifier: Modifier = Mo
             color = if (focused) c.strong else c.onStrong,
         )
     }
+}
+
+/** Згасання країв сайдбара: нижче, ніж у списках розділів, бо сайдбар короткий. */
+private val SidebarFadeBottom = 64.dp
+private val SidebarFadeTop = 28.dp
+
+/** Прокрутка сайдбара між переходами по розділах (кожен перехід — новий екран). Лише головний потік. */
+private object SidebarScrollMemory {
+    var value = 0
 }

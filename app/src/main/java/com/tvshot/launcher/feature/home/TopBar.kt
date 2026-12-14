@@ -1,16 +1,16 @@
 package com.tvshot.launcher.feature.home
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -20,7 +20,11 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.tvshot.launcher.core.design.ClockText
 import com.tvshot.launcher.core.design.IconButton
 import com.tvshot.launcher.core.design.PillRadius
 import com.tvshot.launcher.core.design.TvFocusSurface
@@ -29,6 +33,43 @@ import com.tvshot.launcher.core.design.TvIcons
 import com.tvshot.launcher.core.design.TvShotTheme
 import com.tvshot.launcher.core.design.TvText
 import com.tvshot.launcher.core.system.NetworkKind
+
+/** Як у макеті: погода починається за 130 dp від центру панелі. */
+private val WeatherFromCenter = 130.dp
+
+/**
+ * Годинник рівно по центру, погода праворуч: з макетного місця ([WeatherFromCenter]), але не
+ * ближче ніж `spacing.xl` до правого краю годинника. Із секундами годинник ширший, і без цієї
+ * межі чіп погоди наїжджав на нього.
+ */
+@Composable
+private fun ClockWithWeather(
+    weather: (@Composable () -> Unit)?,
+    modifier: Modifier = Modifier,
+    clock: @Composable () -> Unit,
+) {
+    val gap = TvShotTheme.spacing.xl
+    Layout(
+        content = {
+            clock()
+            weather?.invoke()
+        },
+        modifier = modifier,
+    ) { measurables, constraints ->
+        val loose = constraints.copy(minWidth = 0, minHeight = 0)
+        val clockPlaceable = measurables[0].measure(loose)
+        val weatherPlaceable = measurables.getOrNull(1)?.measure(loose)
+        layout(constraints.maxWidth, constraints.maxHeight) {
+            val centerX = constraints.maxWidth / 2
+            val clockX = centerX - clockPlaceable.width / 2
+            clockPlaceable.place(clockX, (constraints.maxHeight - clockPlaceable.height) / 2)
+            weatherPlaceable?.let {
+                val x = maxOf(centerX + WeatherFromCenter.roundToPx(), clockX + clockPlaceable.width + gap.roundToPx())
+                it.place(x, (constraints.maxHeight - it.height) / 2)
+            }
+        }
+    }
+}
 
 /** Ключі фокуса верхньої панелі. */
 internal object TopBarKeys {
@@ -86,29 +127,20 @@ internal fun TopBar(
                     .onFocusChanged { if (it.hasFocus) onFocusKey(TopBarKeys.NETWORK) },
             )
         }
-        Column(
-            modifier = Modifier.align(Alignment.Center),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(2.dp),
-        ) {
-            // Порожній рядок = цю частину вимкнено в налаштуваннях годинника.
-            if (state.clock.time.isNotEmpty()) TvText(state.clock.time, style = TvShotTheme.typography.clock)
-            if (state.clock.date.isNotEmpty()) {
-                TvText(
-                    state.clock.date,
-                    style = TvShotTheme.typography.meta,
-                    color = c.textMuted,
-                )
-            }
-        }
-        if (weather != null) {
-            // Межа між двома рівними половинами лежить по центру, як і годинник.
-            Row(Modifier.fillMaxSize()) {
-                Spacer(Modifier.weight(1f))
-                Box(
-                    modifier = Modifier.weight(1f).fillMaxHeight().padding(start = 130.dp),
-                    contentAlignment = Alignment.CenterStart,
-                ) { weather() }
+        ClockWithWeather(weather, Modifier.fillMaxSize()) {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                // Порожній рядок = цю частину вимкнено в налаштуваннях годинника.
+                if (state.clock.time.isNotEmpty()) ClockText(state.clock.time, style = TvShotTheme.typography.clock)
+                if (state.clock.date.isNotEmpty()) {
+                    TvText(
+                        state.clock.date,
+                        style = TvShotTheme.typography.meta,
+                        color = c.textMuted,
+                    )
+                }
             }
         }
         Row(
@@ -118,6 +150,7 @@ internal fun TopBar(
             horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.End),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            state.ps3?.let { Ps3Indicator(it) }
             if (state.usb != null) {
                 StatusChip(
                     icon = TvIcons.Usb,
@@ -185,5 +218,28 @@ private fun StatusChip(
                 TvText(secondary, style = TvShotTheme.typography.meta, color = fg, maxLines = 1)
             }
         }
+    }
+}
+
+/**
+ * Індикатор PS3 (LN-26.4): «PS3» і короткий стан. Лише показує, не фокусується (як рядок стану);
+ * дія живе в швидкому меню. Увімкнена PS3 — `strong`, у режимі очікування — `surfaceMuted`.
+ */
+@Composable
+private fun Ps3Indicator(chip: Ps3ChipState, modifier: Modifier = Modifier) {
+    val c = TvShotTheme.colors
+    val fg = if (chip.on) c.onStrong else c.text
+    Row(
+        modifier = modifier
+            .height(56.dp)
+            .background(if (chip.on) c.strong else c.surfaceMuted, RoundedCornerShape(PillRadius))
+            .padding(start = 16.dp, end = 22.dp)
+            .semantics(mergeDescendants = true) { contentDescription = "PS3: ${chip.stateText}" },
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        TvIcon(ShellIcons.Gamepad, fg, size = 26.dp)
+        TvText("PS3", style = TvShotTheme.typography.title, color = fg, maxLines = 1)
+        TvText(chip.stateText, style = TvShotTheme.typography.meta, color = fg, maxLines = 1)
     }
 }

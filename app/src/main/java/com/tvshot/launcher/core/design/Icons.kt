@@ -21,6 +21,7 @@ object TvIcons {
     val Chevron: ImageVector by lazy {
         icon("Chevron") { moveTo(9f, 5f); lineTo(16f, 12f); lineTo(9f, 19f) }
     }
+    val ChevronDown: ImageVector by lazy { svgIcon("ChevronDown", 2.2f, "M5 9l7 7 7-7") }
     val Check: ImageVector by lazy { svgIcon("Check", 2.2f, "M5 12.5l4.5 4.5L19 7.5") }
     val Grid: ImageVector by lazy {
         icon("Grid") {
@@ -69,6 +70,9 @@ object TvIcons {
             "M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z",
         )
     }
+    val Radio: ImageVector by lazy {
+        svgIcon("Radio", "M4 9h16a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2z", "M6 9l11-5", "M16 14.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z", "M5.5 13h.01M5.5 16h.01")
+    }
     val Cast: ImageVector by lazy {
         svgIcon("Cast", "M3 8V6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6", "M3 12a8 8 0 0 1 8 8M3 16a4 4 0 0 1 4 4", "M3.5 20h.01")
     }
@@ -100,6 +104,16 @@ object TvIcons {
         svgIcon("Cloud", 1.6f, "M7 18h10a4 4 0 0 0 .5-7.97A6 6 0 0 0 6.1 11.1 3.5 3.5 0 0 0 7 18z")
     }
     val ArrowUpRight: ImageVector by lazy { svgIcon("ArrowUpRight", "M7 17L17 7M9 7h8v8") }
+    /** Посилання (Wi-Fi Direct у заголовку Miracast). */
+    val Link: ImageVector by lazy {
+        svgIcon("Link", "M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1", "M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1")
+    }
+    /** Телефон (картки Android і iPhone в Miracast). */
+    val Phone: ImageVector by lazy {
+        svgIcon("Phone", "M9.5 2.5h5A2.5 2.5 0 0 1 17 5v14a2.5 2.5 0 0 1-2.5 2.5h-5A2.5 2.5 0 0 1 7 19V5a2.5 2.5 0 0 1 2.5-2.5z", "M11 18.5h2")
+    }
+    /** Олівець («Перейменувати»). */
+    val Pencil: ImageVector by lazy { svgIcon("Pencil", "M4 20h4L19 9l-4-4L4 16z", "M13 7l4 4") }
     val Trash: ImageVector by lazy { svgIcon("Trash", "M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3") }
 }
 

@@ -5,6 +5,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.platform.LocalContext
+import com.tvshot.launcher.core.system.cpu.CpuTuner
 import com.tvshot.launcher.core.data.AppGraph
 import com.tvshot.launcher.core.data.autostart.AutostartConfig
 import com.tvshot.launcher.core.data.pins.PinOps
@@ -37,6 +39,8 @@ internal fun SettingsDemo(nav: SettingsNavActions = demoNav(), onAdb: () -> Unit
             onClock24 = { s = s.copy(clock24 = it) },
             onPatterns = { s = s.copy(patterns = it) },
             onStatusBar = { s = s.copy(statusBar = it) },
+            onIconStyle = { s = s.copy(iconStyle = it) },
+            onMonograms = { s = s.copy(monograms = it) },
             onAdb = onAdb,
         )
     }
@@ -78,12 +82,17 @@ internal fun IdleSettingsDemo(
             onOpenHomeTab = onOpenHomeTab,
             onMode = { s = s.copy(mode = it) },
             onInterval = { s = s.copy(photoInterval = it) },
+            onPhotoSource = { s = s.copy(photoSource = it) },
+            onTimeout = { s = s.copy(timeout = it) },
+            onOpenCollection = {},
             onPickFolder = {},
             onClockContent = { s = s.copy(clockContent = it) },
             onSeconds = { s = s.copy(seconds = it) },
             onWeather = { s = s.copy(weather = it) },
             onMusic = { s = s.copy(music = it) },
             onTint = { s = s.copy(tint = it) },
+            onBlur = { s = s.copy(blur = it) },
+            onBlurStrength = { s = s.copy(blurStrength = it) },
             onSystemScreensaver = onSystemScreensaver,
             onDisplayTimeout = {},
         )
@@ -102,11 +111,13 @@ internal fun AppearanceEntry(
 ) {
     val saved by vm.settings.collectAsStateWithLifecycle()
     val device by vm.device.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    val cpuTunable = remember(context) { CpuTuner.isAvailable(context) }
     val base = fakeSettingsState()
     val state = base.copy(
         header = SettingsHeaderState(clockText),
         device = device ?: base.device.copy(specs = emptyList()),
-    ).withSettings(saved)
+    ).withSettings(saved).copy(cpuTunable = cpuTunable)
     val actions = remember(vm, nav, onOnboarding) {
         SettingsActions(
             nav = nav,
@@ -118,6 +129,9 @@ internal fun AppearanceEntry(
             onPatterns = vm::setPatterns,
             onShowHints = vm::setShowHints,
             onStatusBar = vm::setStatusBar,
+            onFastCpu = vm::setFastCpu,
+            onIconStyle = vm::setIconStyle,
+            onMonograms = vm::setMonograms,
             onAdb = onAdb,
             onOnboarding = onOnboarding,
         )

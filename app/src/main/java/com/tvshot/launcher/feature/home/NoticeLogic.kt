@@ -17,6 +17,9 @@ enum class NoticeKind {
 
     /** Тост «Знайдено флешку»: дієвий, бере фокус, зникає за таймаутом. */
     UsbFound,
+
+    /** Інформаційний банер про PS3 (LN-26.5): не бере фокус, зникає за таймаутом. */
+    Ps3,
 }
 
 /**
@@ -54,6 +57,8 @@ object Notices {
     const val USB_TIMEOUT_MS = 12_000L
     const val ID_NO_INTERNET = "no-internet"
     const val ID_USB = "usb-found"
+    const val ID_PS3 = "ps3"
+    const val PS3_TIMEOUT_MS = 10_000L
 
     /** Додає [notice]; сповіщення з тим самим `id` замінюється (таймер стартує заново). */
     fun post(list: List<Notice>, notice: Notice): List<Notice> =
@@ -85,6 +90,16 @@ object Notices {
         title = "Немає інтернету",
         message = noInternetHint(state) + " YouTube і Netflix не працюватимуть.",
         shownAtMs = nowMs,
+    )
+
+    /** Банер про дію з PS3 (LN-26.5); [message] — готовий текст з [com.tvshot.launcher.core.system.cec.Ps3Logic]. */
+    fun ps3(message: String, nowMs: Long) = Notice(
+        id = ID_PS3,
+        kind = NoticeKind.Ps3,
+        title = "PS3",
+        message = message,
+        shownAtMs = nowMs,
+        timeoutMs = PS3_TIMEOUT_MS,
     )
 
     fun usbFound(sizeText: String, videos: Int, tracks: Int, nowMs: Long, volumeId: String? = null) = Notice(

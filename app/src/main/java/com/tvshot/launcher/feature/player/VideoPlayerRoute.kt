@@ -27,7 +27,10 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.tvshot.launcher.core.data.media.EntrySort
 import com.tvshot.launcher.core.data.AppGraph
+import com.tvshot.launcher.feature.island.IslandBadge
+import com.tvshot.launcher.feature.island.rememberIslandState
 import com.tvshot.launcher.core.design.ThemeMode
 import com.tvshot.launcher.core.design.TvShotTheme
 import com.tvshot.launcher.core.design.TvText
@@ -41,11 +44,11 @@ private const val ControlsHideMs = 5_000L
  * зберігається, декодер звільняється), накладка ховається за 5 с без кнопок.
  */
 @Composable
-internal fun VideoPlayerRoute(path: String, graph: AppGraph, onBack: () -> Unit) {
+internal fun VideoPlayerRoute(path: String, sort: EntrySort, graph: AppGraph, onBack: () -> Unit) {
     val context = LocalContext.current.applicationContext
     val scope = rememberCoroutineScope()
     val playback = remember(path) {
-        VideoPlayback(context, graph.playbackPositions, graph.mediaBrowser, scope, path)
+        VideoPlayback(context, graph.playbackPositions, graph.mediaBrowser, scope, path, sort)
     }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     DisposableEffect(playback, lifecycle) {
@@ -94,6 +97,7 @@ internal fun VideoPlayerRoute(path: String, graph: AppGraph, onBack: () -> Unit)
         }
         return
     }
+    val island by rememberIslandState(graph)
     Box(
         Modifier
             .fillMaxSize()
@@ -121,6 +125,8 @@ internal fun VideoPlayerRoute(path: String, graph: AppGraph, onBack: () -> Unit)
                 )
             },
         )
+        // LN-25.5: тривога поверх відео лише значком.
+        IslandBadge(island)
         playback.cue?.let { text ->
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
                 val textColor = if (c.mode == ThemeMode.Light) c.bg else c.text

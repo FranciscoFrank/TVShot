@@ -1,5 +1,6 @@
 package com.tvshot.launcher.feature.settings
 
+import com.tvshot.launcher.core.data.backup.AlertsSection
 import com.tvshot.launcher.core.data.backup.AppearanceSection
 import com.tvshot.launcher.core.data.backup.BackupDocument
 import com.tvshot.launcher.core.data.backup.CitySection
@@ -20,6 +21,22 @@ class BackupPreviewTest {
     @Test
     fun identical_noChanges() {
         assertTrue(BackupPreview.build(current, current).isEmpty())
+    }
+
+    @Test
+    fun alerts_turnOnAndCalmDot() {
+        val cur = current.copy(alerts = AlertsSection(false, null, null, true))
+        val c = BackupPreview.build(cur, cur.copy(alerts = AlertsSection(true, "12", null, false))).associate { it.title to it.value }
+        assertEquals("вимкнено → увімкнено", c["Тривоги"])
+        assertEquals("увімкнено → вимкнено", c["Сирена в спокої"])
+    }
+
+    @Test
+    fun alerts_otherRegion() {
+        val cur = current.copy(alerts = AlertsSection(true, "12", null, true))
+        val c = BackupPreview.build(cur, cur.copy(alerts = AlertsSection(true, "7", null, true))).associate { it.title to it.value }
+        assertEquals("інший", c["Регіон тривог"])
+        assertEquals(1, c.size)
     }
 
     @Test

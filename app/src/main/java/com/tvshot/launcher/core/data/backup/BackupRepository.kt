@@ -95,18 +95,18 @@ class BackupRepository(
 
     /** Копії з вибраної папки, знімних томів ([volumeRoots]) і `Download`; нові спочатку. */
     suspend fun list(tree: String?, volumeRoots: List<File>): List<BackupFileRef> = withContext(Dispatchers.IO) {
-        val out = LinkedHashMap<String, BackupFileRef>()
-        if (tree != null) runCatching { listTree(tree.toUri()) }.getOrDefault(emptyList()).forEach { out[it.id] = it }
+        val fromTree = if (tree != null) runCatching { listTree(tree.toUri()) }.getOrDefault(emptyList()) else emptyList()
+        val fromFiles = mutableListOf<BackupFileRef>()
         val dirs = volumeRoots + listOfNotNull(downloadDir(), publicDownload())
         for (dir in dirs) {
             val files = runCatching { dir.listFiles() }.getOrNull() ?: continue
             for (f in files) {
                 if (f.isFile && isBackupFileName(f.name)) {
-                    out.putIfAbsent("file:" + f.absolutePath, BackupFileRef("file:" + f.absolutePath, f.name, f.lastModified(), path = f.absolutePath))
+                    fromFiles += BackupFileRef("file:" + f.absolutePath, f.name, f.lastModified(), path = f.absolutePath)
                 }
             }
         }
-        out.values.sortedByDescending { it.modifiedMillis }.take(MAX_FILES)
+        mergeBackupRefs(fromTree, fromFiles, MAX_FILES)
     }
 
     suspend fun read(ref: BackupFileRef): BackupParseResult = withContext(Dispatchers.IO) {

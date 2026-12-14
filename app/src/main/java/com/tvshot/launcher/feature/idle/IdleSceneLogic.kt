@@ -43,18 +43,31 @@ object IdleSceneLogic {
         entries.filter { !it.isDirectory && it.type == MediaType.Photo && !it.unsupported }
             .sortedBy { it.name.lowercase(Locale.ROOT) }
 
+    /** «Моя заставка»: фото й відео папки разом, за назвою (LN-12.17). */
+    fun slides(entries: List<MediaEntry>): List<MediaEntry> =
+        entries.filter { !it.isDirectory && !it.unsupported && (it.type == MediaType.Photo || it.type == MediaType.Video) }
+            .sortedBy { it.name.lowercase(Locale.ROOT) }
+
+    /** «1 файл», «3 файли», «12 файлів», «порожньо». */
+    fun filesLabel(count: Int): String {
+        if (count <= 0) return "порожньо"
+        val mod100 = count % 100
+        val mod10 = count % 10
+        val word = when {
+            mod100 in 11..14 -> "файлів"
+            mod10 == 1 -> "файл"
+            mod10 in 2..4 -> "файли"
+            else -> "файлів"
+        }
+        return "$count $word"
+    }
+
     /** Широкі кадри заповнюють екран із обрізанням, вузькі (портрет, 4:3) вписуються без втрат. */
     fun cropsToFill(width: Int, height: Int): Boolean = height > 0 && width.toFloat() / height >= 1.5f
 
     fun nextIndex(index: Int, size: Int): Int = if (size <= 0) 0 else (index + 1) % size
 
-    /** «Фото Карпати · 12 / 48» (без розширення); номер 1-based. */
-    fun caption(fileName: String, index: Int, total: Int): String {
-        val name = fileName.substringBeforeLast('.', fileName)
-        return "$name · ${index + 1} / $total"
-    }
-
-    /** Назва папки для рядка налаштувань: останній сегмент шляху. */
+    /** Назва папки для рядка налаштувань: корінь тому — «USB-накопичувач», інакше ім'я папки. */
     fun folderLabel(path: String?): String? =
-        path?.trimEnd('/', '\\')?.substringAfterLast('/')?.substringAfterLast('\\')?.takeIf { it.isNotEmpty() }
+        com.tvshot.launcher.feature.player.folderLabel(path).takeIf { it.isNotEmpty() }
 }

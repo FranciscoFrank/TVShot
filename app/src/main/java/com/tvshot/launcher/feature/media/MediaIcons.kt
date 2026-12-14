@@ -26,6 +26,12 @@ internal object MediaIcons {
     val Music: ImageVector by lazy {
         svgIcon("Music", 1.5f, "M9 18V5l11-2v13", "M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0z", "M20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z")
     }
+    val File: ImageVector by lazy {
+        svgIcon("File", 1.5f, "M6 3h8l4 4v14H6z", "M14 3v4h4", "M9 12h6M9 16h6")
+    }
+    val Package: ImageVector by lazy {
+        svgIcon("Package", 1.5f, "M12 3l8 4.5v9L12 21l-8-4.5v-9z", "M4 7.5l8 4.5 8-4.5", "M12 12v9")
+    }
     val Photo: ImageVector by lazy {
         svgIcon(
             "Photo", 1.5f,

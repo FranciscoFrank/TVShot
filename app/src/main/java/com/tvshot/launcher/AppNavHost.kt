@@ -15,6 +15,12 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.platform.LocalFocusManager
+import com.tvshot.launcher.feature.island.IslandFocus
+import com.tvshot.launcher.feature.island.AlertIsland
+import com.tvshot.launcher.feature.island.EcoFlowIsland
 import androidx.compose.ui.input.key.type
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -34,8 +40,9 @@ import com.tvshot.launcher.core.nav.Screen
 import com.tvshot.launcher.core.nav.ScreenHost
 import com.tvshot.launcher.core.nav.SettingsPage
 import com.tvshot.launcher.core.system.storage.StoragePermissionController
-import com.tvshot.launcher.feature.cast.CastScreen
-import com.tvshot.launcher.feature.cast.fakeCastState
+import com.tvshot.launcher.feature.cast.CastReceiver
+import com.tvshot.launcher.feature.cast.CastRoute
+import com.tvshot.launcher.feature.radio.RadioRoute
 import com.tvshot.launcher.feature.home.HomeActions
 import com.tvshot.launcher.feature.home.HomeBackground
 import com.tvshot.launcher.feature.home.HomeLayoutSpec
@@ -53,9 +60,13 @@ import com.tvshot.launcher.feature.home.QuickMenuState
 import com.tvshot.launcher.feature.home.StatusBar
 import com.tvshot.launcher.feature.home.fakeQuickMenuState
 import com.tvshot.launcher.core.system.MemInfoParser
+import com.tvshot.launcher.core.system.BackgroundApps
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import com.tvshot.launcher.core.system.cec.Ps3Logic
 import kotlinx.coroutines.withContext
 import com.tvshot.launcher.feature.home.rememberSystemSnapshot
+import com.tvshot.launcher.core.system.SleepTimerLogic
 import com.tvshot.launcher.feature.idle.IdleSceneHost
 import com.tvshot.launcher.feature.lock.PinActions
 import com.tvshot.launcher.feature.lock.LauncherModeUi
@@ -65,18 +76,31 @@ import com.tvshot.launcher.feature.lock.PinPurpose
 import com.tvshot.launcher.feature.lock.PinScreen
 import com.tvshot.launcher.feature.lock.PinUiState
 import com.tvshot.launcher.feature.media.MediaActions
+import com.tvshot.launcher.feature.media.NetworkSource
+import com.tvshot.launcher.feature.media.NetworkSources
+import com.tvshot.launcher.core.data.apps.installedOf
+import androidx.compose.runtime.produceState
+import androidx.compose.ui.platform.LocalContext
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.rememberCoroutineScope
 import com.tvshot.launcher.feature.media.MediaKind
 import com.tvshot.launcher.feature.media.MediaScreen
 import com.tvshot.launcher.feature.media.MediaViewModel
+import com.tvshot.launcher.feature.media.FileOpenResult
+import com.tvshot.launcher.feature.media.openExternalFile
 import com.tvshot.launcher.core.system.storage.action
 import com.tvshot.launcher.feature.onboarding.OnboardingRoute
 import com.tvshot.launcher.feature.player.MusicPlayerRoute
+import com.tvshot.launcher.feature.player.PdfLogic
+import com.tvshot.launcher.feature.player.PdfViewerRoute
 import com.tvshot.launcher.feature.player.PhotoViewerRoute
 import com.tvshot.launcher.feature.player.VideoPlayerRoute
 import com.tvshot.launcher.feature.settings.AndroidSettingItem
 import com.tvshot.launcher.feature.settings.BackupEntry
 import com.tvshot.launcher.feature.settings.ClockSettingsEntry
-import com.tvshot.launcher.feature.settings.FtpSettingsDemo
+import com.tvshot.launcher.feature.settings.IslandSettingsEntry
+import com.tvshot.launcher.feature.settings.FtpEntry
+import com.tvshot.launcher.feature.settings.StockAppsEntry
 import com.tvshot.launcher.feature.settings.HiddenAppsScreen
 import com.tvshot.launcher.feature.settings.HomeSettingsEntry
 import com.tvshot.launcher.feature.settings.IdleSettingsEntry
@@ -84,17 +108,33 @@ import com.tvshot.launcher.feature.settings.ParentalEntry
 import com.tvshot.launcher.feature.settings.SettingsSections
 import com.tvshot.launcher.feature.settings.SettingsNavActions
 import com.tvshot.launcher.feature.home.WeatherWidget
+import com.tvshot.launcher.feature.settings.system.SysNetworkEntry
+import com.tvshot.launcher.feature.settings.system.SysDisplayEntry
+import com.tvshot.launcher.feature.settings.system.SysSoundEntry
+import com.tvshot.launcher.feature.settings.system.SysAppsEntry
+import com.tvshot.launcher.feature.settings.system.SysStorageEntry
+import com.tvshot.launcher.feature.settings.system.SysDateLangEntry
+import com.tvshot.launcher.feature.settings.system.SysSecurityEntry
+import com.tvshot.launcher.feature.settings.system.SysAboutEntry
 import com.tvshot.launcher.feature.weather.WeatherRoute
+import com.tvshot.launcher.feature.alerts.AlertSettingsRoute
+import com.tvshot.launcher.feature.island.IslandHost
+import com.tvshot.launcher.feature.island.rememberIslandState
 import com.tvshot.launcher.feature.weather.rememberWeatherWidget
 
 /** Дії платформи (Intent-и), які навігація не знає: їх надає Activity. */
 internal class PlatformActions(
-    val openAirScreen: () -> Unit,
+    /** Запускає приймач трансляції (через PIN) або відкриває «Медіа», щоб встановити APK приймача. */
+    val openCastReceiver: (CastReceiver) -> Unit,
     val openAndroidSetting: (action: String) -> Unit,
     val openHomePicker: () -> Unit,
     val storagePermission: StoragePermissionController,
     /** Запускає застосунок за пакетом після PIN (батьківський контроль). */
     val launchPackage: (packageName: String) -> Unit = {},
+    /** Запускає застосунок за пакетом через батьківський контроль (PIN, розклад). */
+    val openAppGated: (packageName: String) -> Unit = {},
+    /** Запускає Intent із відомим пакетом (кліп з радіо) через батьківський контроль. */
+    val launchGated: (android.content.Intent) -> Unit = {},
 )
 
 /**
@@ -128,7 +168,9 @@ internal fun AppNavHost(
         SettingsNavActions(
             onBack = pop,
             onSelectSection = { id -> Screen.forSection(id)?.let(navigator::replace) },
-            onAndroidItem = { item: AndroidSettingItem -> platform.openAndroidSetting(item.action) },
+            onAndroidItem = { item: AndroidSettingItem ->
+                Screen.forAndroidItem(item.id)?.let(navigator::replace) ?: platform.openAndroidSetting(item.action)
+            },
             onAllAndroid = { platform.openAndroidSetting(android.provider.Settings.ACTION_SETTINGS) },
         )
     }
@@ -165,6 +207,14 @@ internal fun AppNavHost(
                     onOpenWeather = { navigator.push(Screen.WeatherSettings) },
                     )
                 }
+                SettingsPage.Island -> {
+                    val topBar by vm.topBar.collectAsStateWithLifecycle()
+                    IslandSettingsEntry(
+                        graph, nav, topBar.clock.headerTime,
+                        onOpenAlerts = { navigator.push(Screen.AlertSettings) },
+                        onOpenEcoFlow = { navigator.push(Screen.EcoFlowSettings) },
+                    )
+                }
                 SettingsPage.IdleTab -> {
                     val topBar by vm.topBar.collectAsStateWithLifecycle()
                     IdleSettingsEntry(
@@ -189,7 +239,46 @@ internal fun AppNavHost(
                     val topBar by vm.topBar.collectAsStateWithLifecycle()
                     BackupEntry(graph, nav, topBar.clock.headerTime)
                 }
-                SettingsPage.Ftp -> FtpSettingsDemo(nav)
+                SettingsPage.Ftp -> {
+                    val topBar by vm.topBar.collectAsStateWithLifecycle()
+                    FtpEntry(graph, nav, topBar.clock.headerTime)
+                }
+                SettingsPage.Stock -> {
+                    val topBar by vm.topBar.collectAsStateWithLifecycle()
+                    StockAppsEntry(nav, topBar.clock.headerTime)
+                }
+                SettingsPage.SysNetwork -> {
+                    val topBar by vm.topBar.collectAsStateWithLifecycle()
+                    SysNetworkEntry(graph, nav, topBar.clock.headerTime, uiMode, platform.openAndroidSetting)
+                }
+                SettingsPage.SysDisplay -> {
+                    val topBar by vm.topBar.collectAsStateWithLifecycle()
+                    SysDisplayEntry(graph, nav, topBar.clock.headerTime, uiMode, platform.openAndroidSetting)
+                }
+                SettingsPage.SysSound -> {
+                    val topBar by vm.topBar.collectAsStateWithLifecycle()
+                    SysSoundEntry(graph, nav, topBar.clock.headerTime, uiMode, platform.openAndroidSetting)
+                }
+                SettingsPage.SysApps -> {
+                    val topBar by vm.topBar.collectAsStateWithLifecycle()
+                    SysAppsEntry(graph, nav, topBar.clock.headerTime, uiMode, platform.openAndroidSetting)
+                }
+                SettingsPage.SysStorage -> {
+                    val topBar by vm.topBar.collectAsStateWithLifecycle()
+                    SysStorageEntry(graph, nav, topBar.clock.headerTime, uiMode, platform.openAndroidSetting)
+                }
+                SettingsPage.SysDateLang -> {
+                    val topBar by vm.topBar.collectAsStateWithLifecycle()
+                    SysDateLangEntry(graph, nav, topBar.clock.headerTime, uiMode, platform.openAndroidSetting)
+                }
+                SettingsPage.SysSecurity -> {
+                    val topBar by vm.topBar.collectAsStateWithLifecycle()
+                    SysSecurityEntry(graph, nav, topBar.clock.headerTime, uiMode, platform.openAndroidSetting)
+                }
+                SettingsPage.SysAbout -> {
+                    val topBar by vm.topBar.collectAsStateWithLifecycle()
+                    SysAboutEntry(graph, nav, topBar.clock.headerTime, uiMode, platform.openAndroidSetting)
+                }
               }
             }
             Screen.HiddenApps -> {
@@ -206,11 +295,21 @@ internal fun AppNavHost(
                 val topBar by vm.topBar.collectAsStateWithLifecycle()
                 WeatherRoute(graph.weatherRepository, clockText = topBar.clock.headerTime, onBack = pop)
             }
-            Screen.Media -> MediaEntry(navigator, graph, platform, pop)
-            Screen.Cast -> CastScreen(remember { fakeCastState() }, onBack = pop, onOpenAirScreen = platform.openAirScreen)
-            is Screen.VideoPlayer -> VideoPlayerRoute(screen.path, graph, pop)
-            is Screen.MusicPlayer -> MusicPlayerRoute(screen.path, graph, pop)
-            is Screen.PhotoViewer -> PhotoViewerRoute(screen.path, graph, pop)
+            Screen.AlertSettings -> {
+                val topBar by vm.topBar.collectAsStateWithLifecycle()
+                AlertSettingsRoute(graph, uiMode, clockText = topBar.clock.headerTime, onBack = pop)
+            }
+            Screen.EcoFlowSettings -> {
+                val topBar by vm.topBar.collectAsStateWithLifecycle()
+                com.tvshot.launcher.feature.ecoflow.EcoFlowSettingsRoute(graph, clockText = topBar.clock.headerTime, onBack = pop)
+            }
+            Screen.Media -> MediaEntry(navigator, graph, platform, pop, advanced = uiMode == UiMode.Advanced)
+            Screen.Cast -> CastRoute(onBack = pop, onOpenReceiver = platform.openCastReceiver)
+            Screen.Radio -> RadioRoute(graph, onBack = pop, onClip = platform.launchGated)
+            is Screen.VideoPlayer -> VideoPlayerRoute(screen.path, screen.sort, graph, pop)
+            is Screen.MusicPlayer -> MusicPlayerRoute(screen.path, screen.sort, graph, pop)
+            is Screen.PhotoViewer -> PhotoViewerRoute(screen.path, screen.sort, graph, pop, gallery = screen.gallery)
+            is Screen.PdfViewer -> PdfViewerRoute(screen.path, pop)
             Screen.Idle -> IdleSceneHost(graph, onDismiss = pop)
             Screen.Pin -> PinEntry(lockVm, uiMode, pop, platform.launchPackage)
             Screen.Onboarding -> OnboardingEntry(navigator, graph, pop, platform)
@@ -237,10 +336,23 @@ private fun HomeEntry(
         if (homeSettings.tileSize == TileSizePreference.Compact) HomeLayoutSpec.Compact else HomeLayoutSpec.Normal
     }
     val weatherWidget by rememberWeatherWidget(graph.weatherRepository, graph.inputActivity)
+    val islandState by rememberIslandState(graph)
     val noInternet by vm.noInternet.collectAsStateWithLifecycle(initialValue = null)
     val banner = remember(noInternet) { noInternet?.let { Notices.noInternet(it, SystemClock.elapsedRealtime()) } }
     var quick by remember { mutableStateOf<QuickMenuState?>(null) }
+    val quickScope = rememberCoroutineScope()
+    val appContext = LocalContext.current.applicationContext
+    val backgroundApps = remember(appContext) { BackgroundApps(appContext) }
+    val powerControl = graph.powerControl
+    var powerOpen by remember { mutableStateOf(false) }
+    var closablePackages by remember { mutableStateOf(emptyList<String>()) }
     var usbToast by remember { mutableStateOf<Notice?>(null) }
+    var ps3Notice by remember { mutableStateOf<Notice?>(null) }
+    LaunchedEffect(ps3Notice) {
+        val n = ps3Notice ?: return@LaunchedEffect
+        delay(n.timeoutMs ?: Notices.PS3_TIMEOUT_MS)
+        if (ps3Notice == n) ps3Notice = null
+    }
     // «Розширений»: OK на чипі мережі відкриває бічну панель (LN-5.4), «Простий» одразу веде в налаштування.
     var networkOpen by remember { mutableStateOf(false) }
     val advanced = uiMode == UiMode.Advanced
@@ -269,8 +381,20 @@ private fun HomeEntry(
             }
         }
     }
+    // Стан PS3 (LN-26.4): опитування по CEC лише поки Home видимий (STARTED) і лише в збірці з CEC.
+    LaunchedEffect(graph, lifecycle) {
+        if (!graph.ps3Monitor.available) return@LaunchedEffect
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while (true) {
+                graph.ps3Monitor.refresh()
+                delay(Ps3Logic.POLL_INTERVAL_MS)
+            }
+        }
+    }
     // Фокус повертається на елемент, що мав його перед відкриттям екрана чи меню.
     val restoreKey = remember(restoreTick) { vm.focusedKey }
+    val islandFocus = remember { IslandFocus() }
+    val focusManager = LocalFocusManager.current
     Box {
         HomeScreen(
             state = state,
@@ -283,12 +407,30 @@ private fun HomeEntry(
             modifier = Modifier.onPreviewKeyEvent {
                 graph.inputActivity.onInput()
                 if (it.type == KeyEventType.KeyDown && it.key == Key.Menu && quick == null) {
-                    quick = fakeQuickMenuState().copy(backgroundApps = null, advancedMode = advanced)
+                    quick = fakeQuickMenuState().copy(
+                        backgroundApps = null, estimatedFreeMb = 0, advancedMode = advanced,
+                        ps3Power = graph.ps3Monitor.state.value.power.takeIf { graph.ps3Monitor.available },
+                    )
                     true
                 } else false
+            }.onKeyEvent {
+                // LN-25.6: → з краю (праворуч більше нічого) переходить на острівець.
+                if (it.type != KeyEventType.KeyDown || it.key != Key.DirectionRight) return@onKeyEvent false
+                focusManager.moveFocus(FocusDirection.Right) || islandFocus.enterFromEdge()
             },
             background = { HomeBackground(enabled = backgroundPattern) },
             weather = weatherWidget?.let { w -> { WeatherWidget(w.now, w.fahrenheit) } },
+            island = {
+                IslandHost(islandState, graph.islandMemory, onOpen = { id ->
+                    navigator.push(
+                        when (id) {
+                            EcoFlowIsland.ID -> Screen.EcoFlowSettings
+                            AlertIsland.ID -> Screen.AlertSettings
+                            else -> Screen.Settings(SettingsPage.Island)
+                        },
+                    )
+                }, focus = islandFocus)
+            },
             advanced = uiMode == UiMode.Advanced,
             layout = layout,
             statusRow = {
@@ -303,6 +445,7 @@ private fun HomeEntry(
         NoticeLayer(
             banner = banner,
             toast = usbToast,
+            info = ps3Notice,
             onOpenMedia = {
                 graph.pendingMediaSource = usbToast?.payload
                 usbToast = null
@@ -317,7 +460,7 @@ private fun HomeEntry(
                 onClose = { networkOpen = false; restoreTick++ },
             )
         }
-        // Справжня памʼять з /proc/meminfo (I/O не в головному потоці); решта меню — LN-14.1.
+        // Справжня памʼять з /proc/meminfo і фонові застосунки (I/O не в головному потоці, LN-14.1).
         val quickOpen = quick != null
         LaunchedEffect(quickOpen) {
             if (!quickOpen) return@LaunchedEffect
@@ -329,35 +472,64 @@ private fun HomeEntry(
                 memUsedMb = Math.round((mem.totalBytes - mem.availableBytes) / mb).toInt(),
                 memTotalMb = Math.round(mem.totalBytes / mb).toInt(),
             )
+            val apps = withContext(Dispatchers.IO) { runCatching { backgroundApps.snapshot() }.getOrNull() } ?: return@LaunchedEffect
+            closablePackages = apps.packages
+            quick = quick?.copy(backgroundApps = apps.labels, estimatedFreeMb = apps.estimateMb)
         }
+        // Залишок таймера сну (LN-14.7) для підказки пункту «Живлення»; оновлюється, поки меню відкрите.
+        val sleepLeft by graph.sleepTimer.remaining.collectAsStateWithLifecycle()
+        LaunchedEffect(quickOpen) { if (quickOpen) graph.sleepTimer.trackWhileVisible() }
         quick?.let { menu ->
             QuickMenu(
-                state = menu,
+                state = menu.copy(sleepTimerText = sleepLeft?.let(SleepTimerLogic::label)),
                 onAction = { action ->
                     if (action == QuickAction.FreeMemory) {
-                        quick = menu.copy(freedMb = menu.estimatedFreeMb)
+                        val packages = closablePackages
+                        quickScope.launch {
+                            val freed = withContext(Dispatchers.IO) { backgroundApps.kill(packages) }
+                            closablePackages = emptyList()
+                            quick = quick?.copy(freedMb = freed, backgroundApps = emptyList())
+                        }
                     } else {
                         quick = null
                         when (action) {
                             QuickAction.Settings -> navigator.push(Screen.Settings())
                             QuickAction.Sleep -> navigator.push(Screen.Idle)
                             QuickAction.ToggleMode -> toggleMode(uiMode == UiMode.Advanced)
-                            else -> restoreTick++ // «Перезавантажити» і режим: дії LN-14.
+                            QuickAction.Power -> powerOpen = true
+                            QuickAction.Ps3 -> {
+                                restoreTick++
+                                quickScope.launch { runPs3Toggle(graph.ps3Monitor) { ps3Notice = it } }
+                            }
+                            else -> restoreTick++
                         }
                     }
                 },
                 onDismiss = { quick = null; restoreTick++ },
             )
         }
+        if (powerOpen) {
+            com.tvshot.launcher.feature.home.PowerDialog(powerControl, graph.sleepTimer, onDismiss = { powerOpen = false; restoreTick++ })
+        }
     }
 }
 
 @Composable
-private fun MediaEntry(navigator: Navigator, graph: AppGraph, platform: PlatformActions, pop: () -> Unit) {
+private fun MediaEntry(
+    navigator: Navigator,
+    graph: AppGraph,
+    platform: PlatformActions,
+    pop: () -> Unit,
+    advanced: Boolean,
+) {
     val vm: MediaViewModel = viewModel(factory = MediaViewModel.factory(graph))
     val baseState by vm.state.collectAsStateWithLifecycle()
     val mini by graph.audio.miniState.collectAsStateWithLifecycle(initialValue = null)
-    val state = remember(baseState, mini) { baseState.copy(miniPlayer = mini) }
+    val context = LocalContext.current.applicationContext
+    val network by produceState(emptyList<NetworkSource>()) {
+        value = withContext(Dispatchers.IO) { NetworkSources.list(context.packageManager.installedOf(NetworkSources.MEDIA_CENTER)) }
+    }
+    val state = remember(baseState, mini, network) { baseState.copy(miniPlayer = mini, network = network) }
     val permission by platform.storagePermission.state.collectAsStateWithLifecycle()
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     LaunchedEffect(vm) {
@@ -365,29 +537,51 @@ private fun MediaEntry(navigator: Navigator, graph: AppGraph, platform: Platform
         graph.pendingMediaSource = null
     }
     LaunchedEffect(vm, permission) { vm.setPermission(permission) }
+    LaunchedEffect(vm, advanced) { vm.setAdvanced(advanced) }
     // Томи слухаються лише поки екран видимий (STARTED).
     LaunchedEffect(vm, lifecycle) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { vm.observeVolumes() }
     }
-    val actions = remember(vm, navigator, platform) {
+    val actions = remember(vm, navigator, platform, advanced) {
         MediaActions(
+            onItemMenu = vm::onItemMenu,
+            onFileAction = vm::onFileAction,
+            onConfirmDelete = vm::confirmDelete,
+            onSubmitName = vm::submitName,
+            onDismissDialog = vm::dismissDialog,
+            onNewFolder = vm::onNewFolder,
+            onPaste = vm::paste,
+            onCancelClip = vm::cancelClip,
+            onCancelOperation = vm::cancelOperation,
             onBack = { if (vm.onBack()) pop() },
             onFilter = vm::setFilter,
             onSort = vm::nextSort,
             onSource = vm::selectSource,
             onPermission = { platform.storagePermission.perform(platform.storagePermission.state.value.action()) },
             onOpenSystemStorage = platform.openAndroidSetting,
+            onNetworkSource = { id -> NetworkSources.packageOf(id)?.let(platform.openAppGated) },
             onMiniPlayPause = graph.audio::toggle,
             onMiniNext = graph.audio::next,
             onItem = { path ->
                 vm.onItem(path)?.let { target ->
                     when (target.kind) {
-                        MediaKind.Video -> navigator.push(Screen.VideoPlayer(target.path))
-                        MediaKind.Audio -> navigator.push(Screen.MusicPlayer(target.path))
-                        MediaKind.Photo -> navigator.push(Screen.PhotoViewer(target.path))
+                        MediaKind.Video -> navigator.push(Screen.VideoPlayer(target.path, target.sort))
+                        MediaKind.Audio -> navigator.push(Screen.MusicPlayer(target.path, target.sort))
+                        MediaKind.Photo -> navigator.push(Screen.PhotoViewer(target.path, target.sort, target.gallery))
                         MediaKind.Folder -> Unit
+                        MediaKind.File if PdfLogic.isPdf(target.path) -> navigator.push(Screen.PdfViewer(target.path))
+                        MediaKind.File if PdfLogic.isPresentation(target.path) ->
+                            vm.showNotice("Презентацію можна показати тут, якщо зберегти її як PDF")
+                        MediaKind.File -> when (openExternalFile(context, target.path, advanced)) {
+                            FileOpenResult.NoHandler -> vm.showNotice("Немає застосунку, що відкриває цей файл")
+                            FileOpenResult.AdvancedOnly -> vm.showNotice("Встановлення застосунків — лише в розширеному режимі")
+                            FileOpenResult.Opened -> Unit
+                        }
                     }
                 }
+            },
+            onContinue = { path ->
+                vm.onContinue(path)?.let { target -> navigator.push(Screen.VideoPlayer(target.path, target.sort)) }
             },
         )
     }
@@ -425,4 +619,20 @@ private fun OnboardingEntry(navigator: Navigator, graph: AppGraph, pop: () -> Un
         onOpenHomePicker = platform.openHomePicker,
         onClose = pop,
     )
+}
+
+/**
+ * Дія «Увімкнути/Вимкнути PS3» зі швидкого меню (LN-26.5): надсилає кадри, показує банер
+ * ([onNotice]) і через [Ps3Logic.REFRESH_AFTER_ACTION_MS] перечитує стан.
+ */
+private suspend fun runPs3Toggle(monitor: com.tvshot.launcher.core.system.cec.Ps3Monitor, onNotice: (Notice) -> Unit) {
+    val hdmi = monitor.state.value.hdmiPort
+    val message = when (monitor.toggle()) {
+        com.tvshot.launcher.core.system.cec.Ps3Power.Standby -> Ps3Logic.powerOnNotice(hdmi)
+        com.tvshot.launcher.core.system.cec.Ps3Power.On -> Ps3Logic.POWER_OFF_NOTICE
+        else -> Ps3Logic.SEND_FAILED_NOTICE
+    }
+    onNotice(Notices.ps3(message, SystemClock.elapsedRealtime()))
+    delay(Ps3Logic.REFRESH_AFTER_ACTION_MS)
+    monitor.refresh()
 }

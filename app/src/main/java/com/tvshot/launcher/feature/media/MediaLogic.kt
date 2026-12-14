@@ -7,9 +7,13 @@ enum class MediaFilter(val label: String) {
     Video("Відео"),
     Music("Музика"),
     Photo("Фото"),
+
+    /** Усі файли, не лише медіа (LN-28.3). */
+    Files("Файли"),
 }
 
-enum class MediaKind { Folder, Video, Audio, Photo }
+/** [File] — будь-який інший файл; видно лише з фільтром [MediaFilter.Files]. */
+enum class MediaKind { Folder, Video, Audio, Photo, File }
 
 enum class SortOrder(val label: String) {
     DateDesc("за датою ↓"),
@@ -25,14 +29,15 @@ enum class SortOrder(val label: String) {
 
 /** Чи показувати елемент для фільтра. Папки видно завжди, щоб можна було заходити глибше. */
 internal fun MediaFilter.accepts(kind: MediaKind): Boolean = when (this) {
-    MediaFilter.All -> true
+    MediaFilter.All -> kind != MediaKind.File
+    MediaFilter.Files -> true
     MediaFilter.Video -> kind == MediaKind.Folder || kind == MediaKind.Video
     MediaFilter.Music -> kind == MediaKind.Folder || kind == MediaKind.Audio
     MediaFilter.Photo -> kind == MediaKind.Folder || kind == MediaKind.Photo
 }
 
 internal fun filterItems(items: List<MediaItem>, filter: MediaFilter): List<MediaItem> =
-    if (filter == MediaFilter.All) items else items.filter { filter.accepts(it.kind) }
+    if (filter == MediaFilter.Files) items else items.filter { filter.accepts(it.kind) }
 
 /** `USB › Фільми › Відео`: корінь, вкладені папки, а для фільтра не «Усе» ще й його назва. */
 internal fun buildBreadcrumbs(root: String, folders: List<String>, filter: MediaFilter): List<String> =

@@ -14,12 +14,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.focusGroup
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Immutable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
@@ -29,16 +27,13 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.tvshot.launcher.core.data.image.AppImageLoader
 import com.tvshot.launcher.core.data.pins.BuiltinId
-import com.tvshot.launcher.core.data.image.rememberAppImage
+import com.tvshot.launcher.core.design.AppPlateContent
 import com.tvshot.launcher.core.design.Radii
 import com.tvshot.launcher.core.design.KeyHint
 import com.tvshot.launcher.core.design.HintOverride
@@ -158,6 +153,7 @@ private fun MenuHeader(target: MenuTarget, isPinned: Boolean, loader: AppImageLo
         is HomeTile.Builtin -> when (tile.id) {
             BuiltinId.Cast -> "Трансляція" to "У «Головному»"
             BuiltinId.Media -> "Медіа" to "У «Головному»"
+            BuiltinId.Radio -> "Радіо" to "У «Головному»"
         }
     }
     Row(
@@ -171,22 +167,14 @@ private fun MenuHeader(target: MenuTarget, isPinned: Boolean, loader: AppImageLo
         ) {
             when (tile) {
                 is HomeTile.App -> {
-                    val side = MenuSpec.plate * 0.75f
-                    val px = with(LocalDensity.current) { side.roundToPx() }
-                    val entry = remember(tile.entry) { tile.entry.copy(hasBanner = false) }
-                    val image by rememberAppImage(loader, entry, px, px)
-                    image?.let {
-                        val bitmap = remember(it.bitmap) { it.bitmap.asImageBitmap() }
-                        Image(
-                            bitmap = bitmap,
-                            contentDescription = null,
-                            contentScale = ContentScale.Fit,
-                            modifier = Modifier.size(side),
-                        )
-                    }
+                    AppPlateContent(tile.entry, loader, MenuSpec.plate, c.text)
                 }
                 is HomeTile.Builtin -> TvIcon(
-                    if (tile.id == BuiltinId.Cast) TvIcons.Cast else TvIcons.Media,
+                    when (tile.id) {
+                        BuiltinId.Cast -> TvIcons.Cast
+                        BuiltinId.Radio -> TvIcons.Radio
+                        BuiltinId.Media -> TvIcons.Media
+                    },
                     c.text,
                     size = 28.dp,
                 )

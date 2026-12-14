@@ -12,10 +12,13 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import android.view.MotionEvent
 import androidx.compose.runtime.CompositionLocalProvider
+import com.tvshot.launcher.core.design.AppIconConfig
 import com.tvshot.launcher.core.design.HintSink
+import com.tvshot.launcher.core.design.LocalAppIconConfig
 import com.tvshot.launcher.core.design.LocalHintSink
 import com.tvshot.launcher.feature.input.InputController
 import com.tvshot.launcher.feature.input.InputOverlay
+import com.tvshot.launcher.feature.input.LocalCursorBusy
 import com.tvshot.launcher.feature.input.LocalTypeTargets
 import androidx.activity.viewModels
 import androidx.compose.foundation.layout.Box
@@ -40,6 +43,9 @@ import com.tvshot.launcher.core.nav.NavViewModel
 import com.tvshot.launcher.core.nav.Screen
 import com.tvshot.launcher.core.nav.SettingsPage
 import com.tvshot.launcher.feature.home.HomeTile
+import com.tvshot.launcher.feature.cast.CastLogic
+import com.tvshot.launcher.feature.cast.CastReceiver
+import com.tvshot.launcher.feature.cast.miracast.MiracastSupport
 import com.tvshot.launcher.feature.home.HomeActions
 import com.tvshot.launcher.feature.home.HomeViewModel
 import com.tvshot.launcher.core.system.storage.StoragePermission
@@ -51,7 +57,10 @@ import com.tvshot.launcher.feature.settings.AndroidSettingsLinks
 import com.tvshot.launcher.feature.settings.SettingsViewModel
 import com.tvshot.launcher.core.data.settings.UiMode
 import com.tvshot.launcher.core.system.NetworkKind
+import com.tvshot.launcher.core.system.cpu.CpuTuner
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
@@ -99,6 +108,14 @@ class MainActivity : ComponentActivity() {
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) { watchAdvancedTimeout() }
         }
+        // «Швидкий відгук процесора» (LN-14.6): при кожному поверненні, бо система може скинути governor.
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                graph.launcherSettings.settings.map { it.fastCpu }.distinctUntilChanged().collect { fast ->
+                    withContext(Dispatchers.IO) { CpuTuner.apply(applicationContext, fast) }
+                }
+            }
+        }
         // Перший запуск: Home малюється одразу, майстер зверху лише після асинхронного читання
         // DataStore, тож холодний старт не чекає на нього. Позначка ставиться до показу (раз).
         lifecycleScope.launch {
@@ -108,7 +125,10 @@ class MainActivity : ComponentActivity() {
             }
         }
         openDebugScreen(intent)
-        if (savedInstanceState == null) openIdleSettingsIfRequested(intent)
+        if (savedInstanceState == null) {
+            openIdleSettingsIfRequested(intent)
+            showIdleIfRequested(intent)
+        }
         setContent {
             val navigator = navVm.navigator
             val settings by graph.launcherSettings.settings
@@ -131,22 +151,30 @@ class MainActivity : ComponentActivity() {
                     onUsb = { openSettings(Settings.ACTION_INTERNAL_STORAGE_SETTINGS) },
                     onSettings = { navigator.push(Screen.Settings()) },
                     onFocusKey = { vm.focusedKey = it },
+                    onContinue = { path -> navigator.push(Screen.VideoPlayer(path)) },
                 )
             }
             val platform = remember {
                 PlatformActions(
-                    openAirScreen = { vm.intentFor(HomeTile.Builtin(BuiltinId.Cast))?.let(::launchGated) },
+                    openCastReceiver = ::openCastReceiver,
                     openAndroidSetting = ::openSettings,
                     openHomePicker = { openSettings(Settings.ACTION_HOME_SETTINGS) },
                     storagePermission = storagePermission,
                     launchPackage = ::launchAfterUnlock,
+                    openAppGated = ::openAppGated,
+                    launchGated = ::launchClip,
                 )
+            }
+            val iconConfig = remember(settings.appIconStyle, settings.monogramsForUnmapped) {
+                AppIconConfig(settings.appIconStyle, settings.monogramsForUnmapped)
             }
             TvShotTheme(mode = themeMode, accent = settings.accent, animationMode = settings.animationMode) {
                 // Кожна кнопка на будь-якому екрані відкладає автоповернення з «Розширеного» (LN-3.4).
                 CompositionLocalProvider(
                     LocalHintSink provides hintSink,
                     LocalTypeTargets provides input.typeTargets,
+                    LocalCursorBusy provides input.busy,
+                    LocalAppIconConfig provides iconConfig,
                 ) {
                 Box(
                     Modifier.onPreviewKeyEvent {
@@ -200,8 +228,21 @@ class MainActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        // HOME на пульті, поки відкрито наш екран (Радіо, Медіа, налаштування): назад на головний.
+        // Відколи MboxLauncher вимкнено, інакше HOME з глибини лаунчера нічого не робив.
+        if (intent.action == Intent.ACTION_MAIN && intent.hasCategory(Intent.CATEGORY_HOME)) {
+            navVm.navigator.popToRoot()
+        }
         openDebugScreen(intent)
         openIdleSettingsIfRequested(intent)
+        showIdleIfRequested(intent)
+    }
+
+    /** Таймер сну без права на сон (LN-14.7) просить показати заставку. */
+    private fun showIdleIfRequested(intent: Intent?) {
+        if (intent?.getBooleanExtra(com.tvshot.launcher.core.system.SleepTimerLogic.ExtraShowIdle, false) == true) {
+            navVm.navigator.push(Screen.Idle)
+        }
     }
 
     /**
@@ -238,7 +279,8 @@ class MainActivity : ComponentActivity() {
     private fun openTile(tile: HomeTile) {
         when ((tile as? HomeTile.Builtin)?.id) {
             BuiltinId.Media -> navVm.navigator.push(Screen.Media)
-            BuiltinId.Cast -> navVm.navigator.push(Screen.Cast)
+            BuiltinId.Cast -> openCastTile()
+            BuiltinId.Radio -> navVm.navigator.push(Screen.Radio)
             null -> vm.intentFor(tile)?.let(::launchGated)
         }
     }
@@ -260,8 +302,12 @@ class MainActivity : ComponentActivity() {
      * застосунок спершу просить PIN. Це зручність, а не захист: системні налаштування й інші
      * лаунчери ворота обходять.
      */
-    private fun launchGated(intent: Intent) {
-        val pkg = intent.component?.packageName
+    private fun launchGated(intent: Intent, resumeAfterPin: Boolean = false, gatePackage: String? = null) {
+        // Кожен запуск перезаписує intent, що чекає PIN: скасований кліп не має «вистрілити»
+        // пізніше, коли той самий застосунок відкриють із плитки.
+        val pkg = gatePackage ?: intent.component?.packageName ?: intent.`package`
+        pendingGated = if (resumeAfterPin) intent else null
+        pendingGatePkg = if (resumeAfterPin) pkg ?: intent.`package` else null
         if (pkg == null) {
             launch(intent)
             return
@@ -276,7 +322,10 @@ class MainActivity : ComponentActivity() {
                 graceActive = graph.unlockGrace.isActive(),
             )
             when (decision) {
-                GateDecision.Allow -> launch(intent)
+                GateDecision.Allow -> {
+                    pendingGated = null
+                    launch(intent)
+                }
                 GateDecision.NeedPin -> {
                     lockVm.beginUnlock(pkg)
                     navVm.navigator.push(Screen.Pin)
@@ -289,8 +338,81 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    /**
+     * Плитка «Трансляція»: одразу власна сторінка Miracast (LN-11.7), якщо збірка її має;
+     * інакше екран-інструкція з вибором приймача.
+     */
+    private fun openCastTile() {
+        lifecycleScope.launch {
+            val own = withContext(Dispatchers.IO) { MiracastSupport.isAvailable(applicationContext) }
+            if (own) openMiracast() else navVm.navigator.push(Screen.Cast)
+        }
+    }
+
+    /**
+     * Кнопка екрана «Трансляція» (LN-11.1): приймач запускається через батьківський контроль,
+     * а якщо приймача немає, відкривається «Медіа»: APK приймача ставиться з флешки (Play Маркет вимкнено).
+     */
+    private fun openCastReceiver(receiver: CastReceiver) {
+        val pkg = when (receiver) {
+            CastReceiver.AirScreen -> CastLogic.AIRSCREEN
+            CastReceiver.Miracast -> {
+                openMiracast()
+                return
+            }
+            CastReceiver.None -> {
+                navVm.navigator.push(Screen.Media)
+                return
+            }
+        }
+        openAppGated(pkg)
+    }
+
+    /**
+     * Власний приймач (LN-11.7) у збірці `system`, інакше стоковий `com.droidlogic.miracast`.
+     * Батьківський контроль рахує обидва як стоковий пакет: обмеження для Miracast однакове.
+     */
+    private fun openMiracast() {
+        lifecycleScope.launch {
+            val own = withContext(Dispatchers.IO) { MiracastSupport.isAvailable(applicationContext) }
+            if (!own) {
+                openAppGated(CastLogic.MIRACAST)
+                return@launch
+            }
+            val s = graph.launcherSettings.settings.first()
+            val intent = MiracastSupport.intent(
+                this@MainActivity,
+                s.theme.resolve(LocalTime.now()),
+                s.accent,
+                s.animationMode,
+            )
+            launchGated(intent, resumeAfterPin = true, gatePackage = CastLogic.MIRACAST)
+        }
+    }
+
+    /** Запускає застосунок за пакетом через батьківський контроль. */
+    private fun openAppGated(pkg: String) {
+        val intent = packageManager.getLaunchIntentForPackage(pkg)
+            ?: packageManager.getLeanbackLaunchIntentForPackage(pkg)
+            ?: return
+        launchGated(intent)
+    }
+
+    /** Intent, що чекає PIN (кліп з радіо): після розблокування запускаємо саме його, а не головний екран застосунку. */
+    private var pendingGated: Intent? = null
+
+    /** Пакет, за яким ворота перевіряли [pendingGated] (власний Miracast перевіряється як стоковий). */
+    private var pendingGatePkg: String? = null
+
+    private fun launchClip(intent: Intent) = launchGated(intent, resumeAfterPin = true)
+
     /** Після правильного PIN: запускає застосунок без повторної перевірки. */
     private fun launchAfterUnlock(packageName: String) {
+        pendingGated?.takeIf { (pendingGatePkg ?: it.`package`) == packageName }?.let {
+            pendingGated = null
+            launch(it)
+            return
+        }
         graph.appRepository.apps.value.firstOrNull { it.packageName == packageName }
             ?.let { launch(launchIntent(it)) }
     }

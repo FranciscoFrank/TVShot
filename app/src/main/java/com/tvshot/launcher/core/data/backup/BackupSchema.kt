@@ -9,7 +9,7 @@ import kotlinx.serialization.json.JsonObject
 
 /** Поточна схема: `major` змінюється несумісно, `minor` лише додає поля. */
 const val BACKUP_SCHEMA_MAJOR = 1
-const val BACKUP_SCHEMA_MINOR = 0
+const val BACKUP_SCHEMA_MINOR = 1
 
 /**
  * Файл резервної копії (LN-16). Усі розділи необов'язкові: відсутнє поле = «лишити як є».
@@ -30,6 +30,8 @@ data class BackupDocument(
     val pinned: List<String>? = null,
     val hiddenApps: List<String>? = null,
     val weather: WeatherSection? = null,
+    /** З 1.1 (LN-25.8): регіон тривог і сирена в спокої. */
+    val alerts: AlertsSection? = null,
 )
 
 /** Тема, акцент, анімації, візерунки, режим. Значення enum-ів зберігаються іменами. */
@@ -47,6 +49,18 @@ data class WeatherSection(
     val city: CitySection? = null,
     val enabled: Boolean? = null,
     val fahrenheit: Boolean? = null,
+)
+
+/**
+ * Тривоги (LN-25.8). [enabled] = `false` вимикає тривоги; тоді [stateId] і [districtId] не читаються.
+ * [calmDot] — значок острівця в спокої.
+ */
+@Serializable
+data class AlertsSection(
+    val enabled: Boolean? = null,
+    val stateId: String? = null,
+    val districtId: String? = null,
+    val calmDot: Boolean? = null,
 )
 
 @Serializable
@@ -98,7 +112,7 @@ object BackupCodec {
         }
     }
 
-    /** Підняття старого `minor` до поточного. Зараз схема 1.0, тож без змін. */
+    /** Підняття старого `minor` до поточного. 1.0 → 1.1 лише додала необов'язковий розділ `alerts`, тож без змін. */
     internal fun migrate(doc: BackupDocument): BackupDocument = doc
 }
 

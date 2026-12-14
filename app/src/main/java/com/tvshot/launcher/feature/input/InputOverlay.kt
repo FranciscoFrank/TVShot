@@ -23,7 +23,7 @@ import com.tvshot.launcher.core.design.KeyHintsBar
 import kotlinx.coroutines.delay
 
 /** Курсор за типом елемента під указівником (LN-19.5). Чиста логіка. */
-fun cursorKindFor(hovered: HintKind?): CursorKind = when (hovered) {
+fun cursorKindFor(hovered: HintKind?, busy: Boolean = false): CursorKind = if (busy) CursorKind.Waiting else when (hovered) {
     null -> CursorKind.Normal
     HintKind.TextField -> CursorKind.OverText
     else -> CursorKind.OverButton
@@ -56,7 +56,7 @@ fun InputOverlay(
         if (HintMapping.visible(uiMode, showHints)) HintBarHost(sink, mode, canGoBack)
         MouseConnectedNotice(noticeVisible, Modifier.align(Alignment.TopCenter).padding(top = 164.dp))
         if (mode.showsCursor && uiMode == UiMode.Advanced) {
-            CursorDot(cursorKindFor(sink.hovered), position = { controller.pointer })
+            CursorDot(cursorKindFor(sink.hovered, controller.busy.isBusy), position = { controller.pointer })
         }
     }
 }

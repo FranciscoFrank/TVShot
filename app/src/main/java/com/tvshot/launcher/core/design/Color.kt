@@ -26,6 +26,13 @@ class NeutralColors(
     val error: Color,
     /** Тло банера чи поля з помилкою; на ньому текст `error`. */
     val errorSoft: Color,
+    /** Сигнал тривоги в острівці: заливка значка й плашки (не помилка й не акцент). */
+    val alert: Color,
+    /** Текст і значок на `alert`. */
+    val onAlert: Color,
+    /** Сирена в спокої (LN-25.12): той самий значок, синій. Єдиний синій в інтерфейсі, лише тут. */
+    val calm: Color,
+    val onCalm: Color,
 )
 
 /** Колір акценту для пари (тема, акцент). */
@@ -78,6 +85,10 @@ class TvShotColors(
     val idleBg: Color,
     val error: Color,
     val errorSoft: Color,
+    val alert: Color,
+    val onAlert: Color,
+    val calm: Color,
+    val onCalm: Color,
     val strong: Color,
     val mid: Color,
     val soft: Color,
@@ -98,6 +109,10 @@ val LightNeutral = NeutralColors(
     idleBg = Color(0xFF2E3820),
     error = Color(0xFF9C4A2E),
     errorSoft = Color(0xFFF1DED2),
+    alert = Color(0xFFA84B2B),
+    onAlert = Color(0xFFFBEDE4),
+    calm = Color(0xFF3F6E9C),
+    onCalm = Color(0xFFEEF3F8),
 )
 
 val DarkNeutral = NeutralColors(
@@ -112,6 +127,10 @@ val DarkNeutral = NeutralColors(
     idleBg = Color(0xFF12160F),
     error = Color(0xFFE0A088),
     errorSoft = Color(0xFF3A2A22),
+    alert = Color(0xFFA84B2B),
+    onAlert = Color(0xFFFBEDE4),
+    calm = Color(0xFF3F6E9C),
+    onCalm = Color(0xFFEEF3F8),
 )
 
 val LightPattern = PatternColors(
@@ -178,6 +197,7 @@ fun tvShotColors(mode: ThemeMode, accent: Accent): TvShotColors {
         bg = n.bg, surface = n.surface, surfaceMuted = n.surfaceMuted, panel = n.panel,
         outline = n.outline, text = n.text, textMuted = n.textMuted, scrim = n.scrim,
         idleBg = n.idleBg, error = n.error, errorSoft = n.errorSoft,
+        alert = n.alert, onAlert = n.onAlert, calm = n.calm, onCalm = n.onCalm,
         strong = a.strong, mid = a.mid, soft = a.soft,
         onStrong = a.onStrong, onStrongMuted = a.onStrongMuted,
         pattern = patternColors(mode),

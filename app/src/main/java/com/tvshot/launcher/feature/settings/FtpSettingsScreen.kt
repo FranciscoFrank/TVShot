@@ -62,6 +62,14 @@ data class FtpUiState(
     val autoOff: FtpAutoOff,
     val connections: List<FtpConnection>,
     val freeSpace: String,
+    /** Помилка запуску (порт зайнятий) замість рядка стану. */
+    val error: String? = null,
+    /** Підпис під вибором папки: чому флешка недоступна чи лише для читання. */
+    val rootNote: String? = null,
+    /** FTPS увімкнено (LN-18.5). */
+    val tls: Boolean = false,
+    /** SHA-256 відбиток сертифіката `AB:CD:…`; `null`, доки сертифіката немає. */
+    val fingerprint: String? = null,
 )
 
 @Immutable
@@ -71,6 +79,7 @@ class FtpActions(
     val onNewPassword: () -> Unit,
     val onRoot: (FtpRoot) -> Unit,
     val onReadOnly: (Boolean) -> Unit,
+    val onTls: (Boolean) -> Unit,
     val onAutoOff: (FtpAutoOff) -> Unit,
 )
 
@@ -90,15 +99,12 @@ fun FtpSettingsScreen(
         modifier = modifier,
         aside = {
             ConnectionsCard(state.connections, state.freeSpace, state.enabled)
-            HintCard(
-                title = "Тільки вдома",
-                paragraphs = listOf("FTP передає дані без шифрування. Не відкривайте порт 2121 у роутері."),
-            )
+            EncryptionHint(state.tls, state.fingerprint)
         },
     ) { first ->
         SectionList(Modifier.weight(1f)) {
             item(key = "enabled") {
-                val status = ftpStatusText(state.enabled, state.autoOff, state.nowMinutes)
+                val status = state.error ?: ftpStatusText(state.enabled, state.autoOff, state.nowMinutes)
                 SettingRow(
                     title = "FTP-сервер",
                     subtitle = status,
@@ -116,7 +122,7 @@ fun FtpSettingsScreen(
             item(key = "root") {
                 SegmentedSettingRow(
                     title = "Папка",
-                    subtitle = "що бачить компʼютер",
+                    subtitle = state.rootNote ?: "що бачить компʼютер",
                     options = rootOptions,
                     selectedIndex = state.root.ordinal,
                     onSelect = { actions.onRoot(FtpRoot.entries[it]) },
@@ -130,6 +136,14 @@ fun FtpSettingsScreen(
                     onCheckedChange = actions.onReadOnly,
                 )
             }
+            item(key = "tls") {
+                SettingToggleRow(
+                    title = "Шифрування (FTPS)",
+                    subtitle = if (state.tls) "увімкнено: вхід лише через TLS" else "потрібен клієнт із «явним FTP через TLS»",
+                    checked = state.tls,
+                    onCheckedChange = actions.onTls,
+                )
+            }
             item(key = "autooff") {
                 SegmentedSettingRow(
                     title = "Вимикати автоматично",
@@ -140,6 +154,31 @@ fun FtpSettingsScreen(
             }
         }
     }
+}
+
+/** Нейтральна підказка про шифрування (LN-18.5): без `error`, це не збій. */
+@Composable
+private fun EncryptionHint(tls: Boolean, fingerprint: String?) {
+    val c = TvShotTheme.colors
+    if (!tls || fingerprint == null) {
+        HintCard(
+            title = "Тільки вдома",
+            paragraphs = listOf(
+                "Звичайний FTP передає пароль і файли без шифрування. Користуйтеся ним лише вдома, у довіреній мережі, і не відкривайте порт 2121 у роутері.",
+                "Щоб зашифрувати зʼєднання, увімкніть «Шифрування (FTPS)».",
+            ),
+        )
+        return
+    }
+    HintCard(
+        title = "Зʼєднання зашифроване",
+        paragraphs = listOf("Клієнт покаже сертифікат приставки. Довіряйте йому, лише якщо відбиток SHA-256 збігається:"),
+        footer = {
+            for (line in fingerprintLines(fingerprint)) {
+                TvText(line, style = TvShotTheme.typography.metaS, color = c.onStrong, maxLines = 1)
+            }
+        },
+    )
 }
 
 /** Адреса й дані входу на `strong` (макет Ftp); єдиний фокусований елемент — «Новий пароль». */
@@ -238,12 +277,12 @@ private fun ConnectionsCard(connections: List<FtpConnection>, freeSpace: String,
                         TvText("${conn.client} · ${conn.duration}", style = t.bodyXS, color = c.textMuted, maxLines = 1)
                     }
                 }
-                if (conn.transferName != null && conn.progress != null) {
+                if (conn.transferName != null) {
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        TvText("↑ ${conn.transferName}", style = t.bodyS, maxLines = 1, modifier = Modifier.weight(1f))
-                        TvText("${(conn.progress * 100).toInt()}%", style = t.metaL)
+                        TvText(conn.transferName, style = t.bodyS, maxLines = 1, modifier = Modifier.weight(1f))
+                        if (conn.progress != null) TvText("${(conn.progress * 100).toInt()}%", style = t.metaL)
                     }
-                    ProgressBar(conn.progress)
+                    if (conn.progress != null) ProgressBar(conn.progress)
                 }
             }
             TvText("вільно на приставці: $freeSpace", style = t.bodyXS, color = c.textMuted)
@@ -265,10 +304,12 @@ fun fakeFtpState() = FtpUiState(
     readOnly = false,
     autoOff = FtpAutoOff.ThreeHours,
     connections = listOf(
-        FtpConnection("192.168.0.249", "Провідник Windows", "2 хв", "Відпустка 2025.mkv", 0.42f),
+        FtpConnection("192.168.0.249", "Провідник Windows", "2 хв", "↑ Відпустка 2025.mkv", 0.42f),
     ),
     freeSpace = "2,4 ГБ",
 )
+
+private const val FAKE_FINGERPRINT = "3A:7F:C2:19:B4:0D:E8:55:61:9C:A3:D0:4E:12:F7:8B:25:6A:C9:01:DE:34:BB:70:98:4F:E1:2C:A6:5D:83:F0"
 
 @Composable
 internal fun FtpSettingsDemo(nav: SettingsNavActions = demoNav()) {
@@ -280,6 +321,7 @@ internal fun FtpSettingsDemo(nav: SettingsNavActions = demoNav()) {
             onNewPassword = { s = s.copy(password = FtpPassword.generate()) },
             onRoot = { s = s.copy(root = it) },
             onReadOnly = { s = s.copy(readOnly = it) },
+            onTls = { s = s.copy(tls = it, fingerprint = if (it) FAKE_FINGERPRINT else null) },
             onAutoOff = { s = s.copy(autoOff = it) },
         )
     }

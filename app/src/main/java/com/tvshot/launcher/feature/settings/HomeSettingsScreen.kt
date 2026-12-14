@@ -54,6 +54,7 @@ class HomeSettingsActions(
 internal fun builtinName(id: BuiltinId): String = when (id) {
     BuiltinId.Cast -> "Трансляція"
     BuiltinId.Media -> "Медіа"
+    BuiltinId.Radio -> "Радіо"
 }
 
 private val delayLabels = AutostartDelay.values().map { it.label }

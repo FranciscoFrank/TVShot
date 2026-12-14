@@ -37,6 +37,17 @@ class NavTest {
         assertEquals(Screen.Home, n.top.screen)
     }
 
+    @Test fun navigatorPopToRootReturnsHome() {
+        val n = Navigator()
+        n.push(Screen.Media)
+        n.push(Screen.Idle)
+        n.popToRoot()
+        assertEquals(Screen.Home, n.top.screen)
+        assertFalse(n.canPop)
+        n.popToRoot()
+        assertEquals(Screen.Home, n.top.screen)
+    }
+
     @Test fun navigatorIgnoresDuplicatePush() {
         val n = Navigator()
         n.push(Screen.Media)
@@ -57,6 +68,7 @@ class NavTest {
 
     @Test fun sectionRouting() {
         assertEquals(Screen.Settings(SettingsPage.Clock), Screen.forSection("clock"))
+        assertEquals(Screen.Settings(SettingsPage.Island), Screen.forSection("island"))
         assertEquals(Screen.Settings(SettingsPage.Home), Screen.forSection("home"))
         assertNull(Screen.forSection("media"))
     }

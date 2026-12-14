@@ -10,8 +10,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -20,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.tvshot.launcher.core.design.ClockText
 import com.tvshot.launcher.core.design.TvIcons
 import com.tvshot.launcher.core.design.ThemeMode
 import com.tvshot.launcher.core.design.TvIcon
@@ -29,7 +30,8 @@ import com.tvshot.launcher.core.design.TvText
 private const val DESCRIPTION = "Заставка з годинником. Натисніть будь-яку кнопку, щоб повернутися"
 
 /**
- * Заставка «Годинник» (Idle.dc.html). Увесь вміст, крім фонового декору, зсувається на
+ * Заставка «Годинник» (Idle.dc.html). Ліворуч годинник, праворуч на одній лінії з його низом картка
+ * «зараз грає» (LN-12.18; лише коли щось грає). Увесь вміст, крім фонового декору, зсувається на
  * [IdleUiState.shift]. Будь-яка кнопка викликає [IdleActions.onDismiss].
  */
 @Composable
@@ -50,54 +52,38 @@ fun IdleScreen(state: IdleUiState, actions: IdleActions, modifier: Modifier = Mo
                 .padding(horizontal = TvShotTheme.spacing.safeHorizontal, vertical = TvShotTheme.spacing.safeVertical),
         ) {
             Spacer(Modifier.weight(1f))
-            if (state.showClock) Column(Modifier.padding(start = 120.dp), verticalArrangement = Arrangement.spacedBy(40.dp)) {
-                TvText(state.time, style = timeStyle, color = p.primary, maxLines = 1)
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(28.dp)) {
-                    if (state.date.isNotEmpty()) {
-                        TvText(state.date, style = dateStyle, color = p.accent, uppercase = true, maxLines = 1)
-                    }
-                    if (state.weather != null) {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 120.dp), verticalAlignment = Alignment.Bottom) {
+                if (state.showClock) Column(verticalArrangement = Arrangement.spacedBy(40.dp)) {
+                    ClockText(state.time, style = timeStyle, color = p.primary)
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(28.dp)) {
                         if (state.date.isNotEmpty()) {
-                            Box(Modifier.width(2.dp).height(28.dp).background(p.separator, RoundedCornerShape(1.dp)))
+                            TvText(state.date, style = dateStyle, color = p.accent, uppercase = true, maxLines = 1)
                         }
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                            TvIcon(TvIcons.Cloud, p.secondary, size = 34.dp)
-                            TvText(state.weather.temperature, style = tempStyle, color = p.secondary, maxLines = 1)
-                            TvText(state.weather.condition, style = t.bodyL, color = p.accent, maxLines = 1)
+                        if (state.weather != null) {
+                            if (state.date.isNotEmpty()) {
+                                Box(Modifier.width(2.dp).height(28.dp).background(p.separator, RoundedCornerShape(1.dp)))
+                            }
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                                TvIcon(TvIcons.Cloud, p.secondary, size = 34.dp)
+                                TvText(state.weather.temperature, style = tempStyle, color = p.secondary, maxLines = 1)
+                                TvText(state.weather.condition, style = t.bodyL, color = p.accent, maxLines = 1)
+                            }
                         }
                     }
                 }
+                Spacer(Modifier.weight(1f).widthIn(min = 40.dp))
+                // Без фото підкладка `panel`: картка видна на фоні `idleBg`, декор крізь неї не просвічує.
+                if (state.nowPlaying != null) NowPlayingCard(state.nowPlaying, p, background = p.panel, labelStyle = dateStyle)
             }
             Spacer(Modifier.weight(1f))
-            Row(
-                Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                if (state.nowPlaying != null) NowPlayingPill(state.nowPlaying, p) else Spacer(Modifier)
-                TvText("будь-яка кнопка — повернутися", style = t.meta, color = p.accent, maxLines = 1)
-            }
+            TvText(
+                "будь-яка кнопка — повернутися",
+                modifier = Modifier.align(Alignment.End),
+                style = t.meta,
+                color = p.accent,
+                maxLines = 1,
+            )
         }
-    }
-}
-
-@Composable
-private fun NowPlayingPill(playing: IdleNowPlaying, p: IdlePalette) {
-    val t = TvShotTheme.typography
-    val meta = t.metaS
-    Row(
-        modifier = Modifier
-            .height(72.dp)
-            .background(p.panel, RoundedCornerShape(36.dp))
-            .padding(start = 14.dp, end = 28.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(18.dp),
-    ) {
-        Box(Modifier.size(46.dp).background(p.accent, RoundedCornerShape(23.dp)), contentAlignment = Alignment.Center) {
-            TvIcon(IdleIcons.Music, p.bg, size = 22.dp)
-        }
-        TvText(playing.title, style = t.titleM, color = p.primary, maxLines = 1)
-        TvText(playing.details, style = meta, color = p.secondary, maxLines = 1)
     }
 }
 

@@ -32,4 +32,10 @@ class EdgeScrollTest {
     fun oversizedItemAlignsItsStart() {
         assertEquals(72f, dist(offset = 100f, size = 380f), 0f)
     }
+
+    @Test
+    fun endMarginKeepsItemAboveOverlappingLayer() {
+        // кінець 222 + 150 + 76 = 448, контейнер 400 → 48; без endMargin прокрутки не було б
+        assertEquals(48f, edgeScrollDistance(222f, 150f, 400f, margin = 28f, endMargin = 76f), 0f)
+    }
 }

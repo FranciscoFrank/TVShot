@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.tvshot.launcher.feature.settings.IdleClockContent
 import com.tvshot.launcher.feature.settings.IdleMode
@@ -21,6 +22,17 @@ enum class IdlePhotoInterval(val label: String, val seconds: Int) {
     Minutes5("5 хв", 300),
 }
 
+/**
+ * Звідки фото: колекція поточного акценту (LN-12.5), папка на флешці (LN-12.7) власна папка
+ * `TVShot/Заставка` з фото й відео (LN-12.17) чи векторні «Ілюстрації» (LN-12.8).
+ */
+enum class IdlePhotoSource(val label: String) {
+    Accent("Під акцент"),
+    Usb("З флешки"),
+    Own("Моя заставка"),
+    Scenes("Ілюстрації"),
+}
+
 /** Налаштування заставки (LN-12.4). Їх читають і екран налаштувань, і сама заставка. */
 @Immutable
 data class IdleSettingsState(
@@ -30,10 +42,15 @@ data class IdleSettingsState(
     val weather: Boolean = true,
     val music: Boolean = true,
     val photoInterval: IdlePhotoInterval = IdlePhotoInterval.Minute1,
+    val photoSource: IdlePhotoSource = IdlePhotoSource.Accent,
     /** Абсолютний шлях до папки з фото на USB/SD; `null` = не вибрано. */
     val photoFolder: String? = null,
     /** «Тонувати»: фото підфарбовується під акцент (LN-12.6). */
     val tint: Boolean = false,
+    /** Легке розмиття фото (LN-12.11). */
+    val blur: Boolean = true,
+    /** Сила розмиття 1..5 = радіус у пікселях зменшеного кадру (LN-12.14). */
+    val blurStrength: Int = IdleBlur.DEFAULT_STRENGTH,
 )
 
 /** Чисте відображення Preferences ↔ модель; невідомі значення дають типові. */
@@ -45,7 +62,10 @@ object IdleSettingsCodec {
     val MusicKey = booleanPreferencesKey("idle_music")
     val IntervalKey = stringPreferencesKey("idle_photo_interval")
     val FolderKey = stringPreferencesKey("idle_photo_folder")
+    val SourceKey = stringPreferencesKey("idle_photo_source")
     val TintKey = booleanPreferencesKey("idle_tint")
+    val BlurKey = booleanPreferencesKey("idle_blur")
+    val BlurStrengthKey = intPreferencesKey("idle_blur_strength")
 
     fun decode(prefs: Preferences): IdleSettingsState {
         val d = IdleSettingsState()
@@ -56,8 +76,11 @@ object IdleSettingsCodec {
             weather = prefs[WeatherKey] ?: d.weather,
             music = prefs[MusicKey] ?: d.music,
             photoInterval = enumOrDefault(prefs[IntervalKey], d.photoInterval),
+            photoSource = enumOrDefault(prefs[SourceKey], d.photoSource),
             photoFolder = prefs[FolderKey]?.takeIf { it.isNotBlank() },
             tint = prefs[TintKey] ?: d.tint,
+            blur = prefs[BlurKey] ?: d.blur,
+            blurStrength = (prefs[BlurStrengthKey] ?: d.blurStrength).coerceIn(IdleBlur.STRENGTH_RANGE),
         )
     }
 
@@ -68,9 +91,12 @@ object IdleSettingsCodec {
         prefs[WeatherKey] = state.weather
         prefs[MusicKey] = state.music
         prefs[IntervalKey] = state.photoInterval.name
+        prefs[SourceKey] = state.photoSource.name
         val folder = state.photoFolder
         if (folder == null) prefs.remove(FolderKey) else prefs[FolderKey] = folder
         prefs[TintKey] = state.tint
+        prefs[BlurKey] = state.blur
+        prefs[BlurStrengthKey] = state.blurStrength
     }
 
     private inline fun <reified E : Enum<E>> enumOrDefault(raw: String?, default: E): E =

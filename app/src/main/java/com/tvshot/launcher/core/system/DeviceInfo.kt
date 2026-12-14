@@ -1,6 +1,5 @@
 package com.tvshot.launcher.core.system
 
-import android.annotation.SuppressLint
 import android.content.Context
 import android.os.Build
 import android.os.Environment
@@ -124,14 +123,6 @@ class DeviceInfoReader(context: Context) {
 
     private fun readText(path: String): String? = runCatching { File(path).readText() }.getOrNull()
 
-    /**
-     * `android.os.SystemProperties.get` через рефлексію: публічного API для пропсів немає.
-     * Ціль одна (API 23, без обмежень на приховані API), а збій дає `null` і рядок просто
-     * зникає з картки.
-     */
-    @SuppressLint("PrivateApi")
-    private fun prop(key: String): String? = runCatching {
-        val cls = Class.forName("android.os.SystemProperties")
-        cls.getMethod("get", String::class.java).invoke(null, key) as String
-    }.getOrNull()?.takeIf { it.isNotBlank() }
+    /** Системна властивість; `null` — рядок просто зникає з картки. */
+    private fun prop(key: String): String? = systemProperty(key)
 }

@@ -20,6 +20,8 @@ data class MediaSource(
     val lowSpace: Boolean = false,
     /** Знімний том (USB/SD): для нього доступне «Безпечне вилучення» (LN-8.3). */
     val removable: Boolean = false,
+    /** «Усі фото» (LN-28.2): значок фото замість монограми. */
+    val gallery: Boolean = false,
 )
 
 @Immutable
@@ -45,6 +47,8 @@ data class MediaUiState(
     val sources: List<MediaSource>,
     val selectedSourceId: String,
     val network: List<NetworkSource>,
+    /** Кнопка «Додати мережеву папку»: SMB ще немає (LN-9.1, перший етап), тож типово прихована. */
+    val canAddNetwork: Boolean = false,
     val filter: MediaFilter,
     /** Хлібні крихти, готові до показу (див. [buildBreadcrumbs]). */
     val breadcrumbs: List<String>,
@@ -63,7 +67,16 @@ data class MediaUiState(
     val focusItemId: String? = null,
     /** Збільшується при переході між папками: екран заново ставить фокус. */
     val focusTick: Int = 0,
+    /** Рядок «Продовжити перегляд» над сіткою (LN-10.4); порожній = рядка немає. */
+    val continueItems: List<MediaItem> = emptyList(),
+    /** Галерея: групи за місяцем; картки ті самі, що в [items], але з заголовками (LN-28.2). */
+    val gallerySections: List<GalleryUiSection> = emptyList(),
+    /** Файлові операції (LN-28.4). */
+    val fileOps: FileOpsUi = FileOpsUi(),
 )
+
+@Immutable
+data class GalleryUiSection(val label: String, val items: List<MediaItem>)
 
 /** Дії екрана; лямбди стабільні, ідентифікатори замість об'єктів. */
 @Immutable
@@ -76,10 +89,22 @@ class MediaActions(
     val onNetworkSource: (String) -> Unit = {},
     val onAddNetwork: () -> Unit = {},
     val onItem: (String) -> Unit = {},
+    /** Картка з рядка «Продовжити перегляд»: шлях відео (LN-10.4). */
+    val onContinue: (String) -> Unit = {},
     /** Довге OK на картці: меню дій. */
     val onItemMenu: (String) -> Unit = {},
     /** «Безпечне вилучення»: відкрити системний екран сховища цією `Settings.ACTION_*`. */
     val onOpenSystemStorage: (action: String) -> Unit = {},
+    /** Вибір у меню картки. */
+    val onFileAction: (FileAction) -> Unit = {},
+    val onConfirmDelete: () -> Unit = {},
+    /** «Зберегти» / «Створити» у діалозі назви. */
+    val onSubmitName: (String) -> Unit = {},
+    val onDismissDialog: () -> Unit = {},
+    val onNewFolder: () -> Unit = {},
+    val onPaste: () -> Unit = {},
+    val onCancelClip: () -> Unit = {},
+    val onCancelOperation: () -> Unit = {},
     val onMiniPlayPause: () -> Unit = {},
     val onMiniNext: () -> Unit = {},
 ) {
@@ -117,7 +142,8 @@ fun fakeMediaState(
             NetworkSource("dlna1", "Медіасервер ПК", "DLNA"),
             NetworkSource("smb1", "NAS · Фільми", "SMB"),
         ),
-        filter = filter,
+
+        canAddNetwork = true,        filter = filter,
         breadcrumbs = buildBreadcrumbs("USB", emptyList(), filter),
         summary = itemsSummary(items.size, SortOrder.DateDesc),
         items = items,

@@ -7,7 +7,9 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.tvshot.launcher.core.data.AppGraph
 import com.tvshot.launcher.core.data.media.parentWithinRoot
-import com.tvshot.launcher.core.system.storage.VolumeKind
+import com.tvshot.launcher.core.system.IdleTimeout
+import com.tvshot.launcher.core.system.storage.volumeDisplayNames
+import com.tvshot.launcher.core.system.storage.volumePathLabel
 import com.tvshot.launcher.feature.idle.IdleSettingsState
 import java.io.File
 import kotlinx.coroutines.Dispatchers
@@ -19,6 +21,9 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+/** Системний тайм-аут заставки: [value] `null` = ще не прочитано; [writable] = є `WRITE_SETTINGS`. */
+data class TimeoutState(val value: IdleTimeout? = null, val writable: Boolean = false)
+
 /** Налаштування заставки (LN-12.4) і вибір папки з фото (LN-12.7). Запис не блокує UI. */
 class IdleSettingsViewModel(private val graph: AppGraph) : ViewModel() {
     private val store = graph.idleSettings
@@ -28,6 +33,29 @@ class IdleSettingsViewModel(private val graph: AppGraph) : ViewModel() {
 
     fun update(transform: (IdleSettingsState) -> IdleSettingsState) {
         viewModelScope.launch { store.update(transform) }
+    }
+
+    // -- «Вмикати через» (LN-12.12) ------------------------------------------------------------
+
+    private val _timeout = MutableStateFlow(TimeoutState())
+
+    /** Системний тайм-аут заставки; читається з IO під час відкриття екрана. */
+    val timeout: StateFlow<TimeoutState> = _timeout
+
+    init {
+        viewModelScope.launch {
+            _timeout.value = withContext(Dispatchers.IO) {
+                TimeoutState(graph.screensaver.timeout(), graph.screensaver.canWrite())
+            }
+        }
+    }
+
+    /** Записує тайм-аут. Повертає через [onDenied], якщо дозволу немає: тоді відкриваємо систему. */
+    fun setTimeout(value: IdleTimeout, onDenied: () -> Unit) {
+        viewModelScope.launch {
+            val ok = withContext(Dispatchers.IO) { graph.screensaver.setTimeout(value) }
+            if (ok) _timeout.value = TimeoutState(value, writable = true) else onDenied()
+        }
     }
 
     // -- вибір папки --------------------------------------------------------------------------
@@ -57,14 +85,15 @@ class IdleSettingsViewModel(private val graph: AppGraph) : ViewModel() {
         val root = rootPath
         when {
             path == null -> _picker.value = null
-            root == null -> showVolumes()
+            root == null -> showVolumes(focusPath = path)
             else -> {
+                // Фокус стає на папку, з якої вийшли, а не на перший рядок.
                 val parent = parentWithinRoot(root, path)
                 if (parent == null) {
                     rootPath = null
-                    showVolumes()
+                    showVolumes(focusPath = path)
                 } else {
-                    showFolder(parent)
+                    showFolder(parent, focusPath = path)
                 }
             }
         }
@@ -84,28 +113,31 @@ class IdleSettingsViewModel(private val graph: AppGraph) : ViewModel() {
         if (path == null) showVolumes() else showFolder(path)
     }
 
-    private fun showVolumes() {
+    /** Корінь тому → людська назва («USB-накопичувач»), щоб не показувати UUID у шляху (LN-12.10). */
+    private var rootNames: Map<String, String> = emptyMap()
+
+    private fun showVolumes(focusPath: String? = null) {
         pickerJob?.cancel()
         _picker.value = FolderPickerState(loading = true)
         pickerJob = viewModelScope.launch {
-            val rows = withContext(Dispatchers.IO) {
-                graph.storageMonitor.snapshot().map {
-                    FolderRow(it.label ?: it.id, if (it.kind == VolumeKind.Sd) "SD-картка" else "USB", it.root.path)
-                }
-            }
-            _picker.value = FolderPickerState(rows = rows)
+            val volumes = withContext(Dispatchers.IO) { graph.storageMonitor.snapshot() }
+            val names = volumeDisplayNames(volumes)
+            rootNames = volumes.zip(names) { v, name -> v.root.path to name }.toMap()
+            val rows = volumes.zip(names) { v, name -> FolderRow(name, "", v.root.path) }
+            _picker.value = FolderPickerState(rows = rows, focusPath = focusPath)
         }
     }
 
-    private fun showFolder(path: String) {
+    private fun showFolder(path: String, focusPath: String? = null) {
         pickerJob?.cancel()
-        _picker.value = FolderPickerState(currentPath = path, loading = true)
+        val label = volumePathLabel(path, rootNames)
+        _picker.value = FolderPickerState(currentPath = path, currentLabel = label, loading = true)
         pickerJob = viewModelScope.launch {
             val rows = graph.mediaBrowser.list(File(path))
                 .filter { it.isDirectory }
                 .sortedBy { it.name.lowercase() }
                 .map { FolderRow(it.name, "", it.path) }
-            _picker.value = FolderPickerState(currentPath = path, rows = rows)
+            _picker.value = FolderPickerState(currentPath = path, currentLabel = label, rows = rows, focusPath = focusPath)
         }
     }
 

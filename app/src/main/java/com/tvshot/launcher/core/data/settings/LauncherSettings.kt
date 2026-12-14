@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
+import com.tvshot.launcher.core.data.apps.AppIconStyle
 import com.tvshot.launcher.core.design.Accent
 import com.tvshot.launcher.core.design.AnimationMode
 import com.tvshot.launcher.core.design.ThemeMode
@@ -43,6 +44,12 @@ data class LauncherSettingsState(
     val dateFormat: DateFormatChoice = DateFormatChoice.Long,
     /** «Показувати підказки» (LN-4.3); у «Простому» режимі підказки є завжди. */
     val showHints: Boolean = true,
+    /** «Швидкий відгук процесора» (LN-14.6): governor `interactive`; діє лише в збірці `system`. */
+    val fastCpu: Boolean = true,
+    /** Іконки застосунків: оригінальні чи власні в стилі TV-Shot (LN-30). */
+    val appIconStyle: AppIconStyle = AppIconStyle.TvShot,
+    /** Монограми замість чужих іконок для застосунків без власного значка (лише TV-Shot). */
+    val monogramsForUnmapped: Boolean = false,
 ) {
     /** Параметри годинника головного екрана. */
     val clockOptions: ClockOptions
@@ -86,11 +93,15 @@ object LauncherSettingsCodec {
     val ClockSecondsKey = booleanPreferencesKey("settings_clock_seconds")
     val DateFormatKey = stringPreferencesKey("settings_date_format")
     val HintsKey = booleanPreferencesKey("settings_show_hints")
+    val FastCpuKey = booleanPreferencesKey("settings_fast_cpu")
+    val AppIconStyleKey = stringPreferencesKey("settings_app_icon_style")
+    val MonogramsKey = booleanPreferencesKey("settings_app_monograms")
 
     /** Усі ключі налаштувань лаунчера (для скидання). */
     val allKeys: List<Preferences.Key<*>> = listOf(
         ThemeKey, AccentKey, AnimationKey, PatternKey, UiModeKey, TileSizeKey, StatusBarKey,
-        ClockContentKey, ClockHour24Key, ClockSecondsKey, DateFormatKey, HintsKey,
+        ClockContentKey, ClockHour24Key, ClockSecondsKey, DateFormatKey, HintsKey, FastCpuKey,
+        AppIconStyleKey, MonogramsKey,
     )
 
     fun decode(prefs: Preferences): LauncherSettingsState {
@@ -108,6 +119,9 @@ object LauncherSettingsCodec {
             clockSeconds = prefs[ClockSecondsKey] ?: d.clockSeconds,
             dateFormat = enumOrDefault(prefs[DateFormatKey], d.dateFormat),
             showHints = prefs[HintsKey] ?: d.showHints,
+            fastCpu = prefs[FastCpuKey] ?: d.fastCpu,
+            appIconStyle = enumOrDefault(prefs[AppIconStyleKey], d.appIconStyle),
+            monogramsForUnmapped = prefs[MonogramsKey] ?: d.monogramsForUnmapped,
         )
     }
 
@@ -124,6 +138,9 @@ object LauncherSettingsCodec {
         prefs[ClockSecondsKey] = state.clockSeconds
         prefs[DateFormatKey] = state.dateFormat.name
         prefs[HintsKey] = state.showHints
+        prefs[FastCpuKey] = state.fastCpu
+        prefs[AppIconStyleKey] = state.appIconStyle.name
+        prefs[MonogramsKey] = state.monogramsForUnmapped
     }
 
     private inline fun <reified E : Enum<E>> enumOrDefault(raw: String?, default: E): E =
@@ -154,4 +171,7 @@ class LauncherSettings(private val dataStore: DataStore<Preferences>) {
     suspend fun setClockSeconds(value: Boolean) = update { it.copy(clockSeconds = value) }
     suspend fun setDateFormat(value: DateFormatChoice) = update { it.copy(dateFormat = value) }
     suspend fun setShowHints(value: Boolean) = update { it.copy(showHints = value) }
+    suspend fun setFastCpu(value: Boolean) = update { it.copy(fastCpu = value) }
+    suspend fun setAppIconStyle(value: AppIconStyle) = update { it.copy(appIconStyle = value) }
+    suspend fun setMonogramsForUnmapped(value: Boolean) = update { it.copy(monogramsForUnmapped = value) }
 }

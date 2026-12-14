@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" role="img" aria-label="TV-Shot">
+<title>TV-Shot</title>
+
+<path id="tile" fill="#8E9A74" d="M36,6h48a30,30 0 0,1 30,30v48a30,30 0 0,1 -30,30h-48a30,30 0 0,1 -30,-30v-48a30,30 0 0,1 30,-30z"/><path id="wave" fill="none" stroke="#1A2015" stroke-width="11" stroke-linecap="round" d="M18,78c14,-16 28,-16 42,0s28,16 42,0"/>
+</svg>

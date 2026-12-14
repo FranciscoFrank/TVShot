@@ -29,4 +29,14 @@ class SiblingsTest {
     @Test fun missingOpenedPathGivesZero() {
         assertEquals(0, siblingsOfType(all, MediaType.Music, "/m/none.mp3").index)
     }
+
+    @Test fun followsBrowserSortOrder() {
+        val songs = listOf(
+            MediaEntry("Okean Elzy.mp3", "/m/o.mp3", false, 1, 100, MediaType.Music),
+            MediaEntry("ВІЙ.mp3", "/m/v.mp3", false, 1, 200, MediaType.Music),
+        )
+        val r = siblingsOfType(songs, MediaType.Music, "/m/v.mp3", EntrySort.DateDesc)
+        assertEquals(listOf("ВІЙ.mp3", "Okean Elzy.mp3"), r.entries.map { it.name })
+        assertEquals(0, r.index)
+    }
 }

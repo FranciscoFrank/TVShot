@@ -59,12 +59,10 @@ class IdleSceneLogicTest {
     }
 
     @Test
-    fun indexAndCaption() {
+    fun nextIndexWraps() {
         assertEquals(1, IdleSceneLogic.nextIndex(0, 3))
         assertEquals(0, IdleSceneLogic.nextIndex(2, 3))
         assertEquals(0, IdleSceneLogic.nextIndex(5, 0))
-        assertEquals("Карпати · 2 / 48", IdleSceneLogic.caption("Карпати.jpg", 1, 48))
-        assertEquals("noext · 1 / 1", IdleSceneLogic.caption("noext", 0, 1))
     }
 
     @Test
@@ -78,7 +76,34 @@ class IdleSceneLogicTest {
     @Test
     fun folderLabel() {
         assertEquals("Photos", IdleSceneLogic.folderLabel("/storage/AB12/Photos/"))
+        assertEquals("USB-накопичувач", IdleSceneLogic.folderLabel("/storage/E830D36D30D3416C"))
         assertNull(IdleSceneLogic.folderLabel(null))
         assertNull(IdleSceneLogic.folderLabel("/"))
+    }
+
+    @Test
+    fun ownSlidesKeepPhotosAndVideosByName() {
+        val entries = listOf(
+            entry("b.mp4", MediaType.Video),
+            entry("song.mp3", MediaType.Music),
+            entry("A.jpg"),
+            entry("sub", dir = true),
+            entry("x.heic", unsupported = true),
+            entry("notes.txt", MediaType.Other),
+        )
+        assertEquals(listOf("A.jpg", "b.mp4"), IdleSceneLogic.slides(entries).map { it.name })
+        assertEquals(listOf("A.jpg"), IdleSceneLogic.photos(entries).map { it.name })
+    }
+
+    @Test
+    fun filesLabelUsesUkrainianPlurals() {
+        assertEquals("порожньо", IdleSceneLogic.filesLabel(0))
+        assertEquals("1 файл", IdleSceneLogic.filesLabel(1))
+        assertEquals("3 файли", IdleSceneLogic.filesLabel(3))
+        assertEquals("5 файлів", IdleSceneLogic.filesLabel(5))
+        assertEquals("11 файлів", IdleSceneLogic.filesLabel(11))
+        assertEquals("21 файл", IdleSceneLogic.filesLabel(21))
+        assertEquals("22 файли", IdleSceneLogic.filesLabel(22))
+        assertEquals("112 файлів", IdleSceneLogic.filesLabel(112))
     }
 }

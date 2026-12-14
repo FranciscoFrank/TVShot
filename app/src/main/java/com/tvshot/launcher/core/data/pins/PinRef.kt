@@ -3,7 +3,8 @@ package com.tvshot.launcher.core.data.pins
 /** Вбудована плитка лаунчера (не застосунок). */
 enum class BuiltinId(val id: String) {
     Cast("cast"),
-    Media("media");
+    Media("media"),
+    Radio("radio");
 
     companion object {
         fun fromId(id: String): BuiltinId? = entries.firstOrNull { it.id == id }
@@ -53,7 +54,7 @@ object DefaultPins {
     const val SWEET_TV = "tv.sweet.player"
     const val NETFLIX = "com.netflix.mediaclient"
 
-    /** Пакет, який запускає плитка «Трансляція», поки LN-11 не зробить її як слід. */
+    /** AirScreen: приймач AirPlay / Cast / Miracast, який запускає екран «Трансляція» (LN-11). */
     const val AIRSCREEN = "com.ionitech.airscreen"
 
     /**

@@ -17,3 +17,6 @@ keystore.properties
 # OS
 .DS_Store
 Thumbs.db
+# Фото колекцій заставки (LN-12.5): качаються assets/fetch.sh, у git лише manifest
+/assets/*/
+/assets/assets.txt

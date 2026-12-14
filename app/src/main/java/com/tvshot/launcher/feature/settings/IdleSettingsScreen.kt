@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -23,6 +24,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.tvshot.launcher.core.design.ClockText
 import com.tvshot.launcher.core.design.Radii
 import com.tvshot.launcher.core.design.HintCard
 import com.tvshot.launcher.core.design.Accent
@@ -30,12 +32,18 @@ import com.tvshot.launcher.core.design.ThemeMode
 import com.tvshot.launcher.core.design.TvShotTheme
 import com.tvshot.launcher.core.design.SettingValueRow
 import com.tvshot.launcher.feature.idle.IdlePhotoInterval
+import com.tvshot.launcher.feature.idle.IdlePhotoSource
+import com.tvshot.launcher.feature.idle.OwnScreensaver
+import com.tvshot.launcher.feature.idle.IdleBlur
+import com.tvshot.launcher.core.system.IdleTimeout
 import com.tvshot.launcher.core.design.TvText
 import com.tvshot.launcher.core.design.neutralColors
 import com.tvshot.launcher.core.design.tvShotColors
 
 private val idleModeOptions = IdleMode.entries.map { it.label }
 private val idleClockOptions = IdleClockContent.entries.map { it.label }
+private val idleSourceOptions = IdlePhotoSource.entries.map { it.label }
+private val idleTimeoutOptions = IdleTimeout.entries.map { it.label }
 private val idleIntervalOptions = IdlePhotoInterval.entries.map { it.label }
 
 /** «Годинник і заставка → Заставка» (макет IdleSettings, LN-12.4). */
@@ -44,7 +52,13 @@ fun IdleSettingsScreen(
     state: IdleUiState,
     actions: IdleSettingsActions,
     modifier: Modifier = Modifier,
+    /** `true` після виходу з вибору папки: фокус повертається на «Папка з фото», а не на перший рядок. */
+    focusFolderRow: Boolean = false,
+    /** `true` після виходу зі сторінки «Колекція»: фокус повертається на рядок «Колекція». */
+    focusCollectionRow: Boolean = false,
 ) {
+    val folderRequester = remember { FocusRequester() }
+    val collectionRequester = remember { FocusRequester() }
     val photo = IdlePreviewLogic.photoSettingsVisible(state.mode)
     val clock = IdlePreviewLogic.clockSettingsVisible(state.mode)
     SettingsScaffold(
@@ -52,53 +66,141 @@ fun IdleSettingsScreen(
         selectedSectionId = SettingsSections.CLOCK,
         nav = actions.nav,
         modifier = modifier,
+        initialFocus = when {
+            focusFolderRow -> folderRequester
+            focusCollectionRow -> collectionRequester
+            else -> null
+        },
         aside = {
             PreviewCard { IdlePreviewPanel(state) }
             HintCard(
-                title = "«Тонувати» = під акцент",
-                paragraphs = listOf("Будь-яке фото, і з флешки теж, злегка підфарбовується в кольори теми."),
+                title = when (state.photoSource) {
+                    IdlePhotoSource.Accent -> "Фото під акцент"
+                    IdlePhotoSource.Usb -> "«Тонувати» = під акцент"
+                    IdlePhotoSource.Own -> "Моя заставка"
+                    IdlePhotoSource.Scenes -> "Ілюстрації"
+                },
+                paragraphs = when (state.photoSource) {
+                    IdlePhotoSource.Accent -> listOf("Добірка підібрана під акцент теми: зміниш акцент — зміниться й добірка.")
+                    IdlePhotoSource.Usb -> listOf("Фото з флешки злегка підфарбовується в кольори теми.")
+                    IdlePhotoSource.Scenes -> listOf("Спокійні малюнки пагорбів, хвиль і кілець у кольорах теми й акценту. Малюються на місці, пам'яті майже не займають.")
+                    IdlePhotoSource.Own -> listOf(
+                        "Поклади фото й відео в папку ${OwnScreensaver.RELATIVE_PATH} у внутрішній пам'яті: через FTP-сервер лаунчера чи з флешки.",
+                        "Відео грають без звуку до кінця, фото змінюються з вибраним інтервалом.",
+                    )
+                },
                 footer = {
                     HintLink("Яка заставка — системне налаштування ↗", actions.onSystemScreensaver)
-                    HintLink("Коли вмикається — тайм-аут екрана ↗", actions.onDisplayTimeout)
                 },
             )
         },
     ) { first ->
         ClockTabs(selectedIndex = 1, onOpenHome = actions.onOpenHomeTab)
-        SegmentedSettingRow(
-            title = "Що показувати",
-            options = idleModeOptions,
-            selectedIndex = state.mode.ordinal,
-            onSelect = { actions.onMode(IdleMode.entries[it]) },
-            focusRequester = first,
-        )
-        if (photo) {
-            SegmentedSettingRow(
-                title = "Змінювати фото",
-                options = idleIntervalOptions,
-                selectedIndex = state.photoInterval.ordinal,
-                onSelect = { actions.onInterval(IdlePhotoInterval.entries[it]) },
-            )
-            SettingValueRow(
-                title = "Папка з фото",
-                value = state.folderLabel ?: "Не вибрано",
-                subtitle = "на флешці або SD-картці",
-                onClick = actions.onPickFolder,
-            )
-        }
-        if (clock) {
-            SegmentedSettingRow(
-                title = "Годинник",
-                options = idleClockOptions,
-                selectedIndex = state.clockContent.ordinal,
-                onSelect = { actions.onClockContent(IdleClockContent.entries[it]) },
-            )
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            if (clock) CompactToggleCard("Секунди", state.seconds, actions.onSeconds, Modifier.weight(1f))
-            CompactToggleCard("Погода", state.weather, actions.onWeather, Modifier.weight(1f))
-            CompactToggleCard("Музика", state.music, actions.onMusic, Modifier.weight(1f))
-            if (photo) CompactToggleCard("Тонувати", state.tint, actions.onTint, Modifier.weight(1f))
+        SectionList(Modifier.weight(1f)) {
+            item(key = "mode") {
+                SegmentedSettingRow(
+                    title = "Що показувати",
+                    options = idleModeOptions,
+                    selectedIndex = state.mode.ordinal,
+                    onSelect = { actions.onMode(IdleMode.entries[it]) },
+                    focusRequester = first,
+                )
+            }
+            item(key = "timeout") {
+                SegmentedSettingRow(
+                    title = "Вмикати через",
+                    options = idleTimeoutOptions,
+                    selectedIndex = state.timeout?.ordinal ?: -1,
+                    onSelect = { actions.onTimeout(IdleTimeout.entries[it]) },
+                    subtitle = if (state.timeoutWritable) "бездіяльності" else "змінюється в системі ↗",
+                )
+            }
+            if (photo) {
+                item(key = "interval") {
+                    SegmentedSettingRow(
+                        title = "Змінювати фото",
+                        options = idleIntervalOptions,
+                        selectedIndex = state.photoInterval.ordinal,
+                        onSelect = { actions.onInterval(IdlePhotoInterval.entries[it]) },
+                    )
+                }
+                item(key = "source") {
+                    SegmentedSettingRow(
+                        title = "Звідки фото",
+                        options = idleSourceOptions,
+                        selectedIndex = state.photoSource.ordinal,
+                        onSelect = { actions.onPhotoSource(IdlePhotoSource.entries[it]) },
+                    )
+                }
+                if (state.photoSource == IdlePhotoSource.Accent) {
+                    // Лише колекція поточного акценту (LN-12.5): змінити її можна тільки разом з акцентом.
+                    item(key = "collection") {
+                        SettingValueRow(
+                            title = "Колекція",
+                            value = state.collectionLabel,
+                            subtitle = "фото й автори · під акцент теми",
+                            onClick = actions.onOpenCollection,
+                            focusRequester = collectionRequester,
+                        )
+                    }
+                } else if (state.photoSource == IdlePhotoSource.Own) {
+                    item(key = "own") {
+                        SettingValueRow(
+                            title = "Папка",
+                            value = state.ownFolderLabel ?: "…",
+                            subtitle = "внутрішня пам'ять › ${OwnScreensaver.RELATIVE_PATH} · OK = перечитати",
+                            onClick = actions.onRefreshOwn,
+                        )
+                    }
+                } else if (state.photoSource == IdlePhotoSource.Usb) {
+                    item(key = "folder") {
+                        SettingValueRow(
+                            title = "Папка з фото",
+                            value = state.folderLabel ?: "Не вибрано",
+                            subtitle = "на флешці або SD-картці",
+                            onClick = actions.onPickFolder,
+                            focusRequester = folderRequester,
+                        )
+                    }
+                }
+            }
+            if (clock) {
+                item(key = "clock") {
+                    SegmentedSettingRow(
+                        title = "Годинник",
+                        options = idleClockOptions,
+                        selectedIndex = state.clockContent.ordinal,
+                        onSelect = { actions.onClockContent(IdleClockContent.entries[it]) },
+                    )
+                }
+            }
+            item(key = "toggles") {
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    if (clock) CompactToggleCard("Секунди", state.seconds, actions.onSeconds, Modifier.weight(1f))
+                    CompactToggleCard("Погода", state.weather, actions.onWeather, Modifier.weight(1f))
+                    CompactToggleCard("Музика", state.music, actions.onMusic, Modifier.weight(1f))
+                    // Колекції вже під акцент, тож «Тонувати» лише для власних фото: з флешки чи «Моєї заставки» (LN-12.15).
+                    if (photo && state.photoSource != IdlePhotoSource.Accent && state.photoSource != IdlePhotoSource.Scenes) {
+                        CompactToggleCard("Тонувати", state.tint, actions.onTint, Modifier.weight(1f))
+                    }
+                }
+            }
+            if (photo && state.photoSource != IdlePhotoSource.Scenes) {
+                // Один рядок замість перемикача й повзунка: крайнє ліве положення = вимкнено (LN-12.14).
+                item(key = "blur") {
+                    val level = if (state.blur) state.blurStrength else 0
+                    SliderSettingRow(
+                        title = "Розмиття",
+                        value = level,
+                        range = 0..IdleBlur.STRENGTH_RANGE.last,
+                        valueLabel = if (level == 0) "вимк" else "$level",
+                        onChange = { v ->
+                            if (v == 0) actions.onBlur(false) else { actions.onBlurStrength(v); actions.onBlur(true) }
+                        },
+                        subtitle = "◄ ► сила, ліворуч до кінця = вимкнено",
+                    )
+                }
+            }
         }
     }
 }
@@ -168,7 +270,7 @@ private fun IdlePreviewPanel(state: IdleUiState) {
                     .padding(horizontal = 14.dp, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.s),
             ) {
-                TvText(time, style = TvShotTheme.typography.clockS, color = light.bg)
+                ClockText(time, style = TvShotTheme.typography.clockS, color = light.bg)
                 if (caption.isNotEmpty()) {
                     TvText(
                         caption,

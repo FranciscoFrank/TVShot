@@ -168,7 +168,13 @@ data class MiniPlayerState(
     val positionMs: Long,
     val durationMs: Long,
     val playing: Boolean,
+    /** Заповнено, коли грає радіо: екран заставки показує станцію й «наживо» замість прогресу. */
+    val radio: RadioNow? = null,
 )
+
+/** Радіостанція в міні-плеєрі: монограма, назва й назва з ICY (якщо є). */
+@Immutable
+data class RadioNow(val mono: String, val station: String, val icyTitle: String?)
 
 fun fakeMiniPlayerState() = MiniPlayerState(
     title = "Трек 04",

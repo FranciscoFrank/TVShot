@@ -24,6 +24,9 @@ class InputController(
     val tracker = InputModeTracker()
     val typeTargets = TypeTargets()
 
+    /** Лічильник очікування для курсора (LN-19.5). */
+    val busy = CursorBusy()
+
     /** Позиція курсора в px вікна; читає лише `graphicsLayer` курсора. */
     var pointer: Offset by mutableStateOf(Offset.Zero)
         private set
@@ -66,7 +69,7 @@ class InputController(
         val down = e.action == KeyEvent.ACTION_DOWN
         if (down && e.repeatCount == 0) {
             val alphabetic = e.device?.keyboardType == InputDevice.KEYBOARD_TYPE_ALPHABETIC
-            tracker.onEvent(e.source, alphabetic)
+            tracker.onKey(e.keyCode, e.source, alphabetic, e.unicodeChar, e.isCtrlPressed, e.isAltPressed, e.isMetaPressed)
         }
         when (RootKeys.action(e.keyCode, e.source)) {
             RootKeyAction.Back -> {

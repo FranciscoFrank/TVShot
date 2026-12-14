@@ -3,4 +3,7 @@
     <string name="app_name">TV-Shot</string>
     <!-- Назва заставки в системному виборі (Налаштування → Екран → Заставка). -->
     <string name="dream_label">TV-Shot: годинник і фото</string>
+    <!-- Служба запитів Miracast (LN-11.8): назва в «Спеціальних можливостях». -->
+    <string name="miracast_request_service_label">TV-Shot: запити Miracast</string>
+    <string name="miracast_request_service_description">Показує запит на підключення телефона чи ноутбука поверх системного діалогу. Вмикається лише поки приймач Miracast у TV-Shot працює.</string>
 </resources>

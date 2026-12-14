@@ -5,21 +5,120 @@
     <!-- Тип мережі для чипа у верхній панелі (registerNetworkCallback). -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- «Звільнити памʼять» у швидкому меню (LN-14.1). -->
+    <uses-permission android:name="android.permission.KILL_BACKGROUND_PROCESSES" />
     <!-- SSID, сила сигналу й швидкість Wi-Fi для чипа мережі й панелі «Розширеного» режиму. -->
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <!-- Wi-Fi на сторінці «Мережа» (LN-23.3): увімкнути/вимкнути й підключитися (звичайний дозвіл), а також
+         пошук мереж: на Android 6 список скану віддається лише з дозволом на місцезнаходження (рантайм). -->
+    <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
 
     <!-- Читання медіа з USB/SD (рантайм-запит з поясненням, LN-8.4). -->
     <!-- Цільовий пристрій — Android 6 (API 23): там читання USB/SD іде саме через цей дозвіл. -->
     <uses-permission
         android:name="android.permission.READ_EXTERNAL_STORAGE"
         tools:ignore="ScopedStorage" />
+    <!-- Запис у внутрішню пам'ять: папка «Моєї заставки» TVShot/Заставка (LN-12.17). На Android 6 це та сама
+         група «Пам'ять», тож коли читання вже дозволено, запис система дає без діалогу. -->
+    <uses-permission
+        android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        tools:ignore="ScopedStorage" />
 
     <!-- Музика грає поза екраном плеєра: сервіс MediaSession у foreground (LN-10.2). -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <!-- FTP-сервер (LN-18): foreground-сервіс, wake lock на час передачі; WRITE_MEDIA_STORAGE дає запис на
+         флешку лише платформному підпису (збірка system). -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission
+        android:name="android.permission.WRITE_MEDIA_STORAGE"
+        tools:ignore="ProtectedPermissions" />
 
     <!-- Автозапуск вибраного застосунку після ввімкнення приставки (LN-13). -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
+    <!-- Сторінка «Застосунки» (LN-23.6): розмір пакетів (звичайний дозвіл) і дії над чужими застосунками:
+         зупинка, очищення кешу й даних. Три останні дає лише платформний підпис (збірка system). -->
+    <uses-permission android:name="android.permission.GET_PACKAGE_SIZE" />
+    <uses-permission
+        android:name="android.permission.FORCE_STOP_PACKAGES"
+        tools:ignore="ProtectedPermissions" />
+    <uses-permission
+        android:name="android.permission.DELETE_CACHE_FILES"
+        tools:ignore="ProtectedPermissions" />
+    <uses-permission
+        android:name="android.permission.CLEAR_APP_USER_DATA"
+        tools:ignore="ProtectedPermissions" />
+
+    <!-- Сервіс Amlogic system_control (лише збірка system, платформний підпис): частота CPU, LN-14.6. -->
+    <uses-permission android:name="droidlogic.permission.SYSTEM_CONTROL" />
+
+    <!-- Читання журналу CEC HAL (LN-26.3): одноразовий `logcat -d -s CEC` для відповідей PS3. Лише збірка system. -->
+    <uses-permission
+        android:name="android.permission.READ_LOGS"
+        tools:ignore="ProtectedPermissions" />
+
+    <!-- Власний Miracast-приймач (LN-11.6): оголосити приставку WFD-приймачем (setWFDInfo) і керувати
+         групою Wi-Fi Direct. Обидва захищені, дає платформний підпис (збірка system). -->
+    <uses-permission
+        android:name="android.permission.CONFIGURE_WIFI_DISPLAY"
+        tools:ignore="ProtectedPermissions" />
+    <uses-permission
+        android:name="android.permission.CONNECTIVITY_INTERNAL"
+        tools:ignore="ProtectedPermissions" />
+    <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE" />
+    <!-- Нативний TunnelRenderer приймача створює SurfaceComposerClient; без цього initCheck = NO_INIT. -->
+    <uses-permission
+        android:name="android.permission.ACCESS_SURFACE_FLINGER"
+        tools:ignore="ProtectedPermissions" />
+
+    <!-- «Вмикати через» у налаштуваннях заставки (LN-12.12): screen_off_timeout і вибір нашої
+         заставки системною. Обидва дає платформний підпис (збірка system); інакше лише читання. -->
+    <uses-permission
+        android:name="android.permission.WRITE_SETTINGS"
+        tools:ignore="ProtectedPermissions" />
+    <uses-permission
+        android:name="android.permission.WRITE_SECURE_SETTINGS"
+        tools:ignore="ProtectedPermissions" />
+    <!-- Список чужих фонових процесів для «Звільнити памʼять» (LN-14.1): без нього з API 22
+         getRunningAppProcesses віддає лише наш процес. Дає платформний підпис. -->
+    <uses-permission
+        android:name="android.permission.REAL_GET_TASKS"
+        tools:ignore="ProtectedPermissions" />
+    <!-- Вимкнути чи повернути стокові застосунки (LN-28.5); дає лише платформний підпис. -->
+    <uses-permission
+        android:name="android.permission.CHANGE_COMPONENT_ENABLED_STATE"
+        tools:ignore="ProtectedPermissions" />
+
+    <!-- Діалог живлення (LN-14.3): сон і перезавантаження. Обидва дозволи дає лише платформний підпис
+         (збірка system); у звичайних збірках діалог показує, що дії недоступні. -->
+    <uses-permission
+        android:name="android.permission.DEVICE_POWER"
+        tools:ignore="ProtectedPermissions" />
+    <uses-permission
+        android:name="android.permission.REBOOT"
+        tools:ignore="ProtectedPermissions" />
+
+    <!-- Дата і мова (LN-23.8): мова системи, часовий пояс і ручний час. Усі три дає лише платформний
+         підпис (збірка system); без них сторінка веде в TvSettings. -->
+    <uses-permission
+        android:name="android.permission.CHANGE_CONFIGURATION"
+        tools:ignore="ProtectedPermissions" />
+    <uses-permission
+        android:name="android.permission.SET_TIME_ZONE"
+        tools:ignore="ProtectedPermissions" />
+    <uses-permission
+        android:name="android.permission.SET_TIME"
+        tools:ignore="ProtectedPermissions" />
+
+    <!-- Заводське скидання (LN-23.10): широкомовлення MASTER_CLEAR приймає лише відправник із цим
+         дозволом (платформний підпис, збірка system); без нього сторінка веде в системний екран. -->
+    <uses-permission
+        android:name="android.permission.MASTER_CLEAR"
+        tools:ignore="ProtectedPermissions" />
 
     <uses-feature
         android:name="android.hardware.touchscreen"
@@ -72,6 +171,82 @@
             </intent-filter>
         </activity>
 
+        <!-- Власний плеєр для `VIEW` з інших застосунків (LN-10.8): окремий task, щоб не чіпати HOME.
+             Пріоритет вищий за стокові плеєри; файли й потоки визначаються за MIME з intent. -->
+        <activity
+            android:name=".feature.player.PlayerActivity"
+            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|screenLayout|smallestScreenSize|uiMode|density"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:taskAffinity="com.tvshot.launcher.player"
+            android:theme="@style/Theme.TvShot">
+            <intent-filter android:priority="100">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="file" />
+                <data android:scheme="content" />
+                <data android:mimeType="video/*" />
+                <data android:mimeType="audio/*" />
+                <data android:mimeType="application/ogg" />
+            </intent-filter>
+            <intent-filter android:priority="100">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="http" />
+                <data android:scheme="https" />
+                <data android:mimeType="video/*" />
+                <data android:mimeType="audio/*" />
+                <data android:mimeType="application/vnd.apple.mpegurl" />
+                <data android:mimeType="application/x-mpegurl" />
+            </intent-filter>
+        </activity>
+
+        <!-- Наш переглядач фото для `VIEW` з `image/*` (LN-10.10): окремий task, як у плеєра вище.
+             Дає змогу вимкнути стоковий com.droidlogic.imageplayer. HEIC Android 6 не декодує: показуємо повідомлення. -->
+        <activity
+            android:name=".feature.player.PhotoActivity"
+            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|screenLayout|smallestScreenSize|uiMode|density"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:taskAffinity="com.tvshot.launcher.photo"
+            android:theme="@style/Theme.TvShot">
+            <intent-filter android:priority="100">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="file" />
+                <data android:scheme="content" />
+                <data android:mimeType="image/*" />
+            </intent-filter>
+        </activity>
+
+        <!-- Власний приймач Miracast (LN-11.7, лише збірка system). Окремий процес: нативний
+             приймач може впасти (SIGSEGV), і це не має валити головний екран. -->
+        <activity
+            android:name=".feature.cast.miracast.MiracastActivity"
+            android:process=":miracast"
+            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|screenLayout|smallestScreenSize|uiMode|density"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:theme="@style/Theme.TvShot" />
+
+        <!-- Запити Miracast (LN-11.8): вмикається приймачем через Settings.Secure лише на час прийому. -->
+        <service
+            android:name=".feature.cast.miracast.MiracastRequestService"
+            android:process=":miracast"
+            android:exported="true"
+            android:label="@string/miracast_request_service_label"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/miracast_request_service" />
+        </service>
+
         <receiver
             android:name=".core.system.autostart.BootReceiver"
             android:exported="true">
@@ -81,6 +256,10 @@
         </receiver>
         <receiver
             android:name=".core.system.autostart.AutostartLaunchReceiver"
+            android:exported="false" />
+        <!-- Таймер сну (LN-14.7): будильник доставляє спрацювання, навіть коли процес було вбито. -->
+        <receiver
+            android:name=".core.system.SleepTimerReceiver"
             android:exported="false" />
         <!-- Системна заставка (LN-12.1): вибирається в Налаштування → Екран → Заставка. -->
         <service
@@ -112,5 +291,9 @@
                 <action android:name="androidx.media3.session.MediaSessionService" />
             </intent-filter>
         </service>
+        <service
+            android:name=".core.ftp.FtpService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
     </application>
 </manifest>

@@ -48,9 +48,7 @@ a{color:#455230}a:hover{color:#2E3820}
 <span style="font-family:'IBM Plex Mono',monospace;font-size:14px;color:#55663A">системні</span>
 </span>
 <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
-<sc-for list="{{android}}" as="it" hint-placeholder-count="10">
-<button style="display:flex;align-items:center;gap:10px;height:46px;box-sizing:border-box;padding:0 14px;border-radius:14px;border:0;background:#F3F3E6;color:#455230;font-size:18px;text-align:left">{{it.name}}</button>
-</sc-for>
+<button style="display:flex;align-items:center;gap:10px;height:46px;box-sizing:border-box;padding:0 14px;border-radius:14px;border:0;background:#F3F3E6;color:#455230;font-size:18px;text-align:left">Мережа</button><button style="display:flex;align-items:center;gap:10px;height:46px;box-sizing:border-box;padding:0 14px;border-radius:14px;border:0;background:#F3F3E6;color:#455230;font-size:18px;text-align:left">Екран</button><button style="display:flex;align-items:center;gap:10px;height:46px;box-sizing:border-box;padding:0 14px;border-radius:14px;border:0;background:#F3F3E6;color:#455230;font-size:18px;text-align:left">Звук</button><button style="display:flex;align-items:center;gap:10px;height:46px;box-sizing:border-box;padding:0 14px;border-radius:14px;border:0;background:#F3F3E6;color:#455230;font-size:18px;text-align:left">Застосунки</button><button style="display:flex;align-items:center;gap:10px;height:46px;box-sizing:border-box;padding:0 14px;border-radius:14px;border:0;background:#F3F3E6;color:#455230;font-size:18px;text-align:left">Сховище</button><button style="display:flex;align-items:center;gap:10px;height:46px;box-sizing:border-box;padding:0 14px;border-radius:14px;border:0;background:#F3F3E6;color:#455230;font-size:18px;text-align:left">Дата і мова</button><button style="display:flex;align-items:center;gap:10px;height:46px;box-sizing:border-box;padding:0 14px;border-radius:14px;border:0;background:#F3F3E6;color:#455230;font-size:18px;text-align:left">Безпека</button><button style="display:flex;align-items:center;gap:10px;height:46px;box-sizing:border-box;padding:0 14px;border-radius:14px;border:0;background:#F3F3E6;color:#455230;font-size:18px;text-align:left">Про пристрій</button>
 </div>
 <button style="display:flex;align-items:center;justify-content:center;gap:10px;height:46px;box-sizing:border-box;border-radius:14px;border:2px solid #9BA685;background:transparent;color:#455230;font-size:18px;font-weight:500">
 <span>Усі налаштування Android</span>
@@ -69,13 +67,6 @@ a{color:#455230}a:hover{color:#2E3820}
 class Component extends DCLogic {
   renderVals() {
     return {
-      android: [
-        { name: 'Мережа' }, { name: 'Bluetooth' },
-        { name: 'Екран' }, { name: 'Звук' },
-        { name: 'Застосунки' }, { name: 'Сховище' },
-        { name: 'Трансляція' }, { name: 'Дата і мова' },
-        { name: 'Безпека' }, { name: 'Скидання' }
-      ],
       specs: [
         { k: 'Процесор', v: 'S905X · 4×A53' },
         { k: 'Частота', v: '1,5 ГГц' },

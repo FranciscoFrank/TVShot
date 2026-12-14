@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -23,6 +24,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import com.tvshot.launcher.core.data.media.MediaThumbnails
 import androidx.compose.runtime.setValue
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
@@ -77,6 +79,7 @@ fun MediaScreen(
     var ejectOpen by remember { mutableStateOf(false) }
     val ejectTarget = EjectHelp.target(state.sources, state.selectedSourceId)
     var handledTick by remember { mutableIntStateOf(-1) }
+    val thumbnails = rememberMediaThumbnails()
 
     BackHandler(onBack = actions.onBack)
     // Стартовий фокус і фокус після переходу між папками: картка (папка, з якої піднялися, чи перша),
@@ -85,8 +88,7 @@ fun MediaScreen(
         if (state.content == MediaContent.Loading || state.content == MediaContent.NeedsPermission || handledTick == state.focusTick) return@LaunchedEffect
         handledTick = state.focusTick
         if (state.content == MediaContent.Items) {
-            val index = state.items.indexOfFirst { it.id == state.focusItemId }.coerceAtLeast(0)
-            gridState.scrollToItem(index)
+            gridState.scrollToItem(focusGridIndex(state))
             targetItem.requestInitialFocus()
         } else {
             selectedSource.requestInitialFocus()
@@ -119,22 +121,35 @@ fun MediaScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
                     Breadcrumbs(state.breadcrumbs, Modifier.weight(1f))
-                    if (state.content == MediaContent.Items) {
+                    if (state.content == MediaContent.Items || state.fileOps.canCreateFolder) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(sp.m)) {
-                            TvText(state.summary, style = t.meta, color = c.textMuted, maxLines = 1)
-                            Chip(
-                                text = "Сортування",
-                                selected = false,
-                                onClick = actions.onSort,
-                                contentDescription = "Сортування ${state.sort.label}, натисніть, щоб змінити",
-                            )
+                            if (state.content == MediaContent.Items) {
+                                TvText(state.summary, style = t.meta, color = c.textMuted, maxLines = 1)
+                                Chip(
+                                    text = "Сортування",
+                                    selected = false,
+                                    onClick = actions.onSort,
+                                    contentDescription = "Сортування ${state.sort.label}, натисніть, щоб змінити",
+                                )
+                            }
+                            if (state.fileOps.canCreateFolder) {
+                                Chip(
+                                    text = "Нова папка",
+                                    selected = false,
+                                    onClick = actions.onNewFolder,
+                                    contentDescription = "Створити нову папку тут",
+                                )
+                            }
                         }
                     }
+                }
+                state.fileOps.clip?.let { clip ->
+                    ClipboardBar(clip, state.fileOps.canPaste, actions.onPaste, actions.onCancelClip, Modifier.padding(horizontal = GridMargin))
                 }
                 state.warning?.let { WarningBanner(it, Modifier.padding(horizontal = GridMargin)) }
                 Box(Modifier.weight(1f).fillMaxWidth()) {
                     when (state.content) {
-                        MediaContent.Items -> ItemGrid(state, actions, targetItem, gridState)
+                        MediaContent.Items -> ItemGrid(state, actions, targetItem, gridState, thumbnails)
                         MediaContent.NeedsPermission -> PermissionPanel(state.permission, actions.onPermission, Modifier.align(Alignment.Center))
                         MediaContent.Loading -> TvText("Завантаження…", Modifier.align(Alignment.Center), style = t.title, color = c.textMuted)
                         MediaContent.Error -> TvText("Не вдалося прочитати папку", Modifier.align(Alignment.Center), style = t.title, color = c.error)
@@ -158,6 +173,7 @@ fun MediaScreen(
             onDismiss = { ejectOpen = false },
         )
     }
+    FileOpsDialogs(state.fileOps, actions)
     }
     // Після закриття пояснення фокус повертається на кнопку.
     var wasOpen by remember { mutableStateOf(false) }
@@ -213,12 +229,12 @@ private fun Sidebar(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 SectionLabel("Мережа", color = c.text)
-                TvText("DLNA · SMB", style = t.meta, color = c.textMuted)
+                TvText(NetworkSources.protocols(state.network), style = t.meta, color = c.textMuted)
             }
             state.network.forEach { n ->
                 NetworkRow(n, onClick = { actions.onNetworkSource(n.id) })
             }
-            AddNetworkButton(actions.onAddNetwork)
+            if (state.canAddNetwork) AddNetworkButton(actions.onAddNetwork)
         }
     }
 }
@@ -229,24 +245,50 @@ private fun ItemGrid(
     actions: MediaActions,
     targetItem: FocusRequester,
     gridState: LazyGridState,
+    thumbnails: MediaThumbnails?,
 ) {
+    val target = continueFocusTarget(state)
     val targetId = state.items.firstOrNull { it.id == state.focusItemId }?.id ?: state.items.first().id
+    val continueItems = state.continueItems
     EdgeFocusScroll(margin = GridMargin) {
         LazyVerticalGrid(
-            columns = GridCells.Fixed(4),
+            columns = GridCells.Fixed(GridColumns),
             state = gridState,
             modifier = Modifier.fillMaxSize().focusRestorer(targetItem),
             contentPadding = PaddingValues(GridMargin),
             horizontalArrangement = Arrangement.spacedBy(24.dp),
             verticalArrangement = Arrangement.spacedBy(24.dp),
         ) {
-            items(state.items, key = { it.id }) { item ->
+            if (continueItems.isNotEmpty()) {
+                item(key = "h:continue", span = { GridItemSpan(maxLineSpan) }) { GridSectionLabel("Продовжити перегляд") }
+                items(continueItems, key = { "continue:${it.id}" }) { item ->
+                    MediaCard(
+                        item = item,
+                        onClick = { actions.onContinue(item.id) },
+                        onLongClick = {},
+                        focusRequester = if (target == ContinueTarget.Continue && item.id == continueFocusId(state)) targetItem else null,
+                        thumbnails = thumbnails,
+                    )
+                }
+                item(key = "h:files", span = { GridItemSpan(maxLineSpan) }) { GridSectionLabel("Файли") }
+            }
+            val fileCard: @Composable (MediaItem) -> Unit = { item ->
                 MediaCard(
                     item = item,
                     onClick = { actions.onItem(item.id) },
                     onLongClick = { actions.onItemMenu(item.id) },
-                    focusRequester = if (item.id == targetId) targetItem else null,
+                    focusRequester = if (target == ContinueTarget.Files && item.id == targetId) targetItem else null,
+                    thumbnails = thumbnails,
                 )
+            }
+            if (state.gallerySections.isNotEmpty()) {
+                // Галерея: заголовок місяця на всю ширину, далі його фото (LN-28.2).
+                state.gallerySections.forEachIndexed { i, section ->
+                    item(key = "g:$i", span = { GridItemSpan(maxLineSpan) }) { GridSectionLabel(section.label) }
+                    items(section.items, key = { it.id }) { fileCard(it) }
+                }
+            } else {
+                items(state.items, key = { it.id }) { fileCard(it) }
             }
         }
     }
@@ -308,3 +350,46 @@ private fun MediaLightPreview() = MediaDemo(ThemeMode.Light)
 @Preview(name = "Media dark", widthDp = 1920, heightDp = 1080)
 @Composable
 private fun MediaDarkPreview() = MediaDemo(ThemeMode.Dark, MediaFilter.All)
+
+/** Де стартовий фокус сітки: на першій картці «Продовжити» чи серед файлів (LN-10.4). */
+internal enum class ContinueTarget { Continue, Files }
+
+/** Позначка у `focusItemId`: відео відкрили з рядка «Продовжити», туди й повертається фокус. */
+internal const val CONTINUE_FOCUS_PREFIX = "continue:"
+
+/** Повернення з папки чи з плеєра веде до файлу; свіжий вхід у корінь і повернення з «Продовжити» — до рядка. */
+internal fun continueFocusTarget(state: MediaUiState): ContinueTarget =
+    if (state.continueItems.isNotEmpty() && state.items.none { it.id == state.focusItemId }) ContinueTarget.Continue
+    else ContinueTarget.Files
+
+/** Картка «Продовжити» під стартовим фокусом: та, з якої відкрили відео, інакше перша. */
+internal fun continueFocusId(state: MediaUiState): String? {
+    val wanted = state.focusItemId?.removePrefix(CONTINUE_FOCUS_PREFIX)
+    return state.continueItems.firstOrNull { it.id == wanted }?.id ?: state.continueItems.firstOrNull()?.id
+}
+
+private const val GridColumns = 4
+
+/** Індекс у сітці для стартового фокуса: заголовки й рядок «Продовжити» стоять перед файлами. */
+internal fun focusGridIndex(state: MediaUiState): Int {
+    if (continueFocusTarget(state) == ContinueTarget.Continue) return 0
+    if (state.gallerySections.isNotEmpty()) {
+        // Перед кожною групою стоїть заголовок.
+        var index = 0
+        for (section in state.gallerySections) {
+            index++
+            val at = section.items.indexOfFirst { it.id == state.focusItemId }
+            // Перший ряд групи: гортаємо до заголовка, щоб назва місяця лишалася видимою.
+            if (at >= 0) return if (at < GridColumns) index - 1 else index + at
+            index += section.items.size
+        }
+        return 0
+    }
+    val offset = if (state.continueItems.isEmpty()) 0 else state.continueItems.size + 2
+    return offset + state.items.indexOfFirst { it.id == state.focusItemId }.coerceAtLeast(0)
+}
+
+@Composable
+private fun GridSectionLabel(text: String) {
+    SectionLabel(text, Modifier.padding(start = 4.dp, top = 4.dp))
+}

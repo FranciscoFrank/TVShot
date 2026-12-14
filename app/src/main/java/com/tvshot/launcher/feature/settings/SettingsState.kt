@@ -3,9 +3,12 @@ package com.tvshot.launcher.feature.settings
 import com.tvshot.launcher.core.system.ClockContent
 import com.tvshot.launcher.core.system.DateFormatChoice
 import androidx.compose.runtime.Immutable
+import com.tvshot.launcher.core.data.apps.AppIconStyle
 import com.tvshot.launcher.core.design.Accent
 import com.tvshot.launcher.core.design.AnimationMode
 import com.tvshot.launcher.feature.idle.IdlePhotoInterval
+import com.tvshot.launcher.feature.idle.IdlePhotoSource
+import com.tvshot.launcher.core.system.IdleTimeout
 
 /** Рядок «ключ — значення» картки «Про пристрій». */
 @Immutable
@@ -38,6 +41,14 @@ data class AppearanceUiState(
     val device: DeviceInfoUiState,
     /** «Показувати підказки» (LN-4.3). */
     val showHints: Boolean = true,
+    /** «Швидкий відгук процесора» (LN-14.6). */
+    val fastCpu: Boolean = true,
+    /** Чи можна керувати процесором (лише збірка `system`); інакше рядка немає. */
+    val cpuTunable: Boolean = false,
+    /** «Іконки застосунків» (LN-30). */
+    val iconStyle: AppIconStyle = AppIconStyle.TvShot,
+    /** «Монограми для решти застосунків» (LN-30). */
+    val monograms: Boolean = false,
 )
 
 /** «Годинник і заставка → Головний екран» (LN-7.6). */
@@ -60,6 +71,13 @@ data class IdleUiState(
     val header: SettingsHeaderState,
     val mode: IdleMode,
     val photoInterval: IdlePhotoInterval,
+    /** «Вмикати через»: системний тайм-аут; `null` = ще не прочитано (LN-12.12). */
+    val timeout: IdleTimeout?,
+    /** `false` = немає дозволу писати системні налаштування: вибір відкриває систему. */
+    val timeoutWritable: Boolean,
+    val photoSource: IdlePhotoSource,
+    /** «Хакі · 16 фото»: колекція поточного акценту (LN-12.5). */
+    val collectionLabel: String,
     /** Назва вибраної папки з фото; `null` = не вибрано. */
     val folderLabel: String?,
     val clockContent: IdleClockContent,
@@ -68,10 +86,16 @@ data class IdleUiState(
     val music: Boolean,
     /** «Тонувати»: фото підфарбовується в кольори теми. */
     val tint: Boolean,
+    /** Легке розмиття фото (LN-12.11). */
+    val blur: Boolean,
+    /** Сила розмиття 1..5 (LN-12.14). */
+    val blurStrength: Int,
     val sample: PreviewMoment,
     val sampleTemperature: String,
     /** Акцент теми: «Під акцент» малює відповідне фото. */
     val accent: Accent,
+    /** «Моя заставка»: «12 файлів», «порожньо»; `null` = ще рахується (LN-12.17). */
+    val ownFolderLabel: String? = null,
 )
 
 /** Дії спільні для всіх екранів налаштувань (шапка, сайдбар, блок Android). */
@@ -98,6 +122,9 @@ class SettingsActions(
     /** Повторно показати майстер першого запуску (LN-20.2). */
     val onOnboarding: () -> Unit = {},
     val onShowHints: (Boolean) -> Unit = {},
+    val onFastCpu: (Boolean) -> Unit = {},
+    val onIconStyle: (AppIconStyle) -> Unit = {},
+    val onMonograms: (Boolean) -> Unit = {},
 )
 
 @Immutable
@@ -121,6 +148,10 @@ class IdleSettingsActions(
     val onOpenHomeTab: () -> Unit,
     val onMode: (IdleMode) -> Unit,
     val onInterval: (IdlePhotoInterval) -> Unit,
+    val onPhotoSource: (IdlePhotoSource) -> Unit,
+    val onTimeout: (IdleTimeout) -> Unit,
+    /** Відкриває сторінку «Колекція» (LN-12.15). */
+    val onOpenCollection: () -> Unit,
     /** Відкриває вибір папки з фото. */
     val onPickFolder: () -> Unit,
     val onClockContent: (IdleClockContent) -> Unit,
@@ -128,10 +159,14 @@ class IdleSettingsActions(
     val onWeather: (Boolean) -> Unit,
     val onMusic: (Boolean) -> Unit,
     val onTint: (Boolean) -> Unit,
+    val onBlur: (Boolean) -> Unit,
+    val onBlurStrength: (Int) -> Unit,
     /** Системний вибір заставки (LN-12.3). */
     val onSystemScreensaver: () -> Unit,
     /** Системний тайм-аут екрана: через скільки вмикається заставка (LN-12.3). */
     val onDisplayTimeout: () -> Unit,
+    /** Перечитати «Мою заставку»: скільки в папці файлів (LN-12.17). */
+    val onRefreshOwn: () -> Unit = {},
 )
 
 // Зразки для превʼю й демо: статичні дані з макета.
@@ -180,12 +215,18 @@ fun fakeIdleState() = IdleUiState(
     header = SettingsHeaderState("09:52"),
     mode = IdleMode.PhotoClock,
     photoInterval = IdlePhotoInterval.Minute1,
+    timeout = IdleTimeout.Minutes15,
+    timeoutWritable = true,
+    photoSource = IdlePhotoSource.Accent,
+    collectionLabel = "Олива · 21 фото",
     folderLabel = "Карпати",
     clockContent = IdleClockContent.TimeAndDate,
     seconds = false,
     weather = true,
     music = true,
     tint = true,
+    blur = true,
+    blurStrength = 2,
     sample = sampleMoment,
     sampleTemperature = "+2 °C",
     accent = Accent.Olive,

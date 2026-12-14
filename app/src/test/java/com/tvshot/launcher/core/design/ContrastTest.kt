@@ -37,6 +37,17 @@ class ContrastTest {
     }
 
     @Test
+    fun alertAndCalmGlyphsPassAaInBothModes() {
+        for (mode in ThemeMode.entries) {
+            val c = tvShotColors(mode, Accent.Olive)
+            val a = contrastRatio(c.onAlert, c.alert)
+            val k = contrastRatio(c.onCalm, c.calm)
+            assertTrue("$mode onAlert/alert = $a", a >= 4.5)
+            assertTrue("$mode onCalm/calm = $k", k >= 4.5)
+        }
+    }
+
+    @Test
     fun onStrongOnStrongPassesAa() {
         for ((mode, accent) in combos) {
             val c = tvShotColors(mode, accent)

@@ -15,6 +15,7 @@ class ModeVisibilityTest {
             listOf(
                 SettingsSections.APPEARANCE,
                 SettingsSections.CLOCK,
+                SettingsSections.ISLAND,
                 SettingsSections.MEDIA,
                 SettingsSections.PARENTAL,
             ),

@@ -5,6 +5,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import com.tvshot.launcher.core.data.media.EntrySort
 import com.tvshot.launcher.core.data.media.MediaBrowser
 import com.tvshot.launcher.core.data.media.MediaEntry
 import com.tvshot.launcher.core.data.media.MediaType
@@ -32,6 +33,9 @@ internal class PhotoSession(
     private val browser: MediaBrowser,
     private val scope: CoroutineScope,
     private val openedPath: String,
+    private val sort: EntrySort = EntrySort.NameAsc,
+    /** Готовий порядок фото (галерея «Усі фото»); `null` — сусіди з папки. */
+    private val playlist: List<String>? = null,
 ) {
     var entries by mutableStateOf<List<MediaEntry>>(emptyList())
         private set
@@ -49,8 +53,14 @@ internal class PhotoSession(
     private var job: Job? = null
 
     suspend fun load() {
+        val ordered = playlist?.takeIf { openedPath in it }
+        if (ordered != null) {
+            entries = ordered.map { MediaEntry(File(it).name, it, false, 0, 0, MediaType.Photo) }
+            show(ordered.indexOf(openedPath), 1, immediate = true)
+            return
+        }
         val file = File(openedPath)
-        val list = siblingsOfType(file.parentFile?.let { browser.list(it) }.orEmpty(), MediaType.Photo, openedPath)
+        val list = siblingsOfType(file.parentFile?.let { browser.list(it) }.orEmpty(), MediaType.Photo, openedPath, sort)
         entries = list.entries.ifEmpty { listOf(MediaEntry(file.name, openedPath, false, file.length(), 0, MediaType.Photo)) }
         show(list.index, 1, immediate = true)
     }

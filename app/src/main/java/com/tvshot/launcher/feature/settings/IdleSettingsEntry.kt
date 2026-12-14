@@ -3,8 +3,16 @@ package com.tvshot.launcher.feature.settings
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.produceState
+import com.tvshot.launcher.core.design.label
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.tvshot.launcher.core.data.AppGraph
@@ -13,8 +21,11 @@ import com.tvshot.launcher.core.design.TvShotTheme
 import com.tvshot.launcher.core.system.storage.StoragePermissionController
 import com.tvshot.launcher.core.system.storage.StoragePermissionState
 import com.tvshot.launcher.core.system.storage.action
+import com.tvshot.launcher.feature.idle.IdlePhotoSource
 import com.tvshot.launcher.feature.idle.IdleSceneLogic
+import com.tvshot.launcher.feature.idle.OwnScreensaver
 import com.tvshot.launcher.feature.idle.IdleSettingsState
+import com.tvshot.launcher.feature.idle.CollectionPhoto
 import java.time.LocalDateTime
 
 /** Зразок для перегляду: поточний момент (температура умовна: перегляд не ходить у мережу). */
@@ -28,21 +39,43 @@ private fun previewMoment(now: LocalDateTime) = PreviewMoment(
 )
 
 /** Стан екрана налаштувань із збережених налаштувань заставки. */
-internal fun IdleSettingsState.toUi(header: SettingsHeaderState, now: LocalDateTime, accent: Accent) =
+internal fun IdleSettingsState.toUi(
+    header: SettingsHeaderState,
+    now: LocalDateTime,
+    accent: Accent,
+    /** Скільки фото в колекції акценту; `null` = ще рахується. */
+    collectionCount: Int?,
+    timeout: TimeoutState = TimeoutState(),
+    ownFolderLabel: String? = null,
+) =
     IdleUiState(
+        ownFolderLabel = ownFolderLabel,
         header = header,
         mode = mode,
         photoInterval = photoInterval,
+        timeout = timeout.value,
+        timeoutWritable = timeout.writable,
+        photoSource = photoSource,
+        collectionLabel = collectionLabel(accent, collectionCount),
         folderLabel = IdleSceneLogic.folderLabel(photoFolder),
         clockContent = clockContent,
         seconds = seconds,
         weather = weather,
         music = music,
         tint = tint,
+        blur = blur,
+        blurStrength = blurStrength,
         sample = previewMoment(now),
         sampleTemperature = "+2 °C",
         accent = accent,
     )
+
+/** «Хакі · 16 фото»; порожня колекція = фото ще не залили на приставку (LN-12.5). */
+internal fun collectionLabel(accent: Accent, count: Int?): String = when {
+    count == null -> accent.label()
+    count == 0 -> "${accent.label()} · фото не завантажено"
+    else -> "${accent.label()} · $count фото"
+}
 
 /** «Заставка» на справжніх налаштуваннях: зміни одразу пишуться в DataStore, заставка їх читає. */
 @Composable
@@ -62,6 +95,9 @@ internal fun IdleSettingsEntry(
     val granted = permission == StoragePermissionState.Granted
     LaunchedEffect(granted) { if (granted) vm.reloadPicker() }
     BackHandler(enabled = picker != null) { vm.pickerBack() }
+    var showCollection by remember { mutableStateOf(false) }
+    var ownTick by remember { mutableIntStateOf(0) }
+    BackHandler(enabled = showCollection) { showCollection = false }
 
     val actions = remember(vm, nav) {
         IdleSettingsActions(
@@ -69,14 +105,21 @@ internal fun IdleSettingsEntry(
             onOpenHomeTab = onOpenHomeTab,
             onMode = { m -> vm.update { it.copy(mode = m) } },
             onInterval = { v -> vm.update { it.copy(photoInterval = v) } },
+            onPhotoSource = { v -> vm.update { it.copy(photoSource = v) } },
+            // Без дозволу на системні налаштування відкриваємо системний екран тайм-ауту.
+            onTimeout = { v -> vm.setTimeout(v, onDenied = onDisplayTimeout) },
+            onOpenCollection = { showCollection = true },
             onPickFolder = vm::openPicker,
             onClockContent = { v -> vm.update { it.copy(clockContent = v) } },
             onSeconds = { v -> vm.update { it.copy(seconds = v) } },
             onWeather = { v -> vm.update { it.copy(weather = v) } },
             onMusic = { v -> vm.update { it.copy(music = v) } },
             onTint = { v -> vm.update { it.copy(tint = v) } },
+            onBlur = { v -> vm.update { it.copy(blur = v) } },
+            onBlurStrength = { v -> vm.update { it.copy(blurStrength = v) } },
             onSystemScreensaver = onSystemScreensaver,
             onDisplayTimeout = onDisplayTimeout,
+            onRefreshOwn = { ownTick++ },
         )
     }
     val pickerActions = remember(vm, storagePermission) {
@@ -88,10 +131,32 @@ internal fun IdleSettingsEntry(
         )
     }
     val p = picker
+    val accent = TvShotTheme.colors.accent
+    // Вибір папки й «Колекція» підміняють екран, тож після них фокус повертаємо на свій рядок явно.
+    var wasPicking by remember { mutableStateOf(false) }
+    var wasInCollection by remember { mutableStateOf(false) }
     if (p != null) {
+        SideEffect { wasPicking = true }
         IdleFolderPickerScreen(p.copy(needsPermission = !granted), clockText, pickerActions)
+    } else if (showCollection) {
+        SideEffect { wasInCollection = true }
+        val photos by produceState<List<CollectionPhoto>?>(null, accent) {
+            value = withContext(Dispatchers.IO) { graph.idleCollections.photos(accent) }
+        }
+        IdleCollectionScreen("Колекція «${accent.label()}»", photos, clockText, onBack = { showCollection = false })
     } else {
-        val state = saved.toUi(SettingsHeaderState(clockText), LocalDateTime.now(), TvShotTheme.colors.accent)
-        IdleSettingsScreen(state, actions)
+        val count by produceState<Int?>(null, accent) {
+            value = withContext(Dispatchers.IO) { graph.idleCollections.count(accent) }
+        }
+        val timeout by vm.timeout.collectAsStateWithLifecycle()
+        val own = saved.photoSource == IdlePhotoSource.Own
+        val ownLabel by produceState<String?>(null, own, ownTick) {
+            if (!own) return@produceState
+            // Папка створюється сама; рахуються лише фото й відео, що їх покаже заставка.
+            val dir = withContext(Dispatchers.IO) { OwnScreensaver.ensure() }
+            value = if (dir == null) "папку не створено" else IdleSceneLogic.filesLabel(IdleSceneLogic.slides(graph.mediaBrowser.list(dir)).size)
+        }
+        val state = saved.toUi(SettingsHeaderState(clockText), LocalDateTime.now(), accent, count, timeout, ownLabel)
+        IdleSettingsScreen(state, actions, focusFolderRow = wasPicking, focusCollectionRow = wasInCollection)
     }
 }
