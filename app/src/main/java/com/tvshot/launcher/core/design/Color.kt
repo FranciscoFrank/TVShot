@@ -119,8 +119,29 @@ class HalloweenColors(
     val pumpkinStem: Color,
     val pumpkinFace: Color,
     val web: Color,
-    /** Силуети павучка й кажанчика. */
+    /** Силуети павучка, кажанчика й відьомського капелюха. */
     val ink: Color,
+    /** Привидики: тіло й контур (як сніг узимку, на світлому `bg` потрібен контур). */
+    val ghost: Color,
+    val ghostEdge: Color,
+    /** Місяць: диск, контур і кратери. */
+    val moon: Color,
+    val moonEdge: Color,
+    val crater: Color,
+    /** Цукерки (цегла й листя) і цукрова кукурудза (жовта, оранжева, біла). */
+    val candyA: Color,
+    val candyB: Color,
+    val cornYellow: Color,
+    val cornOrange: Color,
+    val cornWhite: Color,
+    /** Контур цукерок і свічок на світлому `bg` (хакі, похідна від `sandEdge`). */
+    val edge: Color,
+    /** Свічки: віск, полум'я й серцевина полум'я. */
+    val wax: Color,
+    val flame: Color,
+    val flameCore: Color,
+    /** Зірочки. */
+    val star: Color,
 )
 
 /** Літо: піщаний замок, мушля, сонечко. */
@@ -145,6 +166,13 @@ val LightSeason = SeasonColors(
     halloween = HalloweenColors(
         pumpkin = Color(0xFFC27A3E), pumpkinStem = Color(0xFF637545), pumpkinFace = Color(0xFF3A4528),
         web = Color(0xFF9BA685), ink = Color(0xFF455230),
+        ghost = Color(0xFFFBFBF3), ghostEdge = Color(0xFF9BA685),
+        moon = Color(0xFFE3CD86), moonEdge = Color(0xFFB59A4E), crater = Color(0xFFCDB462),
+        candyA = Color(0xFFB5583A), candyB = Color(0xFF7E9A5C),
+        cornYellow = Color(0xFFD9A93E), cornOrange = Color(0xFFC27A3E), cornWhite = Color(0xFFFBFBF3),
+        edge = Color(0xFFA08C55),
+        wax = Color(0xFFF3E9C8), flame = Color(0xFFE0A23A), flameCore = Color(0xFFF6E7A8),
+        star = Color(0xFFC79A3B),
     ),
     summer = SummerColors(
         sand = Color(0xFFC9B27A), sandEdge = Color(0xFFA08C55), flag = Color(0xFFB5583A),
@@ -162,6 +190,13 @@ val DarkSeason = SeasonColors(
     halloween = HalloweenColors(
         pumpkin = Color(0xFFD99256), pumpkinStem = Color(0xFF8E9A74), pumpkinFace = Color(0xFF1C2318),
         web = Color(0xFF6F7E52), ink = Color(0xFFA8B293),
+        ghost = Color(0xFFE6E6D2), ghostEdge = Color(0xFF8E9A74),
+        moon = Color(0xFFEAD99A), moonEdge = Color(0xFFC2B37A), crater = Color(0xFFD4C27E),
+        candyA = Color(0xFFD07E62), candyB = Color(0xFFA3BD82),
+        cornYellow = Color(0xFFE3BC5A), cornOrange = Color(0xFFD99256), cornWhite = Color(0xFFE6E6D2),
+        edge = Color(0xFF8C7E45),
+        wax = Color(0xFFE6DDBA), flame = Color(0xFFE3BC5A), flameCore = Color(0xFFFFF1BF),
+        star = Color(0xFFE0C97A),
     ),
     summer = SummerColors(
         sand = Color(0xFFB8A56E), sandEdge = Color(0xFF8C7E45), flag = Color(0xFFD07E62),

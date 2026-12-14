@@ -1,42 +1,45 @@
 package com.tvshot.launcher.core.design.season
 
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
 import com.tvshot.launcher.core.design.SeasonColors
 import com.tvshot.launcher.core.system.Season
 
 /**
- * Гелловін (LN-29.4): павутинки в верхніх кутах (ліва з павучком на нитці в лівій смузі), гарбузики
- * внизу й кажанчик над годинником. Статичний малюнок, 5 шарів із тісними межами; фігури в
- * `HalloweenShapes.kt`. Плитки не прикрашаються (`drawsTileTop` = `false`).
+ * Гелловін (LN-29.3): привидики в різних позах, зграя кажанів у верхніх вільних смугах, місяць із
+ * кратерами й серп, відьомський капелюх, свічки зі статичним полум'ям, цукерки й цукрова
+ * кукурудза, зірочки, грядка гарбузиків уздовж нижнього краю та якорі першого раунду (павутинки у
+ * верхніх кутах, павучок на нитці, кажанчик над годинником, гарбузи в нижніх кутах). Місця рахує
+ * [halloweenSpots] через `DecorZones.isFree`. Усе малює один векторний шар без бітмапів (пам'яті
+ * майже не займає). Плитки: павутинка з крихітним павучком у правому верхньому куті ([drawTileTop]).
  */
 object HalloweenDecor : SeasonDecor {
     override val season = Season.Halloween
+    override val drawsTileTop = true
 
     override fun paintBackground(layers: DecorLayers, zones: DecorZones, colors: SeasonColors) {
         val c = colors.halloween
         val s = layers.scale
+        // Шляхи будуються один раз; кожне відтворення фону лише малює їх.
+        val pieces = ArrayList<Piece>(256)
+        for (spot in halloweenSpots(zones)) pieces += spot.pieces(c, s)
+        layers.vector { drawPieces(pieces, s) }
+    }
 
-        // Ліва павутинка r96 (не сягає чипа Wi-Fi: кут (72,72) на відстані 102) і павучок на x=40.
-        layers.layer(0f, 0f, 100f, 190f) {
-            cobweb(c, s, 0f, 0f, 1f, 1f, 96f)
-            hangingSpider(c, s, x = 40f, y0 = 0f, y1 = 168f)
-        }
-        // Права павутинка r86 (кнопка налаштувань x 1785–1848, y 68–132 на відстані ≥ 99).
-        layers.layer(zones.width - 90f, 0f, zones.width, 90f) {
-            cobweb(c, s, zones.width, 0f, -1f, 1f, 86f)
-        }
-        // Гарбузики внизу праворуч (нижче сітки крапок) і ліворуч (біля великого кола).
-        layers.layer(1704f, 962f, 1832f, 1040f) {
-            pumpkin(c, s, 1790f, 1002f, 58f)
-            pumpkin(c, s, 1735f, 1012f, 38f)
-        }
-        layers.layer(112f, 962f, 232f, 1040f) {
-            pumpkin(c, s, 195f, 1004f, 54f)
-            pumpkin(c, s, 140f, 1014f, 36f)
-        }
-        // Кажанчик у верхній смузі над годинником.
-        val a = zones.nearClock
-        layers.layer(a.x - 26f, a.y - 14f, a.x + 26f, a.y + 14f) {
-            bat(c, s, a.x, a.y)
+    private var tile: TileCobweb? = null
+
+    override fun DrawScope.drawTileTop(colors: SeasonColors, corner: Float) {
+        val c = colors.halloween
+        val t = tile?.takeIf { it.width == size.width && it.height == size.height && it.corner == corner }
+            ?: tileCobweb(size.width, size.height, corner).also { tile = it }
+        clipPath(t.clip) {
+            drawPath(t.web, c.web.copy(alpha = 0.75f), style = Stroke(1.5f, cap = StrokeCap.Round))
+            drawPath(t.thread, c.web.copy(alpha = 0.85f), style = Stroke(1.2f))
+            drawPath(t.legs, c.ink.copy(alpha = 0.8f), style = Stroke(1.1f, cap = StrokeCap.Round))
+            drawPath(t.body, c.ink.copy(alpha = 0.85f))
         }
     }
 }
+
