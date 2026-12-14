@@ -21,6 +21,7 @@ object TvIcons {
     val Chevron: ImageVector by lazy {
         icon("Chevron") { moveTo(9f, 5f); lineTo(16f, 12f); lineTo(9f, 19f) }
     }
+    val ChevronDown: ImageVector by lazy { svgIcon("ChevronDown", 2.2f, "M5 9l7 7 7-7") }
     val Check: ImageVector by lazy { svgIcon("Check", 2.2f, "M5 12.5l4.5 4.5L19 7.5") }
     val Grid: ImageVector by lazy {
         icon("Grid") {

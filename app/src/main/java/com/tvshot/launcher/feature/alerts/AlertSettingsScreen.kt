@@ -3,6 +3,7 @@ package com.tvshot.launcher.feature.alerts
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
@@ -31,6 +32,10 @@ import com.tvshot.launcher.core.data.alerts.AlertSelection
 import com.tvshot.launcher.core.data.alerts.AlertState
 import com.tvshot.launcher.core.data.alerts.AlertsLink
 import com.tvshot.launcher.core.design.scrollShade
+import com.tvshot.launcher.core.design.scrollShadeColor
+import com.tvshot.launcher.core.design.MoreBelowReserve
+import com.tvshot.launcher.core.design.MoreBelowCue
+import com.tvshot.launcher.core.design.EdgeFocusScroll
 import com.tvshot.launcher.core.design.HintCard
 import com.tvshot.launcher.core.design.ScreenHeader
 import com.tvshot.launcher.core.design.SettingRow
@@ -292,13 +297,20 @@ private fun OptionList(
         listState.scrollToItem((startItem - 2).coerceAtLeast(0))
         start.requestInitialFocus()
     }
-    LazyColumn(
-        state = listState,
-        modifier = modifier.scrollShade(TvShotTheme.colors.bg) { listState.canScrollForward },
-        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(sp.m),
-        content = content,
-    )
+    val shade = scrollShadeColor()
+    // Поле знизу під чип «ще N нижче» (LN-25.18), щоб рядок у фокусі не ховався під ним.
+    EdgeFocusScroll(margin = 16.dp, endMargin = MoreBelowReserve) {
+        Box(modifier) {
+            LazyColumn(
+                state = listState,
+                modifier = Modifier.fillMaxSize().scrollShade(shade) { listState.canScrollForward },
+                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(sp.m),
+                content = content,
+            )
+            MoreBelowCue(listState)
+        }
+    }
 }
 
 @Composable

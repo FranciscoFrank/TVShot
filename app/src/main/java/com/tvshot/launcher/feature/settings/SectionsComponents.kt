@@ -3,9 +3,11 @@ package com.tvshot.launcher.feature.settings
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -23,7 +25,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.tvshot.launcher.core.design.EdgeFocusScroll
-import com.tvshot.launcher.core.design.ScrollShadeHeight
+import com.tvshot.launcher.core.design.MoreBelowCue
+import com.tvshot.launcher.core.design.MoreBelowReserve
+import com.tvshot.launcher.core.design.scrollShadeColor
 import com.tvshot.launcher.core.design.scrollShade
 import com.tvshot.launcher.core.design.SectionLabel
 import com.tvshot.launcher.core.design.Radii
@@ -46,15 +50,18 @@ internal fun SectionList(
     content: LazyListScope.() -> Unit,
 ) {
     val state = rememberLazyListState()
-    val bg = TvShotTheme.colors.bg
-    EdgeFocusScroll(margin = 16.dp, endMargin = ScrollShadeHeight + 8.dp) {
-        LazyColumn(
-            state = state,
-            modifier = modifier.fillMaxWidth().scrollShade(bg) { state.canScrollForward },
-            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.m),
-            content = content,
-        )
+    val shade = scrollShadeColor()
+    EdgeFocusScroll(margin = 16.dp, endMargin = MoreBelowReserve) {
+        Box(modifier.fillMaxWidth()) {
+            LazyColumn(
+                state = state,
+                modifier = Modifier.fillMaxSize().scrollShade(shade) { state.canScrollForward },
+                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.m),
+                content = content,
+            )
+            MoreBelowCue(state)
+        }
     }
 }
 

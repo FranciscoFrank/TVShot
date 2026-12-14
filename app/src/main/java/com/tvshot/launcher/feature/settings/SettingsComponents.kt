@@ -53,6 +53,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tvshot.launcher.core.design.scrollShade
+import com.tvshot.launcher.core.design.scrollShadeColor
 import com.tvshot.launcher.core.design.ScreenHeader
 import com.tvshot.launcher.core.design.SectionLabel
 import com.tvshot.launcher.core.design.label
@@ -211,13 +212,13 @@ private fun SettingsSidebar(
     val compact = sections.size > CompactSidebarThreshold
     val gap = if (compact) 4.dp else 6.dp
     val scroll = rememberScrollState()
-    val bg = TvShotTheme.colors.bg
+    val shade = scrollShadeColor()
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(gap)) {
         Column(
             modifier = Modifier
                 .weight(1f)
                 .then(if (selectedAndroidId == null) Modifier.focusRestorer(selectedItem) else Modifier)
-                .scrollShade(bg) { scroll.canScrollForward }
+                .scrollShade(shade) { scroll.canScrollForward }
                 .verticalScroll(scroll),
             verticalArrangement = Arrangement.spacedBy(gap),
         ) {
