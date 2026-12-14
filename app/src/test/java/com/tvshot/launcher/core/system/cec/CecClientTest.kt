@@ -14,9 +14,15 @@ class CecClientTest {
     private val sent = mutableListOf<String>()
     private val nowMs = 1_797_250_837_000L
 
-    private fun client(dump: String?, write: Boolean = true, granted: Set<String> = emptySet()) = CecClient(
+    private fun client(
+        dump: String?,
+        write: Boolean = true,
+        granted: Set<String> = emptySet(),
+        writable: Boolean = true,
+    ) = CecClient(
         granted = { it in granted },
-        sysfsWriter = { path, v -> assertEquals(CecClient.CEC_CMD, path); sent += v; write },
+        frameWriter = { b -> sent += b.joinToString(" ") { "%02x".format(it) }; write },
+        deviceWritable = { writable },
         logDump = { dump },
         now = { nowMs },
         replyWaitMs = 0,
@@ -64,8 +70,22 @@ class CecClientTest {
     @Test
     fun availableNeedsBothPermissions() {
         assertFalse(client(null).available)
-        assertFalse(client(null, granted = setOf(CecClient.READ_LOGS)).available)
-        assertTrue(client(null, granted = setOf(CecClient.READ_LOGS, CecClient.SYSTEM_CONTROL)).available)
+        assertFalse(client(null, granted = setOf(CecClient.READ_LOGS), writable = false).available)
+        assertTrue(client(null, granted = setOf(CecClient.READ_LOGS)).available)
+    }
+
+    @Test
+    fun malformedFrameIsNotSent() = runBlocking {
+        assertFalse(client(null).send("48 zz"))
+        assertFalse(client(null).send(""))
+        assertTrue(sent.isEmpty())
+    }
+
+    @Test
+    fun frameBytesParsesHex() {
+        val bytes = Ps3Logic.frameBytes(" 48  8f ")!!
+        assertEquals(listOf(0x48, 0x8f), bytes.map { it.toInt() and 0xFF })
+        assertNull(Ps3Logic.frameBytes("123"))
     }
 
     @Test

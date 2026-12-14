@@ -32,6 +32,14 @@ object Ps3Logic {
     private fun frame(dst: Int, vararg body: Int): String =
         (listOf(SELF_ADDRESS shl 4 or (dst and 0xF)) + body.toList()).joinToString(" ") { "%02x".format(it) }
 
+    /** Байти кадру з рядка `48 8f`; `null`, якщо рядок порожній, задовгий (> 16) чи не hex. */
+    fun frameBytes(frame: String): ByteArray? {
+        val parts = frame.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
+        if (parts.isEmpty() || parts.size > 16) return null
+        val bytes = parts.map { p -> p.takeIf { it.length <= 2 }?.toIntOrNull(16) ?: return null }
+        return ByteArray(bytes.size) { bytes[it].toByte() }
+    }
+
     fun givePowerStatus(addr: Int) = frame(addr, CecLogParser.OP_GIVE_POWER_STATUS)
 
     fun giveVendorId(addr: Int) = frame(addr, CecLogParser.OP_GIVE_VENDOR_ID)

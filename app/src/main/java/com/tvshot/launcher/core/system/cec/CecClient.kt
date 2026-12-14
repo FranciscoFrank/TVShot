@@ -1,26 +1,32 @@
 package com.tvshot.launcher.core.system.cec
 
 import android.content.Context
+import android.system.Os
+import android.system.OsConstants
 import android.util.Log
 import com.tvshot.launcher.core.system.SystemCapabilities
-import com.tvshot.launcher.core.system.cpu.SystemControl
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
+import java.io.File
 
 /**
  * Клієнт HDMI-CEC через HAL приставки (LN-26.3, лише збірка `system`).
  *
- * Надсилання: кадр у hex (`48 8f`, заголовок першим) пишемо у `/sys/class/cec/cmd` через
- * [SystemControl.writeSysFs] (сервіс `system_control` працює від root). Відповіді HAL лише логує
- * (тег `CEC`), тож читаємо їх одноразовим `logcat -d` (дозвіл `READ_LOGS`); довгоживучого
- * процесу logcat немає. Власні кадри, записані в sysfs, у журнал як `cec_send_message` не потрапляють.
+ * Надсилання: кадр (`48 8f`, заголовок першим) пишемо сирими байтами в `/dev/cec` (на прошивці
+ * `rw-rw-rw-`, SELinux permissive) **одним** `Os.write`. Драйвер Amlogic повертає 0 навіть
+ * після успішної передачі, тож `FileOutputStream` чи `echo` повторювали б запис без кінця й
+ * засмічували шину (перевірено 2026-12-14). `/sys/class/cec/cmd` пише лише root, а
+ * `system_control` працює не від root і його не відкриває. Відповіді HAL лише логує (тег `CEC`),
+ * тож читаємо їх одноразовим `logcat -d` (дозвіл `READ_LOGS`, збірка `system`). Власні кадри,
+ * записані в `/dev/cec`, у журнал як `cec_send_message` не потрапляють.
  *
- * Усе виконується на `Dispatchers.IO`. [sysfsWriter] і [logDump] підміняються в тестах.
+ * Усе виконується на `Dispatchers.IO`. [frameWriter], [deviceWritable] і [logDump] підміняються в тестах.
  */
 class CecClient(
     private val granted: (String) -> Boolean,
-    private val sysfsWriter: (String, String) -> Boolean = SystemControl::writeSysFs,
+    private val frameWriter: (ByteArray) -> Boolean = ::writeDevCec,
+    private val deviceWritable: () -> Boolean = { File(DEV_CEC).canWrite() },
     private val logDump: () -> String? = ::dumpCecLog,
     private val now: () -> Long = System::currentTimeMillis,
     private val replyWaitMs: Long = Ps3Logic.REPLY_WAIT_MS,
@@ -30,12 +36,15 @@ class CecClient(
     var ps3Address: Int? = null
         private set
 
-    /** Потрібні обидва дозволи: читання журналу й запис через `system_control`. */
+    /** Потрібні читання журналу (`READ_LOGS`) і запис у `/dev/cec`. */
     val available: Boolean
-        get() = granted(READ_LOGS) && granted(SYSTEM_CONTROL)
+        get() = granted(READ_LOGS) && deviceWritable()
 
-    /** Записує кадр [frame] у `/sys/class/cec/cmd`; `false`, якщо `system_control` відмовив. */
-    suspend fun send(frame: String): Boolean = withContext(Dispatchers.IO) { sysfsWriter(CEC_CMD, frame) }
+    /** Надсилає кадр [frame] (hex через пробіл); `false`, якщо кадр зіпсований чи пристрій недоступний. */
+    suspend fun send(frame: String): Boolean {
+        val bytes = Ps3Logic.frameBytes(frame) ?: return false
+        return withContext(Dispatchers.IO) { frameWriter(bytes) }
+    }
 
     /** Стан живлення пристрою [addr]; `null`, якщо кадр не надіслано чи відповіді немає. */
     suspend fun queryPower(addr: Int): Ps3Power? {
@@ -80,15 +89,27 @@ class CecClient(
     }
 
     companion object {
-        const val CEC_CMD = "/sys/class/cec/cmd"
+        const val DEV_CEC = "/dev/cec"
         const val READ_LOGS = "android.permission.READ_LOGS"
-        const val SYSTEM_CONTROL = "droidlogic.permission.SYSTEM_CONTROL"
         private const val TAG = "CecClient"
 
         fun create(context: Context): CecClient {
             val caps = SystemCapabilities(context)
             return CecClient(caps::granted)
         }
+
+        /**
+         * Один системний виклик `write` без повторів: драйвер повертає 0 і після успішної передачі,
+         * тож результат не перевіряємо, лише відсутність винятку.
+         */
+        fun writeDevCec(bytes: ByteArray): Boolean = runCatching {
+            val fd = Os.open(DEV_CEC, OsConstants.O_WRONLY, 0)
+            try {
+                Os.write(fd, bytes, 0, bytes.size)
+            } finally {
+                Os.close(fd)
+            }
+        }.onFailure { Log.w(TAG, "write $DEV_CEC failed", it) }.isSuccess
 
         /** Одноразовий дамп останніх 200 рядків журналу CEC; `null` при збої. */
         fun dumpCecLog(): String? = runCatching {
