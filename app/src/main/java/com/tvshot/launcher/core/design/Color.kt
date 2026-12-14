@@ -154,6 +154,20 @@ class SummerColors(
     val shell: Color,
     val shellEdge: Color,
     val sun: Color,
+    /** Товстий темно-коричневий контур замків і дрібних фігур. */
+    val outline: Color,
+    /** Заливка веж замку: світліша за `sand` (дюна, насип), щоб замок читався. */
+    val sandLight: Color,
+    /** Тінь веж замку з правого боку. */
+    val sandShade: Color,
+    /** Цятки фактури піску. */
+    val sandDot: Color,
+    /** Чайки: штрих літери M. */
+    val gull: Color,
+    /** Хвилі: приглушений зелено-бірюзовий. */
+    val wave: Color,
+    /** Морська зірка. */
+    val starfish: Color,
 )
 
 val LightSeason = SeasonColors(
@@ -177,6 +191,9 @@ val LightSeason = SeasonColors(
     summer = SummerColors(
         sand = Color(0xFFC9B27A), sandEdge = Color(0xFFA08C55), flag = Color(0xFFB5583A),
         shell = Color(0xFFE6CDAE), shellEdge = Color(0xFFB08F6A), sun = Color(0xFFD9A93E),
+        outline = Color(0xFF5A4727), sandLight = Color(0xFFE6D6A0), sandShade = Color(0xFFCDB679),
+        sandDot = Color(0xFFB59C5C), gull = Color(0xFF5A4727), wave = Color(0xFF6E8F86),
+        starfish = Color(0xFFD08A48),
     ),
 )
 
@@ -201,6 +218,9 @@ val DarkSeason = SeasonColors(
     summer = SummerColors(
         sand = Color(0xFFB8A56E), sandEdge = Color(0xFF8C7E45), flag = Color(0xFFD07E62),
         shell = Color(0xFFD9BE9C), shellEdge = Color(0xFFB08F6A), sun = Color(0xFFE3BC5A),
+        outline = Color(0xFF30280F), sandLight = Color(0xFFD9C78F), sandShade = Color(0xFFB8A56E),
+        sandDot = Color(0xFF8C7A47), gull = Color(0xFFD9CFA8), wave = Color(0xFF86AB9C),
+        starfish = Color(0xFFE0A262),
     ),
 )
 
