@@ -34,7 +34,7 @@ class Ps3LogicTest {
     @Test
     fun texts() {
         assertEquals("PS3 вмикається. Перемкніть телевізор на HDMI 2", Ps3Logic.powerOnNotice(2))
-        assertEquals("очікування", Ps3Logic.stateText(Ps3Power.Standby))
+        assertEquals("вимк.", Ps3Logic.stateText(Ps3Power.Standby))
         assertNull(Ps3Logic.stateText(Ps3Power.Unknown))
     }
 }

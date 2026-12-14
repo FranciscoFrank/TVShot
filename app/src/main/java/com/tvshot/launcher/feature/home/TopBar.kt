@@ -1,5 +1,6 @@
 package com.tvshot.launcher.feature.home
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -9,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -19,6 +21,8 @@ import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.tvshot.launcher.core.design.ClockText
 import com.tvshot.launcher.core.design.IconButton
@@ -146,6 +150,7 @@ internal fun TopBar(
             horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.End),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            state.ps3?.let { Ps3Indicator(it) }
             if (state.usb != null) {
                 StatusChip(
                     icon = TvIcons.Usb,
@@ -213,5 +218,28 @@ private fun StatusChip(
                 TvText(secondary, style = TvShotTheme.typography.meta, color = fg, maxLines = 1)
             }
         }
+    }
+}
+
+/**
+ * Індикатор PS3 (LN-26.4): «PS3» і короткий стан. Лише показує, не фокусується (як рядок стану);
+ * дія живе в швидкому меню. Увімкнена PS3 — `strong`, у режимі очікування — `surfaceMuted`.
+ */
+@Composable
+private fun Ps3Indicator(chip: Ps3ChipState, modifier: Modifier = Modifier) {
+    val c = TvShotTheme.colors
+    val fg = if (chip.on) c.onStrong else c.text
+    Row(
+        modifier = modifier
+            .height(56.dp)
+            .background(if (chip.on) c.strong else c.surfaceMuted, RoundedCornerShape(PillRadius))
+            .padding(start = 16.dp, end = 22.dp)
+            .semantics(mergeDescendants = true) { contentDescription = "PS3: ${chip.stateText}" },
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        TvIcon(ShellIcons.Gamepad, fg, size = 26.dp)
+        TvText("PS3", style = TvShotTheme.typography.title, color = fg, maxLines = 1)
+        TvText(chip.stateText, style = TvShotTheme.typography.meta, color = fg, maxLines = 1)
     }
 }

@@ -62,6 +62,8 @@ import com.tvshot.launcher.feature.home.fakeQuickMenuState
 import com.tvshot.launcher.core.system.MemInfoParser
 import com.tvshot.launcher.core.system.BackgroundApps
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import com.tvshot.launcher.core.system.cec.Ps3Logic
 import kotlinx.coroutines.withContext
 import com.tvshot.launcher.feature.home.rememberSystemSnapshot
 import com.tvshot.launcher.core.system.SleepTimerLogic
@@ -370,6 +372,16 @@ private fun HomeEntry(
                         volumeId = arrived.id,
                     )
                 }
+            }
+        }
+    }
+    // Стан PS3 (LN-26.4): опитування по CEC лише поки Home видимий (STARTED) і лише в збірці з CEC.
+    LaunchedEffect(graph, lifecycle) {
+        if (!graph.ps3Monitor.available) return@LaunchedEffect
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while (true) {
+                graph.ps3Monitor.refresh()
+                delay(Ps3Logic.POLL_INTERVAL_MS)
             }
         }
     }

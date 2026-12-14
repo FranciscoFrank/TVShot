@@ -60,7 +60,7 @@ object Ps3Logic {
     /** Підпис стану в індикаторі: `null` — нічого показувати. */
     fun stateText(power: Ps3Power?): String? = when (power) {
         Ps3Power.On -> "увімк."
-        Ps3Power.Standby -> "очікування"
+        Ps3Power.Standby -> "вимк."
         else -> null
     }
 

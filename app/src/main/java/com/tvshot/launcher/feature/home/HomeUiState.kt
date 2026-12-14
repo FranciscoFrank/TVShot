@@ -6,6 +6,8 @@ import com.tvshot.launcher.core.data.pins.BuiltinId
 import com.tvshot.launcher.core.data.pins.PinRef
 import com.tvshot.launcher.core.system.ClockText
 import com.tvshot.launcher.core.system.NetworkState
+import com.tvshot.launcher.core.system.cec.Ps3Logic
+import com.tvshot.launcher.core.system.cec.Ps3Power
 
 /** Плитка рядка «Головне»: застосунок або вбудована. [key] стабільний для списків і фокуса. */
 @Immutable
@@ -55,10 +57,16 @@ data class TopBarState(
     /** `null` = накопичувача немає, чип USB прихований. */
     val usb: UsbChipState? = null,
     val clock: ClockText = ClockText("--:--", ""),
+    /** `null` = CEC недоступний або PS3 не відповідає, індикатор прихований. */
+    val ps3: Ps3ChipState? = null,
 )
 
 @Immutable
 data class UsbChipState(val sizeLabel: String?)
+
+/** Індикатор PS3 у верхній панелі (LN-26.4): [on] — увімкнена, [stateText] — короткий підпис стану. */
+@Immutable
+data class Ps3ChipState(val on: Boolean, val stateText: String)
 
 /** Закріплені посилання → плитки лише для встановлених застосунків (чужі лишаються у сховищі). */
 fun resolveTiles(pins: List<PinRef>, apps: List<AppEntry>): List<HomeTile> {
@@ -75,4 +83,11 @@ fun resolveTiles(pins: List<PinRef>, apps: List<AppEntry>): List<HomeTile> {
 fun HomeTile.toRef(): PinRef = when (this) {
     is HomeTile.App -> PinRef.Package(entry.packageName)
     is HomeTile.Builtin -> PinRef.Builtin(id)
+}
+
+/** Чип PS3 для верхньої панелі: лише коли CEC [available] і PS3 відповів ([Ps3Logic.indicatorVisible]). */
+fun ps3Chip(available: Boolean, power: Ps3Power?): Ps3ChipState? {
+    if (!Ps3Logic.indicatorVisible(available, power)) return null
+    val text = Ps3Logic.stateText(power) ?: return null
+    return Ps3ChipState(on = power == Ps3Power.On, stateText = text)
 }

@@ -79,8 +79,14 @@ class HomeViewModel(private val graph: AppGraph) : ViewModel() {
         graph.networkMonitor.state,
         graph.usbMonitor.volume,
         graph.clockMonitor.text,
-    ) { net, usb, clock ->
-        TopBarState(net, usb?.let { UsbChipState(formatVolumeSize(it.totalBytes)) }, clock)
+        graph.ps3Monitor.state,
+    ) { net, usb, clock, ps3 ->
+        TopBarState(
+            net,
+            usb?.let { UsbChipState(formatVolumeSize(it.totalBytes)) },
+            clock,
+            ps3Chip(graph.ps3Monitor.available, ps3.power),
+        )
     }.stateIn(viewModelScope, SharingStarted.Eagerly, TopBarState())
 
     /** Стан мережі, що лишається без інтернету довше за пільговий час; `null` = банер не потрібен. */
