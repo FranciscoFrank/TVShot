@@ -64,6 +64,7 @@ fun AppearanceUiState.withSettings(s: LauncherSettingsState): AppearanceUiState 
     fastCpu = s.fastCpu,
     iconStyle = s.appIconStyle,
     monograms = s.monogramsForUnmapped,
+    seasonal = s.seasonalDecor,
 )
 
 /** Накладає збережені налаштування на стан сторінки «Годинник → Головний екран». */
@@ -95,6 +96,7 @@ class SettingsViewModel(private val graph: AppGraph) : ViewModel() {
     fun setFastCpu(enabled: Boolean) = launch { store.setFastCpu(enabled) }
     fun setIconStyle(style: AppIconStyle) = launch { store.setAppIconStyle(style) }
     fun setMonograms(enabled: Boolean) = launch { store.setMonogramsForUnmapped(enabled) }
+    fun setSeasonal(enabled: Boolean) = launch { store.setSeasonalDecor(enabled) }
     fun setUiMode(mode: UiMode) = launch { store.setUiMode(mode) }
     fun setTileSize(size: TileSize) = launch { store.setTileSize(size.toPreference()) }
     fun setStatusBar(enabled: Boolean) = launch { store.setStatusBar(enabled) }

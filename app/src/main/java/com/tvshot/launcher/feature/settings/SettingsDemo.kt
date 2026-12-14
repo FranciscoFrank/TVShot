@@ -41,6 +41,7 @@ internal fun SettingsDemo(nav: SettingsNavActions = demoNav(), onAdb: () -> Unit
             onStatusBar = { s = s.copy(statusBar = it) },
             onIconStyle = { s = s.copy(iconStyle = it) },
             onMonograms = { s = s.copy(monograms = it) },
+            onSeasonal = { s = s.copy(seasonal = it) },
             onAdb = onAdb,
         )
     }
@@ -132,6 +133,7 @@ internal fun AppearanceEntry(
             onFastCpu = vm::setFastCpu,
             onIconStyle = vm::setIconStyle,
             onMonograms = vm::setMonograms,
+            onSeasonal = vm::setSeasonal,
             onAdb = onAdb,
             onOnboarding = onOnboarding,
         )

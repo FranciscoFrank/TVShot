@@ -50,6 +50,8 @@ data class LauncherSettingsState(
     val appIconStyle: AppIconStyle = AppIconStyle.TvShot,
     /** Монограми замість чужих іконок для застосунків без власного значка (лише TV-Shot). */
     val monogramsForUnmapped: Boolean = false,
+    /** «Сезонне оформлення» (LN-29): сніг, гарбузи, мушлі за датою; ховається разом із візерунками фону. */
+    val seasonalDecor: Boolean = true,
 ) {
     /** Параметри годинника головного екрана. */
     val clockOptions: ClockOptions
@@ -96,12 +98,13 @@ object LauncherSettingsCodec {
     val FastCpuKey = booleanPreferencesKey("settings_fast_cpu")
     val AppIconStyleKey = stringPreferencesKey("settings_app_icon_style")
     val MonogramsKey = booleanPreferencesKey("settings_app_monograms")
+    val SeasonalKey = booleanPreferencesKey("settings_seasonal_decor")
 
     /** Усі ключі налаштувань лаунчера (для скидання). */
     val allKeys: List<Preferences.Key<*>> = listOf(
         ThemeKey, AccentKey, AnimationKey, PatternKey, UiModeKey, TileSizeKey, StatusBarKey,
         ClockContentKey, ClockHour24Key, ClockSecondsKey, DateFormatKey, HintsKey, FastCpuKey,
-        AppIconStyleKey, MonogramsKey,
+        AppIconStyleKey, MonogramsKey, SeasonalKey,
     )
 
     fun decode(prefs: Preferences): LauncherSettingsState {
@@ -122,6 +125,7 @@ object LauncherSettingsCodec {
             fastCpu = prefs[FastCpuKey] ?: d.fastCpu,
             appIconStyle = enumOrDefault(prefs[AppIconStyleKey], d.appIconStyle),
             monogramsForUnmapped = prefs[MonogramsKey] ?: d.monogramsForUnmapped,
+            seasonalDecor = prefs[SeasonalKey] ?: d.seasonalDecor,
         )
     }
 
@@ -141,6 +145,7 @@ object LauncherSettingsCodec {
         prefs[FastCpuKey] = state.fastCpu
         prefs[AppIconStyleKey] = state.appIconStyle.name
         prefs[MonogramsKey] = state.monogramsForUnmapped
+        prefs[SeasonalKey] = state.seasonalDecor
     }
 
     private inline fun <reified E : Enum<E>> enumOrDefault(raw: String?, default: E): E =
@@ -174,4 +179,5 @@ class LauncherSettings(private val dataStore: DataStore<Preferences>) {
     suspend fun setFastCpu(value: Boolean) = update { it.copy(fastCpu = value) }
     suspend fun setAppIconStyle(value: AppIconStyle) = update { it.copy(appIconStyle = value) }
     suspend fun setMonogramsForUnmapped(value: Boolean) = update { it.copy(monogramsForUnmapped = value) }
+    suspend fun setSeasonalDecor(value: Boolean) = update { it.copy(seasonalDecor = value) }
 }

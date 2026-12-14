@@ -130,6 +130,14 @@ fun SettingsScreen(
                     onCheckedChange = actions.onPatterns,
                 )
             }
+            item(key = "seasonal") {
+                SettingToggleRow(
+                    title = "Сезонне оформлення",
+                    subtitle = "Сніг узимку, гарбузи на Гелловін, мушлі влітку",
+                    checked = state.seasonal,
+                    onCheckedChange = actions.onSeasonal,
+                )
+            }
             if (technical) {
                 item(key = "hints") {
                     SettingToggleRow(

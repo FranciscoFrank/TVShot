@@ -49,6 +49,8 @@ data class AppearanceUiState(
     val iconStyle: AppIconStyle = AppIconStyle.TvShot,
     /** «Монограми для решти застосунків» (LN-30). */
     val monograms: Boolean = false,
+    /** «Сезонне оформлення» (LN-29). */
+    val seasonal: Boolean = true,
 )
 
 /** «Годинник і заставка → Головний екран» (LN-7.6). */
@@ -125,6 +127,7 @@ class SettingsActions(
     val onFastCpu: (Boolean) -> Unit = {},
     val onIconStyle: (AppIconStyle) -> Unit = {},
     val onMonograms: (Boolean) -> Unit = {},
+    val onSeasonal: (Boolean) -> Unit = {},
 )
 
 @Immutable

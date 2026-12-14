@@ -20,6 +20,7 @@ class LauncherSettingsTest {
         assertEquals(UiMode.Simple, s.uiMode)
         assertEquals(AnimationMode.Light, s.animationMode)
         assertEquals(true, s.backgroundPattern)
+        assertEquals(true, s.seasonalDecor)
     }
 
     @Test
@@ -29,6 +30,7 @@ class LauncherSettingsTest {
             accent = Accent.Khaki,
             animationMode = AnimationMode.Off,
             backgroundPattern = false,
+            seasonalDecor = false,
             uiMode = UiMode.Advanced,
             tileSize = TileSizePreference.Compact,
             statusBar = false,
