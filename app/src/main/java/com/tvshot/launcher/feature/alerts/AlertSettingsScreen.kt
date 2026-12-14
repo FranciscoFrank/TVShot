@@ -105,7 +105,7 @@ fun AlertSettingsScreen(
     BackHandler(onBack = goBack)
 
     val sourceNote: @Composable ColumnScope.() -> Unit = {
-        TvText("Джерело: alerts.in.ua через ubilling.net.ua, раз на хвилину, без ключа.", style = t.metaS, color = c.onStrongMuted)
+        TvText("Джерело: alerts.in.ua через ubilling.net.ua, раз на 30 с, без ключа.", style = t.metaS, color = c.onStrongMuted)
     }
 
     Column(

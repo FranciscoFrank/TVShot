@@ -77,7 +77,7 @@ class AlertsRepository(
     }
 
     companion object {
-        /** Частіше за раз на хвилину не опитуємо (джерело публічне й безкоштовне). */
-        const val POLL_MILLIS = 60_000L
+        /** Раз на 30 с: у ubilling кеш сирих даних 3 с, ліміт 2 запити/с з хоста (LN-25.16). */
+        const val POLL_MILLIS = 30_000L
     }
 }
