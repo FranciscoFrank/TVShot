@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import com.tvshot.launcher.core.data.alerts.AlertSelection
 import com.tvshot.launcher.core.data.alerts.AlertState
 import com.tvshot.launcher.core.data.alerts.AlertsLink
+import com.tvshot.launcher.core.design.scrollShade
 import com.tvshot.launcher.core.design.HintCard
 import com.tvshot.launcher.core.design.ScreenHeader
 import com.tvshot.launcher.core.design.SettingRow
@@ -293,7 +294,7 @@ private fun OptionList(
     }
     LazyColumn(
         state = listState,
-        modifier = modifier,
+        modifier = modifier.scrollShade(TvShotTheme.colors.bg) { listState.canScrollForward },
         contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(sp.m),
         content = content,

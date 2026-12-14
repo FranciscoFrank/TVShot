@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -22,6 +23,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.tvshot.launcher.core.design.EdgeFocusScroll
+import com.tvshot.launcher.core.design.ScrollShadeHeight
+import com.tvshot.launcher.core.design.scrollShade
 import com.tvshot.launcher.core.design.SectionLabel
 import com.tvshot.launcher.core.design.Radii
 import com.tvshot.launcher.core.design.TvFocusSurface
@@ -34,15 +37,20 @@ import com.tvshot.launcher.core.design.TvText
  * виходить за межі рядка; ключі потрібні, щоб фокус не губився при оновленні списку.
  * [EdgeFocusScroll] прокручує рядок так, щоб і кільце (9 dp за межами рядка) лишалося видимим:
  * інакше останній рядок упирається в низ списку, а кільце ховається під підказку кнопок.
+ * Унизу тінь [scrollShade], поки є що гортати (LN-25.15); поле знизу більше, щоб рядок у фокусі
+ * не ховався під неї.
  */
 @Composable
 internal fun SectionList(
     modifier: Modifier = Modifier,
     content: LazyListScope.() -> Unit,
 ) {
-    EdgeFocusScroll(margin = 16.dp) {
+    val state = rememberLazyListState()
+    val bg = TvShotTheme.colors.bg
+    EdgeFocusScroll(margin = 16.dp, endMargin = ScrollShadeHeight + 8.dp) {
         LazyColumn(
-            modifier = modifier.fillMaxWidth(),
+            state = state,
+            modifier = modifier.fillMaxWidth().scrollShade(bg) { state.canScrollForward },
             contentPadding = PaddingValues(horizontal = 8.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.m),
             content = content,
