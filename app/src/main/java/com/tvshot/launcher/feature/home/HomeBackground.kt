@@ -24,6 +24,10 @@ import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.tooling.preview.Preview
 import com.tvshot.launcher.core.design.ThemeMode
 import com.tvshot.launcher.core.design.TvShotTheme
+import com.tvshot.launcher.core.design.season.DecorLayers
+import com.tvshot.launcher.core.design.season.DecorZones
+import com.tvshot.launcher.core.design.season.SeasonDecors
+import com.tvshot.launcher.core.system.Season
 import kotlin.math.roundToInt
 
 /**
@@ -51,9 +55,11 @@ import kotlin.math.roundToInt
  * CLAUDE.md §7).
  *
  * @param enabled `false` — нічого не малювати (перемикач у налаштуваннях).
+ * @param season сезонні прикраси поверх візерунка (LN-29), лише в порожніх зонах `DecorZones`;
+ *   `Season.None` — без них. Малюються тим самим кешем і так само один раз.
  */
 @Composable
-fun HomeBackground(enabled: Boolean, modifier: Modifier = Modifier) {
+fun HomeBackground(enabled: Boolean, modifier: Modifier = Modifier, season: Season = Season.None) {
     if (!enabled) return
     val colors = TvShotTheme.colors
     val pattern = colors.pattern
@@ -157,6 +163,17 @@ fun HomeBackground(enabled: Boolean, modifier: Modifier = Modifier) {
                         style = Stroke(2f * s, cap = StrokeCap.Round),
                     )
                 }
+
+                SeasonDecors.of(season)?.paintBackground(
+                    layers = object : DecorLayers {
+                        override val scale = s
+                        override fun layer(
+                            left: Float, top: Float, right: Float, bottom: Float, block: DrawScope.() -> Unit,
+                        ) = layer(left, top, right, bottom, block)
+                    },
+                    zones = DecorZones(),
+                    colors = colors.season,
+                )
 
                 onDrawBehind {
                     for (l in layers) drawImage(l.bitmap, l.topLeft)

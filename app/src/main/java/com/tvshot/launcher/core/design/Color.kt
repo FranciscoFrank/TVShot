@@ -70,6 +70,100 @@ class PatternColors(
     val pill: Color,
 )
 
+/**
+ * Барви сезонного оформлення (LN-29), згруповані за сезонами: файл сезону читає лише свою групу
+ * ([WinterColors], [HalloweenColors], [SummerColors]). Лише похідні від палітри власника: теплі
+ * тони (гарбуз, лампочки, сонце, пісок) приглушені в дусі `error` / `alert` (цегла й хакі, а не
+ * чисті помаранчевий чи червоний), щоб не сперечатися з оливою.
+ *
+ * Контраст декору (це не текст, тож достатньо ≥ 1,5:1 до фону чи рамки):
+ * - сніг на світлому `bg` `#EBEBD8` майже невидимий сам (білий на кремовому ≈ 1,2:1), тому кожна
+ *   цятка й «шапка» має контур `snowEdge` (`soft` оливи `#9BA685`, ≈ 2,1:1 до `bg`) і читається як
+ *   білий сніг із тонкою тінню. У темній темі сніг світліший за `bg` `#1C2318` у ≈ 13 разів, а
+ *   контур лише делікатно підкреслює форму.
+ * - Гарбуз, сонце, лампочки й пісок темніші чи насиченіші за `bg` обох тем; пісок і мушлі
+ *   мають контур (`sandEdge`, `shellEdge`).
+ */
+@Immutable
+class SeasonColors(
+    val winter: WinterColors,
+    val halloween: HalloweenColors,
+    val summer: SummerColors,
+)
+
+/** Зима: сніг, дріт і лампочки гірлянди. */
+@Immutable
+class WinterColors(
+    /** Сніжинки, цятки й «шапки» снігу. */
+    val snow: Color,
+    /** Контур снігу: потрібен на світлій темі, де білий майже зливається з `bg`. */
+    val snowEdge: Color,
+    val wire: Color,
+    /** Лампочки гірлянди (чергуються): бурштин, цегла, листя, крем. */
+    val bulbAmber: Color,
+    val bulbBrick: Color,
+    val bulbLeaf: Color,
+    val bulbCream: Color,
+)
+
+/** Гелловін: гарбуз, павутина, силуети павучка й кажанчика. */
+@Immutable
+class HalloweenColors(
+    val pumpkin: Color,
+    val pumpkinStem: Color,
+    val pumpkinFace: Color,
+    val web: Color,
+    /** Силуети павучка й кажанчика. */
+    val ink: Color,
+)
+
+/** Літо: піщаний замок, мушля, сонечко. */
+@Immutable
+class SummerColors(
+    val sand: Color,
+    val sandEdge: Color,
+    /** Прапорець на замку. */
+    val flag: Color,
+    val shell: Color,
+    val shellEdge: Color,
+    val sun: Color,
+)
+
+val LightSeason = SeasonColors(
+    winter = WinterColors(
+        snow = Color(0xFFFBFBF3), snowEdge = Color(0xFF9BA685), wire = Color(0xFF637545),
+        bulbAmber = Color(0xFFC79A3B), bulbBrick = Color(0xFFB5583A),
+        bulbLeaf = Color(0xFF7E9A5C), bulbCream = Color(0xFFE0C97A),
+    ),
+    halloween = HalloweenColors(
+        pumpkin = Color(0xFFC27A3E), pumpkinStem = Color(0xFF637545), pumpkinFace = Color(0xFF3A4528),
+        web = Color(0xFF9BA685), ink = Color(0xFF455230),
+    ),
+    summer = SummerColors(
+        sand = Color(0xFFC9B27A), sandEdge = Color(0xFFA08C55), flag = Color(0xFFB5583A),
+        shell = Color(0xFFE6CDAE), shellEdge = Color(0xFFB08F6A), sun = Color(0xFFD9A93E),
+    ),
+)
+
+val DarkSeason = SeasonColors(
+    winter = WinterColors(
+        snow = Color(0xFFEEF0E0), snowEdge = Color(0xFF8E9A74), wire = Color(0xFF8E9A74),
+        bulbAmber = Color(0xFFD8B35E), bulbBrick = Color(0xFFD07E62),
+        bulbLeaf = Color(0xFFA3BD82), bulbCream = Color(0xFFF0E2A8),
+    ),
+    halloween = HalloweenColors(
+        pumpkin = Color(0xFFD99256), pumpkinStem = Color(0xFF8E9A74), pumpkinFace = Color(0xFF1C2318),
+        web = Color(0xFF6F7E52), ink = Color(0xFFA8B293),
+    ),
+    summer = SummerColors(
+        sand = Color(0xFFB8A56E), sandEdge = Color(0xFF8C7E45), flag = Color(0xFFD07E62),
+        shell = Color(0xFFD9BE9C), shellEdge = Color(0xFFB08F6A), sun = Color(0xFFE3BC5A),
+    ),
+)
+
+fun seasonColors(mode: ThemeMode): SeasonColors =
+    if (mode == ThemeMode.Light) LightSeason else DarkSeason
+
 @Immutable
 class TvShotColors(
     val mode: ThemeMode,
@@ -95,6 +189,7 @@ class TvShotColors(
     val onStrong: Color,
     val onStrongMuted: Color,
     val pattern: PatternColors,
+    val season: SeasonColors,
 )
 
 val LightNeutral = NeutralColors(
@@ -201,6 +296,7 @@ fun tvShotColors(mode: ThemeMode, accent: Accent): TvShotColors {
         strong = a.strong, mid = a.mid, soft = a.soft,
         onStrong = a.onStrong, onStrongMuted = a.onStrongMuted,
         pattern = patternColors(mode),
+        season = seasonColors(mode),
     )
 }
 

@@ -616,9 +616,13 @@
 - [x] **LN-29.1** Логіка сезону (чиста функція, юніт-тести): зима з 1 грудня 00:01 до останнього
   дня лютого 23:59 (28/29, високосні), Гелловін (25 жовтня – 1 листопада), літо (червень –
   серпень), інакше нічого. Перевіряється при старті й на `ACTION_TIME_TICK` о півночі.
-  Зроблено: `seasonFor(LocalDate)` і `SeasonOverride` (прапорець `debug.tvshot.season`: `winter`,
-  `halloween`, `summer`, `none`) у `core/system/Season.kt`; перерахунок підключено до хвилинного
-  тика `ClockMonitor` у LN-29.3.
+  Зроблено: ядро з однією заглушкою на сезон. `core/system/Season.kt` (`seasonFor`, прапорець
+  `debug.tvshot.season` = `winter` / `halloween` / `summer` / `none`); `core/design/season/`
+  (контракт `SeasonDecor`, зони `DecorZones`, реєстр `SeasonDecors`, заглушки `WinterDecor`,
+  `HalloweenDecor`, `SummerDecor`; «Як додати сезон» у `SeasonDecor.kt` і `docs/ASSETS.md`);
+  групи барв сезонів у `SeasonColors`; хук у `HomeBackground` і `drawTileTop` великих плиток.
+  Перерахунок сезону — на хвилинному тику `ClockMonitor` у `MainActivity`. Саме оформлення —
+  LN-29.2–29.5 (окремі файли сезонів).
 - [ ] **LN-29.2** Асети: знайти в інтернеті маленькі векторні ілюстрації з ліцензією CC0 / OFL
   (сніжинки, гірлянда, гарбуз, павучок, піщаний замок, мушля), перевести у `ImageVector`,
   ліцензії й джерела записати в `docs/ASSETS.md`. Без растрових PNG, APK росте ≤ 100 КБ.

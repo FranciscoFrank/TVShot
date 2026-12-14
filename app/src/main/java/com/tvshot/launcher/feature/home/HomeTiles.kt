@@ -97,6 +97,7 @@ internal fun AppTile(
             .then(if (tileW != null) Modifier.size(tileW, TileSpec.largeHeight) else Modifier.height(TileSpec.smallHeight)),
         radius = radius,
         focusRequester = focusRequester,
+        seasonTop = large,
     ) { focused ->
         val img = image
         if (img != null && img.kind == ImageKind.Banner) {
@@ -205,6 +206,7 @@ internal fun LargeTextTile(
         modifier = modifier.size(TileSpec.largeWidth, TileSpec.largeHeight),
         radius = Radii.tileLarge,
         focusRequester = focusRequester,
+        seasonTop = true,
     ) { focused ->
         Column(
             modifier = Modifier

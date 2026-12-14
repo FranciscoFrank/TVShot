@@ -60,6 +60,9 @@ import com.tvshot.launcher.feature.home.QuickMenuState
 import com.tvshot.launcher.feature.home.StatusBar
 import com.tvshot.launcher.feature.home.fakeQuickMenuState
 import com.tvshot.launcher.core.system.MemInfoParser
+import com.tvshot.launcher.core.system.Season
+import com.tvshot.launcher.core.design.season.LocalSeasonDecor
+import com.tvshot.launcher.core.design.season.SeasonDecors
 import com.tvshot.launcher.core.system.BackgroundApps
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -150,6 +153,7 @@ internal fun AppNavHost(
     homeActions: HomeActions,
     platform: PlatformActions,
     backgroundPattern: Boolean = true,
+    season: Season = Season.None,
     uiMode: UiMode = UiMode.Simple,
     settingsVm: SettingsViewModel,
     lockVm: LockViewModel,
@@ -176,7 +180,7 @@ internal fun AppNavHost(
     }
     ScreenHost(navigator) { screen ->
         when (screen) {
-            Screen.Home -> HomeEntry(navigator, vm, graph, homeActions, backgroundPattern, uiMode, toggleMode)
+            Screen.Home -> HomeEntry(navigator, vm, graph, homeActions, backgroundPattern, season, uiMode, toggleMode)
             is Screen.Settings -> CompositionLocalProvider(LocalUiMode provides uiMode) {
               val sectionId = SettingsSections.idOf(screen.page)
               // Режим упав у «Простий» на технічному розділі: повертаємось на «Вигляд».
@@ -326,6 +330,7 @@ private fun HomeEntry(
     graph: AppGraph,
     homeActions: HomeActions,
     backgroundPattern: Boolean,
+    season: Season,
     uiMode: UiMode,
     toggleMode: (advanced: Boolean) -> Unit,
 ) {
@@ -396,6 +401,8 @@ private fun HomeEntry(
     val islandFocus = remember { IslandFocus() }
     val focusManager = LocalFocusManager.current
     Box {
+        val seasonDecor = if (backgroundPattern) SeasonDecors.of(season) else null
+        CompositionLocalProvider(LocalSeasonDecor provides seasonDecor) {
         HomeScreen(
             state = state,
             topBar = topBar,
@@ -418,7 +425,7 @@ private fun HomeEntry(
                 if (it.type != KeyEventType.KeyDown || it.key != Key.DirectionRight) return@onKeyEvent false
                 focusManager.moveFocus(FocusDirection.Right) || islandFocus.enterFromEdge()
             },
-            background = { HomeBackground(enabled = backgroundPattern) },
+            background = { HomeBackground(enabled = backgroundPattern, season = season) },
             weather = weatherWidget?.let { w -> { WeatherWidget(w.now, w.fahrenheit) } },
             island = {
                 IslandHost(islandState, graph.islandMemory, onOpen = { id ->
@@ -441,6 +448,7 @@ private fun HomeEntry(
                 }
             },
         )
+        }
         // Банер лише інформує й не бере фокус; дію виконує чип мережі (↑ з першого ряду).
         NoticeLayer(
             banner = banner,

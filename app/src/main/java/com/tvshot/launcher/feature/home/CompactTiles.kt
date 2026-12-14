@@ -191,6 +191,7 @@ internal fun CompactPinnedTile(
         modifier = modifier.size(spec.pinnedWidth.dp, spec.pinnedHeight.dp),
         radius = spec.pinnedRadius.dp,
         focusRequester = focusRequester,
+        seasonTop = true,
     ) { focused ->
         PinnedBody(spec, focused, title, subtitle) {
             TvIcon(icon, if (focused) c.onStrong else c.text, size = spec.pinnedIcon.dp)
@@ -315,6 +316,7 @@ internal fun CompactAppTile(
         ),
         radius = radius,
         focusRequester = focusRequester,
+        seasonTop = pinned,
     ) { focused ->
         val img = image
         if (img != null && img.kind == ImageKind.Banner) {

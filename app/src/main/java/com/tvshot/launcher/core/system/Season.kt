@@ -1,5 +1,6 @@
 package com.tvshot.launcher.core.system
 
+import android.annotation.SuppressLint
 import java.time.LocalDate
 import java.time.Month
 
@@ -50,6 +51,7 @@ object SeasonOverride {
     fun resolve(date: LocalDate, raw: String?): Season = parse(raw) ?: seasonFor(date)
 
     /** Читає системну властивість через рефлексію (`SystemProperties` прихований); збій дає порожньо. */
+    @SuppressLint("PrivateApi")
     fun readProperty(): String? = runCatching {
         Class.forName("android.os.SystemProperties")
             .getMethod("get", String::class.java)

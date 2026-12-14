@@ -26,6 +26,38 @@ NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE US
 OF THIS SOFTWARE.
 ```
 
+## Сезонне оформлення (`core/design/season`, LN-29)
+
+### Як додати сезон
+
+1. `Season` + правило дат у `seasonFor` (`core/system/Season.kt`), тест у `SeasonTest`.
+2. Група барв сезону в `SeasonColors` (`core/design/Color.kt`), світла й темна теми.
+3. `<Сезон>Decor.kt` (і за потреби `<Сезон>Shapes.kt`) у `core/design/season`: об'єкт, що
+   реалізує `SeasonDecor`; залежить лише від контракту, своєї групи барв і власних фігур.
+4. Один рядок у реєстрі `SeasonDecors.of`.
+
+Малюнки: власні векторні (`Path`-код) або CC0 / OFL із записаним джерелом. Кожну фігуру внеси
+в таблицю свого сезону: назва, походження («власний векторний малюнок, TV-Shot» чи джерело й
+ліцензія). Без растру, APK росте ≤ 100 КБ.
+
+### Зима
+
+| Малюнок | Походження |
+|---|---|
+| | |
+
+### Гелловін
+
+| Малюнок | Походження |
+|---|---|
+| | |
+
+### Літо
+
+| Малюнок | Походження |
+|---|---|
+| | |
+
 ## Шрифти
 
 - **Fixel** (MacPaw), SIL Open Font License 1.1: <https://github.com/macpaw/Fixel>
