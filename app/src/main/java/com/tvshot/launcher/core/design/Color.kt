@@ -104,6 +104,12 @@ class WinterColors(
     val bulbBrick: Color,
     val bulbLeaf: Color,
     val bulbCream: Color,
+    /** Бурульки: водянистий відтінок снігу, лише з контуром `snowEdge`. */
+    val ice: Color,
+    /** Ялинка. */
+    val fir: Color,
+    /** Вугілля, капелюх і ґудзики сніговика (темне на білому снігу в обох темах). */
+    val coal: Color,
 )
 
 /** Гелловін: гарбуз, павутина, силуети павучка й кажанчика. */
@@ -134,6 +140,7 @@ val LightSeason = SeasonColors(
         snow = Color(0xFFFBFBF3), snowEdge = Color(0xFF9BA685), wire = Color(0xFF637545),
         bulbAmber = Color(0xFFC79A3B), bulbBrick = Color(0xFFB5583A),
         bulbLeaf = Color(0xFF7E9A5C), bulbCream = Color(0xFFE0C97A),
+        ice = Color(0xFFE3EEE6), fir = Color(0xFF3D5A3E), coal = Color(0xFF455230),
     ),
     halloween = HalloweenColors(
         pumpkin = Color(0xFFC27A3E), pumpkinStem = Color(0xFF637545), pumpkinFace = Color(0xFF3A4528),
@@ -150,6 +157,7 @@ val DarkSeason = SeasonColors(
         snow = Color(0xFFEEF0E0), snowEdge = Color(0xFF8E9A74), wire = Color(0xFF8E9A74),
         bulbAmber = Color(0xFFD8B35E), bulbBrick = Color(0xFFD07E62),
         bulbLeaf = Color(0xFFA3BD82), bulbCream = Color(0xFFF0E2A8),
+        ice = Color(0xFFD2E0D6), fir = Color(0xFF5A7A57), coal = Color(0xFF252D20),
     ),
     halloween = HalloweenColors(
         pumpkin = Color(0xFFD99256), pumpkinStem = Color(0xFF8E9A74), pumpkinFace = Color(0xFF1C2318),
