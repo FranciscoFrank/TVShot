@@ -17,15 +17,16 @@ object SummerDecor : SeasonDecor {
 
         layers.layer(0f, 1040f, zones.width, zones.height) { drawDune(s, c.sand, c.sandEdge) }
 
-        // Замки: основа на дюні, верх прапорця ≈ y 997.
-        for (cx in floatArrayOf(380f, 1495f)) {
+        // Замки: основа на дюні, верх прапорця ≈ y 997. Стоять поза панеллю рядка стану
+        // «Розширеного» режиму (x 295–1625, y 950–1022), інакше вона їх закриває.
+        for (cx in floatArrayOf(200f, 1740f)) {
             layers.layer(cx - 46f, 990f, cx + 54f, 1076f) {
                 drawSandCastle(cx, 1074f, s, c.sand, c.sandEdge, c.flag)
             }
         }
 
         // Мушлі-віяла й равлик.
-        for ((cx, r) in listOf(480f to 15f, 1320f to 17f, 1680f to 13f)) {
+        for ((cx, r) in listOf(480f to 15f, 1320f to 17f, 1600f to 13f)) {
             layers.layer(cx - r - 3f, 1072f - r - 3f, cx + r + 3f, 1076f) {
                 drawFanShell(cx, 1072f, r, s, c.shell, c.shellEdge)
             }
