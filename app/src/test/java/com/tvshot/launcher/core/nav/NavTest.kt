@@ -68,6 +68,7 @@ class NavTest {
 
     @Test fun sectionRouting() {
         assertEquals(Screen.Settings(SettingsPage.Clock), Screen.forSection("clock"))
+        assertEquals(Screen.Settings(SettingsPage.Island), Screen.forSection("island"))
         assertEquals(Screen.Settings(SettingsPage.Home), Screen.forSection("home"))
         assertNull(Screen.forSection("media"))
     }

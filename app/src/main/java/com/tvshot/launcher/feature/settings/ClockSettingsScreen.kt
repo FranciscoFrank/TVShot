@@ -109,20 +109,6 @@ fun ClockSettingsScreen(
                     onClick = actions.onOpenWeather,
                 )
             }
-            item(key = "alerts") {
-                SettingRow(
-                    title = "Повітряна тривога",
-                    subtitle = "область для острівця збоку",
-                    onClick = actions.onOpenAlerts,
-                )
-            }
-            item(key = "ecoflow") {
-                SettingRow(
-                    title = "Зарядна станція EcoFlow",
-                    subtitle = "заряд і світло на острівці",
-                    onClick = actions.onOpenEcoFlow,
-                )
-            }
         }
     }
 }

@@ -95,6 +95,7 @@ import com.tvshot.launcher.feature.player.VideoPlayerRoute
 import com.tvshot.launcher.feature.settings.AndroidSettingItem
 import com.tvshot.launcher.feature.settings.BackupEntry
 import com.tvshot.launcher.feature.settings.ClockSettingsEntry
+import com.tvshot.launcher.feature.settings.IslandSettingsEntry
 import com.tvshot.launcher.feature.settings.FtpEntry
 import com.tvshot.launcher.feature.settings.StockAppsEntry
 import com.tvshot.launcher.feature.settings.HiddenAppsScreen
@@ -201,8 +202,14 @@ internal fun AppNavHost(
                     settingsVm, graph, nav, topBar.clock.headerTime,
                     onOpenIdleTab = { navigator.replace(Screen.Settings(SettingsPage.IdleTab)) },
                     onOpenWeather = { navigator.push(Screen.WeatherSettings) },
-                    onOpenAlerts = { navigator.push(Screen.AlertSettings) },
-                    onOpenEcoFlow = { navigator.push(Screen.EcoFlowSettings) },
+                    )
+                }
+                SettingsPage.Island -> {
+                    val topBar by vm.topBar.collectAsStateWithLifecycle()
+                    IslandSettingsEntry(
+                        graph, nav, topBar.clock.headerTime,
+                        onOpenAlerts = { navigator.push(Screen.AlertSettings) },
+                        onOpenEcoFlow = { navigator.push(Screen.EcoFlowSettings) },
                     )
                 }
                 SettingsPage.IdleTab -> {

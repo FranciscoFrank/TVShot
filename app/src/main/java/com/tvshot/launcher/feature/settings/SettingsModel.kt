@@ -21,6 +21,7 @@ object SettingsSections {
     const val APPEARANCE = "appearance"
     const val HOME = "home"
     const val CLOCK = "clock"
+    const val ISLAND = "island"
     const val MEDIA = "media"
     const val PARENTAL = "parental"
     const val BACKUP = "backup"
@@ -43,6 +44,8 @@ object SettingsSections {
             "Годинник і заставка",
             "Що показувати на головному екрані та під час бездіяльності.",
         ),
+
+        SettingsSection(ISLAND, "Острівець", "Плашка збоку головного екрана: тривоги, зарядна станція."),
         SettingsSection(MEDIA, "Медіа і плеєр", "Папки, підписи й поведінка плеєра."),
         SettingsSection(PARENTAL, "Батьківський контроль", "Режими та PIN-код."),
         SettingsSection(BACKUP, "Резервна копія", "Збереження й відновлення налаштувань."),
@@ -56,6 +59,7 @@ object SettingsSections {
         com.tvshot.launcher.core.nav.SettingsPage.Home -> HOME
         com.tvshot.launcher.core.nav.SettingsPage.Clock,
         com.tvshot.launcher.core.nav.SettingsPage.IdleTab -> CLOCK
+        com.tvshot.launcher.core.nav.SettingsPage.Island -> ISLAND
         com.tvshot.launcher.core.nav.SettingsPage.Parental -> PARENTAL
         com.tvshot.launcher.core.nav.SettingsPage.Backup -> BACKUP
         com.tvshot.launcher.core.nav.SettingsPage.Ftp -> FTP

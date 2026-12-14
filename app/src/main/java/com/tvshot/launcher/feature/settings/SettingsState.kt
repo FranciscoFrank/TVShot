@@ -139,9 +139,6 @@ class ClockSettingsActions(
     val onWeather: (Boolean) -> Unit,
     /** Відкриває екран вибору міста погоди (LN-6.2). */
     val onOpenWeather: () -> Unit = {},
-    /** Відкриває екран області повітряних тривог (LN-25.2). */
-    val onOpenAlerts: () -> Unit = {},
-    val onOpenEcoFlow: () -> Unit = {},
 )
 
 @Immutable

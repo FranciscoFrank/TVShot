@@ -6,7 +6,7 @@ import com.tvshot.launcher.feature.settings.AndroidSettingsLinks
 import com.tvshot.launcher.feature.settings.SettingsSections
 
 /** Сторінки налаштувань лаунчера; [IdleTab] — друга вкладка розділу «Годинник і заставка». */
-enum class SettingsPage { Appearance, Home, Clock, IdleTab, Parental, Backup, Ftp, Stock,
+enum class SettingsPage { Appearance, Home, Clock, IdleTab, Island, Parental, Backup, Ftp, Stock,
     SysNetwork, SysDisplay, SysSound, SysApps, SysStorage, SysDateLang, SysSecurity, SysAbout,
 }
 
@@ -44,6 +44,7 @@ sealed interface Screen {
             SettingsSections.APPEARANCE -> Settings(SettingsPage.Appearance)
             SettingsSections.HOME -> Settings(SettingsPage.Home)
             SettingsSections.CLOCK -> Settings(SettingsPage.Clock)
+            SettingsSections.ISLAND -> Settings(SettingsPage.Island)
             SettingsSections.PARENTAL -> Settings(SettingsPage.Parental)
             SettingsSections.BACKUP -> Settings(SettingsPage.Backup)
             SettingsSections.FTP -> Settings(SettingsPage.Ftp)
@@ -68,6 +69,7 @@ sealed interface Screen {
         fun forDebugName(name: String?): Screen? = when (name?.lowercase()) {
             "settings" -> Settings()
             "stock" -> Settings(SettingsPage.Stock)
+            "island" -> Settings(SettingsPage.Island)
             "sysnetwork" -> Settings(SettingsPage.SysNetwork)
             "sysdisplay" -> Settings(SettingsPage.SysDisplay)
             "syssound" -> Settings(SettingsPage.SysSound)
