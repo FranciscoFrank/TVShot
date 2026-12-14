@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import com.tvshot.launcher.core.design.EdgeFocusScroll
 import com.tvshot.launcher.core.design.MoreBelowCue
 import com.tvshot.launcher.core.design.MoreBelowReserve
+import com.tvshot.launcher.core.design.MoreAboveReserve
 import com.tvshot.launcher.core.design.scrollShadeColor
 import com.tvshot.launcher.core.design.scrollShade
 import com.tvshot.launcher.core.design.SectionLabel
@@ -51,11 +52,11 @@ internal fun SectionList(
 ) {
     val state = rememberLazyListState()
     val shade = scrollShadeColor()
-    EdgeFocusScroll(margin = 16.dp, endMargin = MoreBelowReserve) {
+    EdgeFocusScroll(margin = MoreAboveReserve, endMargin = MoreBelowReserve) {
         Box(modifier.fillMaxWidth()) {
             LazyColumn(
                 state = state,
-                modifier = Modifier.fillMaxSize().scrollShade(shade) { state.canScrollForward },
+                modifier = Modifier.fillMaxSize().scrollShade(shade, { state.canScrollBackward }, { state.canScrollForward }),
                 contentPadding = PaddingValues(horizontal = 8.dp, vertical = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.m),
                 content = content,

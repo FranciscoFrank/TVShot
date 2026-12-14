@@ -23,37 +23,54 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-/** Висота тіні внизу прокручуваного списку (LN-25.15/25.18). */
-val ScrollShadeHeight: Dp = 64.dp
+/** Висота згасання внизу прокручуваного списку (LN-25.15/25.18/25.19). */
+val ScrollShadeHeight: Dp = 112.dp
 
-/** Скільки місця знизу списку займає підказка [MoreBelowCue] разом із тінню. */
+/** Висота згасання зверху, коли вище є сховані пункти. */
+val ScrollShadeTopHeight: Dp = 40.dp
+
+/** Скільки місця знизу списку займає підказка [MoreBelowCue] разом зі згасанням. */
 val MoreBelowReserve: Dp = ScrollShadeHeight + 8.dp
 
-/** Колір тіні: основний текст теми з низькою непрозорістю, видно і на `bg`, і на `surface`. */
+/** Поле зверху під згасання, щоб рядок у фокусі при гортанні вгору не тонув у ньому. */
+val MoreAboveReserve: Dp = ScrollShadeTopHeight + 8.dp
+
+/** Колір згасання — тло екрана: вміст розчиняється в ньому без видимих країв (LN-25.19). */
 @Composable
-fun scrollShadeColor(): Color = TvShotTheme.colors.text.copy(alpha = 0.16f)
+fun scrollShadeColor(): Color = TvShotTheme.colors.bg
 
 /**
- * Тінь унизу прокручуваного списку (LN-25.15/25.18): видно, що нижче є ще пункти. Малюється поверх
- * вмісту градієнтом до [color], лише поки [canScrollForward] = `true`. Стан читається у фазі
- * малювання, тож прокрутка не перекомпоновує екран і не перераховує layout.
+ * Згасання країв прокручуваного списку (LN-25.15/25.19): унизу, поки [canScrollForward], і зверху,
+ * поки [canScrollBackward], вміст плавно переходить у [color] (тло екрана). Без затемнення:
+ * темна тінь давала прямокутник із жорсткими краями поверх тла. Стан читається у фазі малювання,
+ * тож прокрутка не перекомпоновує екран і не перераховує layout.
  */
 fun Modifier.scrollShade(
     color: Color,
-    height: Dp = ScrollShadeHeight,
+    canScrollBackward: () -> Boolean,
     canScrollForward: () -> Boolean,
+    bottom: Dp = ScrollShadeHeight,
+    top: Dp = ScrollShadeTopHeight,
 ): Modifier = drawWithContent {
     drawContent()
     if (canScrollForward()) {
-        val h = height.toPx().coerceAtMost(size.height)
+        val h = bottom.toPx().coerceAtMost(size.height)
         drawRect(
             brush = Brush.verticalGradient(
                 0f to color.copy(alpha = 0f),
+                0.55f to color.copy(alpha = 0.8f),
                 1f to color,
                 startY = size.height - h,
                 endY = size.height,
             ),
             topLeft = Offset(0f, size.height - h),
+            size = Size(size.width, h),
+        )
+    }
+    if (canScrollBackward()) {
+        val h = top.toPx().coerceAtMost(size.height)
+        drawRect(
+            brush = Brush.verticalGradient(0f to color, 1f to color.copy(alpha = 0f), startY = 0f, endY = h),
             size = Size(size.width, h),
         )
     }

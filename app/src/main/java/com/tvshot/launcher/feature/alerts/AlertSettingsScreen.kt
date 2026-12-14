@@ -34,6 +34,7 @@ import com.tvshot.launcher.core.data.alerts.AlertsLink
 import com.tvshot.launcher.core.design.scrollShade
 import com.tvshot.launcher.core.design.scrollShadeColor
 import com.tvshot.launcher.core.design.MoreBelowReserve
+import com.tvshot.launcher.core.design.MoreAboveReserve
 import com.tvshot.launcher.core.design.MoreBelowCue
 import com.tvshot.launcher.core.design.EdgeFocusScroll
 import com.tvshot.launcher.core.design.HintCard
@@ -299,11 +300,11 @@ private fun OptionList(
     }
     val shade = scrollShadeColor()
     // Поле знизу під чип «ще N нижче» (LN-25.18), щоб рядок у фокусі не ховався під ним.
-    EdgeFocusScroll(margin = 16.dp, endMargin = MoreBelowReserve) {
+    EdgeFocusScroll(margin = MoreAboveReserve, endMargin = MoreBelowReserve) {
         Box(modifier) {
             LazyColumn(
                 state = listState,
-                modifier = Modifier.fillMaxSize().scrollShade(shade) { listState.canScrollForward },
+                modifier = Modifier.fillMaxSize().scrollShade(shade, { listState.canScrollBackward }, { listState.canScrollForward }),
                 contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(sp.m),
                 content = content,

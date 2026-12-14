@@ -1,5 +1,9 @@
 package com.tvshot.launcher.feature.settings
 
+import com.tvshot.launcher.core.design.EdgeFocusScroll
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.focusGroup
@@ -211,14 +215,27 @@ private fun SettingsSidebar(
     // пункти стають нижчими, а список прокручується, щоб блок Android завжди був на екрані.
     val compact = sections.size > CompactSidebarThreshold
     val gap = if (compact) 4.dp else 6.dp
-    val scroll = rememberScrollState()
+    // Кожен вибір розділу пересоздає екран (`replace`): без пам'яті прокрутка скидалася б на 0, і
+    // вибраний нижній розділ ховався б за краєм (LN-25.19).
+    val scroll = rememberScrollState(SidebarScrollMemory.value)
+    LaunchedEffect(scroll) { snapshotFlow { scroll.value }.collect { SidebarScrollMemory.value = it } }
+    val selectedInView = remember { BringIntoViewRequester() }
+    LaunchedEffect(selectedId) {
+        withFrameNanos { } // після першого layout
+        selectedInView.bringIntoView()
+    }
     val shade = scrollShadeColor()
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(gap)) {
+        // Поля під згасання країв: пункт у фокусі чи вибраний не тоне в ньому.
+        EdgeFocusScroll(margin = SidebarFadeTop + 8.dp, endMargin = SidebarFadeBottom + 8.dp) {
         Column(
             modifier = Modifier
                 .weight(1f)
                 .then(if (selectedAndroidId == null) Modifier.focusRestorer(selectedItem) else Modifier)
-                .scrollShade(shade) { scroll.canScrollForward }
+                .scrollShade(
+                    shade, { scroll.canScrollBackward }, { scroll.canScrollForward },
+                    bottom = SidebarFadeBottom, top = SidebarFadeTop,
+                )
                 .verticalScroll(scroll),
             verticalArrangement = Arrangement.spacedBy(gap),
         ) {
@@ -237,8 +254,10 @@ private fun SettingsSidebar(
                     onClick = { nav.onSelectSection(s.id) },
                     focusRequester = if (selected) selectedItem else null,
                     height = if (compact) 52.dp else 60.dp,
+                    modifier = if (selected) Modifier.bringIntoViewRequester(selectedInView) else Modifier,
                 )
             }
+        }
         }
         AndroidBlock(androidItems, selectedAndroidId, selectedItem, nav.onAndroidItem, nav.onAllAndroid)
     }
@@ -251,12 +270,13 @@ private fun SidebarItem(
     onClick: () -> Unit,
     focusRequester: FocusRequester?,
     height: Dp,
+    modifier: Modifier = Modifier,
 ) {
     val c = TvShotTheme.colors
     TvFocusSurface(
         onClick = onClick,
         contentDescription = if (selected) "$title, вибрано" else title,
-        modifier = Modifier.fillMaxWidth().height(height),
+        modifier = modifier.fillMaxWidth().height(height),
         radius = 18.dp,
         scale = 1f,
         restColor = if (selected) c.strong else Color.Transparent,
@@ -609,4 +629,13 @@ internal fun HintLink(text: String, onClick: () -> Unit, modifier: Modifier = Mo
             color = if (focused) c.strong else c.onStrong,
         )
     }
+}
+
+/** Згасання країв сайдбара: нижче, ніж у списках розділів, бо сайдбар короткий. */
+private val SidebarFadeBottom = 64.dp
+private val SidebarFadeTop = 28.dp
+
+/** Прокрутка сайдбара між переходами по розділах (кожен перехід — новий екран). Лише головний потік. */
+private object SidebarScrollMemory {
+    var value = 0
 }
