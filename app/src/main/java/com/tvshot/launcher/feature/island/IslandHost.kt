@@ -7,6 +7,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -90,6 +93,7 @@ fun BoxScope.IslandHost(
     focus: IslandFocus? = null,
 ) {
     if (!state.visible) return
+    val segments = IslandLogic.segments(state)
     val lead = IslandLogic.lead(state.items)
     var expanded by remember { mutableStateOf(false) }
     LaunchedEffect(lead?.id, lead?.expandToken) {
@@ -100,12 +104,13 @@ fun BoxScope.IslandHost(
         expanded = false
     }
     var focused by remember { mutableStateOf(false) }
-    val details = if (focused) lead ?: state.calm else lead?.takeIf { expanded }
-    val form = if (details != null) Form.Expanded else Form.Capsule
+    // У фокусі — усі стани списком (LN-25.17); на подію — лише вона.
+    val details: List<IslandItem> = if (focused) segments else listOfNotNull(lead?.takeIf { expanded })
+    val form = if (details.isNotEmpty()) Form.Expanded else Form.Capsule
 
     val mode = LocalAnimationMode.current
     val progress = remember { Animatable(1f) }
-    LaunchedEffect(form, details?.id) {
+    LaunchedEffect(form, details.map { it.id }) {
         val spec = FocusPolicy.animationSpec(mode)
         if (spec == null) {
             progress.snapTo(1f)
@@ -115,11 +120,7 @@ fun BoxScope.IslandHost(
         }
     }
 
-    val description = when {
-        lead != null -> "Острівець: ${lead.description}"
-        state.calm != null -> "Острівець: ${state.calm.description}"
-        else -> "Острівець: спокійно"
-    }
+    val description = "Острівець: " + (segments.joinToString("; ") { it.description }.ifEmpty { "спокійно" })
     Box(
         modifier = modifier
             .align(Alignment.CenterEnd)
@@ -135,13 +136,18 @@ fun BoxScope.IslandHost(
             .semantics { liveRegion = LiveRegionMode.Polite },
     ) {
         val content: @Composable () -> Unit = {
-            if (details != null) ExpandedPill(details) else Capsule(state.items)
+            when (details.size) {
+                0 -> Capsule(segments)
+                1 -> ExpandedPill(details[0])
+                else -> ExpandedList(details)
+            }
         }
         if (onOpen == null) {
             Box(Modifier.semantics(mergeDescendants = true) { contentDescription = description }) { content() }
         } else {
             TvFocusSurface(
-                onClick = { onOpen(details?.id ?: lead?.id) },
+                // Один стан — його екран; кілька — розділ «Острівець» (null).
+                onClick = { onOpen(details.singleOrNull()?.id ?: segments.singleOrNull()?.id) },
                 contentDescription = description,
                 modifier = Modifier
                     .focusProperties { canFocus = focus == null || focus.armed }
@@ -150,7 +156,7 @@ fun BoxScope.IslandHost(
                         if (!it.isFocused) focus?.armed = false
                     },
                 focusRequester = focus?.requester,
-                radius = if (details != null) ExpandedRadius else PillRadius,
+                radius = if (details.isNotEmpty()) ExpandedRadius else PillRadius,
                 scale = 1f,
                 restColor = Color.Transparent,
                 restBorder = null,
@@ -164,7 +170,8 @@ fun BoxScope.IslandHost(
 @Composable
 private fun Capsule(items: List<IslandItem>) {
     val c = TvShotTheme.colors
-    if (items.isEmpty()) {
+    // Лише спокій (або місцевість ще не визначена): кругла капсула з синьою сиреною.
+    if (items.isEmpty() || (items.size == 1 && items[0].tone == IslandTone.Calm)) {
         CalmCircle()
         return
     }
@@ -179,8 +186,7 @@ private fun Capsule(items: List<IslandItem>) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        val ordered = IslandLogic.collapsedOrder(items)
-        ordered.forEachIndexed { index, item ->
+        items.forEachIndexed { index, item ->
             if (index > 0) Box(Modifier.size(width = 20.dp, height = 2.dp).background(c.pattern.ring, CircleShape))
             CapsuleItem(item)
         }
@@ -258,6 +264,55 @@ private fun ExpandedPill(item: IslandItem) {
     }
 }
 
+/** Острівець у фокусі (LN-25.17): одна плашка, у ній усі стани рядками через роздільник. */
+@Composable
+private fun ExpandedList(items: List<IslandItem>) {
+    val c = TvShotTheme.colors
+    val t = TvShotTheme.typography
+    val shape = RoundedCornerShape(ExpandedRadius)
+    Column(
+        modifier = Modifier
+            .width(IntrinsicSize.Max)
+            .widthIn(min = 300.dp, max = 460.dp)
+            .shadow(14.dp, shape)
+            .background(c.surface, shape)
+            .border(2.dp, c.pattern.ring, shape)
+            .padding(vertical = 6.dp),
+    ) {
+        items.forEachIndexed { index, item ->
+            if (index > 0) {
+                Box(Modifier.fillMaxWidth().padding(horizontal = 18.dp).height(2.dp).background(c.outline))
+            }
+            val colors = toneColors(item.tone)
+            Row(
+                modifier = Modifier.padding(start = 14.dp, top = 10.dp, bottom = 10.dp, end = 18.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
+            ) {
+                Box(Modifier.size(44.dp).background(colors.fill, CircleShape), contentAlignment = Alignment.Center) {
+                    TvIcon(IslandIcons.of(item.glyph), colors.onFill, size = 24.dp)
+                }
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    TvText(
+                        item.title,
+                        style = t.titleS.copy(fontWeight = FontWeight.SemiBold),
+                        color = c.text,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    TvText(
+                        item.subtitle,
+                        style = t.metaS.copy(fontSize = 13.sp),
+                        color = c.textMuted,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+        }
+    }
+}
+
 private class ToneColors(val fill: Color, val onFill: Color, val onFillMuted: Color)
 
 @Composable
@@ -276,7 +331,7 @@ private fun toneColors(tone: IslandTone): ToneColors {
  */
 @Composable
 fun BoxScope.IslandBadge(state: IslandUiState, modifier: Modifier = Modifier, offsetX: Int = 0, offsetY: Int = 0) {
-    val alerts = state.items.filter { it.tone == IslandTone.Alert }
+    val alerts = IslandLogic.badgeItems(state)
     if (alerts.isEmpty()) return
     Box(
         modifier

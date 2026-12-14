@@ -54,6 +54,22 @@ object IslandLogic {
 
     /** Згорнута плашка показує елементи від важливіших до менш важливих. */
     fun collapsedOrder(items: List<IslandItem>): List<IslandItem> = items.sortedByDescending { it.priority }
+
+    /**
+     * Усі стани для головного (LN-25.17), у капсулі через роздільник. Зверху завжди місце тривоги:
+     * сама тривога (чи відбій) або синя сирена спокою, якщо її не вимкнули. Далі решта джерел від
+     * важливіших (станція, пізніше світло).
+     */
+    fun segments(state: IslandUiState): List<IslandItem> {
+        val alert = state.items.firstOrNull { it.id == AlertIsland.ID }
+            ?: state.calm?.takeIf { state.showDot }
+        val rest = collapsedOrder(state.items.filter { it.id != AlertIsland.ID })
+        return listOfNotNull(alert) + rest
+    }
+
+    /** Поза головним (заставка, плеєр, LN-25.5/25.17) — лише сама повітряна тривога. */
+    fun badgeItems(state: IslandUiState): List<IslandItem> =
+        state.items.filter { it.id == AlertIsland.ID && it.tone == IslandTone.Alert }
 }
 
 /**

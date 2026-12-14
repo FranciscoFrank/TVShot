@@ -24,6 +24,31 @@ class IslandLogicTest {
         assertTrue(IslandUiState(items = listOf(item("a", 1))).visible)
     }
 
+    @Test fun segmentsKeepAlertSlotOnTopWithCalmSiren() {
+        val calm = AlertIsland.calm("Луцький р-н")
+        val station = item(EcoFlowIsland.ID, 40)
+        // Спокій + станція: сирена не зникає, станція під нею.
+        val s = IslandUiState(items = listOf(station), showDot = true, calm = calm)
+        assertEquals(listOf(AlertIsland.ID, EcoFlowIsland.ID), IslandLogic.segments(s).map { it.id })
+        assertEquals(IslandTone.Calm, IslandLogic.segments(s)[0].tone)
+        // Сирену в спокої вимкнено — лише станція.
+        assertEquals(listOf(EcoFlowIsland.ID), IslandLogic.segments(s.copy(showDot = false)).map { it.id })
+        // Тривога займає місце сирени, навіть якщо проблема станції теж важлива.
+        val alert = item(AlertIsland.ID, 100)
+        val busy = IslandUiState(items = listOf(item(EcoFlowIsland.ID, 95), alert), showDot = true, calm = calm)
+        assertEquals(listOf(AlertIsland.ID, EcoFlowIsland.ID), IslandLogic.segments(busy).map { it.id })
+        assertEquals(IslandTone.Alert, IslandLogic.segments(busy)[0].tone)
+    }
+
+    @Test fun badgeShowsOnlyAirAlert() {
+        val lowStation = item(EcoFlowIsland.ID, 95) // тон Alert, але це не тривога
+        assertTrue(IslandLogic.badgeItems(IslandUiState(items = listOf(lowStation))).isEmpty())
+        val alert = item(AlertIsland.ID, 100)
+        assertEquals(listOf(alert), IslandLogic.badgeItems(IslandUiState(items = listOf(lowStation, alert))))
+        val clear = alert.copy(tone = IslandTone.Accent) // відбій
+        assertTrue(IslandLogic.badgeItems(IslandUiState(items = listOf(clear))).isEmpty())
+    }
+
     @Test fun memoryExpandsOncePerToken() {
         val memory = IslandMemory()
         assertTrue(memory.claimExpansion(item("a", 1, token = 1)))

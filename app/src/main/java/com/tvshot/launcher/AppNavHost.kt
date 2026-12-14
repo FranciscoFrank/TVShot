@@ -19,6 +19,7 @@ import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.platform.LocalFocusManager
 import com.tvshot.launcher.feature.island.IslandFocus
+import com.tvshot.launcher.feature.island.AlertIsland
 import com.tvshot.launcher.feature.island.EcoFlowIsland
 import androidx.compose.ui.input.key.type
 import androidx.lifecycle.Lifecycle
@@ -400,7 +401,13 @@ private fun HomeEntry(
             weather = weatherWidget?.let { w -> { WeatherWidget(w.now, w.fahrenheit) } },
             island = {
                 IslandHost(islandState, graph.islandMemory, onOpen = { id ->
-                    navigator.push(if (id == EcoFlowIsland.ID) Screen.EcoFlowSettings else Screen.AlertSettings)
+                    navigator.push(
+                        when (id) {
+                            EcoFlowIsland.ID -> Screen.EcoFlowSettings
+                            AlertIsland.ID -> Screen.AlertSettings
+                            else -> Screen.Settings(SettingsPage.Island)
+                        },
+                    )
                 }, focus = islandFocus)
             },
             advanced = uiMode == UiMode.Advanced,
