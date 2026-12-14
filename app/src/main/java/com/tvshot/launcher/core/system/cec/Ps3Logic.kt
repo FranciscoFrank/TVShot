@@ -67,4 +67,6 @@ object Ps3Logic {
     fun powerOnNotice(hdmiPort: Int) = "PS3 вмикається. Перемкніть телевізор на HDMI $hdmiPort"
 
     const val POWER_OFF_NOTICE = "PS3 вимикається"
+
+    const val SEND_FAILED_NOTICE = "Не вдалося надіслати команду PS3"
 }

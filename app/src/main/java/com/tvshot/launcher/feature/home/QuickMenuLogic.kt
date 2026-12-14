@@ -1,8 +1,9 @@
 package com.tvshot.launcher.feature.home
 
 import androidx.compose.runtime.Immutable
+import com.tvshot.launcher.core.system.cec.Ps3Power
 
-enum class QuickAction { FreeMemory, Sleep, Power, Settings, ToggleMode }
+enum class QuickAction { FreeMemory, Sleep, Power, Settings, ToggleMode, Ps3 }
 
 /**
  * Стан швидкого меню (LN-14.1). Числа лише для показу: справжні заміри й закриття застосунків
@@ -20,9 +21,18 @@ data class QuickMenuState(
     val advancedMode: Boolean = false,
     /** Залишок таймера сну («ще 42 хв») або `null`; підказка в пункті «Живлення» (LN-14.7). */
     val sleepTimerText: String? = null,
+    /** Стан PS3 для пункту «Увімкнути/Вимкнути PS3» (LN-26.5); `null` = CEC недоступний чи PS3 не відповідає, пункту немає. */
+    val ps3Power: Ps3Power? = null,
 )
 
 object QuickMenuLogic {
+    /** Підпис пункту PS3: у режимі очікування вмикаємо, увімкнену вимикаємо; `null` — пункт прихований. Однаковий у обох режимах. */
+    fun ps3Label(power: Ps3Power?): String? = when (power) {
+        Ps3Power.Standby -> "Увімкнути PS3"
+        Ps3Power.On -> "Вимкнути PS3"
+        else -> null
+    }
+
     /** Памʼять після «звільнення»: не менше нуля, [freedMb] до 0 приводиться без мінуса. */
     fun usedAfterFree(state: QuickMenuState): Int =
         (state.memUsedMb - (state.freedMb ?: 0).coerceAtLeast(0)).coerceAtLeast(0)

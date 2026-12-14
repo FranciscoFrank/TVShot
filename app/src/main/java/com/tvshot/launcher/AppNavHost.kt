@@ -347,6 +347,12 @@ private fun HomeEntry(
     var powerOpen by remember { mutableStateOf(false) }
     var closablePackages by remember { mutableStateOf(emptyList<String>()) }
     var usbToast by remember { mutableStateOf<Notice?>(null) }
+    var ps3Notice by remember { mutableStateOf<Notice?>(null) }
+    LaunchedEffect(ps3Notice) {
+        val n = ps3Notice ?: return@LaunchedEffect
+        delay(n.timeoutMs ?: Notices.PS3_TIMEOUT_MS)
+        if (ps3Notice == n) ps3Notice = null
+    }
     // «Розширений»: OK на чипі мережі відкриває бічну панель (LN-5.4), «Простий» одразу веде в налаштування.
     var networkOpen by remember { mutableStateOf(false) }
     val advanced = uiMode == UiMode.Advanced
@@ -401,7 +407,10 @@ private fun HomeEntry(
             modifier = Modifier.onPreviewKeyEvent {
                 graph.inputActivity.onInput()
                 if (it.type == KeyEventType.KeyDown && it.key == Key.Menu && quick == null) {
-                    quick = fakeQuickMenuState().copy(backgroundApps = null, estimatedFreeMb = 0, advancedMode = advanced)
+                    quick = fakeQuickMenuState().copy(
+                        backgroundApps = null, estimatedFreeMb = 0, advancedMode = advanced,
+                        ps3Power = graph.ps3Monitor.state.value.power.takeIf { graph.ps3Monitor.available },
+                    )
                     true
                 } else false
             }.onKeyEvent {
@@ -436,6 +445,7 @@ private fun HomeEntry(
         NoticeLayer(
             banner = banner,
             toast = usbToast,
+            info = ps3Notice,
             onOpenMedia = {
                 graph.pendingMediaSource = usbToast?.payload
                 usbToast = null
@@ -487,6 +497,10 @@ private fun HomeEntry(
                             QuickAction.Sleep -> navigator.push(Screen.Idle)
                             QuickAction.ToggleMode -> toggleMode(uiMode == UiMode.Advanced)
                             QuickAction.Power -> powerOpen = true
+                            QuickAction.Ps3 -> {
+                                restoreTick++
+                                quickScope.launch { runPs3Toggle(graph.ps3Monitor) { ps3Notice = it } }
+                            }
                             else -> restoreTick++
                         }
                     }
@@ -605,4 +619,20 @@ private fun OnboardingEntry(navigator: Navigator, graph: AppGraph, pop: () -> Un
         onOpenHomePicker = platform.openHomePicker,
         onClose = pop,
     )
+}
+
+/**
+ * Дія «Увімкнути/Вимкнути PS3» зі швидкого меню (LN-26.5): надсилає кадри, показує банер
+ * ([onNotice]) і через [Ps3Logic.REFRESH_AFTER_ACTION_MS] перечитує стан.
+ */
+private suspend fun runPs3Toggle(monitor: com.tvshot.launcher.core.system.cec.Ps3Monitor, onNotice: (Notice) -> Unit) {
+    val hdmi = monitor.state.value.hdmiPort
+    val message = when (monitor.toggle()) {
+        com.tvshot.launcher.core.system.cec.Ps3Power.Standby -> Ps3Logic.powerOnNotice(hdmi)
+        com.tvshot.launcher.core.system.cec.Ps3Power.On -> Ps3Logic.POWER_OFF_NOTICE
+        else -> Ps3Logic.SEND_FAILED_NOTICE
+    }
+    onNotice(Notices.ps3(message, SystemClock.elapsedRealtime()))
+    delay(Ps3Logic.REFRESH_AFTER_ACTION_MS)
+    monitor.refresh()
 }

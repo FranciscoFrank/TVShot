@@ -19,3 +19,26 @@ class Ps3ChipTest {
         assertEquals(Ps3ChipState(on = false, stateText = "вимк."), ps3Chip(true, Ps3Power.Standby))
     }
 }
+
+class QuickMenuPs3Test {
+    @Test
+    fun labelDependsOnPower() {
+        assertEquals("Увімкнути PS3", QuickMenuLogic.ps3Label(Ps3Power.Standby))
+        assertEquals("Вимкнути PS3", QuickMenuLogic.ps3Label(Ps3Power.On))
+        assertNull(QuickMenuLogic.ps3Label(Ps3Power.Unknown))
+        assertNull(QuickMenuLogic.ps3Label(null))
+    }
+
+    @Test
+    fun actionClosesMenu() {
+        org.junit.Assert.assertTrue(QuickMenuLogic.closesMenu(QuickAction.Ps3))
+    }
+
+    @Test
+    fun ps3NoticeExpires() {
+        val n = Notices.ps3("PS3 вимикається", nowMs = 1_000L)
+        assertEquals(NoticeKind.Ps3, n.kind)
+        assertEquals(Notices.PS3_TIMEOUT_MS, n.timeoutMs)
+        org.junit.Assert.assertTrue(n.isExpired(1_000L + Notices.PS3_TIMEOUT_MS))
+    }
+}

@@ -125,6 +125,9 @@ fun QuickMenu(
                     onClick = { onAction(QuickAction.FreeMemory) },
                 )
                 QuickRow(ShellIcons.Moon, "Сон", null, "Сон", null) { onAction(QuickAction.Sleep) }
+                QuickMenuLogic.ps3Label(state.ps3Power)?.let { label ->
+                    QuickRow(ShellIcons.Gamepad, label, null, label, null) { onAction(QuickAction.Ps3) }
+                }
                 if (PowerLogic.entryVisible(state.advancedMode)) {
                     QuickRow(
                         ShellIcons.Restart, "Живлення", state.sleepTimerText,

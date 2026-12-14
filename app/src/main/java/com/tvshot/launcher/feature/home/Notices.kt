@@ -31,6 +31,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
@@ -68,12 +69,22 @@ fun NoticeLayer(
     onLater: () -> Unit,
     onToastExpired: () -> Unit,
     modifier: Modifier = Modifier,
+    /** Інформаційний банер про PS3 (LN-26.5): під банером мережі, не фокусується. */
+    info: Notice? = null,
 ) {
     Box(modifier.fillMaxSize()) {
         if (banner != null) {
             NoConnectionBanner(
                 banner,
                 Modifier.align(Alignment.TopCenter).padding(top = 160.dp),
+            )
+        }
+        if (info != null) {
+            NoticeBanner(
+                info,
+                ShellIcons.Gamepad,
+                hint = null,
+                modifier = Modifier.align(Alignment.TopCenter).padding(top = if (banner != null) 280.dp else 160.dp),
             )
         }
         if (toast != null) {
@@ -90,7 +101,12 @@ fun NoticeLayer(
 
 /** Банер «Немає інтернету» (880 dp, значок, заголовок, підказка, «Мережа ↗»). Не фокусується. */
 @Composable
-fun NoConnectionBanner(notice: Notice, modifier: Modifier = Modifier) {
+fun NoConnectionBanner(notice: Notice, modifier: Modifier = Modifier) =
+    NoticeBanner(notice, TvIcons.WiFiOff, hint = "Мережа", modifier = modifier)
+
+/** Спільна розкладка банера: [hint] — необовʼязкова пілюля-вказівник праворуч (сама не інтерактивна). */
+@Composable
+fun NoticeBanner(notice: Notice, icon: ImageVector, hint: String?, modifier: Modifier = Modifier) {
     val c = TvShotTheme.colors
     val t = TvShotTheme.typography
     val shape = RoundedCornerShape(Radii.panel)
@@ -111,13 +127,13 @@ fun NoConnectionBanner(notice: Notice, modifier: Modifier = Modifier) {
         Box(
             Modifier.size(52.dp).background(c.surfaceMuted, RoundedCornerShape(Radii.plate)),
             contentAlignment = Alignment.Center,
-        ) { TvIcon(TvIcons.WiFiOff, c.text, size = 26.dp) }
+        ) { TvIcon(icon, c.text, size = 26.dp) }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.stackGap)) {
             TvText(notice.title, style = t.titleM, maxLines = 1)
             TvText(notice.message, style = t.bodyS, color = c.textMuted)
         }
         // Підказка-вказівник на чип мережі; сама не інтерактивна, тому не фокусується.
-        Row(
+        if (hint != null) Row(
             modifier = Modifier
                 .height(52.dp)
                 .border(2.dp, c.soft, RoundedCornerShape(Radii.plate))
@@ -125,7 +141,7 @@ fun NoConnectionBanner(notice: Notice, modifier: Modifier = Modifier) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            TvText("Мережа", style = t.titleS, maxLines = 1)
+            TvText(hint, style = t.titleS, maxLines = 1)
             TvIcon(TvIcons.ArrowUpRight, c.text, size = 18.dp)
         }
     }
