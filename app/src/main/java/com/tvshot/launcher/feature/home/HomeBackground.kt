@@ -70,6 +70,7 @@ fun HomeBackground(enabled: Boolean, modifier: Modifier = Modifier, season: Seas
             .drawWithCache {
                 val s = backgroundScale(size.width)
                 val layers = ArrayList<PatternLayer>(12)
+                val vectors = ArrayList<DrawScope.() -> Unit>(4)
                 fun layer(left: Float, top: Float, right: Float, bottom: Float, block: DrawScope.() -> Unit) {
                     rasterize(left, top, right, bottom, s, block)?.let(layers::add)
                 }
@@ -170,6 +171,10 @@ fun HomeBackground(enabled: Boolean, modifier: Modifier = Modifier, season: Seas
                         override fun layer(
                             left: Float, top: Float, right: Float, bottom: Float, block: DrawScope.() -> Unit,
                         ) = layer(left, top, right, bottom, block)
+
+                        override fun vector(block: DrawScope.() -> Unit) {
+                            vectors += block
+                        }
                     },
                     zones = DecorZones(),
                     colors = colors.season,
@@ -177,6 +182,7 @@ fun HomeBackground(enabled: Boolean, modifier: Modifier = Modifier, season: Seas
 
                 onDrawBehind {
                     for (l in layers) drawImage(l.bitmap, l.topLeft)
+                    for (v in vectors) v()
                 }
             },
     )
