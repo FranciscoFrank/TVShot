@@ -95,6 +95,9 @@ class AppGraph(context: Context) {
     /** Сон і перезавантаження (LN-14.3), спільні для діалогу й таймера сну. */
     val powerControl = com.tvshot.launcher.core.system.PowerControl(appContext)
 
+    /** CEC-клієнт і стан PS3 (LN-26); працює лише в збірці system з дозволами READ_LOGS і SYSTEM_CONTROL. */
+    val ps3Monitor = com.tvshot.launcher.core.system.cec.Ps3Monitor(com.tvshot.launcher.core.system.cec.CecClient.create(appContext))
+
     /**
      * Таймер сну (LN-14.7). Коли спрацьовує: пауза музики/радіо й сон через [powerControl]; без
      * дозволу `DEVICE_POWER` лише пауза й заставка (запуск `MainActivity` з [SleepTimerLogic.ExtraShowIdle]).

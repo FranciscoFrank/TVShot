@@ -56,6 +56,11 @@
     <!-- Сервіс Amlogic system_control (лише збірка system, платформний підпис): частота CPU, LN-14.6. -->
     <uses-permission android:name="droidlogic.permission.SYSTEM_CONTROL" />
 
+    <!-- Читання журналу CEC HAL (LN-26.3): одноразовий `logcat -d -s CEC` для відповідей PS3. Лише збірка system. -->
+    <uses-permission
+        android:name="android.permission.READ_LOGS"
+        tools:ignore="ProtectedPermissions" />
+
     <!-- Власний Miracast-приймач (LN-11.6): оголосити приставку WFD-приймачем (setWFDInfo) і керувати
          групою Wi-Fi Direct. Обидва захищені, дає платформний підпис (збірка system). -->
     <uses-permission
