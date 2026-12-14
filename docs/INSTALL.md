@@ -212,6 +212,12 @@ adb -s $TV_HOST shell pm enable <пакет>
 `com.droidlogic.otaupgrade`, `com.thirdparty.superuser`. Лишається ввімкненим
 `com.droidlogic.imageplayer` (до того, як наш переглядач обробляє `image/*`, LN-10.10).
 
+**Вікно «Нове сховище» вимкнено (2026-12-15, запит власника).** Коли флешка монтується, TvSettings
+сам відкривав `NewStorageActivity` поверх лаунчера (і при старті приставки з уже вставленою
+флешкою). Запускає його приймач `NewStorageActivity$DiskReceiver`; вимкнено лише цей компонент,
+сторінки сховища в налаштуваннях працюють. Про флешку повідомляє лаунчер. Повернути:
+`adb -s $TV_HOST shell "su -c 'pm enable com.android.tv.settings/.device.storage.NewStorageActivity\$DiskReceiver'"`.
+
 **Superuser вимкнено, але не видаляти (2026-12-12):** `su` пускає `shell` і системні uid без
 застосунку, тож ADB-шлях `su -c` працює й з вимкненим Superuser. Але `su` перевіряє теку
 `/data/data/com.thirdparty.superuser`: без неї відмовляє навіть `shell` (перевірено). Видалення
