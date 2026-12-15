@@ -188,50 +188,50 @@ internal fun AppNavHost(
                   LaunchedEffect(sectionId) { navigator.replace(Screen.Settings(SettingsPage.Appearance)) }
               } else when (screen.page) {
                 SettingsPage.Appearance -> {
-                    val topBar by vm.topBar.collectAsStateWithLifecycle()
+                    val clock by vm.clock.collectAsStateWithLifecycle()
                     AppearanceEntry(
-                        settingsVm, nav, topBar.clock.headerTime,
+                        settingsVm, nav, clock.headerTime,
                         onAdb = { platform.openAndroidSetting(ADB_ACTION) },
                         onOnboarding = { navigator.push(Screen.Onboarding) },
                     )
                 }
                 SettingsPage.Home -> {
-                    val topBar by vm.topBar.collectAsStateWithLifecycle()
+                    val clock by vm.clock.collectAsStateWithLifecycle()
                     HomeSettingsEntry(
-                        graph, nav, topBar.clock.headerTime,
+                        graph, nav, clock.headerTime,
                         onOpenHidden = { navigator.push(Screen.HiddenApps) },
                         onReset = { navigator.replace(Screen.Onboarding) },
                     )
                 }
                 SettingsPage.Clock -> {
-                    val topBar by vm.topBar.collectAsStateWithLifecycle()
+                    val clock by vm.clock.collectAsStateWithLifecycle()
                     ClockSettingsEntry(
-                    settingsVm, graph, nav, topBar.clock.headerTime,
+                    settingsVm, graph, nav, clock.headerTime,
                     onOpenIdleTab = { navigator.replace(Screen.Settings(SettingsPage.IdleTab)) },
                     onOpenWeather = { navigator.push(Screen.WeatherSettings) },
                     )
                 }
                 SettingsPage.Island -> {
-                    val topBar by vm.topBar.collectAsStateWithLifecycle()
+                    val clock by vm.clock.collectAsStateWithLifecycle()
                     IslandSettingsEntry(
-                        graph, nav, topBar.clock.headerTime,
+                        graph, nav, clock.headerTime,
                         onOpenAlerts = { navigator.push(Screen.AlertSettings) },
                         onOpenEcoFlow = { navigator.push(Screen.EcoFlowSettings) },
                     )
                 }
                 SettingsPage.IdleTab -> {
-                    val topBar by vm.topBar.collectAsStateWithLifecycle()
+                    val clock by vm.clock.collectAsStateWithLifecycle()
                     IdleSettingsEntry(
-                        graph, nav, topBar.clock.headerTime, platform.storagePermission,
+                        graph, nav, clock.headerTime, platform.storagePermission,
                         onOpenHomeTab = { navigator.replace(Screen.Settings(SettingsPage.Clock)) },
                         onSystemScreensaver = { platform.openAndroidSetting(android.provider.Settings.ACTION_DREAM_SETTINGS) },
                         onDisplayTimeout = { platform.openAndroidSetting(android.provider.Settings.ACTION_DISPLAY_SETTINGS) },
                     )
                 }
                 SettingsPage.Parental -> {
-                    val topBar by vm.topBar.collectAsStateWithLifecycle()
+                    val clock by vm.clock.collectAsStateWithLifecycle()
                     ParentalEntry(
-                        graph, nav, topBar.clock.headerTime, uiMode,
+                        graph, nav, clock.headerTime, uiMode,
                         onMode = { toggleMode(uiMode == UiMode.Advanced) },
                         onChangePin = {
                             lockVm.begin(PinPurpose.Change)
@@ -240,48 +240,48 @@ internal fun AppNavHost(
                     )
                 }
                 SettingsPage.Backup -> {
-                    val topBar by vm.topBar.collectAsStateWithLifecycle()
-                    BackupEntry(graph, nav, topBar.clock.headerTime)
+                    val clock by vm.clock.collectAsStateWithLifecycle()
+                    BackupEntry(graph, nav, clock.headerTime)
                 }
                 SettingsPage.Ftp -> {
-                    val topBar by vm.topBar.collectAsStateWithLifecycle()
-                    FtpEntry(graph, nav, topBar.clock.headerTime)
+                    val clock by vm.clock.collectAsStateWithLifecycle()
+                    FtpEntry(graph, nav, clock.headerTime)
                 }
                 SettingsPage.Stock -> {
-                    val topBar by vm.topBar.collectAsStateWithLifecycle()
-                    StockAppsEntry(nav, topBar.clock.headerTime)
+                    val clock by vm.clock.collectAsStateWithLifecycle()
+                    StockAppsEntry(nav, clock.headerTime)
                 }
                 SettingsPage.SysNetwork -> {
-                    val topBar by vm.topBar.collectAsStateWithLifecycle()
-                    SysNetworkEntry(graph, nav, topBar.clock.headerTime, uiMode, platform.openAndroidSetting)
+                    val clock by vm.clock.collectAsStateWithLifecycle()
+                    SysNetworkEntry(graph, nav, clock.headerTime, uiMode, platform.openAndroidSetting)
                 }
                 SettingsPage.SysDisplay -> {
-                    val topBar by vm.topBar.collectAsStateWithLifecycle()
-                    SysDisplayEntry(graph, nav, topBar.clock.headerTime, uiMode, platform.openAndroidSetting)
+                    val clock by vm.clock.collectAsStateWithLifecycle()
+                    SysDisplayEntry(graph, nav, clock.headerTime, uiMode, platform.openAndroidSetting)
                 }
                 SettingsPage.SysSound -> {
-                    val topBar by vm.topBar.collectAsStateWithLifecycle()
-                    SysSoundEntry(graph, nav, topBar.clock.headerTime, uiMode, platform.openAndroidSetting)
+                    val clock by vm.clock.collectAsStateWithLifecycle()
+                    SysSoundEntry(graph, nav, clock.headerTime, uiMode, platform.openAndroidSetting)
                 }
                 SettingsPage.SysApps -> {
-                    val topBar by vm.topBar.collectAsStateWithLifecycle()
-                    SysAppsEntry(graph, nav, topBar.clock.headerTime, uiMode, platform.openAndroidSetting)
+                    val clock by vm.clock.collectAsStateWithLifecycle()
+                    SysAppsEntry(graph, nav, clock.headerTime, uiMode, platform.openAndroidSetting)
                 }
                 SettingsPage.SysStorage -> {
-                    val topBar by vm.topBar.collectAsStateWithLifecycle()
-                    SysStorageEntry(graph, nav, topBar.clock.headerTime, uiMode, platform.openAndroidSetting)
+                    val clock by vm.clock.collectAsStateWithLifecycle()
+                    SysStorageEntry(graph, nav, clock.headerTime, uiMode, platform.openAndroidSetting)
                 }
                 SettingsPage.SysDateLang -> {
-                    val topBar by vm.topBar.collectAsStateWithLifecycle()
-                    SysDateLangEntry(graph, nav, topBar.clock.headerTime, uiMode, platform.openAndroidSetting)
+                    val clock by vm.clock.collectAsStateWithLifecycle()
+                    SysDateLangEntry(graph, nav, clock.headerTime, uiMode, platform.openAndroidSetting)
                 }
                 SettingsPage.SysSecurity -> {
-                    val topBar by vm.topBar.collectAsStateWithLifecycle()
-                    SysSecurityEntry(graph, nav, topBar.clock.headerTime, uiMode, platform.openAndroidSetting)
+                    val clock by vm.clock.collectAsStateWithLifecycle()
+                    SysSecurityEntry(graph, nav, clock.headerTime, uiMode, platform.openAndroidSetting)
                 }
                 SettingsPage.SysAbout -> {
-                    val topBar by vm.topBar.collectAsStateWithLifecycle()
-                    SysAboutEntry(graph, nav, topBar.clock.headerTime, uiMode, platform.openAndroidSetting)
+                    val clock by vm.clock.collectAsStateWithLifecycle()
+                    SysAboutEntry(graph, nav, clock.headerTime, uiMode, platform.openAndroidSetting)
                 }
               }
             }
@@ -296,16 +296,16 @@ internal fun AppNavHost(
                 )
             }
             Screen.WeatherSettings -> {
-                val topBar by vm.topBar.collectAsStateWithLifecycle()
-                WeatherRoute(graph.weatherRepository, clockText = topBar.clock.headerTime, onBack = pop)
+                val clock by vm.clock.collectAsStateWithLifecycle()
+                WeatherRoute(graph.weatherRepository, clockText = clock.headerTime, onBack = pop)
             }
             Screen.AlertSettings -> {
-                val topBar by vm.topBar.collectAsStateWithLifecycle()
-                AlertSettingsRoute(graph, uiMode, clockText = topBar.clock.headerTime, onBack = pop)
+                val clock by vm.clock.collectAsStateWithLifecycle()
+                AlertSettingsRoute(graph, uiMode, clockText = clock.headerTime, onBack = pop)
             }
             Screen.EcoFlowSettings -> {
-                val topBar by vm.topBar.collectAsStateWithLifecycle()
-                com.tvshot.launcher.feature.ecoflow.EcoFlowSettingsRoute(graph, clockText = topBar.clock.headerTime, onBack = pop)
+                val clock by vm.clock.collectAsStateWithLifecycle()
+                com.tvshot.launcher.feature.ecoflow.EcoFlowSettingsRoute(graph, clockText = clock.headerTime, onBack = pop)
             }
             Screen.Media -> MediaEntry(navigator, graph, platform, pop, advanced = uiMode == UiMode.Advanced)
             Screen.Cast -> CastRoute(onBack = pop, onOpenReceiver = platform.openCastReceiver)
@@ -336,6 +336,10 @@ private fun HomeEntry(
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
     val topBar by vm.topBar.collectAsStateWithLifecycle()
+    // Годинник читає лише сама верхня панель (LN-17.5): з секундами він тікає щосекунди, і
+    // без цього весь головний екран рекомпонувався й перемальовувався раз на секунду.
+    val clockState = vm.clock.collectAsStateWithLifecycle()
+    val clock = remember(clockState) { { clockState.value } }
     val homeSettings by vm.settings.collectAsStateWithLifecycle()
     val layout = remember(homeSettings.tileSize) {
         if (homeSettings.tileSize == TileSizePreference.Compact) HomeLayoutSpec.Compact else HomeLayoutSpec.Normal
@@ -406,6 +410,7 @@ private fun HomeEntry(
         HomeScreen(
             state = state,
             topBar = topBar,
+            clock = clock,
             loader = graph.imageLoader,
             actions = actions,
             restoreFocusKey = restoreKey,

@@ -136,7 +136,12 @@ class MainActivity : ComponentActivity() {
             val settings by graph.launcherSettings.settings
                 .collectAsStateWithLifecycle(initialValue = LauncherSettingsState())
             // Хвилинний тик годинника перераховує автотему (світла/темна за часом доби).
-            val clockTick by graph.clockMonitor.text.collectAsStateWithLifecycle()
+            // Лише зміна хвилини: з секундами текст годинника тікає щосекунди, а читання тут
+            // рекомпонувало б увесь екран раз на секунду (LN-17.5).
+            val minuteTicks = remember {
+                graph.clockMonitor.text.map { System.currentTimeMillis() / 60_000L }.distinctUntilChanged()
+            }
+            val clockTick by minuteTicks.collectAsStateWithLifecycle(initialValue = System.currentTimeMillis() / 60_000L)
             val themeMode = remember(settings.theme, clockTick) { settings.theme.resolve(LocalTime.now()) }
             // Сезон перевіряється при старті й на хвилинному тику (опівночі змінюється дата), LN-29.
             val season = remember(clockTick, settings.seasonalDecor) {

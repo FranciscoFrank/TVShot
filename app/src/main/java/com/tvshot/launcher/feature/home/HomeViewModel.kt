@@ -17,6 +17,7 @@ import com.tvshot.launcher.core.data.pins.DefaultPins
 import com.tvshot.launcher.core.data.pins.PinOps
 import com.tvshot.launcher.core.data.pins.PinRef
 import com.tvshot.launcher.core.system.formatVolumeSize
+import com.tvshot.launcher.core.system.ClockText
 import com.tvshot.launcher.core.system.NetworkState
 import com.tvshot.launcher.core.data.media.ContinueWatching
 import com.tvshot.launcher.feature.player.titleFromFileName
@@ -78,16 +79,17 @@ class HomeViewModel(private val graph: AppGraph) : ViewModel() {
     val topBar: StateFlow<TopBarState> = combine(
         graph.networkMonitor.state,
         graph.usbMonitor.volume,
-        graph.clockMonitor.text,
         graph.ps3Monitor.state,
-    ) { net, usb, clock, ps3 ->
+    ) { net, usb, ps3 ->
         TopBarState(
             net,
             usb?.let { UsbChipState(formatVolumeSize(it.totalBytes)) },
-            clock,
             ps3Chip(graph.ps3Monitor.available, ps3.power),
         )
     }.stateIn(viewModelScope, SharingStarted.Eagerly, TopBarState())
+
+    /** Текст годинника окремо від [topBar]: з секундами він змінюється щосекунди (LN-17.5). */
+    val clock: StateFlow<ClockText> = graph.clockMonitor.text
 
     /** Стан мережі, що лишається без інтернету довше за пільговий час; `null` = банер не потрібен. */
     val noInternet: Flow<NetworkState?> = graph.networkMonitor.state.noInternetAfterGrace()

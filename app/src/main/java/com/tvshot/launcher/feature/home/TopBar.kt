@@ -15,6 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusRestorer
@@ -86,6 +87,8 @@ internal object TopBarKeys {
 @Composable
 internal fun TopBar(
     state: TopBarState,
+    /** Текст годинника; читається лише в його блоці, щоб тік секунд не чіпав решти екрана (LN-17.5). */
+    clock: () -> com.tvshot.launcher.core.system.ClockText,
     networkRequester: FocusRequester,
     settingsRequester: FocusRequester,
     onFocusKey: (String) -> Unit,
@@ -128,15 +131,18 @@ internal fun TopBar(
             )
         }
         ClockWithWeather(weather, Modifier.fillMaxSize()) {
+            // Власний шар: щосекундна зміна тексту перезаписує лише його, а не всю панель із фоном.
             Column(
+                modifier = Modifier.graphicsLayer {},
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
+                val text = clock()
                 // Порожній рядок = цю частину вимкнено в налаштуваннях годинника.
-                if (state.clock.time.isNotEmpty()) ClockText(state.clock.time, style = TvShotTheme.typography.clock)
-                if (state.clock.date.isNotEmpty()) {
+                if (text.time.isNotEmpty()) ClockText(text.time, style = TvShotTheme.typography.clock)
+                if (text.date.isNotEmpty()) {
                     TvText(
-                        state.clock.date,
+                        text.date,
                         style = TvShotTheme.typography.meta,
                         color = c.textMuted,
                     )

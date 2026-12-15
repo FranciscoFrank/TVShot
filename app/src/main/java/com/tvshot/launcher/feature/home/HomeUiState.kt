@@ -4,7 +4,6 @@ import androidx.compose.runtime.Immutable
 import com.tvshot.launcher.core.data.apps.AppEntry
 import com.tvshot.launcher.core.data.pins.BuiltinId
 import com.tvshot.launcher.core.data.pins.PinRef
-import com.tvshot.launcher.core.system.ClockText
 import com.tvshot.launcher.core.system.NetworkState
 import com.tvshot.launcher.core.system.cec.Ps3Logic
 import com.tvshot.launcher.core.system.cec.Ps3Power
@@ -56,7 +55,6 @@ data class TopBarState(
     val network: NetworkState = NetworkState(),
     /** `null` = накопичувача немає, чип USB прихований. */
     val usb: UsbChipState? = null,
-    val clock: ClockText = ClockText("--:--", ""),
     /** `null` = CEC недоступний або PS3 не відповідає, індикатор прихований. */
     val ps3: Ps3ChipState? = null,
 )

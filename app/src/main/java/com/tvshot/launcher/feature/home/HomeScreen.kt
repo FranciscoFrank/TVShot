@@ -55,6 +55,7 @@ import com.tvshot.launcher.core.design.EdgeFocusScroll
 import com.tvshot.launcher.core.design.TvShotTheme
 import com.tvshot.launcher.core.design.isOkKeyCode
 import com.tvshot.launcher.core.design.season.TileDecorPicker
+import com.tvshot.launcher.core.system.ClockText
 import java.time.LocalDate
 import kotlinx.coroutines.launch
 
@@ -134,6 +135,8 @@ private class Removal(val key: String, val index: Int, val fromGrid: Boolean)
 internal fun HomeScreen(
     state: HomeUiState,
     topBar: TopBarState,
+    /** Текст годинника; читається лише всередині верхньої панелі (LN-17.5). */
+    clock: () -> ClockText,
     loader: AppImageLoader,
     actions: HomeActions,
     modifier: Modifier = Modifier,
@@ -312,6 +315,7 @@ internal fun HomeScreen(
                 Box(Modifier.padding(horizontal = SidePadding)) {
                     TopBar(
                         state = topBar,
+                        clock = clock,
                         networkRequester = networkRequester,
                         settingsRequester = settingsRequester,
                         onFocusKey = actions.onFocusKey,
