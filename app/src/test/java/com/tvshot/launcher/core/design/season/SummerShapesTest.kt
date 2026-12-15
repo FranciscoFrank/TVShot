@@ -8,7 +8,7 @@ import org.junit.Test
 
 class SummerShapesTest {
     private val zones = DecorZones()
-    private val castles = listOf(LeftCastle, RightCastle)
+    private val castles = listOf(LeftCastle)
 
     private fun overlaps(a: Rect, b: Rect) =
         a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top

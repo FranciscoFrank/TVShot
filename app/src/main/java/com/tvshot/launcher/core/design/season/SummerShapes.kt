@@ -98,67 +98,49 @@ internal class CastleSpec(val base: Float, val towers: List<TowerSpec>, val flag
 internal val LeftCastle = CastleSpec(
     base = 1076f, flagDir = 1f,
     towers = listOf(
-        TowerSpec(44f, 46f, 44f), TowerSpec(92f, 54f, 60f), TowerSpec(150f, 66f, 82f, flag = true),
-        TowerSpec(206f, 54f, 58f), TowerSpec(246f, 42f, 44f),
-    ),
-)
-
-/** Правий замок (x > 1633): ті самі вежі з іншими пропорціями, прапорець ліворуч. */
-internal val RightCastle = CastleSpec(
-    base = 1076f, flagDir = -1f,
-    towers = listOf(
-        TowerSpec(1674f, 42f, 46f), TowerSpec(1722f, 52f, 62f), TowerSpec(1780f, 64f, 84f, flag = true),
-        TowerSpec(1836f, 54f, 60f), TowerSpec(1878f, 44f, 42f),
+        TowerSpec(38f, 46f, 44f), TowerSpec(86f, 54f, 60f), TowerSpec(144f, 66f, 82f, flag = true),
+        TowerSpec(200f, 54f, 58f), TowerSpec(240f, 42f, 44f),
     ),
 )
 
 // ---------------------------------------------------------------- розміщення дрібниць
 
-internal enum class SummerKind { Sun, Gull, Wave, Umbrella, Starfish, Crab, Ball, Shell }
+internal enum class SummerKind { Sun, Gull, Umbrella, Starfish, Crab, Ball, Shell }
 
 /** Дрібничка: центр ([x], [y]) і радіус охоплення [r] (px макета). */
 internal class SummerItem(val kind: SummerKind, val x: Float, val y: Float, val r: Float)
 
 /**
  * Зони, де лежать плитки (із запасом на фокус: масштаб 1,06, кільце й тінь): ряд «Головне» й
- * сітка застосунків до другого ряду. Дрібничка не може торкатися цих прямокутників.
+ * перший ряд сітки застосунків. Нижче (другий ряд) дрібнички можуть сховатися під плитками, як і решта фону.
  */
 internal val TileBlocks = listOf(
     Rect(60f, 216f, 1860f, 552f),
-    Rect(60f, 586f, 1860f, 960f),
+    Rect(60f, 586f, 1860f, 772f),
 )
 
 private fun item(kind: SummerKind, x: Float, y: Float, r: Float) = SummerItem(kind, x, y, r)
 
-/** Усі кандидати: небо угорі, смуги з боків, проміжок між рядами, пісок унизу. */
+/** Усі кандидати: небо вгорі, середина екрана під плитками, трохи на боках і пісок унизу. */
 private val Candidates: List<SummerItem> = listOf(
     // Сонце в правому верхньому куті (поза чипом налаштувань y ≥ 68).
     item(SummerKind.Sun, 1886f, 30f, 27f),
-    // Небо: смуга над плитками й верхня панель між чипами.
-    item(SummerKind.Gull, 300f, 34f, 14f), item(SummerKind.Gull, 470f, 22f, 9f),
-    item(SummerKind.Gull, 640f, 40f, 17f), item(SummerKind.Gull, 1330f, 26f, 12f),
-    item(SummerKind.Gull, 1500f, 40f, 20f), item(SummerKind.Gull, 1650f, 24f, 9f),
-    item(SummerKind.Gull, 330f, 102f, 16f), item(SummerKind.Gull, 560f, 88f, 11f),
-    item(SummerKind.Gull, 700f, 120f, 13f), item(SummerKind.Gull, 1300f, 104f, 14f),
-    item(SummerKind.Gull, 400f, 176f, 12f), item(SummerKind.Gull, 1120f, 182f, 15f),
-    item(SummerKind.Gull, 1700f, 176f, 11f),
-    // Проміжок між «Головне» й «Усі застосунки» (y 552..586).
-    item(SummerKind.Gull, 900f, 569f, 10f), item(SummerKind.Gull, 1380f, 568f, 8f),
-    // Хвилі.
-    item(SummerKind.Wave, 560f, 176f, 24f), item(SummerKind.Wave, 960f, 192f, 20f),
-    item(SummerKind.Wave, 1460f, 184f, 24f), item(SummerKind.Wave, 260f, 190f, 18f),
-    // Ліва смуга (x < 60).
-    item(SummerKind.Umbrella, 30f, 350f, 24f), item(SummerKind.Starfish, 30f, 470f, 17f),
-    item(SummerKind.Crab, 32f, 690f, 18f), item(SummerKind.Ball, 30f, 810f, 16f),
-    // Права смуга (x > 1860).
-    item(SummerKind.Umbrella, 1890f, 250f, 24f), item(SummerKind.Starfish, 1890f, 380f, 17f),
-    item(SummerKind.Ball, 1890f, 730f, 16f), item(SummerKind.Shell, 1892f, 850f, 14f),
-    item(SummerKind.Crab, 1890f, 930f, 18f),
-    // Пісок унизу між замками й підказкою кнопок.
+    // Кілька чайок у небі й одна над серединою.
+    item(SummerKind.Gull, 300f, 34f, 14f), item(SummerKind.Gull, 640f, 40f, 17f),
+    item(SummerKind.Gull, 1500f, 40f, 20f), item(SummerKind.Gull, 1150f, 792f, 14f),
+    // Середина під сіткою застосунків (якщо застосунків багато, ховається під плитками).
+    item(SummerKind.Umbrella, 1450f, 852f, 34f), item(SummerKind.Ball, 1260f, 884f, 15f),
+    item(SummerKind.Crab, 1090f, 902f, 16f), item(SummerKind.Starfish, 680f, 905f, 14f),
+    item(SummerKind.Shell, 940f, 905f, 12f),
+    // Бокові смуги, по одній-дві речі.
+    item(SummerKind.Umbrella, 30f, 350f, 24f), item(SummerKind.Crab, 32f, 690f, 18f),
+    item(SummerKind.Starfish, 1890f, 380f, 17f), item(SummerKind.Shell, 1892f, 850f, 14f),
+    // Пісок унизу: між замком і підказкою кнопок та праворуч (замість другого замку).
     item(SummerKind.Shell, 350f, 1056f, 12f), item(SummerKind.Starfish, 440f, 1057f, 12f),
     item(SummerKind.Crab, 560f, 1055f, 13f), item(SummerKind.Shell, 640f, 1058f, 11f),
     item(SummerKind.Shell, 1260f, 1056f, 12f), item(SummerKind.Crab, 1360f, 1055f, 13f),
-    item(SummerKind.Starfish, 1470f, 1057f, 12f), item(SummerKind.Ball, 1560f, 1054f, 13f),
+    item(SummerKind.Starfish, 1470f, 1057f, 12f), item(SummerKind.Ball, 1690f, 1050f, 14f),
+    item(SummerKind.Umbrella, 1790f, 1020f, 40f), item(SummerKind.Starfish, 1872f, 1062f, 11f),
 )
 
 /** Скільки кандидатів (для тесту: усі мають пройти фільтр). */
@@ -332,7 +314,6 @@ internal fun itemOps(items: List<SummerItem>, c: SummerColors): List<Op> {
         when (i.kind) {
             SummerKind.Sun -> sun(b, c, i.x, i.y, i.r)
             SummerKind.Gull -> gull(b, c, i.x, i.y, i.r)
-            SummerKind.Wave -> waves(b, c, i.x, i.y, i.r)
             SummerKind.Umbrella -> umbrella(b, c, i.x, i.y, i.r)
             SummerKind.Starfish -> starfish(b, c, i.x, i.y, i.r)
             SummerKind.Crab -> crab(b, c, i.x, i.y, i.r)
@@ -362,22 +343,6 @@ private fun gull(b: SpriteBatch, c: SummerColors, x: Float, y: Float, w: Float) 
         quadraticTo(x - 0.55f * w, y - 1.0f * w, x, y + 0.12f * w)
         quadraticTo(x + 0.55f * w, y - 1.0f * w, x + w, y + 0.2f * w)
     }
-}
-
-private fun waves(b: SpriteBatch, c: SummerColors, x: Float, y: Float, r: Float) {
-    val amp = r * 0.16f
-    val p = b.path(1, c.wave, 2.6f)
-    fun line(cy: Float, half: Float, n: Int) {
-        val len = 2f * half / n
-        val x0 = x - half
-        p.moveTo(x0, cy)
-        for (i in 0 until n) {
-            p.quadraticTo(x0 + i * len + len * 0.25f, cy - 2f * amp, x0 + i * len + len * 0.5f, cy)
-            p.quadraticTo(x0 + i * len + len * 0.75f, cy + 2f * amp, x0 + (i + 1) * len, cy)
-        }
-    }
-    line(y - amp * 1.6f, r, 3)
-    line(y + amp * 1.6f, r * 0.7f, 2)
 }
 
 private fun umbrella(b: SpriteBatch, c: SummerColors, x: Float, y: Float, r: Float) {
