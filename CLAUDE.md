@@ -319,6 +319,12 @@ adb -s $TV_HOST shell dumpsys meminfo com.tvshot.launcher
 `tvshot.platformKeystore=<шлях до .p12>` у `local.properties` (пароль і alias за замовчуванням
 `android` / `platform`). Ключ ніколи не комітити.
 
+Release-підпис (LN-17.1): власний ключ `tvshot.releaseKeystore=<шлях до .p12>` і
+`tvshot.releaseKeystorePassword=<пароль>` у `local.properties` (alias `tvshot`). Без них
+release підписується debug-ключем. Версія задається лише `tvshotVersionName` в
+`app/build.gradle.kts`, `versionCode` = MAJOR·10000 + MINOR·100 + PATCH. Changelog:
+`scripts/changelog.sh` → `CHANGELOG.md`, після релізу тег `vX.Y.Z`.
+
 Скрипти для цього живуть у `scripts/` (LN-1.6): `deploy.sh`, `mem.sh`, `start-time.sh`.
 
 ## 10. Готово (Definition of Done)

@@ -374,7 +374,11 @@
   варіанти для світлої й темної теми, мінімальний розмір 24 px (без сонця).
 
 ### LN-17 · Підготовка до заміни MboxLauncher
-- [ ] **LN-17.1** Release-підпис, `versionCode`/`versionName`, changelog з комітів.
+- [x] **LN-17.1** Release-підпис, `versionCode`/`versionName`, changelog з комітів.
+  Зроблено 2026-12-15: власний ключ `CN=TV-Shot` (RSA 4096, поза репозиторієм, через
+  `local.properties`), версія 1.0.0 / `versionCode` 10000 з semver, `scripts/changelog.sh` →
+  `CHANGELOG.md`. Приставка й далі на `app-system.apk` (платформний підпис), release-ключ потрібен
+  для звичайної збірки.
 - [ ] **LN-17.2** Фінальний замір бюджету (PSS, старт, кадри) — таблиця в `docs/PERF.md`.
 - [x] **LN-17.3** Інструкція `docs/INSTALL.md`: встановлення, вибір домашнього екрана,
   вимкнення MboxLauncher (`pm disable-user`), відкат.

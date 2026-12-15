@@ -1,0 +1,254 @@
+# Changelog
+
+Генерується `scripts/changelog.sh` з історії комітів; вручну не редагувати.
+
+## 1.0.0 — 2026-12-15
+
+### Нове
+
+- **home:** declare HOME activity, package queries and TV banner
+- **design:** add Fixel and IBM Plex Mono fonts with trimmed typography
+- **design:** add light/dark themes with three accents and TvShotTheme
+- **design:** add focus surface, base TV components and animation modes
+- **data:** add app repository with leanback dedup and package updates
+- **system:** add CPU, memory, thermal and storage readers for the status bar
+- **home:** add status bar with per-core CPU, memory, storage and temperature
+- **home:** draw static background pattern once with drawWithCache
+- **system:** add clock, network and USB monitors for the top bar
+- **data:** store pinned apps in DataStore with first-run defaults
+- **design:** scroll lists minimally to the focused item with a ring margin
+- **home:** add home screen with top bar, pinned row and app grid
+- **home:** mount background pattern and status bar on the home screen
+- **settings:** add section model, Android intent links and preview logic
+- **settings:** add settings scaffold and appearance section UI
+- **settings:** add clock and idle settings screens with live previews
+- **data:** add hidden apps store and pin reorder operations
+- **home:** add long-OK action menu and hidden apps screen
+- **player:** add video, music and photo player screens with mini-player
+- **media:** add media browser screen with sources, filters and card grid
+- **home:** add clock and photo screensaver screens with burn-in shift
+- **lock:** add PIN entry screen with keypad and remote digit keys
+- **home:** add first-run onboarding wizard with live theme preview
+- **settings:** add parental control section UI
+- **settings:** add backup section UI with import preview
+- **settings:** add FTP server section UI
+- **design:** add error and errorSoft colour tokens
+- **home:** add compact tile variants and HomeLayoutSpec
+- **design:** add input mode model, cursor dot, mouse notice and key hints
+- **cast:** add cast instructions screen UI shell
+- **home:** add weather widget, settings screen and WMO mapping
+- **home:** add no-internet banner and USB found toast overlays
+- **home:** add quick menu overlay on Menu key
+- **data:** add launcher settings store with theme, accent and UI mode
+- **lock:** add PBKDF2 PIN hashing, PinStore and attempt throttling
+- **lock:** add advanced mode inactivity timeout state machine
+- **home:** add screen stack navigation with back handling
+- **home:** wire entry points between screens and restore focus
+- **system:** trust bundled ISRG roots on top of the system store
+- **data:** add Open-Meteo weather client with 30 min cache
+- **system:** add StorageMonitor and storage permission helper
+- **media:** add lazy MediaBrowser with filters, sorting, breadcrumbs
+- **data:** store weather enabled and Fahrenheit flags
+- **system:** add storage permission controller with persisted asked flag
+- **settings:** wire appearance to store and hide technical parts in Simple
+- **home:** add weather widget state and slot next to the clock
+- **settings:** add weather city selection screen and wire the widget
+- **media:** wire media browser to storage volumes and folder listing
+- **lock:** drive PIN screen from PinStore and gate Advanced mode
+- **system:** report validated internet and Wi-Fi level in NetworkMonitor
+- **data:** add versioned backup schema with PIN-free export and merge
+- **home:** show no-internet banner from NetworkMonitor after grace period
+- **settings:** add import preview diff for backups
+- **data:** add playback position book and DataStore store
+- **home:** show Ethernet, Wi-Fi level and no-internet states on network chip
+- **data:** add backup repository with SAF export and file listing
+- **home:** add network details side panel in Advanced mode
+- **settings:** wire backup screen to export and import via SAF
+- **player:** play local video files on Media3 ExoPlayer
+- **media:** show watch progress bar on video cards
+- **player:** play folder music via MediaSession service with mini-player
+- **player:** view real photos with slideshow and sibling navigation
+- **data:** add parental config store and unlock grace period
+- **data:** add idle screen settings store
+- **home:** add idle tint matrix and scene planning logic
+- **lock:** add app gate logic and midnight-crossing schedule
+- **data:** add onboarding flag, autostart store and launcher reset
+- **home:** wire first-run wizard to real settings and show it once
+- **lock:** ask PIN before launching locked apps
+- **settings:** wire idle settings to DataStore with folder picker
+- **settings:** add wizard re-run, launcher reset and home settings page
+- **settings:** wire parental screen to real lock data
+- **home:** render idle scene from settings with photo slideshow
+- **system:** launch the chosen app after boot via BOOT_COMPLETED
+- **home:** add idle DreamService with settings entry
+- **home:** show a "USB found" toast when a volume mounts on Home
+- **data:** store tile size, status bar and home clock options
+- **home:** honour tile size, status bar and clock settings
+- **settings:** wire Appearance and Clock pages to DataStore
+- **settings:** restore unpinned built-in tiles from Home settings
+- **settings:** show live device facts and ADB state in About card
+- **media:** explain safe removal and open system storage settings
+- **design:** show contextual key hints for the focused element
+- **design:** use the Wave mark for app icon and Leanback banner
+- **cast:** pick the cast receiver and show its real network name
+- **media:** open the system Media Center from the network block
+- **media:** show accent photo collections pushed to the box on idle
+- **settings:** add light blur for idle photos without RenderEffect
+- **settings:** set the screensaver timeout from idle settings
+- **settings:** add blur strength slider for idle photos
+- **settings:** add collection page with Unsplash authors
+- **settings:** open collection photos full screen
+- **player:** open video and audio from other apps in own player
+- **media:** show thumbnails for photos, videos and music covers
+- **settings:** add stock apps page to disable replaced system apps
+- **settings:** add own screensaver folder with photos and muted videos
+- **media:** show resolution, codec and duration on media cards
+- **media:** add continue watching row and home tile
+- **media:** add all-photos gallery grouped by date
+- **media:** add files filter with system open and APK install
+- **data:** add file operations layer with copy, move, rename, delete
+- **media:** add file actions menu, paste bar, delete confirm and progress
+- **home:** free memory by unloading background apps from quick menu
+- **system:** add own minimal FTP server with foreground service
+- **settings:** wire FTP settings screen to the real server
+- **settings:** type straight into the city search from a keyboard
+- **idle:** add vector illustrations screensaver source
+- **input:** show the waiting cursor while a search is loading
+- **input:** tell a USB keyboard from the IR remote by the key
+- **idle:** pick per-photo tint accent with androidx.palette
+- **player:** add radio page on the shared audio player
+- **settings:** add FTPS option and plain-FTP warning to FTP screen
+- **system:** add power dialog with sleep and restart
+- **idle:** show radio station pill on the screensaver
+- **player:** handle ACTION_VIEW for images in photo viewer
+- **system:** merge boot logo and boot animation into one wave screen
+- **system:** support active FTP mode for Windows clients
+- **system:** add sleep timer to the power dialog
+- **radio:** add favourites and recent tabs and live on-air track
+- **home:** add side island host for short status items
+- **home:** show air-raid alerts on the island by chosen region
+- **radio:** add sleep timer button next to favourites
+- **island:** track air-raid alerts by district via siren.pp.ua
+- **island:** read district alerts from ubilling alerts.in.ua relay
+- **idle:** pair a now-playing card with the clock and add a photo chip
+- **settings:** route Android block to own system page stubs
+- **settings:** add Sound system page with volume and audio output
+- **settings:** add own network page with Wi-Fi and diagnostics
+- **settings:** add own display page with mode list and HDMI-CEC
+- **settings:** add Date and language system page
+- **settings:** add Apps system page with sizes, details and actions
+- **settings:** add Security system page
+- **settings:** add Storage system page with categories, USB/SD and largest items
+- **settings:** add About system page with reboot and resets
+- **radio:** open the current track's clip in SmartTube
+- **data:** add package to glyph table and app visual resolver
+- **design:** add own app glyph set in TvIcons style
+- **home:** render app tiles with own glyphs behind an appearance switch
+- **cast:** prototype own Miracast sink over droidlogic libwfd_jni
+- **cast:** add own Miracast waiting screen and receiver activity
+- **media:** show PDF presentations full screen with remote paging
+- **cast:** open own Miracast page straight from the Cast tile
+- **cast:** add receive toggle so Miracast starts only on demand
+- **cast:** add Miracast request, connecting steps and link-lost states
+- **data:** include alert region and calm siren in backup schema 1.1
+- **home:** focus island from row edge and open alert settings on OK
+- **home:** show alert badge on screensaver and over own video player
+- **data:** connect to EcoFlow app broker with own MQTT client
+- **settings:** add EcoFlow sign-in screen under clock settings
+- **home:** show EcoFlow charge and grid events on the island
+- **settings:** move island sources into their own settings section
+- **design:** fade the bottom edge of scrollable settings lists
+- **home:** show every island state in one capsule on the home screen
+- **design:** make the more-items cue visible on settings lists
+- **system:** add CEC client with HAL log parser for PS3 control
+- **home:** show PS3 power state in the top bar via CEC polling
+- **home:** add quick menu action to switch the PS3 on or off over CEC
+- **system:** add season detection by date with debug override
+- **design:** add season decor contract, registry and background hook
+- **settings:** add seasonal decor toggle to appearance settings
+- **design:** draw summer sand castles, shells and sun
+- **design:** draw winter snow, garland and tile snow caps
+- **design:** draw Halloween pumpkins, cobweb and bat
+- **design:** add vector decor layers and keep-out zones for seasons
+- **design:** redraw winter decor with full-screen snow and frost
+- **design:** add ghosts, moon and cobwebs to halloween decor
+- **design:** redraw summer sand castles and add seagulls
+- **home:** decorate a weekly random subset of pinned tiles
+
+### Виправлено
+
+- **home:** apply the mockup's 0.55 pattern opacity per colour
+- **system:** obtain WifiManager from application context and mark Wi-Fi optional
+- **system:** skip autostart for apps locked by parental control
+- **settings:** send Left from content rows to the sidebar and fit sidebar
+- **design:** draw panel key hints inside the quick menu and network panel
+- **home:** show real mode and memory in the quick menu
+- **home:** let the bottom-row focus shadow fade past the grid edge
+- **settings:** stop the wizard step label reading as repeated text
+- **settings:** put appearance, clock and idle rows in a scrolling list
+- **player:** name removable volumes instead of showing their UUID
+- **player:** queue siblings in the same order as the media grid
+- **media:** return focus to the opened card after leaving the player
+- **settings:** show the USB stick in the folder picker right away
+- **settings:** change the backup folder without exporting again
+- **settings:** list each backup once and keep focus in the preview
+- **home:** keep the quick menu open after the Menu press that opened it
+- **settings:** name volumes and keep focus in the photo folder picker
+- **settings:** return focus to the wizard row after onboarding
+- **design:** keep clock width steady and weather chip clear of it
+- **player:** let Back close video while controls are hidden
+- **player:** show embedded cover art in the music player
+- **player:** close photo viewer on Back while the chrome is hidden
+- **radio:** pad station strip for focus ring and add custom stations
+- **radio:** restore UTF-8 strings mangled into mojibake
+- **radio:** widen station strip bleed so the side shadow is not cut
+- **media:** move focus from name field down to the confirm button
+- **idle:** show now-playing pill on the photo screensaver too
+- **system:** silence exact-alarm lint and use KTX edit in sleep timer
+- **system:** suppress MissingPermission for exact alarm on API 23
+- **home:** restore focus to the opened tile after returning from a screen
+- **home:** return to the home screen when HOME is pressed inside the launcher
+- **settings:** keep focus ring of last row visible and focus saved alert region
+- **island:** ignore community-only alerts when a whole oblast is chosen
+- **settings:** fix on-device review issues on system pages
+- **radio:** reset the PIN-pending clip intent on every gated launch
+- **media:** list PDFs under All and return to their folder after viewing
+- **cast:** point to APK from USB instead of disabled Play Store
+- **cast:** keep Wi-Fi in hint casing and confirm Wi-Fi-off flow on device
+- **settings:** keep typing in the focused field when a screen has several
+- **settings:** fade list edges into background and keep sidebar position
+- **system:** send CEC frames through /dev/cec with a single write
+- **design:** keep summer sand castles clear of the advanced status bar
+- **design:** drop full-screen snowfall from winter decor
+- **design:** thin out halloween bats and bottom pumpkins
+- **design:** rebalance summer decor toward the screen middle
+
+### Швидкодія
+
+- **data:** load app banners and icons at tile size with a byte-bounded cache
+- **home:** rasterize background shapes once into small bitmaps
+- **home:** defer status bar updates while the remote is in use
+- **system:** switch the CPU governor to interactive on the system build
+- **home:** poll air alerts every 30 s instead of 60 s
+
+### Рефакторинг
+
+- **design:** share icon builders, common icons and initial-focus helpers
+- **design:** share key hints bar and add named typography tokens
+- **design:** promote SectionLabel, HintCard and shared labels to core/design
+- **design:** share ScreenHeader, ProgressTrack and radius tokens
+- **design:** use clock tokens for PIN keys and idle temperature, document one-offs
+- **settings:** route Android settings intents through AndroidSettingsLinks.resolve
+- **design:** move island alert and calm colours into theme tokens
+
+### Збірка
+
+- scaffold Gradle project for API 23 TV box
+- mark gradlew as executable
+- add deploy, memory and cold-start scripts for the TV box
+- **player:** add Media3 ExoPlayer and session 1.11.1
+- **player:** use androidx ExifInterface for photo orientation
+- **build:** add platform-signed system build type
+- **system:** add bootanimation.zip generator for the wave mark
+- **build:** sign release with own key and derive versionCode from semver
+
