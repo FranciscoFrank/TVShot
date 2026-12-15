@@ -182,6 +182,7 @@ internal fun CompactPinnedTile(
     modifier: Modifier = Modifier,
     onLongClick: (() -> Unit)? = null,
     focusRequester: FocusRequester? = null,
+    seasonTop: Boolean = true,
 ) {
     val c = TvShotTheme.colors
     TvFocusSurface(
@@ -191,6 +192,7 @@ internal fun CompactPinnedTile(
         modifier = modifier.size(spec.pinnedWidth.dp, spec.pinnedHeight.dp),
         radius = spec.pinnedRadius.dp,
         focusRequester = focusRequester,
+        seasonTop = seasonTop,
     ) { focused ->
         PinnedBody(spec, focused, title, subtitle) {
             TvIcon(icon, if (focused) c.onStrong else c.text, size = spec.pinnedIcon.dp)
@@ -207,13 +209,14 @@ internal fun CompactBuiltinTile(
     modifier: Modifier = Modifier,
     onLongClick: (() -> Unit)? = null,
     focusRequester: FocusRequester? = null,
+    seasonTop: Boolean = true,
 ) {
     val (title, subtitle, icon) = when (id) {
         BuiltinId.Cast -> Triple("Трансляція", "AirPlay · Cast · Miracast", TvIcons.Cast)
         BuiltinId.Media -> Triple("Медіа", "USB · SD · DLNA", TvIcons.Media)
         BuiltinId.Radio -> Triple("Радіо", "ТАВР Медіа · онлайн", TvIcons.Radio)
     }
-    CompactPinnedTile(title, subtitle, icon, spec, onClick, modifier, onLongClick, focusRequester)
+    CompactPinnedTile(title, subtitle, icon, spec, onClick, modifier, onLongClick, focusRequester, seasonTop)
 }
 
 /** Плитка сітки: підкладка зі значком або монограмою зверху, назва знизу. */
@@ -290,6 +293,7 @@ internal fun CompactAppTile(
     modifier: Modifier = Modifier,
     onLongClick: (() -> Unit)? = null,
     focusRequester: FocusRequester? = null,
+    seasonTop: Boolean = pinned,
 ) {
     val c = TvShotTheme.colors
     val density = LocalDensity.current
@@ -315,6 +319,7 @@ internal fun CompactAppTile(
         ),
         radius = radius,
         focusRequester = focusRequester,
+        seasonTop = seasonTop,
     ) { focused ->
         val img = image
         if (img != null && img.kind == ImageKind.Banner) {

@@ -21,7 +21,7 @@ import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -54,6 +54,8 @@ import com.tvshot.launcher.core.design.HintOverride
 import com.tvshot.launcher.core.design.EdgeFocusScroll
 import com.tvshot.launcher.core.design.TvShotTheme
 import com.tvshot.launcher.core.design.isOkKeyCode
+import com.tvshot.launcher.core.design.season.TileDecorPicker
+import java.time.LocalDate
 import kotlinx.coroutines.launch
 
 /** Дії головного екрана (лямбди стабільні: не захоплюють змінного стану). */
@@ -407,6 +409,10 @@ private fun PinnedRow(
     layout: HomeLayoutSpec,
 ) {
     val compact = layout !== HomeLayoutSpec.Normal
+    // Сезонна прикраса лише на частині плиток: від 1 до N−1, вибір міняється раз на тиждень (LN-29).
+    val tileCount = pinned.size + if (continueTile != null) 1 else 0
+    val week = TileDecorPicker.weekSeed(LocalDate.now())
+    val decorated = remember(tileCount, week) { TileDecorPicker.pick(tileCount, week) }
     // Вертикальний відступ дає місце кільцю, scale і тіні (список обрізає вміст за межами).
     LazyRow(
         state = state,
@@ -422,7 +428,8 @@ private fun PinnedRow(
         contentPadding = PaddingValues(horizontal = SidePadding, vertical = FocusMargin),
         horizontalArrangement = Arrangement.spacedBy(layout.pinnedGap.dp),
     ) {
-        items(pinned, key = { it.key }) { tile ->
+        itemsIndexed(pinned, key = { _, it -> it.key }) { index, tile ->
+            val decor = index in decorated
             val requester = requesters.forKey(tile.key)
             val focusMod = Modifier.onFocusChanged { if (it.hasFocus) actions.onFocusKey(tile.key) }
             val openMenu = { onMenu(MenuTarget(TileOrigin.PinnedRow, tile)) }
@@ -436,6 +443,7 @@ private fun PinnedRow(
                     onLongClick = openMenu,
                     modifier = focusMod,
                     focusRequester = requester,
+                    seasonTop = decor,
                 )
                 tile is HomeTile.Builtin && compact -> CompactBuiltinTile(
                     id = tile.id,
@@ -444,6 +452,7 @@ private fun PinnedRow(
                     onLongClick = openMenu,
                     modifier = focusMod,
                     focusRequester = requester,
+                    seasonTop = decor,
                 )
                 tile is HomeTile.App -> AppTile(
                     entryIn = tile.entry,
@@ -453,6 +462,7 @@ private fun PinnedRow(
                     onLongClick = openMenu,
                     modifier = focusMod,
                     focusRequester = requester,
+                    seasonTop = decor,
                 )
                 tile is HomeTile.Builtin -> BuiltinTile(
                     id = tile.id,
@@ -460,6 +470,7 @@ private fun PinnedRow(
                     onLongClick = openMenu,
                     modifier = focusMod,
                     focusRequester = requester,
+                    seasonTop = decor,
                 )
             }
         }
@@ -468,10 +479,11 @@ private fun PinnedRow(
             item(key = ContinueTile.KEY) {
                 val focusMod = Modifier.onFocusChanged { if (it.hasFocus) actions.onFocusKey(ContinueTile.KEY) }
                 val open = { actions.onContinue(continueTile.path) }
+                val decor = pinned.size in decorated
                 if (compact) {
-                    CompactPinnedTile("Продовжити", continueTile.title, MediaIcons.PlayOutline, layout, open, focusMod, null, requesters.forKey(ContinueTile.KEY))
+                    CompactPinnedTile("Продовжити", continueTile.title, MediaIcons.PlayOutline, layout, open, focusMod, null, requesters.forKey(ContinueTile.KEY), decor)
                 } else {
-                    LargeTextTile("Продовжити", continueTile.title, MediaIcons.PlayOutline, open, focusMod, null, requesters.forKey(ContinueTile.KEY))
+                    LargeTextTile("Продовжити", continueTile.title, MediaIcons.PlayOutline, open, focusMod, null, requesters.forKey(ContinueTile.KEY), decor)
                 }
             }
         }

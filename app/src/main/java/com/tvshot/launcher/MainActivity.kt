@@ -48,6 +48,8 @@ import com.tvshot.launcher.feature.cast.CastReceiver
 import com.tvshot.launcher.feature.cast.miracast.MiracastSupport
 import com.tvshot.launcher.feature.home.HomeActions
 import com.tvshot.launcher.feature.home.HomeViewModel
+import com.tvshot.launcher.core.system.Season
+import com.tvshot.launcher.core.system.SeasonOverride
 import com.tvshot.launcher.core.system.storage.StoragePermission
 import com.tvshot.launcher.core.system.storage.StoragePermissionController
 
@@ -136,6 +138,10 @@ class MainActivity : ComponentActivity() {
             // Хвилинний тик годинника перераховує автотему (світла/темна за часом доби).
             val clockTick by graph.clockMonitor.text.collectAsStateWithLifecycle()
             val themeMode = remember(settings.theme, clockTick) { settings.theme.resolve(LocalTime.now()) }
+            // Сезон перевіряється при старті й на хвилинному тику (опівночі змінюється дата), LN-29.
+            val season = remember(clockTick, settings.seasonalDecor) {
+                if (settings.seasonalDecor) SeasonOverride.current() else Season.None
+            }
             val actions = remember {
                 HomeActions(
                     onTile = ::openTile,
@@ -185,6 +191,7 @@ class MainActivity : ComponentActivity() {
                 AppNavHost(
                     navigator, vm, graph, actions, platform,
                     backgroundPattern = settings.backgroundPattern,
+                    season = season,
                     uiMode = settings.uiMode,
                     settingsVm = settingsVm,
                     lockVm = lockVm,

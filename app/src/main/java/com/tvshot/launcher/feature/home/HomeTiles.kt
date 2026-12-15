@@ -64,6 +64,7 @@ internal fun AppTile(
     modifier: Modifier = Modifier,
     onLongClick: (() -> Unit)? = null,
     focusRequester: FocusRequester? = null,
+    seasonTop: Boolean = large,
 ) {
     val c = TvShotTheme.colors
     val t = TvShotTheme.typography
@@ -97,6 +98,7 @@ internal fun AppTile(
             .then(if (tileW != null) Modifier.size(tileW, TileSpec.largeHeight) else Modifier.height(TileSpec.smallHeight)),
         radius = radius,
         focusRequester = focusRequester,
+        seasonTop = seasonTop,
     ) { focused ->
         val img = image
         if (img != null && img.kind == ImageKind.Banner) {
@@ -176,13 +178,14 @@ internal fun BuiltinTile(
     modifier: Modifier = Modifier,
     onLongClick: (() -> Unit)? = null,
     focusRequester: FocusRequester? = null,
+    seasonTop: Boolean = true,
 ) {
     val (title, subtitle, icon) = when (id) {
         BuiltinId.Cast -> Triple("Трансляція", "AirPlay · Cast · Miracast", TvIcons.Cast)
         BuiltinId.Media -> Triple("Медіа", "USB · SD · DLNA", TvIcons.Media)
         BuiltinId.Radio -> Triple("Радіо", "ТАВР Медіа · онлайн", TvIcons.Radio)
     }
-    LargeTextTile(title, subtitle, icon, onClick, modifier, onLongClick, focusRequester)
+    LargeTextTile(title, subtitle, icon, onClick, modifier, onLongClick, focusRequester, seasonTop)
 }
 
 /** Велика плитка рядка «Головне» з підкладкою-значком, назвою й підписом (вбудовані, «Продовжити»). */
@@ -195,6 +198,7 @@ internal fun LargeTextTile(
     modifier: Modifier = Modifier,
     onLongClick: (() -> Unit)? = null,
     focusRequester: FocusRequester? = null,
+    seasonTop: Boolean = true,
 ) {
     val c = TvShotTheme.colors
     val t = TvShotTheme.typography
@@ -205,6 +209,7 @@ internal fun LargeTextTile(
         modifier = modifier.size(TileSpec.largeWidth, TileSpec.largeHeight),
         radius = Radii.tileLarge,
         focusRequester = focusRequester,
+        seasonTop = seasonTop,
     ) { focused ->
         Column(
             modifier = Modifier

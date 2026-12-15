@@ -20,6 +20,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
@@ -45,6 +46,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.tvshot.launcher.core.design.season.LocalSeasonDecor
 
 /**
  * Режим анімацій (CLAUDE.md §4). Анімується лише `graphicsLayer` і фаза малювання,
@@ -168,10 +170,14 @@ fun TvFocusSurface(
     focusRequester: FocusRequester? = null,
     contentAlignment: Alignment = Alignment.TopStart,
     hint: HintKind? = null,
+    /** Велика плитка: поверх вмісту малюється прикраса верхнього краю сезону (LN-29, `drawTileTop`). */
+    seasonTop: Boolean = false,
     content: @Composable BoxScope.(focused: Boolean) -> Unit,
 ) {
     val mode = LocalAnimationMode.current
     val ring = TvShotTheme.colors.soft
+    val seasonColors = TvShotTheme.colors.season
+    val topDecor = LocalSeasonDecor.current?.takeIf { seasonTop && it.drawsTileTop }
     var focused by remember { mutableStateOf(false) }
     val progress = remember { Animatable(0f) }
     val tracker = remember { OkKeyTracker() }
@@ -234,6 +240,11 @@ fun TvFocusSurface(
                     )
                 }
             }
+            .then(if (topDecor != null) Modifier.drawWithContent {
+                drawContent()
+                val r = minOf(radius.toPx(), size.minDimension / 2f)
+                with(topDecor) { drawTileTop(seasonColors, r) }
+            } else Modifier)
             .focusRequester(requester)
             .onFocusChanged {
                 focused = it.isFocused

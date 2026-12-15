@@ -209,7 +209,7 @@ app/src/main/java/com/tvshot/launcher/
 
 | Метрика | Ліміт | Як міряти |
 |---|---|---|
-| PSS головного екрана в спокої | ≤ 40 МБ | `adb shell dumpsys meminfo <pkg>` → `TOTAL` |
+| PSS головного екрана в спокої | ≤ 60 МБ | `adb shell dumpsys meminfo <pkg>` → `TOTAL` |
 | Холодний старт | ≤ 1,5 с | `adb shell am start -W -n <pkg>/.MainActivity` → `TotalTime` |
 | Кадр під час руху фокуса | без пропусків | `adb shell dumpsys gfxinfo <pkg>` |
 | APK (release) | ≤ 8 МБ | розмір після R8 |

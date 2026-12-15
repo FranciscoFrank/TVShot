@@ -27,6 +27,7 @@ class AppearanceMappingTest {
         assertEquals(Accent.entries.last(), s.accent)
         assertEquals(AnimationMode.Off, s.animation)
         assertEquals(false, s.patterns)
+        assertEquals(true, s.seasonal)
         assertEquals(TileSize.Regular, s.tileSize)
     }
 }
