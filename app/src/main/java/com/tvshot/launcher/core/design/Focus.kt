@@ -20,7 +20,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
@@ -47,6 +47,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.tvshot.launcher.core.design.season.LocalSeasonDecor
+import com.tvshot.launcher.core.design.season.TileDecorCache
 
 /**
  * Режим анімацій (CLAUDE.md §4). Анімується лише `graphicsLayer` і фаза малювання,
@@ -240,10 +241,15 @@ fun TvFocusSurface(
                     )
                 }
             }
-            .then(if (topDecor != null) Modifier.drawWithContent {
-                drawContent()
+            // Прикраса растрова й спільна для плиток одного розміру (LN-17.5): плитка перемальовується
+            // на кожному кадрі фокуса, а шляхи з clipPath на Mali-450 давали пропущені кадри.
+            .then(if (topDecor != null) Modifier.drawWithCache {
                 val r = minOf(radius.toPx(), size.minDimension / 2f)
-                with(topDecor) { drawTileTop(seasonColors, r) }
+                val decor = TileDecorCache.get(topDecor, seasonColors, size, r, this, layoutDirection)
+                onDrawWithContent {
+                    drawContent()
+                    if (decor != null) drawImage(decor)
+                }
             } else Modifier)
             .focusRequester(requester)
             .onFocusChanged {
