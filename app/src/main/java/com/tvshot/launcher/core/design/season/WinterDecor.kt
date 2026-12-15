@@ -11,7 +11,7 @@ import com.tvshot.launcher.core.design.SeasonColors
 import com.tvshot.launcher.core.system.Season
 
 /**
- * Зима (LN-29.3). Фон, усе векторне (бітмапів немає, пам'яті не займає). Снігопад на весь екран
+ * Зима (LN-29.3). Фон — п'ять малих растрових шарів (~0,9 МБ, LN-17.5). Снігопад на весь екран
  * ([winterSnowSpots]) власник прибрав (2026-12-15), геометрія лишилась на випадок повернення:
  * - гірлянда з лампочками вздовж верху (y 1–50);
  * - кучугури вздовж низу (ліворуч x 0–700, праворуч x 1220–1920), обабіч підказки кнопок;
@@ -43,17 +43,29 @@ object WinterDecor : SeasonDecor {
         val fir = firGeom(FirX, FirTop, s)
         val driftEdge = Stroke(2.5f * s, cap = StrokeCap.Round)
 
-        layers.vector {
-            drawGarland(garland, s, w, palette)
-            // Ялинка й сніговик стоять у кучугурах: спершу вони, потім кучугури поверх підніжжя.
+        // Растрові шари, а не `vector`: великі шляхи й десятки кіл HWUI на Mali-450 видавав GPU на
+        // кожному кадрі руху фокуса (LN-17.5: 65–81 % пропущених кадрів). Межі з запасом на обведення:
+        // гірлянда y ≤ 31 + 7 + 8, сніговик з капелюхом і руками, ялинка зі стовбуром, кучугури ≤ 50.
+        layers.layer(0f, 0f, zones.width, 50f) { drawGarland(garland, s, w, palette) }
+        // Ялинка й сніговик стоять у кучугурах: спершу вони, потім кучугури поверх підніжжя.
+        layers.layer(FirX - 52f, FirTop - 4f, FirX + 52f, FirTop + 106f) {
             drawFir(fir, FirX, FirTop, s, w, firPalette)
+        }
+        layers.layer(SnowmanX - 62f, SnowmanBase - 178f, SnowmanX + 62f, SnowmanBase + 6f) {
             drawSnowman(SnowmanX, SnowmanBase, s, w)
+        }
+        layers.layer(0f, DriftTop, 700f + 2f, zones.height) {
             drawPath(leftFill, w.snow)
             drawPath(leftLine, w.snowEdge, style = driftEdge)
+        }
+        layers.layer(1220f - 2f, DriftTop, zones.width, zones.height) {
             drawPath(rightFill, w.snow)
             drawPath(rightLine, w.snowEdge, style = driftEdge)
         }
     }
+
+    /** Верх шару кучугур: найвищий горб ≈ 49 px над низом, плюс обведення. */
+    private const val DriftTop = 1020f
 
     /** Усе, що залежить від розміру плитки: обрізка за формою, шапка, бурульки, іній. */
     private class TileGeom(val w: Float, val h: Float, val corner: Float) {
