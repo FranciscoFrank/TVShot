@@ -11,9 +11,8 @@ import com.tvshot.launcher.core.design.SeasonColors
 import com.tvshot.launcher.core.system.Season
 
 /**
- * Зима (LN-29.2). Фон, усе векторне (бітмапів немає, пам'яті не займає):
- * - сніг на весь екран: ~120 цяток і ~18 сніжинок-кристалів у порожніх зонах (без плиток, візерунків
- *   фону, рядка стану, годинника, чипів, острівця й підказки);
+ * Зима (LN-29.3). Фон, усе векторне (бітмапів немає, пам'яті не займає). Снігопад на весь екран
+ * ([winterSnowSpots]) власник прибрав (2026-12-15), геометрія лишилась на випадок повернення:
  * - гірлянда з лампочками вздовж верху (y 1–50);
  * - кучугури вздовж низу (ліворуч x 0–700, праворуч x 1220–1920), обабіч підказки кнопок;
  * - сніговик у капелюсі й шарфі внизу ліворуч (x 150, на лінії y 1054) і ялинка зі снігом і
@@ -39,14 +38,12 @@ object WinterDecor : SeasonDecor {
         val firPalette = arrayOf(w.bulbAmber, w.bulbBrick, w.bulbCream)
 
         val garland = garlandGeom(zones.width, s)
-        val snow = snowGeom(winterSnowSpots(zones), s)
         val (leftFill, leftLine) = driftPaths(0f, 700f, zones.height, DriftLeft, s)
         val (rightFill, rightLine) = driftPaths(1220f, zones.width, zones.height, DriftRight, s)
         val fir = firGeom(FirX, FirTop, s)
         val driftEdge = Stroke(2.5f * s, cap = StrokeCap.Round)
 
         layers.vector {
-            drawSnow(snow, s, w.snow, w.snowEdge)
             drawGarland(garland, s, w, palette)
             // Ялинка й сніговик стоять у кучугурах: спершу вони, потім кучугури поверх підніжжя.
             drawFir(fir, FirX, FirTop, s, w, firPalette)
