@@ -28,7 +28,8 @@ object HalloweenDecor : SeasonDecor {
             val pieces = spot.pieces(c, s)
             piecesBounds(pieces, s)?.let { b -> DecorFigure(b) { drawPieces(pieces, s) } }
         }
-        layers.layerGroups(figures)
+        // 52 фігури, з них 19 дрібних зірочок: щедріший запас групує їх у 19 бітмапів замість 44 (LN-17.7).
+        layers.layerGroups(figures, waste = 4f)
     }
 
     private var tile: TileCobweb? = null

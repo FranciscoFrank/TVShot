@@ -158,8 +158,8 @@ internal class DecorFigure(val bounds: Rect, val draw: DrawScope.() -> Unit)
  * виклик малювання на GPU на кожному кадрі, тож 40 дрібних текстур повільніші за кільканадцять
  * більших (LN-17.6). Фігури в групі малюються в порядку списку.
  */
-internal fun DecorLayers.layerGroups(figures: List<DecorFigure>) {
-    for (group in groupBoxes(figures.map { it.bounds })) {
+internal fun DecorLayers.layerGroups(figures: List<DecorFigure>, waste: Float = 1.6f) {
+    for (group in groupBoxes(figures.map { it.bounds }, waste)) {
         var box = figures[group[0]].bounds
         for (i in group) box = union(box, figures[i].bounds)
         layer(box.left, box.top, box.right, box.bottom) { for (i in group) figures[i].draw(this) }
