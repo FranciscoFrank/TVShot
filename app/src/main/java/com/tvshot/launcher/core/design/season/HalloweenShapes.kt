@@ -486,22 +486,12 @@ private fun candidateSpots(): List<HalloweenSpot> = buildList {
     add(HalloweenSpot(HalloweenKind.Hat, 1250f, 868f, 44f, angle = -8f))
     add(HalloweenSpot(HalloweenKind.Candles, 1884f, 408f, 34f, variant = 1))
     add(HalloweenSpot(HalloweenKind.Candles, 34f, 450f, 34f, variant = 1))
-    // Зграя кажанів у верхній смузі й у проміжку над рядком плиток.
-    add(bat(300f, 26f, 0.8f, -8f))
+    // Кілька кажанів у верхній смузі й у проміжку над рядком плиток.
     add(bat(440f, 30f, 1.0f, 6f))
-    add(bat(590f, 24f, 0.7f, -12f))
-    add(bat(1170f, 26f, 0.9f, 8f))
     add(bat(1330f, 30f, 1.0f, -6f))
-    add(bat(1480f, 24f, 0.75f, 10f))
     add(bat(1640f, 28f, 1.0f, -10f))
-    add(bat(1790f, 24f, 0.8f, 5f))
     add(bat(250f, 190f, 1.1f, -9f))
-    add(bat(390f, 185f, 0.9f, 7f))
-    add(bat(560f, 175f, 0.8f, -5f))
-    add(bat(1250f, 182f, 1.0f, 8f))
     add(bat(1450f, 190f, 0.85f, -7f))
-    add(bat(1650f, 175f, 1.1f, 6f))
-    add(bat(1780f, 195f, 0.7f, -11f))
     // Цукерки й цукрова кукурудза.
     add(candy(440f, 802f, 17f, -18f))
     add(candy(820f, 812f, 20f, 14f))
@@ -518,11 +508,10 @@ private fun candidateSpots(): List<HalloweenSpot> = buildList {
         1080f to 932f, 700f to 840f, 1260f to 800f,
     )
     for ((i, p) in stars.withIndex()) add(star(p.first, p.second, 6f + (i % 4) * 1.5f))
-    // Грядка гарбузиків уздовж нижнього краю, поза підказкою кнопок.
+    // Кілька гарбузиків уздовж нижнього краю, поза підказкою кнопок.
     val patch = listOf(
-        300f to 32f, 340f to 36f, 386f to 40f, 434f to 34f, 480f to 38f, 526f to 32f, 570f to 40f, 618f to 34f, 662f to 36f,
-        1250f to 34f, 1296f to 40f, 1342f to 32f, 1384f to 38f, 1430f to 34f, 1478f to 40f, 1526f to 32f, 1570f to 38f,
-        1610f to 34f,
+        360f to 36f, 480f to 40f, 610f to 34f,
+        1290f to 36f, 1420f to 40f, 1560f to 34f,
     )
     for (p in patch) add(pumpkin(p.first, 1057f, p.second))
 }

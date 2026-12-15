@@ -59,9 +59,9 @@ class HalloweenShapesTest {
     @Test
     fun layoutIsRich() {
         assertTrue(count(HalloweenKind.Ghost) >= 3)
-        assertTrue(count(HalloweenKind.Bat) >= 8)
+        assertTrue(count(HalloweenKind.Bat) >= 5)
         assertTrue(count(HalloweenKind.Star) >= 8)
-        assertTrue(count(HalloweenKind.Pumpkin) >= 12)
+        assertTrue(count(HalloweenKind.Pumpkin) >= 8)
         assertTrue(count(HalloweenKind.Moon) == 1)
         assertTrue(count(HalloweenKind.Candles) >= 1)
         assertTrue(count(HalloweenKind.Candy) >= 2)
