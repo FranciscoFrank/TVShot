@@ -6,6 +6,15 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
 }
 
+// Версія задається лише тут (semver). versionCode виводиться з неї: MAJOR·10000 + MINOR·100 + PATCH,
+// тож він зростає з кожним релізом і не потребує ручного лічильника (LN-17.1).
+val tvshotVersionName = "1.0.0"
+val tvshotVersionCode = tvshotVersionName.split('.').map { it.toInt() }
+    .let { (major, minor, patch) ->
+        require(minor < 100 && patch < 100) { "MINOR і PATCH мають бути < 100: $tvshotVersionName" }
+        major * 10000 + minor * 100 + patch
+    }
+
 android {
     namespace = "com.tvshot.launcher"
     compileSdk = 37
@@ -14,8 +23,8 @@ android {
         applicationId = "com.tvshot.launcher"
         minSdk = 23
         targetSdk = 37
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = tvshotVersionCode
+        versionName = tvshotVersionName
 
         // Повна назва компонента для `android:settingsActivity` заставки (xml не підставляє applicationId).
         resValue("string", "dream_settings_activity", "com.tvshot.launcher/com.tvshot.launcher.IdleSettingsEntry")
@@ -42,6 +51,21 @@ android {
         }
     }
 
+    // Власний release-ключ (LN-17.1), теж лише локально: `tvshot.releaseKeystore` (.p12),
+    // `tvshot.releaseKeystorePassword`, `tvshot.releaseKeyAlias` (типово `tvshot`) у local.properties.
+    // Без ключа (CI, чужа машина) release підписується debug-ключем, щоб збірка й заміри працювали.
+    val releaseKeystore = localProps.getProperty("tvshot.releaseKeystore")?.let { file(it) }
+    val releasePassword = localProps.getProperty("tvshot.releaseKeystorePassword")
+    if (releaseKeystore != null && releaseKeystore.exists() && releasePassword != null) {
+        signingConfigs.create("release") {
+            storeFile = releaseKeystore
+            storeType = "pkcs12"
+            storePassword = releasePassword
+            keyAlias = localProps.getProperty("tvshot.releaseKeyAlias", "tvshot")
+            keyPassword = releasePassword
+        }
+    }
+
     buildTypes {
         debug {
             applicationIdSuffix = ".debug"
@@ -54,9 +78,7 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
             )
-            // Release-підпис налаштовується в LN-17.1; до того release підписується debug-ключем,
-            // щоб його можна було встановити й заміряти бюджет (CLAUDE.md §6).
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
         }
         // Системна збірка (CLAUDE.md §11: лише окремо від звичайної): як release, але з платформним
         // підписом. Без ключа в local.properties лишається непідписаною і не встановиться.
