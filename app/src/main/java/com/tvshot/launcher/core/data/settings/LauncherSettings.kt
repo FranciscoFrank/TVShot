@@ -44,7 +44,7 @@ data class LauncherSettingsState(
     val dateFormat: DateFormatChoice = DateFormatChoice.Long,
     /** «Показувати підказки» (LN-4.3); у «Простому» режимі підказки є завжди. */
     val showHints: Boolean = true,
-    /** «Швидкий відгук процесора» (LN-14.6): governor `interactive`; діє лише в збірці `system`. */
+    /** «Швидкий відгук процесора» (LN-14.6): governor `interactive` і мінімум 500 МГц (LN-17.5); діє лише в збірці `system`. */
     val fastCpu: Boolean = true,
     /** Іконки застосунків: оригінальні чи власні в стилі TV-Shot (LN-30). */
     val appIconStyle: AppIconStyle = AppIconStyle.TvShot,
