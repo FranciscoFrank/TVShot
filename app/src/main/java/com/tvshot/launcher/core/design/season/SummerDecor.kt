@@ -7,7 +7,7 @@ import com.tvshot.launcher.core.system.Season
  * Літо (LN-29.5, раунд 2): мультяшний піщаний замок із веж-«відерець» (товстий коричневий контур,
  * зубці, вікна, двері, прапорець) у нижньому лівому куті, смуга дюни, а ще сонце, чайки, парасольки,
  * морські зірки, краби, м'ячі й мушлі в порожніх зонах. Замок (низ екрана лівіше рядка
- * стану) — невеликий бітмап; решта — один векторний шар зі злитими шляхами (без бітмапів).
+ * стану), дюна й групи сусідніх дрібничок — невеликі бітмапи ([layerGroups], LN-17.6).
  * Місця дрібничок — детермінований список у `SummerShapes.kt`, відфільтрований `DecorZones.isFree`
  * і зонами плиток.
  */
@@ -26,7 +26,11 @@ object SummerDecor : SeasonDecor {
             layers.layer(b.left - 2f, b.top - 2f, b.right + 2f, b.bottom + 2f) { drawOps(ops, s) }
         }
 
-        val ops = itemOps(summerItems(zones), c)
-        layers.vector { drawOps(ops, s) }
+        // Дрібнички растеризуються групами сусідів (LN-17.6): вектор GPU відтворював би на кожному кадрі.
+        val figures = summerItems(zones).mapNotNull { item ->
+            val ops = itemOps(listOf(item), c)
+            opsBounds(ops)?.let { b -> DecorFigure(b) { drawOps(ops, s) } }
+        }
+        layers.layerGroups(figures)
     }
 }

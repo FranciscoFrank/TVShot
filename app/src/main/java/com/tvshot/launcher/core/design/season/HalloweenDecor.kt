@@ -12,8 +12,9 @@ import com.tvshot.launcher.core.system.Season
  * кратерами й серп, відьомський капелюх, свічки зі статичним полум'ям, цукерки й цукрова
  * кукурудза, зірочки, грядка гарбузиків уздовж нижнього краю та якорі першого раунду (павутинки у
  * верхніх кутах, павучок на нитці, кажанчик над годинником, гарбузи в нижніх кутах). Місця рахує
- * [halloweenSpots] через `DecorZones.isFree`. Усе малює один векторний шар без бітмапів (пам'яті
- * майже не займає). Плитки: павутинка з крихітним павучком у правому верхньому куті ([drawTileTop]).
+ * [halloweenSpots] через `DecorZones.isFree`. Фігури растеризуються один раз у бітмапи, сусідні —
+ * у спільні ([layerGroups], LN-17.6), кадр лише малює текстури. Плитки: павутинка з крихітним
+ * павучком у правому верхньому куті ([drawTileTop]).
  */
 object HalloweenDecor : SeasonDecor {
     override val season = Season.Halloween
@@ -22,10 +23,12 @@ object HalloweenDecor : SeasonDecor {
     override fun paintBackground(layers: DecorLayers, zones: DecorZones, colors: SeasonColors) {
         val c = colors.halloween
         val s = layers.scale
-        // Шляхи будуються один раз; кожне відтворення фону лише малює їх.
-        val pieces = ArrayList<Piece>(256)
-        for (spot in halloweenSpots(zones)) pieces += spot.pieces(c, s)
-        layers.vector { drawPieces(pieces, s) }
+        // Фігури растеризуються групами сусідів (LN-17.6): вектор GPU відтворював би на кожному кадрі.
+        val figures = halloweenSpots(zones).mapNotNull { spot ->
+            val pieces = spot.pieces(c, s)
+            piecesBounds(pieces, s)?.let { b -> DecorFigure(b) { drawPieces(pieces, s) } }
+        }
+        layers.layerGroups(figures)
     }
 
     private var tile: TileCobweb? = null

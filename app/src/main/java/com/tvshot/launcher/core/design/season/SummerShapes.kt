@@ -458,3 +458,22 @@ private fun fanShell(b: SpriteBatch, c: SummerColors, cx: Float, by: Float, r: F
 /** Кандидати, яких фільтр відкинув (для тесту й налагодження розкладки). */
 internal fun droppedCandidates(zones: DecorZones = DecorZones()): List<SummerItem> =
     Candidates.filterNot { zones.isFree(Offset(it.x, it.y), it.r) && !touchesTiles(it) }
+
+/** Межі [ops] (координати макета) з запасом на товщину ліній; `null`, якщо всі шляхи порожні (LN-17.6). */
+internal fun opsBounds(ops: List<Op>): Rect? {
+    var l = Float.POSITIVE_INFINITY
+    var t = Float.POSITIVE_INFINITY
+    var r = Float.NEGATIVE_INFINITY
+    var b = Float.NEGATIVE_INFINITY
+    for (op in ops) {
+        if (op.path.isEmpty) continue
+        val box = op.path.getBounds()
+        val pad = op.width / 2f
+        l = min(l, box.left - pad)
+        t = min(t, box.top - pad)
+        r = max(r, box.right + pad)
+        b = max(b, box.bottom + pad)
+    }
+    if (l > r) return null
+    return Rect(l - RasterPad, t - RasterPad, r + RasterPad, b + RasterPad)
+}

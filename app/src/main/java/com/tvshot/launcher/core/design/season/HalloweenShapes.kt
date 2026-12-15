@@ -22,7 +22,7 @@ import kotlin.math.sin
  * Фігури Гелловіну (LN-29.3). Усе в px макета 1920×1080. Чиста геометрія розкладки
  * ([halloweenSpots]) не залежить від малювання й покрита тестом; решта будує заздалегідь
  * `Path`-и ([Piece]) у локальних координатах (початок у центрі фігури), а [placed] переносить їх у
- * пікселі канви. Малює їх векторний шар без бітмапів ([drawPieces]).
+ * пікселі канви. Фігури растеризує групами [HalloweenDecor] ([drawPieces], LN-17.6).
  */
 
 /** Одна деталь малюнка: шлях у пікселях канви, колір і товщина лінії (0 — заливка, px макета). */
@@ -601,3 +601,28 @@ internal fun tileCobweb(width: Float, height: Float, corner: Float): TileCobweb 
     }
     return TileCobweb(width, height, corner, clip, web, thread, legs, body)
 }
+
+/**
+ * Межі [pieces] (шляхи в пікселях канви) у px макета з запасом на товщину ліній і згладжування,
+ * щоб растр фігури (LN-17.6) не обрізав краї; `null`, якщо всі шляхи порожні.
+ */
+internal fun piecesBounds(pieces: List<Piece>, s: Float): Rect? {
+    var l = Float.POSITIVE_INFINITY
+    var t = Float.POSITIVE_INFINITY
+    var r = Float.NEGATIVE_INFINITY
+    var b = Float.NEGATIVE_INFINITY
+    for (p in pieces) {
+        if (p.path.isEmpty) continue
+        val box = p.path.getBounds()
+        val pad = p.stroke * s / 2f
+        l = minOf(l, box.left - pad)
+        t = minOf(t, box.top - pad)
+        r = maxOf(r, box.right + pad)
+        b = maxOf(b, box.bottom + pad)
+    }
+    if (l > r) return null
+    return Rect(l / s - RasterPad, t / s - RasterPad, r / s + RasterPad, b / s + RasterPad)
+}
+
+/** Запас растру фігури на згладжування, px макета. */
+internal const val RasterPad = 2f

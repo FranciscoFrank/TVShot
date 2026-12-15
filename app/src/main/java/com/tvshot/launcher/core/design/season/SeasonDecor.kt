@@ -149,3 +149,55 @@ object SeasonDecors {
 
 /** Активне оформлення для плиток (`null` — немає чи вимкнено); надає головний екран. */
 val LocalSeasonDecor = staticCompositionLocalOf<SeasonDecor?> { null }
+
+/** Фігура для [layerGroups]: межі в px макета й малювання в координатах канви. */
+internal class DecorFigure(val bounds: Rect, val draw: DrawScope.() -> Unit)
+
+/**
+ * Растеризує [figures], об'єднуючи сусідні в спільні бітмапи ([groupBoxes]): кожен бітмап — окремий
+ * виклик малювання на GPU на кожному кадрі, тож 40 дрібних текстур повільніші за кільканадцять
+ * більших (LN-17.6). Фігури в групі малюються в порядку списку.
+ */
+internal fun DecorLayers.layerGroups(figures: List<DecorFigure>) {
+    for (group in groupBoxes(figures.map { it.bounds })) {
+        var box = figures[group[0]].bounds
+        for (i in group) box = union(box, figures[i].bounds)
+        layer(box.left, box.top, box.right, box.bottom) { for (i in group) figures[i].draw(this) }
+    }
+}
+
+/**
+ * Жадібно групує прямокутники: кожен додається до групи, чия спільна рамка росте найменше, якщо площа
+ * рамки не перевищує [waste] × суми площ її прямокутників; інакше починає нову групу. Повертає
+ * індекси [boxes] у групах (за зростанням).
+ */
+internal fun groupBoxes(boxes: List<Rect>, waste: Float = 1.6f): List<List<Int>> {
+    val groups = ArrayList<MutableList<Int>>()
+    val frames = ArrayList<Rect>()
+    val filled = ArrayList<Float>()
+    for ((i, b) in boxes.withIndex()) {
+        var best = -1
+        var bestArea = Float.MAX_VALUE
+        for (g in groups.indices) {
+            val u = union(frames[g], b)
+            val area = u.width * u.height
+            if (area <= waste * (filled[g] + b.width * b.height) && area < bestArea) {
+                best = g
+                bestArea = area
+            }
+        }
+        if (best < 0) {
+            groups += mutableListOf(i)
+            frames += b
+            filled += b.width * b.height
+        } else {
+            groups[best] += i
+            frames[best] = union(frames[best], b)
+            filled[best] = filled[best] + b.width * b.height
+        }
+    }
+    return groups
+}
+
+private fun union(a: Rect, b: Rect) =
+    Rect(minOf(a.left, b.left), minOf(a.top, b.top), maxOf(a.right, b.right), maxOf(a.bottom, b.bottom))
