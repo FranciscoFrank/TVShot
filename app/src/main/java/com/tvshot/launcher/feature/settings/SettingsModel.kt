@@ -57,6 +57,7 @@ object SettingsSections {
         com.tvshot.launcher.core.nav.SettingsPage.Clock,
         com.tvshot.launcher.core.nav.SettingsPage.IdleTab -> CLOCK
         com.tvshot.launcher.core.nav.SettingsPage.Island -> ISLAND
+        com.tvshot.launcher.core.nav.SettingsPage.Media -> MEDIA
         com.tvshot.launcher.core.nav.SettingsPage.Parental -> PARENTAL
         com.tvshot.launcher.core.nav.SettingsPage.Backup -> BACKUP
         com.tvshot.launcher.core.nav.SettingsPage.Ftp -> FTP

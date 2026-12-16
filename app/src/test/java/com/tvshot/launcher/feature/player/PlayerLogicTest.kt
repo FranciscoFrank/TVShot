@@ -28,6 +28,13 @@ class PlayerLogicTest {
         assertEquals(30_000L, seekStepMs(5))
         assertEquals(60_000L, seekStepMs(15))
     }
+    @Test fun stepStartsFromSetting() {
+        assertEquals(15_000L, seekStepMs(0, 15_000L))
+        assertEquals(30_000L, seekStepMs(5, 15_000L))
+        assertEquals(30_000L, seekStepMs(0, 30_000L))
+        assertEquals(30_000L, seekStepMs(5, 30_000L))
+        assertEquals(60_000L, seekStepMs(15, 30_000L))
+    }
     @Test fun seekForward() = assertEquals(40_000L, seekBy(30_000, 10_000, 100_000))
     @Test fun seekClampsStart() = assertEquals(0L, seekBy(5_000, -10_000, 100_000))
     @Test fun seekClampsEnd() = assertEquals(100_000L, seekBy(95_000, 10_000, 100_000))

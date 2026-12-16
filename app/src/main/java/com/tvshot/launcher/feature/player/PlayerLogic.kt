@@ -37,11 +37,14 @@ internal fun formatEndTime(nowMinuteOfDay: Int, remainingMs: Long): String {
 internal fun fractionOf(positionMs: Long, durationMs: Long): Float =
     if (durationMs <= 0L) 0f else (positionMs.toDouble() / durationMs).toFloat().coerceIn(0f, 1f)
 
-/** Крок перемотування ◀/▶ за кількістю повторів утримання: 10 с, далі 30 с, далі 60 с. */
-internal fun seekStepMs(repeatCount: Int): Long = when {
-    repeatCount < 5 -> 10_000L
-    repeatCount < 15 -> 30_000L
-    else -> 60_000L
+/**
+ * Крок перемотування ◀/▶ за кількістю повторів утримання: [baseMs] (налаштування, 10 с типово),
+ * далі щонайменше 30 с, далі щонайменше 60 с.
+ */
+internal fun seekStepMs(repeatCount: Int, baseMs: Long = 10_000L): Long = when {
+    repeatCount < 5 -> baseMs
+    repeatCount < 15 -> maxOf(30_000L, baseMs)
+    else -> maxOf(60_000L, baseMs * 2)
 }
 
 /** Нова позиція після зсуву на [deltaMs], обмежена `0..durationMs`. */

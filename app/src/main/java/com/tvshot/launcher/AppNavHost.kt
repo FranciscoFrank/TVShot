@@ -102,6 +102,7 @@ import com.tvshot.launcher.feature.settings.AndroidSettingItem
 import com.tvshot.launcher.feature.settings.BackupEntry
 import com.tvshot.launcher.feature.settings.ClockSettingsEntry
 import com.tvshot.launcher.feature.settings.IslandSettingsEntry
+import com.tvshot.launcher.feature.settings.MediaSettingsEntry
 import com.tvshot.launcher.feature.settings.FtpEntry
 import com.tvshot.launcher.feature.settings.StockAppsEntry
 import com.tvshot.launcher.feature.settings.HiddenAppsScreen
@@ -219,6 +220,10 @@ internal fun AppNavHost(
                         onOpenAlerts = { navigator.push(Screen.AlertSettings) },
                         onOpenEcoFlow = { navigator.push(Screen.EcoFlowSettings) },
                     )
+                }
+                SettingsPage.Media -> {
+                    val clock by vm.clock.collectAsStateWithLifecycle()
+                    MediaSettingsEntry(graph, nav, clock.headerTime)
                 }
                 SettingsPage.IdleTab -> {
                     val clock by vm.clock.collectAsStateWithLifecycle()

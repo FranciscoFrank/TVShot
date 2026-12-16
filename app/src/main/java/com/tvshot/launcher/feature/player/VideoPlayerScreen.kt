@@ -173,6 +173,7 @@ private fun ControlPanel(
                 onSeekTo = actions.onSeekTo,
                 contentDescription = stringResource(R.string.player_seek),
                 modifier = Modifier.weight(1f),
+                baseStepMs = state.seekStepMs,
             )
             TvText(formatClock(state.durationMs), style = t.meta, color = c.textMuted)
         }
@@ -183,7 +184,7 @@ private fun ControlPanel(
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 RoundControl(PlayerIcons.Previous, stringResource(R.string.player_previous), actions.onPrevious)
-                RoundControl(PlayerIcons.Back10, stringResource(R.string.player_skip_back), actions.onSkipBack)
+                RoundControl(PlayerIcons.Back10, stringResource(R.string.player_skip_back, (state.seekStepMs / 1000).toInt()), actions.onSkipBack)
                 RoundControl(
                     icon = if (state.playing) PlayerIcons.Pause else PlayerIcons.Play,
                     contentDescription = stringResource(if (state.playing) R.string.player_pause else R.string.player_play),
@@ -193,7 +194,7 @@ private fun ControlPanel(
                     iconSize = 34.dp,
                     focusRequester = playRequester,
                 )
-                RoundControl(PlayerIcons.Forward10, stringResource(R.string.player_skip_forward), actions.onSkipForward)
+                RoundControl(PlayerIcons.Forward10, stringResource(R.string.player_skip_forward, (state.seekStepMs / 1000).toInt()), actions.onSkipForward)
                 RoundControl(PlayerIcons.Next, stringResource(R.string.player_next), actions.onNext)
             }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {

@@ -70,7 +70,8 @@ class NavTest {
         assertEquals(Screen.Settings(SettingsPage.Clock), Screen.forSection("clock"))
         assertEquals(Screen.Settings(SettingsPage.Island), Screen.forSection("island"))
         assertEquals(Screen.Settings(SettingsPage.Home), Screen.forSection("home"))
-        assertNull(Screen.forSection("media"))
+        assertEquals(Screen.Settings(SettingsPage.Media), Screen.forSection("media"))
+        assertNull(Screen.forSection("unknown"))
     }
 
     @Test fun debugNames() {

@@ -31,6 +31,12 @@ import com.tvshot.launcher.core.data.media.PlaybackPositionStore
 import com.tvshot.launcher.core.data.media.PlaybackRecord
 import com.tvshot.launcher.core.data.media.PositionPolicy
 import com.tvshot.launcher.core.data.media.siblingsOfType
+import com.tvshot.launcher.core.data.settings.AudioLanguage
+import com.tvshot.launcher.core.data.settings.MediaSettings
+import com.tvshot.launcher.core.data.settings.MediaSettingsState
+import com.tvshot.launcher.core.data.settings.NextVideoMode
+import com.tvshot.launcher.core.data.settings.ResumeMode
+import com.tvshot.launcher.core.data.settings.SubtitleDefault
 import java.io.File
 import java.time.LocalTime
 import java.util.Locale
@@ -59,6 +65,7 @@ internal class VideoPlayback(
     private val context: Context,
     private val store: PlaybackPositionStore,
     private val browser: MediaBrowser,
+    private val settings: MediaSettings,
     private val scope: CoroutineScope,
     initialPath: String,
     private val sort: EntrySort = EntrySort.NameAsc,
@@ -90,6 +97,10 @@ internal class VideoPlayback(
     private var audioChannels = 0
     private var speed = 1f
     private var lastSaveAt = 0L
+    /** Налаштування, прочитані під час останнього відкриття файлу (LN-33.6). */
+    private var prefs = MediaSettingsState()
+    /** Субтитри «вмикати, якщо є», а мовою не підійшла жодна доріжка: один раз беремо першу. */
+    private var pickAnySubtitle = false
     /** Область для збереження, що переживає екран (запис у DataStore швидкий). */
     private val saveScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
@@ -137,7 +148,15 @@ internal class VideoPlayback(
                 index = list.index
             }
         }
-        val resume = if (remote) null else resumeMs ?: store.current().resumeFor(path, size, mtime)
+        prefs = settings.current()
+        pickAnySubtitle = prefs.subtitles == SubtitleDefault.WhenAvailable
+        // [resumeMs] — позиція з цього ж сеансу (екран ховали й показали): її тримаємо завжди.
+        val resume = when {
+            remote -> null
+            resumeMs != null -> resumeMs
+            prefs.resume == ResumeMode.FromStart -> null
+            else -> store.current().resumeFor(path, size, mtime)
+        }
         val sub = if (remote) null else withContext(Dispatchers.IO) {
             File(file.parentFile, titleFromFileName(file.name) + ".srt").takeIf { it.isFile }
         }
@@ -171,6 +190,7 @@ internal class VideoPlayback(
             resumeFromMs = resume,
             speedValue = formatSpeed(speed),
             controlsVisible = ui.controlsVisible,
+            seekStepMs = prefs.seekStep.ms,
         )
         lastSaveAt = System.currentTimeMillis()
         startTicker()
@@ -207,10 +227,17 @@ internal class VideoPlayback(
             .setSeekParameters(SeekParameters.CLOSEST_SYNC)
             .build()
             .also { p ->
-                // Субтитри за замовчуванням вимкнені; вибір іде з пігулки «Субтитри».
-                p.trackSelectionParameters = p.trackSelectionParameters.buildUpon()
-                    .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true)
-                    .build()
+                // Субтитри й мова звуку з налаштувань (LN-33.6); далі вибір іде з пігулок плеєра.
+                val b = p.trackSelectionParameters.buildUpon()
+                if (prefs.subtitles == SubtitleDefault.Off) {
+                    b.setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true)
+                } else {
+                    // Зовнішній `.srt` має мову `und`: його теж беремо.
+                    b.setPreferredTextLanguages(*prefs.subtitleLanguage.codes.toTypedArray())
+                        .setSelectUndeterminedTextLanguage(true)
+                }
+                if (prefs.audioLanguage == AudioLanguage.UkrainianFirst) b.setPreferredAudioLanguages("uk")
+                p.trackSelectionParameters = b.build()
             }
 
     private fun startTicker() {
@@ -372,7 +399,8 @@ internal class VideoPlayback(
             val p = player ?: return
             if (state == Player.STATE_ENDED) {
                 saveRecord(p.duration, p.duration)
-                if (index < (siblings?.size ?: 0) - 1) scope.launch { open(index + 1) } else {
+                val autoNext = prefs.nextVideo == NextVideoMode.Auto && index < (siblings?.size ?: 0) - 1
+                if (autoNext) scope.launch { open(index + 1) } else {
                     ui = ui.copy(controlsVisible = true, playing = false)
                     refresh(p)
                 }
@@ -392,6 +420,17 @@ internal class VideoPlayback(
         override fun onTracksChanged(tracks: Tracks) {
             audioGroups = tracks.groups.filter { it.type == C.TRACK_TYPE_AUDIO && it.isSupported }
             textGroups = tracks.groups.filter { it.type == C.TRACK_TYPE_TEXT && it.isSupported }
+            if (pickAnySubtitle && textGroups.isNotEmpty() && textGroups.none { it.isSelected }) {
+                // «Вмикати, якщо є»: бажаної мови немає — показуємо першу доріжку (LN-33.6).
+                pickAnySubtitle = false
+                player?.let { p ->
+                    p.trackSelectionParameters = p.trackSelectionParameters.buildUpon()
+                        .setOverrideForType(TrackSelectionOverride(textGroups[0].mediaTrackGroup, 0))
+                        .build()
+                }
+                return
+            }
+            if (textGroups.any { it.isSelected }) pickAnySubtitle = false
             val video = tracks.groups.firstOrNull { it.type == C.TRACK_TYPE_VIDEO && it.isSelected }?.getTrackFormat(0)
             videoHeight = video?.height?.takeIf { it > 0 } ?: 0
             videoMime = video?.sampleMimeType

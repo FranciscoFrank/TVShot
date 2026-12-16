@@ -291,6 +291,20 @@ val DarkNeutral = NeutralColors(
     onCalm = Color(0xFFEEF3F8),
 )
 
+/**
+ * Субтитри поверх відео (LN-33.7): не залежать від теми лаунчера, бо тло — сам кадр. Світлий —
+ * `surface` світлої теми, теплий — `soft` хакі темної, плашка — `idleBg` темної.
+ */
+object SubtitleColors {
+    val light = Color(0xFFF3F3E6)
+    val warm = Color(0xFFE4DAB0)
+    val plate = Color(0xFF12160F)
+    /** Напівпрозоре тло й тінь «контуру». */
+    val shade = Color(0xFF000000)
+    /** Кадр у перегляді налаштувань: `idleBg` світлої теми, світліший за плашку. */
+    val previewFrame = Color(0xFF2E3820)
+}
+
 val LightPattern = PatternColors(
     dot = Color(0xFFCFD4B7),
     ringOuter = Color(0xFFDADDC4),

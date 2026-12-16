@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Settings › Media and player (LN-33). -->
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="settings_media_tab_playback">Playback</string>
+    <string name="settings_media_tab_subtitles">Subtitles</string>
+    <string name="settings_media_tab_files">Files and photos</string>
+
+    <string name="settings_media_resume">Open videos</string>
+    <string name="settings_media_resume_from_stop">Where I stopped</string>
+    <string name="settings_media_resume_from_start">From the start</string>
+    <string name="settings_media_next">Next video in the folder</string>
+    <string name="settings_media_next_hint">for kids, stopping is better</string>
+    <string name="settings_media_next_auto">Automatically</string>
+    <string name="settings_media_next_stop">Stop</string>
+    <string name="settings_media_audio">Audio language</string>
+    <string name="settings_media_audio_hint">when a file has several tracks</string>
+    <string name="settings_media_audio_uk">Ukrainian first</string>
+    <string name="settings_media_audio_file">As in the file</string>
+    <string name="settings_media_seek">Seek step ← →</string>
+    <string name="settings_media_seek_hint">fast-forward on the remote skips 30 s</string>
+    <string name="settings_media_seconds">%1$d s</string>
+
+    <string name="settings_media_subtitles">Subtitles by default</string>
+    <string name="settings_media_subtitles_off">Off</string>
+    <string name="settings_media_subtitles_on">On when available</string>
+    <string name="settings_media_subtitle_language">Preferred language</string>
+    <string name="settings_media_subtitle_language_hint">if there is none, any available one</string>
+    <string name="settings_media_language_uk">Ukrainian</string>
+    <string name="settings_media_language_en" tools:ignore="Typos">English</string>
+    <string name="settings_media_subtitle_size">Size</string>
+    <string name="settings_media_subtitle_size_hint">on a 1080p screen: 32 / 40 / 52 px</string>
+    <string name="settings_media_size_small">Small</string>
+    <string name="settings_media_size_medium">Medium</string>
+    <string name="settings_media_size_large">Large</string>
+    <string name="settings_media_subtitle_background">Background</string>
+    <string name="settings_media_background_plate">Box</string>
+    <string name="settings_media_background_translucent">Translucent</string>
+    <string name="settings_media_background_outline">Outline</string>
+    <string name="settings_media_subtitle_color">Text color</string>
+    <string name="settings_media_subtitle_color_hint">from the launcher palette only</string>
+    <string name="settings_media_color_light">Light</string>
+    <string name="settings_media_color_warm">Warm</string>
+    <string name="settings_media_preview_label">Preview · actual size</string>
+    <string name="settings_media_preview_sample">Who\'s there?</string>
+
+    <string name="settings_media_sort">Sorting in Media</string>
+    <string name="settings_media_sort_name">By name</string>
+    <string name="settings_media_sort_newest">Newest first</string>
+    <string name="settings_media_sort_last">As last time</string>
+    <string name="settings_media_slideshow">Photo slideshow</string>
+    <string name="settings_media_slideshow_hint">the screensaver has its own interval</string>
+
+    <string name="settings_media_hint_playback_title">For kids: \"Stop\"</string>
+    <string name="settings_media_hint_playback_body">After each video the player stops and shows what is next, so cartoons do not keep playing one after another for hours.</string>
+    <string name="settings_media_hint_subtitles_title">Large, if the sofa is far away</string>
+    <string name="settings_media_hint_subtitles_body">A box is readable on any frame. An outline covers less of the picture but gets lost in bright scenes.</string>
+    <string name="settings_media_hint_files_title">Media opens in this order</string>
+    <string name="settings_media_hint_files_body">The Sort chip in Media still changes the order. With \"As last time\" the launcher remembers your choice.</string>
+</resources>

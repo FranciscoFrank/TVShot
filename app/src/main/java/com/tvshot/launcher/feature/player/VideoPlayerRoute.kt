@@ -6,7 +6,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -22,7 +21,6 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
@@ -32,11 +30,11 @@ import com.tvshot.launcher.core.data.media.EntrySort
 import com.tvshot.launcher.core.data.AppGraph
 import com.tvshot.launcher.feature.island.IslandBadge
 import com.tvshot.launcher.feature.island.rememberIslandState
-import com.tvshot.launcher.core.design.ThemeMode
 import com.tvshot.launcher.core.design.TvShotTheme
-import com.tvshot.launcher.core.design.TvText
 import com.tvshot.launcher.R
 import com.tvshot.launcher.core.i18n.asString
+import com.tvshot.launcher.core.data.settings.MediaSettingsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.delay
 
 /** Через скільки секунд бездіяльності під час відтворення накладка ховається. */
@@ -51,7 +49,7 @@ internal fun VideoPlayerRoute(path: String, sort: EntrySort, graph: AppGraph, on
     val context = LocalContext.current.applicationContext
     val scope = rememberCoroutineScope()
     val playback = remember(path) {
-        VideoPlayback(context, graph.playbackPositions, graph.mediaBrowser, scope, path, sort)
+        VideoPlayback(context, graph.playbackPositions, graph.mediaBrowser, graph.mediaSettings, scope, path, sort)
     }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     DisposableEffect(playback, lifecycle) {
@@ -82,8 +80,8 @@ internal fun VideoPlayerRoute(path: String, sort: EntrySort, graph: AppGraph, on
             onBack = onBack,
             onPlayPause = playback::playPause,
             onSeekTo = playback::seekTo,
-            onSkipBack = { playback.skip(-10_000L) },
-            onSkipForward = { playback.skip(10_000L) },
+            onSkipBack = { playback.skip(-playback.ui.seekStepMs) },
+            onSkipForward = { playback.skip(playback.ui.seekStepMs) },
             onPrevious = playback::previous,
             onNext = playback::next,
             onAudio = playback::cycleAudio,
@@ -101,6 +99,8 @@ internal fun VideoPlayerRoute(path: String, sort: EntrySort, graph: AppGraph, on
         return
     }
     val island by rememberIslandState(graph)
+    val media by graph.mediaSettings.settings.collectAsStateWithLifecycle(initialValue = MediaSettingsState())
+    val subtitleStyle = SubtitleStyle(media.subtitleSize, media.subtitleBackground, media.subtitleColor)
     Box(
         Modifier
             .fillMaxSize()
@@ -112,7 +112,7 @@ internal fun VideoPlayerRoute(path: String, sort: EntrySort, graph: AppGraph, on
                     KeyEvent.KEYCODE_MEDIA_PLAY -> { playback.play(); true }
                     KeyEvent.KEYCODE_MEDIA_PAUSE -> { playback.pause(); true }
                     KeyEvent.KEYCODE_MEDIA_FAST_FORWARD -> { playback.skip(30_000L); true }
-                    KeyEvent.KEYCODE_MEDIA_REWIND -> { playback.skip(-10_000L); true }
+                    KeyEvent.KEYCODE_MEDIA_REWIND -> { playback.skip(-playback.ui.seekStepMs); true }
                     else -> false
                 }
             },
@@ -132,17 +132,12 @@ internal fun VideoPlayerRoute(path: String, sort: EntrySort, graph: AppGraph, on
         IslandBadge(island)
         playback.cue?.let { text ->
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
-                val textColor = if (c.mode == ThemeMode.Light) c.bg else c.text
-                TvText(
+                SubtitleText(
                     text,
+                    style = subtitleStyle,
                     modifier = Modifier
                         .padding(horizontal = 200.dp)
-                        .padding(bottom = if (ui.controlsVisible) 340.dp else 90.dp)
-                        .background(c.idleBg.copy(alpha = 0.8f), RoundedCornerShape(14.dp))
-                        .padding(horizontal = 24.dp, vertical = 10.dp),
-                    style = TvShotTheme.typography.titleM.copy(textAlign = TextAlign.Center),
-                    color = textColor,
-                    maxLines = 3,
+                        .padding(bottom = if (ui.controlsVisible) 340.dp else 90.dp),
                 )
             }
         }

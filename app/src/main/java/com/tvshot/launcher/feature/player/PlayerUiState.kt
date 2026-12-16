@@ -21,6 +21,8 @@ data class VideoPlayerUiState(
     val subtitlesValue: UiText,
     val speedValue: UiText,
     val controlsVisible: Boolean = true,
+    /** Крок ◀/▶ і кнопок перемотування з налаштувань (LN-33.6). */
+    val seekStepMs: Long = 10_000L,
 )
 
 @Immutable

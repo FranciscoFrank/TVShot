@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Налаштування › Медіа і плеєр (LN-33). -->
+<resources>
+    <string name="settings_media_tab_playback">Відтворення</string>
+    <string name="settings_media_tab_subtitles">Субтитри</string>
+    <string name="settings_media_tab_files">Файли й фото</string>
+
+    <string name="settings_media_resume">Відкривати відео</string>
+    <string name="settings_media_resume_from_stop">З місця зупинки</string>
+    <string name="settings_media_resume_from_start">З початку</string>
+    <string name="settings_media_next">Наступне відео в папці</string>
+    <string name="settings_media_next_hint">для дітей краще зупинятися</string>
+    <string name="settings_media_next_auto">Автоматично</string>
+    <string name="settings_media_next_stop">Зупинятися</string>
+    <string name="settings_media_audio">Мова звуку</string>
+    <string name="settings_media_audio_hint">якщо у файлі кілька доріжок</string>
+    <string name="settings_media_audio_uk">Українська першою</string>
+    <string name="settings_media_audio_file">Як у файлі</string>
+    <string name="settings_media_seek">Крок перемотування ← →</string>
+    <string name="settings_media_seek_hint">кнопка перемотування на пульті — 30 с</string>
+    <string name="settings_media_seconds">%1$d с</string>
+
+    <string name="settings_media_subtitles">Субтитри за замовчуванням</string>
+    <string name="settings_media_subtitles_off">Вимкнені</string>
+    <string name="settings_media_subtitles_on">Вмикати, якщо є</string>
+    <string name="settings_media_subtitle_language">Бажана мова</string>
+    <string name="settings_media_subtitle_language_hint">якщо такої немає — будь-яка доступна</string>
+    <string name="settings_media_language_uk">Українська</string>
+    <string name="settings_media_language_en">English</string>
+    <string name="settings_media_subtitle_size">Розмір</string>
+    <string name="settings_media_subtitle_size_hint">на екрані 1080p: 32 / 40 / 52 px</string>
+    <string name="settings_media_size_small">Малий</string>
+    <string name="settings_media_size_medium">Середній</string>
+    <string name="settings_media_size_large">Великий</string>
+    <string name="settings_media_subtitle_background">Тло</string>
+    <string name="settings_media_background_plate">Плашка</string>
+    <string name="settings_media_background_translucent">Напівпрозоре</string>
+    <string name="settings_media_background_outline">Контур</string>
+    <string name="settings_media_subtitle_color">Колір тексту</string>
+    <string name="settings_media_subtitle_color_hint">лише з палітри лаунчера</string>
+    <string name="settings_media_color_light">Світлий</string>
+    <string name="settings_media_color_warm">Теплий</string>
+    <string name="settings_media_preview_label">Перегляд · справжній розмір</string>
+    <string name="settings_media_preview_sample">Хто там?</string>
+
+    <string name="settings_media_sort">Сортування в «Медіа»</string>
+    <string name="settings_media_sort_name">За назвою</string>
+    <string name="settings_media_sort_newest">Новіші першими</string>
+    <string name="settings_media_sort_last">Як востаннє</string>
+    <string name="settings_media_slideshow">Слайд-шоу фото</string>
+    <string name="settings_media_slideshow_hint">у заставки свій інтервал</string>
+
+    <string name="settings_media_hint_playback_title">Для дітей — «Зупинятися»</string>
+    <string name="settings_media_hint_playback_body">Після кожного відео плеєр зупиниться й покаже, що далі. Мультики не йтимуть одне за одним годинами.</string>
+    <string name="settings_media_hint_subtitles_title">Великий — якщо диван далеко</string>
+    <string name="settings_media_hint_subtitles_body">Плашка читається на будь-якому кадрі. Контур менше закриває картинку, але губиться на світлих сценах.</string>
+    <string name="settings_media_hint_files_title">У такому порядку відкривається «Медіа»</string>
+    <string name="settings_media_hint_files_body">Чип «Сортування» в «Медіа» далі змінює порядок. З «Як востаннє» лаунчер запам\'ятає ваш вибір.</string>
+</resources>

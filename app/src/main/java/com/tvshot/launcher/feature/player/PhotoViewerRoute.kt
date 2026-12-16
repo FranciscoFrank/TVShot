@@ -31,13 +31,15 @@ import com.tvshot.launcher.core.data.media.EntrySort
 import com.tvshot.launcher.core.data.media.GalleryPlaylist
 import com.tvshot.launcher.core.data.AppGraph
 import java.io.File
+import com.tvshot.launcher.core.data.settings.MediaSettingsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.delay
 
-private const val SlideshowSeconds = 5
 private const val ChromeHideMs = 6_000L
 
 /**
- * Перегляд фото папки: ◀/▶ гортають, слайдшоу змінює кадр кожні 5 с, поки хром схований.
+ * Перегляд фото папки: ◀/▶ гортають, слайдшоу змінює кадр за інтервалом з налаштувань (LN-33.6),
+ * поки хром схований.
  * Декодування йде поза головним потоком; у пам'яті не більше двох кадрів ≤ 1920×1080.
  */
 @Composable
@@ -53,12 +55,14 @@ internal fun PhotoViewerRoute(path: String, sort: EntrySort, graph: AppGraph, on
     var slideshow by remember { mutableStateOf(false) }
     var showFileName by remember { mutableStateOf(false) }
     var activity by remember { mutableIntStateOf(0) }
+    val media by graph.mediaSettings.settings.collectAsStateWithLifecycle(initialValue = MediaSettingsState())
+    val slideshowSeconds = media.slideshow.seconds
 
     // Слайдшоу чекає, поки поточний кадр справді показано, і лише тоді відлічує інтервал.
     val image = session.image
-    LaunchedEffect(slideshow, image, session.failed) {
+    LaunchedEffect(slideshow, image, session.failed, slideshowSeconds) {
         if (slideshow && (image != null || session.failed)) {
-            delay(SlideshowSeconds * 1000L)
+            delay(slideshowSeconds * 1000L)
             session.step(1)
         }
     }
@@ -72,14 +76,14 @@ internal fun PhotoViewerRoute(path: String, sort: EntrySort, graph: AppGraph, on
     val folder = if (gallery) UiText.res(R.string.player_folder_all_photos) else folderLabelOf(path)
     val title = if (showFileName) UiText.Raw(session.entries.getOrNull(session.index)?.name.orEmpty()) else folder
     val thumbs = remember(session.entries) { session.entries.mapIndexed { i, e -> PhotoThumb(e.path, i % 5) } }
-    val state = remember(thumbs, session.index, image, slideshow, chrome, title) {
+    val state = remember(thumbs, session.index, image, slideshow, chrome, title, slideshowSeconds) {
         PhotoViewerUiState(
             albumTitle = title,
             thumbs = thumbs,
             index = session.index,
             width = image?.width ?: 0,
             height = image?.height ?: 0,
-            slideshowSeconds = SlideshowSeconds,
+            slideshowSeconds = slideshowSeconds,
             slideshowRunning = slideshow,
             chromeVisible = chrome,
         )

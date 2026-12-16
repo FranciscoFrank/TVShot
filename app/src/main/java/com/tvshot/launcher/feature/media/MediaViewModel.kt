@@ -65,8 +65,17 @@ class MediaViewModel(
     private val positions: Flow<PositionBook> = emptyFlow(),
     private val io: CoroutineDispatcher = Dispatchers.IO,
     private val ops: FileOperations = JavaFileOperations(),
+    private val sortMemory: SortMemory = SortMemory.None,
 ) : ViewModel() {
     private val model = MutableStateFlow(MediaModel())
+
+    init {
+        // Порядок за замовчуванням з «Медіа і плеєр» (LN-33.6); до відповіді DataStore — типовий.
+        viewModelScope.launch {
+            val sort = sortMemory.initial() ?: return@launch
+            model.update { it.copy(sort = sort) }
+        }
+    }
     private var listJob: Job? = null
     private var awaitingFirstVolumes = true
     private var preferredSourceId: String? = null
@@ -168,7 +177,11 @@ class MediaViewModel(
 
     fun setFilter(filter: MediaFilter) = model.update { it.copy(filter = filter) }
 
-    fun nextSort() = model.update { it.copy(sort = it.sort.next()) }
+    fun nextSort() {
+        model.update { it.copy(sort = it.sort.next()) }
+        val sort = model.value.sort
+        viewModelScope.launch { sortMemory.remember(sort) }
+    }
 
     /** Папка відкривається всередині; для файлу повертає, що відкрити. HEIC лише пояснює. */
     fun onItem(path: String): MediaOpenTarget? {
@@ -443,7 +456,10 @@ class MediaViewModel(
 
         fun factory(graph: AppGraph): ViewModelProvider.Factory = viewModelFactory {
             initializer {
-                MediaViewModel(graph.storageMonitor, graph.mediaBrowser, externalRoot(), graph.playbackPositions.book)
+                MediaViewModel(
+                    graph.storageMonitor, graph.mediaBrowser, externalRoot(), graph.playbackPositions.book,
+                    sortMemory = SettingsSortMemory(graph.mediaSettings),
+                )
             }
         }
     }

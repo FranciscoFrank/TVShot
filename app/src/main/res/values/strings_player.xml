@@ -22,8 +22,8 @@
     <string name="player_resume_label">Resumed from</string>
     <string name="player_resume_hint">◀◀ — from the start</string>
     <string name="player_resume_description">Resumed from %1$s. Rewind to start over</string>
-    <string name="player_skip_back">Back 10 s</string>
-    <string name="player_skip_forward">Forward 10 s</string>
+    <string name="player_skip_back">Back %1$d s</string>
+    <string name="player_skip_forward">Forward %1$d s</string>
     <string name="player_pill_audio">Audio</string>
     <string name="player_pill_subtitles">Subtitles</string>
     <string name="player_pill_speed">Speed</string>

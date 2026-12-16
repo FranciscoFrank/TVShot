@@ -6,7 +6,7 @@ import com.tvshot.launcher.feature.settings.AndroidSettingsLinks
 import com.tvshot.launcher.feature.settings.SettingsSections
 
 /** Сторінки налаштувань лаунчера; [IdleTab] — друга вкладка розділу «Годинник і заставка». */
-enum class SettingsPage { Appearance, Home, Clock, IdleTab, Island, Parental, Backup, Ftp, Stock,
+enum class SettingsPage { Appearance, Home, Clock, IdleTab, Island, Media, Parental, Backup, Ftp, Stock,
     SysNetwork, SysDisplay, SysSound, SysApps, SysStorage, SysDateLang, SysSecurity, SysAbout,
 }
 
@@ -37,14 +37,14 @@ sealed interface Screen {
 
     companion object {
         /**
-         * Екран для запису сайдбара налаштувань або `null`, якщо розділ ще без екрана
-         * («Медіа і плеєр»).
+         * Екран для запису сайдбара налаштувань або `null`, якщо розділ без екрана.
          */
         fun forSection(sectionId: String): Screen? = when (sectionId) {
             SettingsSections.APPEARANCE -> Settings(SettingsPage.Appearance)
             SettingsSections.HOME -> Settings(SettingsPage.Home)
             SettingsSections.CLOCK -> Settings(SettingsPage.Clock)
             SettingsSections.ISLAND -> Settings(SettingsPage.Island)
+            SettingsSections.MEDIA -> Settings(SettingsPage.Media)
             SettingsSections.PARENTAL -> Settings(SettingsPage.Parental)
             SettingsSections.BACKUP -> Settings(SettingsPage.Backup)
             SettingsSections.FTP -> Settings(SettingsPage.Ftp)
@@ -70,6 +70,7 @@ sealed interface Screen {
             "settings" -> Settings()
             "stock" -> Settings(SettingsPage.Stock)
             "island" -> Settings(SettingsPage.Island)
+            "media-settings" -> Settings(SettingsPage.Media)
             "sysnetwork" -> Settings(SettingsPage.SysNetwork)
             "sysdisplay" -> Settings(SettingsPage.SysDisplay)
             "syssound" -> Settings(SettingsPage.SysSound)

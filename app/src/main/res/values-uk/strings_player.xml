@@ -21,8 +21,8 @@
     <string name="player_resume_label">Продовжено з</string>
     <string name="player_resume_hint">◀◀ — спочатку</string>
     <string name="player_resume_description">Продовжено з %1$s. Перемотайте назад, щоб почати спочатку</string>
-    <string name="player_skip_back">Назад 10 с</string>
-    <string name="player_skip_forward">Вперед 10 с</string>
+    <string name="player_skip_back">Назад %1$d с</string>
+    <string name="player_skip_forward">Вперед %1$d с</string>
     <string name="player_pill_audio">Звук</string>
     <string name="player_pill_subtitles">Субтитри</string>
     <string name="player_pill_speed">Швидкість</string>

@@ -129,8 +129,8 @@ internal fun PillControl(
 }
 
 /**
- * Фокусована смужка перемотування. ◀/▶ зсувають позицію ([seekStepMs]: 10 → 30 → 60 с за
- * утримання), ↑/↓ виходять із компонента. Ручка видна, коли [knobAlways] або смужка у фокусі;
+ * Фокусована смужка перемотування. ◀/▶ зсувають позицію ([seekStepMs]: [baseStepMs] → 30 → 60 с
+ * за утримання), ↑/↓ виходять із компонента. Ручка видна, коли [knobAlways] або смужка у фокусі;
  * кільце фокуса навколо ручки малюється, а не вкладається в layout.
  */
 @Composable
@@ -142,9 +142,11 @@ internal fun SeekBar(
     modifier: Modifier = Modifier,
     knobAlways: Boolean = true,
     focusRequester: FocusRequester? = null,
+    baseStepMs: Long = 10_000L,
 ) {
     val c = TvShotTheme.colors
     var focused by remember { mutableStateOf(false) }
+    val base by rememberUpdatedState(baseStepMs)
     val position by rememberUpdatedState(positionMs)
     val duration by rememberUpdatedState(durationMs)
     val seek by rememberUpdatedState(onSeekTo)
@@ -166,7 +168,7 @@ internal fun SeekBar(
                 }
                 if (dir == 0) return@onKeyEvent false
                 if (e.type == KeyEventType.KeyDown) {
-                    val step = seekStepMs(e.nativeKeyEvent.repeatCount)
+                    val step = seekStepMs(e.nativeKeyEvent.repeatCount, base)
                     seek(seekBy(position, dir * step, duration))
                 }
                 true
