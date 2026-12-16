@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Українські рядки (LN-37). Ключі ті самі, що в values/strings.xml; правила — docs/I18N.md. -->
+<resources>
+    <string name="dream_label">TV-Shot: годинник і фото</string>
+    <string name="miracast_request_service_label">TV-Shot: запити Miracast</string>
+    <string name="miracast_request_service_description">Показує запит на підключення телефона чи ноутбука поверх системного діалогу. Вмикається лише поки приймач Miracast у TV-Shot працює.</string>
+
+    <string name="settings_title">Налаштування</string>
+    <string name="settings_sidebar_launcher">Лаунчер</string>
+    <string name="settings_sidebar_android">Android</string>
+    <string name="settings_sidebar_android_hint">системні</string>
+    <string name="settings_all_android">Усі налаштування Android</string>
+    <string name="settings_item_selected">%1$s, вибрано</string>
+    <string name="settings_item_android">%1$s, налаштування Android</string>
+
+    <string name="settings_section_appearance_title">Вигляд і анімації</string>
+    <string name="settings_section_appearance_subtitle">Як виглядає і поводиться лаунчер. Системні параметри — у блоці Android зліва.</string>
+    <string name="settings_section_home_title">Головний екран</string>
+    <string name="settings_section_home_subtitle">Закріплені застосунки, сітка і порядок.</string>
+    <string name="settings_section_clock_title">Годинник і заставка</string>
+    <string name="settings_section_clock_subtitle">Що показувати на головному екрані та під час бездіяльності.</string>
+    <string name="settings_section_island_title">Острівець</string>
+    <string name="settings_section_island_subtitle">Плашка збоку головного екрана: тривоги, зарядна станція.</string>
+    <string name="settings_section_media_title">Медіа і плеєр</string>
+    <string name="settings_section_media_subtitle">Папки, підписи й поведінка плеєра.</string>
+    <string name="settings_section_parental_title">Батьківський контроль</string>
+    <string name="settings_section_parental_subtitle">Режими та PIN-код.</string>
+    <string name="settings_section_backup_title">Резервна копія</string>
+    <string name="settings_section_backup_subtitle">Збереження й відновлення налаштувань.</string>
+    <string name="settings_section_ftp_title">FTP-сервер</string>
+    <string name="settings_section_ftp_subtitle">Файли приставки з компʼютера в домашній мережі — у «Розширеному» режимі.</string>
+    <string name="settings_section_stock_title">Стокові застосунки</string>
+    <string name="settings_section_stock_subtitle">Системні застосунки приставки, які TV-Shot замінює: вимкнути чи повернути.</string>
+</resources>

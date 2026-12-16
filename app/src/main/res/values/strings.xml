@@ -1,9 +1,45 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  Default (English) strings. The launcher follows the system language: values-uk for Ukrainian,
+  this file for English and every other language (owner's decision, LN-37.1). Conventions and the
+  glossary: docs/I18N.md. Every key must exist in values-uk too (StringResourcesTest, lint).
+-->
 <resources>
-    <string name="app_name">TV-Shot</string>
-    <!-- Назва заставки в системному виборі (Налаштування → Екран → Заставка). -->
-    <string name="dream_label">TV-Shot: годинник і фото</string>
-    <!-- Служба запитів Miracast (LN-11.8): назва в «Спеціальних можливостях». -->
-    <string name="miracast_request_service_label">TV-Shot: запити Miracast</string>
-    <string name="miracast_request_service_description">Показує запит на підключення телефона чи ноутбука поверх системного діалогу. Вмикається лише поки приймач Miracast у TV-Shot працює.</string>
+    <string name="app_name" translatable="false">TV-Shot</string>
+    <!-- Screensaver name in the system picker (Settings → Display → Daydream). -->
+    <string name="dream_label">TV-Shot: clock and photos</string>
+    <!-- Miracast request service (LN-11.8): its name under Accessibility. -->
+    <string name="miracast_request_service_label">TV-Shot: Miracast requests</string>
+    <string name="miracast_request_service_description">Shows a request to connect a phone or laptop on top of the system dialog. Active only while the TV-Shot Miracast receiver is running.</string>
+
+    <!-- Settings: header and sidebar -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_sidebar_launcher">Launcher</string>
+    <string name="settings_sidebar_android">Android</string>
+    <string name="settings_sidebar_android_hint">system</string>
+    <string name="settings_all_android">All Android settings</string>
+    <!-- Spoken description of the selected sidebar item; %1$s is its title. -->
+    <string name="settings_item_selected">%1$s, selected</string>
+    <!-- Spoken description of an Android sidebar chip; %1$s is its title. -->
+    <string name="settings_item_android">%1$s, Android settings</string>
+
+    <!-- Settings: launcher sections (title + subtitle above the content) -->
+    <string name="settings_section_appearance_title">Look and animations</string>
+    <string name="settings_section_appearance_subtitle">How the launcher looks and behaves. System options are in the Android block on the left.</string>
+    <string name="settings_section_home_title">Home screen</string>
+    <string name="settings_section_home_subtitle">Pinned apps, grid and order.</string>
+    <string name="settings_section_clock_title">Clock and screensaver</string>
+    <string name="settings_section_clock_subtitle">What to show on the home screen and while idle.</string>
+    <string name="settings_section_island_title">Island</string>
+    <string name="settings_section_island_subtitle">The badge on the side of the home screen: air raid alerts, power station.</string>
+    <string name="settings_section_media_title">Media and player</string>
+    <string name="settings_section_media_subtitle">Folders, subtitles and player behaviour.</string>
+    <string name="settings_section_parental_title">Parental control</string>
+    <string name="settings_section_parental_subtitle">Modes and PIN.</string>
+    <string name="settings_section_backup_title">Backup</string>
+    <string name="settings_section_backup_subtitle">Save and restore settings.</string>
+    <string name="settings_section_ftp_title">FTP server</string>
+    <string name="settings_section_ftp_subtitle">The box\'s files from a computer on the home network, in Advanced mode.</string>
+    <string name="settings_section_stock_title">Stock apps</string>
+    <string name="settings_section_stock_subtitle">The box\'s system apps that TV-Shot replaces: turn them off or bring them back.</string>
 </resources>

@@ -101,6 +101,12 @@ android {
         resValues = true
     }
 
+    // LN-37.2: the launcher speaks English (default) and Ukrainian; library strings in other
+    // languages would only mix languages on screen and grow the APK.
+    androidResources {
+        localeFilters += listOf("en", "uk")
+    }
+
     lint {
         warningsAsErrors = false
         abortOnError = true
