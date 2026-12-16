@@ -24,6 +24,6 @@ class UsbArrivalTest {
     @Test fun usbFoundCarriesVolumeAndSkipsBlankSize() {
         val n = Notices.usbFound("", 0, 0, 0L, volumeId = "A")
         assertEquals("A", n.payload)
-        assertEquals("USB", n.message)
+        assertEquals(com.tvshot.launcher.core.i18n.UiText.Raw("USB"), n.message)
     }
 }

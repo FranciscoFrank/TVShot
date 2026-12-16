@@ -1,6 +1,8 @@
 package com.tvshot.launcher.feature.home
 
 import androidx.compose.runtime.Immutable
+import com.tvshot.launcher.R
+import com.tvshot.launcher.core.i18n.UiText
 import com.tvshot.launcher.core.system.NetworkKind
 import com.tvshot.launcher.core.system.NetworkState
 
@@ -14,11 +16,11 @@ enum class NetworkChipIcon { Ethernet, WiFi, Off }
 @Immutable
 data class NetworkChipSpec(
     val icon: NetworkChipIcon,
-    val label: String,
-    val secondary: String?,
+    val label: UiText,
+    val secondary: UiText?,
     val warn: Boolean,
     val wifiLevel: Int?,
-    val description: String,
+    val description: UiText,
 )
 
 fun networkChipSpec(state: NetworkState): NetworkChipSpec {
@@ -30,12 +32,13 @@ fun networkChipSpec(state: NetworkState): NetworkChipSpec {
         NetworkKind.None -> NetworkChipIcon.Off
     }
     val warn = state.connectedWithoutInternet
-    val secondary = if (warn) "без інтернету" else null
+    val secondary = if (warn) UiText.res(R.string.home_network_no_internet) else null
     val level = if (kind == NetworkKind.WiFi) state.wifiLevel else null
-    val description = buildString {
-        append("Мережа: ").append(label)
-        if (warn) append(", без інтернету")
-        if (level != null) append(", сигнал ").append(level).append(" з 3")
+    val description = when {
+        warn && level != null -> UiText.res(R.string.home_network_a11y_no_internet_signal, label, level)
+        warn -> UiText.res(R.string.home_network_a11y_no_internet, label)
+        level != null -> UiText.res(R.string.home_network_a11y_signal, label, level)
+        else -> UiText.res(R.string.home_network_a11y, label)
     }
     return NetworkChipSpec(icon, label, secondary, warn, level, description)
 }

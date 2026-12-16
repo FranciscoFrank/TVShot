@@ -29,7 +29,9 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.tvshot.launcher.R
 import androidx.compose.ui.unit.sp
 import com.tvshot.launcher.core.data.apps.AppEntry
 import com.tvshot.launcher.core.data.image.AppImage
@@ -211,11 +213,7 @@ internal fun CompactBuiltinTile(
     focusRequester: FocusRequester? = null,
     seasonTop: Boolean = true,
 ) {
-    val (title, subtitle, icon) = when (id) {
-        BuiltinId.Cast -> Triple("Трансляція", "AirPlay · Cast · Miracast", TvIcons.Cast)
-        BuiltinId.Media -> Triple("Медіа", "USB · SD · DLNA", TvIcons.Media)
-        BuiltinId.Radio -> Triple("Радіо", "ТАВР Медіа · онлайн", TvIcons.Radio)
-    }
+    val (title, subtitle, icon) = builtinTexts(id)
     CompactPinnedTile(title, subtitle, icon, spec, onClick, modifier, onLongClick, focusRequester, seasonTop)
 }
 
@@ -372,13 +370,13 @@ internal fun CompactPinTile(spec: HomeLayoutSpec, onClick: () -> Unit, modifier:
     val c = TvShotTheme.colors
     TvFocusSurface(
         onClick = onClick,
-        contentDescription = "Закріпити застосунок на головному",
+        contentDescription = stringResource(R.string.home_tile_pin_a11y),
         modifier = modifier.height(spec.gridHeight.dp),
         radius = spec.gridRadius.dp,
         restColor = Color.Transparent,
         restBorder = c.soft,
     ) { focused ->
-        GridBody(spec, focused, "Закріпити") {
+        GridBody(spec, focused, stringResource(R.string.home_tile_pin)) {
             TvIcon(TvIcons.Plus, if (focused) c.onStrong else c.text, size = spec.gridIcon.dp)
         }
     }
@@ -397,7 +395,7 @@ internal fun FakeHomeBody(
     val noop = remember { {} }
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.xxl)) {
         Column(verticalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.l)) {
-            SectionLabel("Головне", color = c.textMuted)
+            SectionLabel(stringResource(R.string.home_section_main), color = c.textMuted)
             Row(
                 modifier = Modifier.padding(vertical = 10.dp),
                 horizontalArrangement = Arrangement.spacedBy(spec.pinnedGap.dp),
@@ -412,7 +410,7 @@ internal fun FakeHomeBody(
             }
         }
         Column(verticalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.l)) {
-            SectionLabel("Усі застосунки", color = c.textMuted)
+            SectionLabel(stringResource(R.string.home_section_all_apps), color = c.textMuted)
             Column(verticalArrangement = Arrangement.spacedBy(spec.gridGap.dp)) {
                 val tileWidth = spec.gridTileWidth(PREVIEW_CONTENT_WIDTH).dp
                 FakeApps.chunked(spec.gridColumns).forEach { row ->

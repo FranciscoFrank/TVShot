@@ -33,7 +33,10 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.tvshot.launcher.R
+import com.tvshot.launcher.core.i18n.asString
 import com.tvshot.launcher.core.design.ProgressTrack
 import com.tvshot.launcher.core.design.KeyHint
 import com.tvshot.launcher.core.design.HintOverride
@@ -54,7 +57,6 @@ private const val KEYCODE_MENU = android.view.KeyEvent.KEYCODE_MENU
 
 private val QuickHintPlacement = HintPlacement(HintPlacement.Side.End, 600.dp)
 
-private val QuickHints = listOf(KeyHint("☰", "закрити"), KeyHint("OK", "вибрати"))
 
 /**
  * Швидке меню по кнопці Menu (LN-14.1, макет Quick): `scrim` на весь екран і права панель
@@ -112,37 +114,47 @@ fun QuickMenu(
                 .focusGroup(),
             verticalArrangement = Arrangement.spacedBy(30.dp),
         ) {
-            TvText("Швидке меню", style = TvShotTheme.typography.headline)
+            val modeLabel = QuickMenuLogic.modeLabel(state.advancedMode).asString()
+            TvText(stringResource(R.string.home_quick_title), style = TvShotTheme.typography.headline)
             MemoryCard(state)
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 val done = QuickMenuLogic.freeMemoryDone(state)
+                val freedLabel = if (done) QuickMenuLogic.freedText(state.freedMb ?: 0).asString() else ""
                 QuickRow(
                     icon = if (done) TvIcons.Check else ShellIcons.FreeMemory,
-                    label = if (done) QuickMenuLogic.freedText(state.freedMb ?: 0) else "Звільнити памʼять",
-                    hint = if (done) null else QuickMenuLogic.estimateText(state.estimatedFreeMb),
-                    description = if (done) QuickMenuLogic.freedText(state.freedMb ?: 0) else "Звільнити памʼять, приблизно ${state.estimatedFreeMb} МБ",
+                    label = if (done) freedLabel else stringResource(R.string.home_quick_free_memory),
+                    hint = if (done) null else QuickMenuLogic.estimateText(state.estimatedFreeMb).asString(),
+                    description = if (done) freedLabel else stringResource(R.string.home_quick_free_memory_a11y, state.estimatedFreeMb),
                     requester = first,
                     onClick = { onAction(QuickAction.FreeMemory) },
                 )
-                QuickRow(ShellIcons.Moon, "Сон", null, "Сон", null) { onAction(QuickAction.Sleep) }
-                QuickMenuLogic.ps3Label(state.ps3Power)?.let { label ->
+                QuickRow(ShellIcons.Moon, stringResource(R.string.home_quick_sleep), null, stringResource(R.string.home_quick_sleep), null) { onAction(QuickAction.Sleep) }
+                QuickMenuLogic.ps3Label(state.ps3Power)?.asString()?.let { label ->
                     QuickRow(ShellIcons.Gamepad, label, null, label, null) { onAction(QuickAction.Ps3) }
                 }
                 if (PowerLogic.entryVisible(state.advancedMode)) {
                     QuickRow(
-                        ShellIcons.Restart, "Живлення", state.sleepTimerText,
-                        "Живлення, сон і перезавантаження" + (state.sleepTimerText?.let { ", таймер сну: $it" } ?: ""), null,
+                        ShellIcons.Restart, stringResource(R.string.home_quick_power), state.sleepTimerText,
+                        state.sleepTimerText?.let { stringResource(R.string.home_quick_power_a11y_timer, it) }
+                            ?: stringResource(R.string.home_quick_power_a11y),
+                        null,
                     ) { onAction(QuickAction.Power) }
                 }
-                QuickRow(TvIcons.Gear, "Налаштування", null, "Налаштування", null) { onAction(QuickAction.Settings) }
+                QuickRow(TvIcons.Gear, stringResource(R.string.home_quick_settings), null, stringResource(R.string.home_quick_settings), null) { onAction(QuickAction.Settings) }
                 QuickRow(
-                    TvIcons.Home, QuickMenuLogic.modeLabel(state.advancedMode), QuickMenuLogic.modeTag(state.advancedMode),
-                    if (state.advancedMode) "${QuickMenuLogic.modeLabel(state.advancedMode)}, повернутися в простий"
-                    else "${QuickMenuLogic.modeLabel(state.advancedMode)}, змінити режим, потрібен PIN", null,
+                    TvIcons.Home, modeLabel, QuickMenuLogic.modeTag(state.advancedMode),
+                    stringResource(
+                        if (state.advancedMode) R.string.home_quick_mode_a11y_to_simple else R.string.home_quick_mode_a11y_to_advanced,
+                        modeLabel,
+                    ),
+                    null,
                 ) { onAction(QuickAction.ToggleMode) }
             }
             Box(Modifier.weight(1f))
-            HintOverride(QuickHints, QuickHintPlacement)
+            val close = stringResource(R.string.home_quick_hint_close)
+            val select = stringResource(R.string.home_quick_hint_select)
+            val hints = remember(close, select) { listOf(KeyHint("☰", close), KeyHint("OK", select)) }
+            HintOverride(hints, QuickHintPlacement)
         }
     }
 }
@@ -160,9 +172,9 @@ private fun MemoryCard(state: QuickMenuState) {
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            TvText("Памʼять", style = t.metaS, color = c.textMuted, uppercase = true)
+            TvText(stringResource(R.string.home_quick_memory_title), style = t.metaS, color = c.textMuted, uppercase = true)
             TvText(
-                QuickMenuLogic.memoryText(used, state.memTotalMb),
+                QuickMenuLogic.memoryText(used, state.memTotalMb).asString(),
                 style = t.metaS,
                 maxLines = 1,
             )
@@ -170,7 +182,7 @@ private fun MemoryCard(state: QuickMenuState) {
         ProgressTrack(fraction = { QuickMenuLogic.memoryFraction(used, state.memTotalMb) }, height = 10.dp)
         state.backgroundApps?.let { apps ->
             TvText(
-                QuickMenuLogic.backgroundText(apps),
+                QuickMenuLogic.backgroundText(apps).asString(),
                 style = t.bodyXS,
                 color = c.textMuted,
                 maxLines = 2,

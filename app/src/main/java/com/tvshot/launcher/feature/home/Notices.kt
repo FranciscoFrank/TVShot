@@ -38,7 +38,10 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.tvshot.launcher.R
+import com.tvshot.launcher.core.i18n.asString
 import com.tvshot.launcher.core.design.ProgressTrack
 import com.tvshot.launcher.core.design.requestInitialFocus
 import com.tvshot.launcher.core.design.Radii
@@ -102,7 +105,7 @@ fun NoticeLayer(
 /** Банер «Немає інтернету» (880 dp, значок, заголовок, підказка, «Мережа ↗»). Не фокусується. */
 @Composable
 fun NoConnectionBanner(notice: Notice, modifier: Modifier = Modifier) =
-    NoticeBanner(notice, TvIcons.WiFiOff, hint = "Мережа", modifier = modifier)
+    NoticeBanner(notice, TvIcons.WiFiOff, hint = stringResource(R.string.home_notice_banner_hint), modifier = modifier)
 
 /** Спільна розкладка банера: [hint] — необовʼязкова пілюля-вказівник праворуч (сама не інтерактивна). */
 @Composable
@@ -110,6 +113,9 @@ fun NoticeBanner(notice: Notice, icon: ImageVector, hint: String?, modifier: Mod
     val c = TvShotTheme.colors
     val t = TvShotTheme.typography
     val shape = RoundedCornerShape(Radii.panel)
+    val title = notice.title.asString()
+    val message = notice.message.asString()
+    val a11y = stringResource(R.string.home_notice_a11y, title, message)
     Row(
         modifier = modifier
             .width(880.dp)
@@ -119,7 +125,7 @@ fun NoticeBanner(notice: Notice, icon: ImageVector, hint: String?, modifier: Mod
             .padding(start = 26.dp, top = 18.dp, end = 18.dp, bottom = 18.dp)
             .semantics(mergeDescendants = true) {
                 liveRegion = LiveRegionMode.Polite
-                contentDescription = "${notice.title}. ${notice.message}"
+                contentDescription = a11y
             },
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(18.dp),
@@ -129,8 +135,8 @@ fun NoticeBanner(notice: Notice, icon: ImageVector, hint: String?, modifier: Mod
             contentAlignment = Alignment.Center,
         ) { TvIcon(icon, c.text, size = 26.dp) }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.stackGap)) {
-            TvText(notice.title, style = t.titleM, maxLines = 1)
-            TvText(notice.message, style = t.bodyS, color = c.textMuted)
+            TvText(title, style = t.titleM, maxLines = 1)
+            TvText(message, style = t.bodyS, color = c.textMuted)
         }
         // Підказка-вказівник на чип мережі; сама не інтерактивна, тому не фокусується.
         if (hint != null) Row(
@@ -188,14 +194,14 @@ fun UsbFoundToast(
                 contentAlignment = Alignment.Center,
             ) { TvIcon(TvIcons.Usb, c.onStrong, size = 30.dp) }
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                TvText(notice.title, style = t.heading, maxLines = 1)
-                TvText(notice.message, style = t.metaS, color = c.textMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                TvText(notice.title.asString(), style = t.heading, maxLines = 1)
+                TvText(notice.message.asString(), style = t.metaS, color = c.textMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             TvFocusSurface(
                 onClick = onOpenMedia,
-                contentDescription = "Відкрити Медіа",
+                contentDescription = stringResource(R.string.home_notice_open_media),
                 modifier = Modifier.weight(1f).height(60.dp),
                 radius = Radii.tileSmall - 4.dp,
                 scale = 1f,
@@ -204,10 +210,10 @@ fun UsbFoundToast(
                 shadowElevation = 0.dp,
                 focusRequester = first,
                 contentAlignment = Alignment.Center,
-            ) { _ -> TvText("Відкрити Медіа", style = t.titleM, color = c.onStrong, maxLines = 1) }
+            ) { _ -> TvText(stringResource(R.string.home_notice_open_media), style = t.titleM, color = c.onStrong, maxLines = 1) }
             TvFocusSurface(
                 onClick = onLater,
-                contentDescription = "Пізніше",
+                contentDescription = stringResource(R.string.home_notice_later),
                 modifier = Modifier.height(60.dp),
                 radius = Radii.tileSmall - 4.dp,
                 scale = 1f,
@@ -217,7 +223,7 @@ fun UsbFoundToast(
                 contentAlignment = Alignment.Center,
             ) { focused ->
                 TvText(
-                    "Пізніше",
+                    stringResource(R.string.home_notice_later),
                     modifier = Modifier.padding(horizontal = 28.dp),
                     style = t.body,
                     color = if (focused) c.onStrong else c.text,
@@ -276,4 +282,4 @@ private fun NoticesPreviewBody() {
 }
 
 fun fakeNoInternet() = Notices.noInternet(NetworkState(), nowMs = 0L)
-fun fakeUsbFound() = Notices.usbFound("32 ГБ", videos = 214, tracks = 1380, nowMs = 0L)
+fun fakeUsbFound() = Notices.usbFound("32 GB", videos = 214, tracks = 1380, nowMs = 0L)

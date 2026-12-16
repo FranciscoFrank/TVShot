@@ -24,7 +24,11 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.tvshot.launcher.R
+import com.tvshot.launcher.core.i18n.UiText
+import com.tvshot.launcher.core.i18n.asString
 import com.tvshot.launcher.core.design.ClockText
 import com.tvshot.launcher.core.design.IconButton
 import com.tvshot.launcher.core.design.PillRadius
@@ -119,12 +123,12 @@ internal fun TopBar(
                     NetworkChipIcon.WiFi -> TvIcons.wifiAtLevel(chip.wifiLevel)
                     NetworkChipIcon.Off -> TvIcons.WiFiOff
                 },
-                text = chip.label,
-                secondary = chip.secondary,
+                text = chip.label.asString(),
+                secondary = chip.secondary?.asString(),
                 filled = state.network.kind != NetworkKind.None && !chip.warn,
                 warn = chip.warn,
                 onClick = onNetwork,
-                contentDescription = chip.description,
+                contentDescription = chip.description.asString(),
                 modifier = Modifier
                     .focusRequester(networkRequester)
                     .onFocusChanged { if (it.hasFocus) onFocusKey(TopBarKeys.NETWORK) },
@@ -164,13 +168,13 @@ internal fun TopBar(
                     secondary = state.usb.sizeLabel,
                     filled = false,
                     onClick = onUsb,
-                    contentDescription = "USB-накопичувач",
+                    contentDescription = stringResource(R.string.home_top_usb_a11y),
                     modifier = Modifier.onFocusChanged { if (it.hasFocus) onFocusKey(TopBarKeys.USB) },
                 )
             }
             IconButton(
                 icon = TvIcons.Gear,
-                contentDescription = "Налаштування",
+                contentDescription = stringResource(R.string.home_top_settings_a11y),
                 onClick = onSettings,
                 focusRequester = settingsRequester,
                 modifier = Modifier.onFocusChanged { if (it.hasFocus) onFocusKey(TopBarKeys.SETTINGS) },
@@ -179,11 +183,11 @@ internal fun TopBar(
     }
 }
 
-internal fun networkLabel(kind: NetworkKind): String = when (kind) {
-    NetworkKind.Ethernet -> "Ethernet"
-    NetworkKind.WiFi -> "Wi-Fi"
-    NetworkKind.Other -> "Мережа"
-    NetworkKind.None -> "Немає мережі"
+internal fun networkLabel(kind: NetworkKind): UiText = when (kind) {
+    NetworkKind.Ethernet -> UiText.Raw("Ethernet")
+    NetworkKind.WiFi -> UiText.Raw("Wi-Fi")
+    NetworkKind.Other -> UiText.res(R.string.home_network_other)
+    NetworkKind.None -> UiText.res(R.string.home_network_none)
 }
 
 /**

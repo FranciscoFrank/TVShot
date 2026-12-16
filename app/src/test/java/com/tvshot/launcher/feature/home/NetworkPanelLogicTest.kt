@@ -1,5 +1,7 @@
 package com.tvshot.launcher.feature.home
 
+import com.tvshot.launcher.R
+import com.tvshot.launcher.core.i18n.UiText
 import com.tvshot.launcher.core.system.NetworkKind
 import com.tvshot.launcher.core.system.net.InterfaceDetails
 import org.junit.Assert.assertEquals
@@ -14,20 +16,22 @@ class NetworkPanelLogicTest {
     )
 
     private fun rows(d: InterfaceDetails) = networkRows(d).associate { it.label to it.values }
+    private fun raw(vararg v: String) = v.map { UiText.Raw(it) }
+    private fun key(name: String) = UiText.Raw(name)
 
     @Test fun titles() {
-        assertEquals("Ethernet · eth0", interfaceTitle(eth))
-        assertEquals("Wi-Fi", interfaceTitle(eth.copy(kind = NetworkKind.WiFi, ifaceName = null)))
+        assertEquals(UiText.res(R.string.home_netpanel_iface, UiText.Raw("Ethernet"), "eth0"), interfaceTitle(eth))
+        assertEquals(UiText.Raw("Wi-Fi"), interfaceTitle(eth.copy(kind = NetworkKind.WiFi, ifaceName = null)))
     }
 
     @Test fun ethernetRows() {
         val r = rows(eth)
-        assertEquals(listOf("192.168.0.111"), r["IPv4"])
-        assertEquals(listOf("00:11:22:33:44:55"), r["MAC"])
-        assertEquals(listOf("8.8.8.8", "1.1.1.1"), r["DNS"])
-        assertEquals(listOf("100 Мбіт/с"), r["Швидкість"])
-        assertNull(r["IPv6"])
-        assertNull(r["SSID"])
+        assertEquals(raw("192.168.0.111"), r[key("IPv4")])
+        assertEquals(raw("00:11:22:33:44:55"), r[key("MAC")])
+        assertEquals(raw("8.8.8.8", "1.1.1.1"), r[key("DNS")])
+        assertEquals(raw("100 Мбіт/с"), r[UiText.res(R.string.home_netpanel_row_speed)])
+        assertNull(r[key("IPv6")])
+        assertNull(r[key("SSID")])
     }
 
     @Test fun wifiRowsAndMissingValues() {
@@ -36,13 +40,13 @@ class NetworkPanelLogicTest {
             dns = emptyList(), linkSpeed = null, hasInternet = false, ssid = "Home", rssi = -58, level = 3,
         )
         val r = rows(w)
-        assertEquals(listOf("Home"), r["SSID"])
-        assertEquals(listOf("-58 dBm · 3 з 3"), r["Сигнал"])
-        assertEquals(listOf("2001:db8::2"), r["IPv6"])
-        assertEquals(listOf("—"), r["MAC"])
-        assertEquals(listOf("—"), r["Шлюз"])
-        assertEquals(listOf("—"), r["DNS"])
-        assertEquals(listOf("немає"), r["Інтернет"])
-        assertNull(r["Швидкість"])
+        assertEquals(raw("Home"), r[key("SSID")])
+        assertEquals(raw("-58 dBm · 3 з 3"), r[UiText.res(R.string.home_netpanel_row_signal)])
+        assertEquals(raw("2001:db8::2"), r[key("IPv6")])
+        assertEquals(raw("—"), r[key("MAC")])
+        assertEquals(raw("—"), r[UiText.res(R.string.home_netpanel_row_gateway)])
+        assertEquals(raw("—"), r[key("DNS")])
+        assertEquals(listOf(UiText.res(R.string.home_netpanel_internet_no)), r[UiText.res(R.string.home_netpanel_row_internet)])
+        assertNull(r[UiText.res(R.string.home_netpanel_row_speed)])
     }
 }

@@ -28,7 +28,10 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.tvshot.launcher.R
+import com.tvshot.launcher.core.i18n.asString
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
@@ -77,8 +80,6 @@ internal fun NetworkPanelHost(
     NetworkPanel(details, onOpenSettings, onClose, modifier)
 }
 
-private val PanelHints = listOf(KeyHint("OK", "налаштування"), KeyHint("Back", "закрити"))
-
 /** Сама панель; [details] = `null` поки дані ще не прочитано. */
 @Composable
 @OptIn(ExperimentalComposeUiApi::class)
@@ -93,6 +94,9 @@ internal fun NetworkPanel(
     val t = TvShotTheme.typography
     val button = remember { FocusRequester() }
     LaunchedEffect(Unit) { button.requestInitialFocus() }
+    val settingsHint = stringResource(R.string.home_netpanel_hint_settings)
+    val closeHint = stringResource(R.string.home_netpanel_hint_close)
+    val hints = remember(settingsHint, closeHint) { listOf(KeyHint("OK", settingsHint), KeyHint("Back", closeHint)) }
     BackHandler(onBack = onClose)
 
     Box(modifier.fillMaxSize().background(c.scrim)) {
@@ -111,11 +115,11 @@ internal fun NetworkPanel(
                 .focusGroup(),
             verticalArrangement = Arrangement.spacedBy(18.dp),
         ) {
-            TvText("Мережа", style = t.heading, maxLines = 1)
+            TvText(stringResource(R.string.home_netpanel_title), style = t.heading, maxLines = 1)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(18.dp)) {
                 when {
-                    details == null -> TvText("Читаю дані…", style = t.bodyS, color = c.textMuted)
-                    details.isEmpty() -> TvText("Немає активних підключень", style = t.bodyS, color = c.textMuted)
+                    details == null -> TvText(stringResource(R.string.home_netpanel_loading), style = t.bodyS, color = c.textMuted)
+                    details.isEmpty() -> TvText(stringResource(R.string.home_netpanel_empty), style = t.bodyS, color = c.textMuted)
                     else -> details.forEachIndexed { index, d ->
                         if (index > 0) Box(Modifier.fillMaxWidth().height(sp.divider).background(c.outline))
                         InterfaceBlock(d)
@@ -123,14 +127,14 @@ internal fun NetworkPanel(
                 }
             }
             TvButton(
-                text = "Налаштування мережі",
+                text = stringResource(R.string.home_netpanel_settings_button),
                 onClick = onOpenSettings,
                 primary = true,
                 leadingIcon = TvIcons.Gear,
                 focusRequester = button,
                 modifier = Modifier.fillMaxWidth(),
             )
-            HintOverride(PanelHints, HintPlacement(HintPlacement.Side.Start, PanelWidth))
+            HintOverride(hints, HintPlacement(HintPlacement.Side.Start, PanelWidth))
         }
     }
 }
@@ -140,12 +144,12 @@ private fun InterfaceBlock(d: InterfaceDetails) {
     val c = TvShotTheme.colors
     val t = TvShotTheme.typography
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        SectionLabel(interfaceTitle(d))
+        SectionLabel(interfaceTitle(d).asString())
         for (row in networkRows(d)) {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                TvText(row.label, Modifier.width(LabelWidth), style = t.metaS, color = c.textMuted, maxLines = 1)
+                TvText(row.label.asString(), Modifier.width(LabelWidth), style = t.metaS, color = c.textMuted, maxLines = 1)
                 Column(Modifier.weight(1f)) {
-                    for (v in row.values) TvText(v, style = t.metaL, maxLines = 1)
+                    for (v in row.values) TvText(v.asString(), style = t.metaL, maxLines = 1)
                 }
             }
         }

@@ -44,7 +44,9 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.tvshot.launcher.R
 import com.tvshot.launcher.core.data.apps.AppEntry
 import com.tvshot.launcher.feature.media.MediaIcons
 import com.tvshot.launcher.core.data.image.AppImageLoader
@@ -326,11 +328,11 @@ internal fun HomeScreen(
                     )
                 }
                 Spacer(Modifier.height(12.dp))
-                SectionLabel("Головне", Modifier.padding(horizontal = SidePadding))
+                SectionLabel(stringResource(R.string.home_section_main), Modifier.padding(horizontal = SidePadding))
                 Spacer(Modifier.height(18.dp))
                 PinnedRow(state.pinned, state.continueTile, loader, requesters, pinnedState, actions, openMenu, onPinnedFocused, layout)
                 Spacer(Modifier.height(12.dp))
-                SectionLabel("Усі застосунки", Modifier.padding(horizontal = SidePadding))
+                SectionLabel(stringResource(R.string.home_section_all_apps), Modifier.padding(horizontal = SidePadding))
                 // Сітка заходить під рядок стану на ShadowAllowance: інакше межа прокрутки
                 // обрізає тінь фокусованої плитки нижнього ряду рівною лінією. Рядок стану
                 // малюється поверх сітки, тож у спокої вигляд той самий.
@@ -353,7 +355,11 @@ internal fun HomeScreen(
                 }
                 Spacer(Modifier.height(sp.safeVertical))
             }
-            if (movingKey != null) HintOverride(MovingHints)
+            if (movingKey != null) {
+                val move = stringResource(R.string.home_moving_hint_move)
+                val done = stringResource(R.string.home_moving_hint_done)
+                HintOverride(remember(move, done) { listOf(KeyHint("◀ ▶", move), KeyHint("OK", done)) })
+            }
             menu?.let { target ->
                 ActionMenu(
                     target = target,
@@ -367,8 +373,6 @@ internal fun HomeScreen(
         }
     }
 }
-
-private val MovingHints = listOf(KeyHint("◀ ▶", "перемістити"), KeyHint("OK", "готово"))
 
 /**
  * Клавіші в режимі переміщення: ◀/▶ зсувають плитку, OK завершує (на відпусканні, щоб плитка не
@@ -485,9 +489,9 @@ private fun PinnedRow(
                 val open = { actions.onContinue(continueTile.path) }
                 val decor = pinned.size in decorated
                 if (compact) {
-                    CompactPinnedTile("Продовжити", continueTile.title, MediaIcons.PlayOutline, layout, open, focusMod, null, requesters.forKey(ContinueTile.KEY), decor)
+                    CompactPinnedTile(stringResource(R.string.home_tile_continue), continueTile.title, MediaIcons.PlayOutline, layout, open, focusMod, null, requesters.forKey(ContinueTile.KEY), decor)
                 } else {
-                    LargeTextTile("Продовжити", continueTile.title, MediaIcons.PlayOutline, open, focusMod, null, requesters.forKey(ContinueTile.KEY), decor)
+                    LargeTextTile(stringResource(R.string.home_tile_continue), continueTile.title, MediaIcons.PlayOutline, open, focusMod, null, requesters.forKey(ContinueTile.KEY), decor)
                 }
             }
         }

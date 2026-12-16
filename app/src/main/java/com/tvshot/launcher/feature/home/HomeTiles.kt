@@ -21,7 +21,10 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.annotation.StringRes
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.tvshot.launcher.R
 import com.tvshot.launcher.core.data.apps.AppEntry
 import com.tvshot.launcher.core.data.image.AppImage
 import com.tvshot.launcher.core.data.image.AppImageLoader
@@ -170,6 +173,21 @@ private fun IconImage(img: AppImage, size: Dp) {
     )
 }
 
+@StringRes
+internal fun builtinTitleRes(id: BuiltinId): Int = when (id) {
+    BuiltinId.Cast -> R.string.home_tile_cast_title
+    BuiltinId.Media -> R.string.home_tile_media_title
+    BuiltinId.Radio -> R.string.home_tile_radio_title
+}
+
+/** Назва, підпис і значок вбудованої плитки (спільні для великої й компактної). */
+@Composable
+internal fun builtinTexts(id: BuiltinId): Triple<String, String, ImageVector> = when (id) {
+    BuiltinId.Cast -> Triple(stringResource(builtinTitleRes(id)), "AirPlay · Cast · Miracast", TvIcons.Cast)
+    BuiltinId.Media -> Triple(stringResource(builtinTitleRes(id)), "USB · SD · DLNA", TvIcons.Media)
+    BuiltinId.Radio -> Triple(stringResource(builtinTitleRes(id)), stringResource(R.string.home_tile_radio_subtitle), TvIcons.Radio)
+}
+
 /** Вбудована велика плитка («Трансляція», «Медіа»). */
 @Composable
 internal fun BuiltinTile(
@@ -180,11 +198,7 @@ internal fun BuiltinTile(
     focusRequester: FocusRequester? = null,
     seasonTop: Boolean = true,
 ) {
-    val (title, subtitle, icon) = when (id) {
-        BuiltinId.Cast -> Triple("Трансляція", "AirPlay · Cast · Miracast", TvIcons.Cast)
-        BuiltinId.Media -> Triple("Медіа", "USB · SD · DLNA", TvIcons.Media)
-        BuiltinId.Radio -> Triple("Радіо", "ТАВР Медіа · онлайн", TvIcons.Radio)
-    }
+    val (title, subtitle, icon) = builtinTexts(id)
     LargeTextTile(title, subtitle, icon, onClick, modifier, onLongClick, focusRequester, seasonTop)
 }
 
@@ -250,7 +264,7 @@ internal fun PinTile(onClick: () -> Unit, modifier: Modifier = Modifier) {
     val c = TvShotTheme.colors
     TvFocusSurface(
         onClick = onClick,
-        contentDescription = "Закріпити застосунок на головному",
+        contentDescription = stringResource(R.string.home_tile_pin_a11y),
         modifier = modifier.height(TileSpec.smallHeight),
         radius = Radii.tileSmall,
         restColor = Color.Transparent,
@@ -271,7 +285,7 @@ internal fun PinTile(onClick: () -> Unit, modifier: Modifier = Modifier) {
                 TvIcon(TvIcons.Plus, if (focused) c.onStrong else c.text, size = 28.dp)
             }
             TvText(
-                "Закріпити",
+                stringResource(R.string.home_tile_pin),
                 style = TvShotTheme.typography.body,
                 color = if (focused) c.onStrong else c.text,
                 maxLines = 1,

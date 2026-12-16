@@ -1,6 +1,8 @@
 package com.tvshot.launcher.feature.home
 
 import androidx.compose.runtime.Immutable
+import com.tvshot.launcher.R
+import com.tvshot.launcher.core.i18n.UiText
 import com.tvshot.launcher.core.system.NetworkKind
 import com.tvshot.launcher.core.system.NetworkState
 import com.tvshot.launcher.core.system.storage.StorageVolume
@@ -31,8 +33,8 @@ enum class NoticeKind {
 data class Notice(
     val id: String,
     val kind: NoticeKind,
-    val title: String,
-    val message: String,
+    val title: UiText,
+    val message: UiText,
     val shownAtMs: Long,
     val timeoutMs: Long? = null,
     /** Дані дії (для тоста флешки: id тому, який відкрити в Медіа). */
@@ -77,18 +79,18 @@ object Notices {
     const val NO_INTERNET_GRACE_MS = 5_000L
 
     /** Підказка залежить від того, що в нас є: нічого, кабель чи Wi-Fi без виходу в інтернет. */
-    fun noInternetHint(state: NetworkState): String = when (state.kind) {
-        NetworkKind.None -> "Перевірте кабель Ethernet або Wi-Fi."
-        NetworkKind.Ethernet -> "Кабель підключено, але інтернету немає. Перевірте роутер."
-        NetworkKind.WiFi -> "Wi-Fi підключено, але інтернету немає. Перевірте роутер."
-        NetworkKind.Other -> "Мережу підключено, але інтернету немає. Перевірте роутер."
-    }
-
     fun noInternet(state: NetworkState, nowMs: Long) = Notice(
         id = ID_NO_INTERNET,
         kind = NoticeKind.NoInternet,
-        title = "Немає інтернету",
-        message = noInternetHint(state) + " YouTube і Netflix не працюватимуть.",
+        title = UiText.res(R.string.home_notice_no_internet_title),
+        message = UiText.res(
+            when (state.kind) {
+                NetworkKind.None -> R.string.home_notice_no_internet_none
+                NetworkKind.Ethernet -> R.string.home_notice_no_internet_ethernet
+                NetworkKind.WiFi -> R.string.home_notice_no_internet_wifi
+                NetworkKind.Other -> R.string.home_notice_no_internet_other
+            },
+        ),
         shownAtMs = nowMs,
     )
 
@@ -96,8 +98,8 @@ object Notices {
     fun ps3(message: String, nowMs: Long) = Notice(
         id = ID_PS3,
         kind = NoticeKind.Ps3,
-        title = "PS3",
-        message = message,
+        title = UiText.Raw("PS3"),
+        message = UiText.Raw(message),
         shownAtMs = nowMs,
         timeoutMs = PS3_TIMEOUT_MS,
     )
@@ -105,7 +107,7 @@ object Notices {
     fun usbFound(sizeText: String, videos: Int, tracks: Int, nowMs: Long, volumeId: String? = null) = Notice(
         id = ID_USB,
         kind = NoticeKind.UsbFound,
-        title = "Знайдено флешку",
+        title = UiText.res(R.string.home_notice_usb_title),
         message = usbSummary(sizeText, videos, tracks),
         shownAtMs = nowMs,
         timeoutMs = USB_TIMEOUT_MS,
@@ -113,29 +115,17 @@ object Notices {
     )
 
     /** `USB · 32 ГБ · 214 відео, 1 380 треків`; нульові лічильники пропускаються. */
-    fun usbSummary(sizeText: String, videos: Int, tracks: Int): String {
+    fun usbSummary(sizeText: String, videos: Int, tracks: Int): UiText {
+        val counts = buildList {
+            if (videos > 0) add(UiText.plural(R.plurals.home_usb_videos, videos, grouped(videos)))
+            if (tracks > 0) add(UiText.plural(R.plurals.home_usb_tracks, tracks, grouped(tracks)))
+        }
         val parts = buildList {
-            add("USB")
-            if (sizeText.isNotBlank()) add(sizeText)
-            val counts = buildList {
-                if (videos > 0) add("${grouped(videos)} відео")
-                if (tracks > 0) add("${grouped(tracks)} ${pluralTracks(tracks)}")
-            }
-            if (counts.isNotEmpty()) add(counts.joinToString(", "))
+            add(UiText.Raw("USB"))
+            if (sizeText.isNotBlank()) add(UiText.Raw(sizeText))
+            if (counts.isNotEmpty()) add(counts.reduce { a, b -> UiText.res(R.string.home_join_comma, a, b) })
         }
-        return parts.joinToString(" · ")
-    }
-
-    /** Українська множина слова «трек» (1 трек, 2 треки, 5 треків, 11 треків, 21 трек). */
-    fun pluralTracks(n: Int): String {
-        val m100 = n % 100
-        val m10 = n % 10
-        return when {
-            m100 in 11..14 -> "треків"
-            m10 == 1 -> "трек"
-            m10 in 2..4 -> "треки"
-            else -> "треків"
-        }
+        return parts.reduce { a, b -> UiText.res(R.string.home_join_dot, a, b) }
     }
 
     /** Розряди через нерозривний пробіл: `1 380`. */

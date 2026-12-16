@@ -22,7 +22,10 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.tvshot.launcher.R
+import com.tvshot.launcher.core.i18n.asString
 import com.tvshot.launcher.core.design.Radii
 import com.tvshot.launcher.core.design.TvIcon
 import com.tvshot.launcher.core.design.TvShotTheme
@@ -90,7 +93,7 @@ fun StatusBar(snapshot: SystemSnapshot?, modifier: Modifier = Modifier) {
             MetricDivider()
             UsageMetric(StatusIcons.Memory, "RAM", ram, ramShare)
             MetricDivider()
-            UsageMetric(StatusIcons.Storage, "ВІЛЬНО", disk, diskShare)
+            UsageMetric(StatusIcons.Storage, stringResource(R.string.home_status_free), disk, diskShare)
             MetricDivider()
             TemperatureMetric(temp)
         }
@@ -147,26 +150,26 @@ private fun CpuMetric(cores: CpuCores) {
 
 @Composable
 private fun UsageMetric(icon: ImageVector, label: String, value: ValueOfTotal, share: Float?) {
+    val amount = value.value.asString()
+    val total = value.total.asString()
+    val a11y = stringResource(R.string.home_status_usage_a11y, label, amount, total)
     Row(
-        modifier = Modifier.semantics(mergeDescendants = true) {
-            contentDescription = "$label ${value.value} ${value.total}"
-        },
+        modifier = Modifier.semantics(mergeDescendants = true) { contentDescription = a11y },
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(ItemGap),
     ) {
         MetricIcon(icon)
         MetricLabel(label)
-        ValueWithSuffix(value.value, value.total)
+        ValueWithSuffix(amount, total)
         UsageBar(share ?: 0f)
     }
 }
 
 @Composable
 private fun TemperatureMetric(temp: ValueUnit) {
+    val a11y = stringResource(R.string.home_status_temp_a11y, temp.value, temp.unit)
     Row(
-        modifier = Modifier.semantics(mergeDescendants = true) {
-            contentDescription = "Температура ${temp.value} ${temp.unit}"
-        },
+        modifier = Modifier.semantics(mergeDescendants = true) { contentDescription = a11y },
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(ItemGap),
     ) {

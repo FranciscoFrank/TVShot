@@ -1,5 +1,7 @@
 package com.tvshot.launcher.feature.home
 
+import com.tvshot.launcher.R
+import com.tvshot.launcher.core.i18n.UiText
 import kotlin.math.roundToInt
 
 /** Форматування значень рядка стану. Чисті функції, десяткова кома українська. */
@@ -13,11 +15,11 @@ object StatusFormat {
     private const val GIB = MIB * 1024
 
     /** `412 МБ` до 1 ГБ, далі `1,2 ГБ` (двійкові одиниці, як у системі). */
-    fun bytes(value: Long?): String {
-        if (value == null || value < 0) return NONE
-        if (value < GIB) return "${(value.toDouble() / MIB).roundToInt()} МБ"
+    fun bytes(value: Long?): UiText {
+        if (value == null || value < 0) return UiText.Raw(NONE)
+        if (value < GIB) return UiText.res(R.string.home_unit_mb, (value.toDouble() / MIB).roundToInt())
         val tenths = (value.toDouble() / GIB * 10).roundToInt()
-        return "${tenths / 10},${tenths % 10} ГБ"
+        return UiText.res(R.string.home_unit_gb, tenths / 10, tenths % 10)
     }
 
     /** `23%` для частки 0..1 (поза діапазоном обрізається). */
@@ -42,7 +44,7 @@ object StatusFormat {
 }
 
 /** Пара «велике значення» + «/ підсумок одиниця» (приглушена частина) для RAM і сховища. */
-data class ValueOfTotal(val value: String, val total: String)
+data class ValueOfTotal(val value: UiText, val total: UiText)
 
 /** Значення з приглушеним суфіксом (температура: `54` + `°C`). */
 data class ValueUnit(val value: String, val unit: String)
@@ -55,18 +57,23 @@ private const val GIB_BYTES = MIB_BYTES * 1024
  * десятковою комою, інакше МБ цілими). Без підсумку: `—` і порожній суфікс.
  */
 fun StatusFormat.valueOfTotal(value: Long?, total: Long?): ValueOfTotal {
-    if (total == null || total <= 0) return ValueOfTotal(NONE, "")
-    if (value == null || value < 0) return ValueOfTotal(NONE, "/ " + bytes(total))
+    if (total == null || total <= 0) return ValueOfTotal(UiText.Raw(NONE), UiText.Raw(""))
+    if (value == null || value < 0) return ValueOfTotal(UiText.Raw(NONE), slashTotal(bytes(total)))
     return if (total >= GIB_BYTES) {
-        ValueOfTotal(tenths(value, GIB_BYTES), "/ ${tenths(total, GIB_BYTES)} ГБ")
+        ValueOfTotal(tenths(value, GIB_BYTES), slashTotal(UiText.res(R.string.home_unit_gb, tenthsOf(total, GIB_BYTES) / 10, tenthsOf(total, GIB_BYTES) % 10)))
     } else {
-        ValueOfTotal("${(value.toDouble() / MIB_BYTES).roundToInt()}", "/ ${(total.toDouble() / MIB_BYTES).roundToInt()} МБ")
+        val mb = (total.toDouble() / MIB_BYTES).roundToInt()
+        ValueOfTotal(UiText.Raw("${(value.toDouble() / MIB_BYTES).roundToInt()}"), slashTotal(UiText.res(R.string.home_unit_mb, mb)))
     }
 }
 
-private fun tenths(bytes: Long, unit: Long): String {
-    val t = (bytes.toDouble() / unit * 10).roundToInt()
-    return "${t / 10},${t % 10}"
+private fun slashTotal(amount: UiText) = UiText.res(R.string.home_slash_total, amount)
+
+private fun tenthsOf(bytes: Long, unit: Long): Int = (bytes.toDouble() / unit * 10).roundToInt()
+
+private fun tenths(bytes: Long, unit: Long): UiText {
+    val t = tenthsOf(bytes, unit)
+    return UiText.res(R.string.home_number_tenths, t / 10, t % 10)
 }
 
 /** `54` + `°C`. */
