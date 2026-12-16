@@ -33,7 +33,7 @@
     <string name="settings_section_island_title">Island</string>
     <string name="settings_section_island_subtitle">The badge on the side of the home screen: air raid alerts, power station.</string>
     <string name="settings_section_media_title">Media and player</string>
-    <string name="settings_section_media_subtitle">Folders, subtitles and player behaviour.</string>
+    <string name="settings_section_media_subtitle">Folders, subtitles and player behavior.</string>
     <string name="settings_section_parental_title">Parental control</string>
     <string name="settings_section_parental_subtitle">Modes and PIN.</string>
     <string name="settings_section_backup_title">Backup</string>
