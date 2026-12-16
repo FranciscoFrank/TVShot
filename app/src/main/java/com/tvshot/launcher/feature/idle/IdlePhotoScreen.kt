@@ -1,5 +1,7 @@
 package com.tvshot.launcher.feature.idle
 
+import com.tvshot.launcher.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -34,7 +36,6 @@ import com.tvshot.launcher.core.design.TvIcon
 import com.tvshot.launcher.core.design.TvShotTheme
 import com.tvshot.launcher.core.design.TvText
 
-private const val DESCRIPTION = "Заставка з фото. Натисніть будь-яку кнопку, щоб повернутися"
 
 /**
  * Заставка «Фото» (IdlePhoto.dc.html, LN-12.18): фото на весь екран; унизу ліворуч картка з
@@ -56,7 +57,7 @@ fun IdlePhotoScreen(
     val dateStyle = remember(t) { t.label.copy(fontSize = 20.sp, lineHeight = 26.sp, letterSpacing = 2.sp) }
     val tempStyle = remember(t) { t.bodyL }
 
-    IdleSurface(actions.onDismiss, DESCRIPTION, modifier) {
+    IdleSurface(actions.onDismiss, stringResource(R.string.idle_photo_description), modifier) {
         photo()
         state.attribution?.let {
             AttributionChip(

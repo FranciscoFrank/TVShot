@@ -1,5 +1,7 @@
 package com.tvshot.launcher.feature.idle
 
+import com.tvshot.launcher.R
+import com.tvshot.launcher.core.i18n.UiText
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -9,19 +11,22 @@ import org.junit.Test
 class IdleOverlayTextTest {
     private val radio = IdleNowPlaying(
         title = "Обійми",
-        details = "Радіо · MP3",
+        details = UiText.Raw("Радіо · MP3"),
         radio = IdleRadio("ХІТ", "Хіт FM", "Океан Ельзи — Обійми"),
     )
-    private val music = IdleNowPlaying("Трек 04", "USB › Музика · FLAC", positionMs = 102_000L, durationMs = 245_000L)
+    private val music = IdleNowPlaying("Трек 04", UiText.Raw("USB › Музика · FLAC"), positionMs = 102_000L, durationMs = 245_000L)
 
     @Test
     fun radioShowsStationIcyAndLiveWithoutProgress() {
         assertEquals("Хіт FM", IdleOverlayText.title(radio))
-        assertEquals("Океан Ельзи — Обійми", IdleOverlayText.secondary(radio))
+        assertEquals(UiText.Raw("Океан Ельзи — Обійми"), IdleOverlayText.secondary(radio))
         assertEquals(PlayingStatus.Live, IdleOverlayText.status(radio))
         // Тривалість у радіо ігнорується: жодного «00:00 — 00:00».
         assertEquals(PlayingStatus.Live, IdleOverlayText.status(radio.copy(durationMs = 1_000L)))
-        assertEquals("Радіо: Хіт FM, Океан Ельзи — Обійми, наживо", IdleOverlayText.description(radio))
+        assertEquals(
+            join(UiText.res(R.string.idle_description_radio, "Хіт FM"), UiText.Raw("Океан Ельзи — Обійми"), UiText.res(R.string.idle_description_live)),
+            IdleOverlayText.description(radio),
+        )
     }
 
     @Test
@@ -30,17 +35,28 @@ class IdleOverlayTextTest {
         assertNull(IdleOverlayText.secondary(r))
         assertNull(IdleOverlayText.secondary(radio.copy(radio = IdleRadio("ХІТ", "Хіт FM", "  "))))
         assertNull(IdleOverlayText.secondary(radio.copy(radio = IdleRadio("ХІТ", "Хіт FM", "Хіт FM"))))
-        assertEquals("Радіо: Хіт FM, наживо", IdleOverlayText.description(r))
+        assertEquals(
+            join(UiText.res(R.string.idle_description_radio, "Хіт FM"), UiText.res(R.string.idle_description_live)),
+            IdleOverlayText.description(r),
+        )
     }
 
     @Test
     fun musicShowsProgress() {
         assertEquals("Трек 04", IdleOverlayText.title(music))
-        assertEquals("USB › Музика · FLAC", IdleOverlayText.secondary(music))
+        assertEquals(UiText.Raw("USB › Музика · FLAC"), IdleOverlayText.secondary(music))
         val s = IdleOverlayText.status(music) as PlayingStatus.Progress
         assertEquals("01:42 / 04:05", s.text)
+        assertEquals("01:42", s.position)
         assertEquals(102f / 245f, s.fraction, 1e-4f)
-        assertEquals("Грає: Трек 04, USB › Музика · FLAC, 01:42 з 04:05", IdleOverlayText.description(music))
+        assertEquals(
+            join(
+                UiText.res(R.string.idle_description_music, "Трек 04"),
+                UiText.Raw("USB › Музика · FLAC"),
+                UiText.res(R.string.idle_description_progress, "01:42", "04:05"),
+            ),
+            IdleOverlayText.description(music),
+        )
     }
 
     @Test
@@ -52,10 +68,10 @@ class IdleOverlayTextTest {
 
     @Test
     fun musicWithoutDurationHasNoBar() {
-        val m = music.copy(durationMs = 0L, details = "")
+        val m = music.copy(durationMs = 0L, details = UiText.Empty)
         assertEquals(PlayingStatus.Playing, IdleOverlayText.status(m))
         assertNull(IdleOverlayText.secondary(m))
-        assertEquals("Грає: Трек 04", IdleOverlayText.description(m))
+        assertEquals(UiText.res(R.string.idle_description_music, "Трек 04"), IdleOverlayText.description(m))
     }
 
     @Test
@@ -67,22 +83,36 @@ class IdleOverlayTextTest {
 
     @Test
     fun collectionUsesAuthorNotFileId() {
-        val a = IdleOverlayText.attribution("abc123.jpg", 11, 48, "Unsplash · Олива", collection = true, author = "Mathilde Ro")
-        assertEquals(IdleAttribution(author = "Mathilde Ro", source = "Unsplash · Олива", index = 11, total = 48), a)
-        assertEquals("Фото: Mathilde Ro, Unsplash · Олива, 12 з 48", IdleOverlayText.description(a))
+        val a = IdleOverlayText.attribution("abc123.jpg", 11, 48, UiText.Raw("Unsplash · Олива"), collection = true, author = "Mathilde Ro")
+        assertEquals(IdleAttribution(author = "Mathilde Ro", source = UiText.Raw("Unsplash · Олива"), index = 11, total = 48), a)
+        assertEquals(
+            join(
+                UiText.res(R.string.idle_description_photo_by, "Mathilde Ro"),
+                UiText.Raw("Unsplash · Олива"),
+                UiText.res(R.string.idle_description_counter, 12, 48),
+            ),
+            IdleOverlayText.description(a),
+        )
         // Без credits.tsv автора немає, а ідентифікатор файлу не показується.
-        val noAuthor = IdleOverlayText.attribution("abc123.jpg", 0, 48, "Unsplash · Олива", collection = true, author = null)
+        val noAuthor = IdleOverlayText.attribution("abc123.jpg", 0, 48, UiText.Raw("Unsplash · Олива"), collection = true, author = null)
         assertNull(noAuthor.author)
         assertNull(noAuthor.title)
     }
 
     @Test
     fun folderUsesFileNameWithoutExtension() {
-        val a = IdleOverlayText.attribution("Карпати.jpg", 1, 3, "Відпустка")
-        assertEquals(IdleAttribution(title = "Карпати", source = "Відпустка", index = 1, total = 3), a)
-        assertEquals("Карпати, Відпустка, 2 з 3", IdleOverlayText.description(a))
+        val a = IdleOverlayText.attribution("Карпати.jpg", 1, 3, UiText.Raw("Відпустка"))
+        assertEquals(IdleAttribution(title = "Карпати", source = UiText.Raw("Відпустка"), index = 1, total = 3), a)
+        assertEquals(
+            join(
+                UiText.Raw("Карпати"),
+                UiText.Raw("Відпустка"),
+                UiText.res(R.string.idle_description_counter, 2, 3),
+            ),
+            IdleOverlayText.description(a),
+        )
         // Автор для папок не береться, навіть якщо переданий; порожнє джерело пропускається.
-        val b = IdleOverlayText.attribution("noext", 0, 1, " ", author = "X")
+        val b = IdleOverlayText.attribution("noext", 0, 1, UiText.Raw(" "), author = "X")
         assertEquals(IdleAttribution(title = "noext", index = 0, total = 1), b)
     }
 
@@ -90,16 +120,19 @@ class IdleOverlayTextTest {
     fun chipNeedsAtLeastOneField() {
         assertFalse(IdleOverlayText.hasContent(IdleAttribution()))
         assertTrue(IdleOverlayText.hasContent(IdleAttribution(index = 0, total = 1)))
-        assertTrue(IdleOverlayText.hasContent(IdleAttribution(source = "Моя заставка")))
+        assertTrue(IdleOverlayText.hasContent(IdleAttribution(source = UiText.res(R.string.idle_source_own))))
     }
 
     @Test
     fun sourceLabels() {
-        assertEquals("Unsplash · Мох", IdleOverlayText.sourceLabel(IdlePhotoSource.Accent, "Мох", "/x/collections/moss"))
-        assertEquals("Моя заставка", IdleOverlayText.sourceLabel(IdlePhotoSource.Own, "Мох", "/sdcard/TVShot/Заставка"))
-        assertEquals("Ілюстрації", IdleOverlayText.sourceLabel(IdlePhotoSource.Scenes, "Мох", null))
-        assertEquals("USB-накопичувач", IdleOverlayText.sourceLabel(IdlePhotoSource.Usb, "Мох", "/storage/E830D36D30D3416C"))
-        assertEquals("Карпати", IdleOverlayText.sourceLabel(IdlePhotoSource.Usb, "Мох", "/storage/E830/Карпати"))
+        assertEquals(UiText.res(R.string.idle_source_unsplash, "Мох"), IdleOverlayText.sourceLabel(IdlePhotoSource.Accent, "Мох", "/x/collections/moss"))
+        assertEquals(UiText.res(R.string.idle_source_own), IdleOverlayText.sourceLabel(IdlePhotoSource.Own, "Мох", "/sdcard/TVShot/Заставка"))
+        assertEquals(UiText.res(R.string.idle_source_scenes), IdleOverlayText.sourceLabel(IdlePhotoSource.Scenes, "Мох", null))
+        assertEquals(UiText.res(R.string.player_folder_usb), IdleOverlayText.sourceLabel(IdlePhotoSource.Usb, "Мох", "/storage/E830D36D30D3416C"))
+        assertEquals(UiText.Raw("Карпати"), IdleOverlayText.sourceLabel(IdlePhotoSource.Usb, "Мох", "/storage/E830/Карпати"))
         assertNull(IdleOverlayText.sourceLabel(IdlePhotoSource.Usb, "Мох", null))
     }
+
+    private fun join(vararg parts: UiText): UiText =
+        parts.reduce { acc, next -> UiText.res(R.string.idle_description_join, acc, next) }
 }

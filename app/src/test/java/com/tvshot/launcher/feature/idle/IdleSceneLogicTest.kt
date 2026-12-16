@@ -1,5 +1,7 @@
 package com.tvshot.launcher.feature.idle
 
+import com.tvshot.launcher.R
+import com.tvshot.launcher.core.i18n.UiText
 import com.tvshot.launcher.core.i18n.TestDateNames
 import com.tvshot.launcher.core.data.media.MediaEntry
 import com.tvshot.launcher.core.data.media.MediaType
@@ -97,7 +99,7 @@ class IdleSceneLogicTest {
     }
 
     @Test
-    fun filesLabelUsesUkrainianPlurals() {
+    fun legacyFilesLabelUsesUkrainianPlurals() {
         assertEquals("порожньо", IdleSceneLogic.filesLabel(0))
         assertEquals("1 файл", IdleSceneLogic.filesLabel(1))
         assertEquals("3 файли", IdleSceneLogic.filesLabel(3))
@@ -106,5 +108,19 @@ class IdleSceneLogicTest {
         assertEquals("21 файл", IdleSceneLogic.filesLabel(21))
         assertEquals("22 файли", IdleSceneLogic.filesLabel(22))
         assertEquals("112 файлів", IdleSceneLogic.filesLabel(112))
+    }
+
+    @Test
+    fun filesTextUsesPlurals() {
+        assertEquals(UiText.res(R.string.idle_files_empty), IdleSceneLogic.filesText(0))
+        assertEquals(UiText.plural(R.plurals.idle_files_count, 3, 3), IdleSceneLogic.filesText(3))
+    }
+
+    @Test
+    fun folderText() {
+        assertEquals(UiText.Raw("Photos"), IdleSceneLogic.folderText("/storage/AB12/Photos/"))
+        assertEquals(UiText.res(R.string.player_folder_usb), IdleSceneLogic.folderText("/storage/E830D36D30D3416C"))
+        assertNull(IdleSceneLogic.folderText(null))
+        assertNull(IdleSceneLogic.folderText("/"))
     }
 }

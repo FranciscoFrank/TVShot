@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- LN-37.4: screensaver. -->
+<resources>
+    <string name="idle_clock_description">Clock screensaver. Press any button to return</string>
+    <string name="idle_photo_description">Photo screensaver. Press any button to return</string>
+    <string name="idle_dismiss_hint">any button to return</string>
+    <string name="idle_status_radio_live">Radio · live</string>
+    <string name="idle_status_playing">Now playing</string>
+    <string name="idle_photo_label">Photo</string>
+    <string name="idle_description_radio">Radio: %1$s</string>
+    <string name="idle_description_music">Playing: %1$s</string>
+    <string name="idle_description_live">live</string>
+    <string name="idle_description_progress">%1$s of %2$s</string>
+    <string name="idle_description_join">%1$s, %2$s</string>
+    <string name="idle_description_photo_by">Photo: %1$s</string>
+    <string name="idle_description_counter">%1$d of %2$d</string>
+    <string name="idle_source_unsplash">Unsplash · %1$s</string>
+    <string name="idle_source_accent">By accent</string>
+    <string name="idle_source_usb">From USB drive</string>
+    <string name="idle_source_own">My screensaver</string>
+    <string name="idle_source_scenes">Illustrations</string>
+    <string name="idle_interval_15s">15 s</string>
+    <string name="idle_interval_30s">30 s</string>
+    <string name="idle_interval_1m">1 min</string>
+    <string name="idle_interval_5m">5 min</string>
+    <string name="idle_files_empty">empty</string>
+    <plurals name="idle_files_count">
+        <item quantity="one">%d file</item>
+        <item quantity="other">%d files</item>
+    </plurals>
+</resources>

@@ -1,5 +1,7 @@
 package com.tvshot.launcher.feature.idle
 
+import com.tvshot.launcher.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -27,7 +29,6 @@ import com.tvshot.launcher.core.design.TvIcon
 import com.tvshot.launcher.core.design.TvShotTheme
 import com.tvshot.launcher.core.design.TvText
 
-private const val DESCRIPTION = "Заставка з годинником. Натисніть будь-яку кнопку, щоб повернутися"
 
 /**
  * Заставка «Годинник» (Idle.dc.html). Ліворуч годинник, праворуч на одній лінії з його низом картка
@@ -43,7 +44,7 @@ fun IdleScreen(state: IdleUiState, actions: IdleActions, modifier: Modifier = Mo
     val dateStyle = remember(t) { t.label.copy(fontSize = 24.sp, lineHeight = 30.sp, letterSpacing = 2.sp) }
     val tempStyle = t.clockS
 
-    IdleSurface(actions.onDismiss, DESCRIPTION, modifier) {
+    IdleSurface(actions.onDismiss, stringResource(R.string.idle_clock_description), modifier) {
         IdleBackground(p)
         Column(
             Modifier
@@ -77,7 +78,7 @@ fun IdleScreen(state: IdleUiState, actions: IdleActions, modifier: Modifier = Mo
             }
             Spacer(Modifier.weight(1f))
             TvText(
-                "будь-яка кнопка — повернутися",
+                stringResource(R.string.idle_dismiss_hint),
                 modifier = Modifier.align(Alignment.End),
                 style = t.meta,
                 color = p.accent,
