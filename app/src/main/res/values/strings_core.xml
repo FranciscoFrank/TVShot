@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Shared text of core: design, system, data, FTP (LN-37.4). -->
+<resources>
+    <!-- Design -->
+    <string name="core_toggle_on">On</string>
+    <string name="core_toggle_off">Off</string>
+    <string name="core_hint_label">Tip</string>
+    <string name="core_back">Back</string>
+    <string name="core_scroll_more_below">%1$d more below</string>
+    <string name="core_accent_olive">Olive</string>
+    <string name="core_accent_moss">Moss</string>
+    <string name="core_accent_khaki">Khaki</string>
+    <string name="core_theme_light">Light</string>
+    <string name="core_theme_dark">Dark</string>
+    <string name="core_animation_full">Full</string>
+    <string name="core_animation_light">Light</string>
+    <string name="core_animation_off">Off</string>
+
+    <!-- Separators and durations -->
+    <string name="core_join_dot">%1$s · %2$s</string>
+    <string name="core_duration_min">%1$d min</string>
+    <string name="core_duration_hour">%1$d h</string>
+    <string name="core_duration_hour_min">%1$d h %2$d min</string>
+    <string name="core_duration_day">%1$d d</string>
+    <string name="core_duration_day_hour">%1$d d %2$d h</string>
+    <string name="core_duration_compact_min">%1$d′</string>
+    <string name="core_duration_compact_hour">%1$dh</string>
+    <string name="core_duration_compact_day">%1$dd</string>
+
+    <!-- App glyph subtitles -->
+    <string name="core_glyph_settings">Android settings</string>
+    <string name="core_glyph_screen_mirror">screen mirroring</string>
+    <string name="core_glyph_video_stream">online video</string>
+    <string name="core_glyph_browser">browser</string>
+    <string name="core_glyph_music">music</string>
+    <string name="core_glyph_video_player">video player</string>
+    <string name="core_glyph_files">files</string>
+    <string name="core_glyph_gallery">photos</string>
+    <string name="core_glyph_clock">clock</string>
+    <string name="core_glyph_store">apps</string>
+    <string name="core_glyph_messenger">messages</string>
+    <string name="core_glyph_tv">television</string>
+    <string name="core_glyph_terminal">terminal</string>
+    <string name="core_glyph_app">app</string>
+
+    <!-- Autostart delay -->
+    <string name="core_autostart_delay_now">Right away</string>
+    <string name="core_autostart_delay_5s">5 s</string>
+    <string name="core_autostart_delay_10s">10 s</string>
+    <string name="core_autostart_delay_30s">30 s</string>
+
+    <!-- Backup -->
+    <string name="core_backup_tree_primary">Box storage</string>
+    <string name="core_backup_tree_usb">USB drive</string>
+    <string name="core_backup_tree_path">%1$s / %2$s</string>
+    <string name="core_backup_err_create">Couldn\'t create a file in the chosen folder.</string>
+    <string name="core_backup_err_open">Couldn\'t open the file for writing.</string>
+    <string name="core_backup_err_no_folder">No folder available for writing.</string>
+    <string name="core_backup_err_save">Couldn\'t save the backup: %1$s</string>
+
+    <!-- File operations -->
+    <string name="core_fileop_name_empty">The name can\'t be empty</string>
+    <string name="core_fileop_name_slash">The name can\'t contain \"/\"</string>
+    <string name="core_fileop_name_invalid">Invalid name</string>
+    <string name="core_fileop_name_dot">The name can\'t start with a dot: the file would become hidden</string>
+    <string name="core_fileop_name_too_long">The name is too long</string>
+    <string name="core_fileop_copy_into_itself">A folder can\'t be copied into itself</string>
+    <string name="core_fileop_move_into_itself">A folder can\'t be moved into itself</string>
+    <string name="core_fileop_no_space">Not enough space on the drive</string>
+    <string name="core_fileop_same_location">The file is already in this folder</string>
+    <string name="core_fileop_copied_not_removed">Copied, but the original wasn\'t deleted: %1$s</string>
+    <string name="core_fileop_exists_file">A file with this name already exists</string>
+    <string name="core_fileop_exists_any">A file or folder with this name already exists</string>
+    <string name="core_fileop_rename_failed">Couldn\'t rename</string>
+    <string name="core_fileop_mkdir_failed">Couldn\'t create the folder</string>
+    <string name="core_fileop_mkdir_failed_named">Couldn\'t create the folder “%1$s”</string>
+    <string name="core_fileop_read_failed_named">Couldn\'t read “%1$s”</string>
+    <string name="core_fileop_delete_failed_named">Couldn\'t delete “%1$s”</string>
+    <string name="core_fileop_too_deep">Too many nested folders</string>
+    <string name="core_fileop_file_not_found">File not found: the drive may have been disconnected</string>
+    <string name="core_fileop_folder_not_found">Folder not found</string>
+    <string name="core_fileop_not_writable">Can\'t write here: the drive is read-only or the system denies access</string>
+    <string name="core_fileop_cancelled">Canceled</string>
+    <string name="core_fileop_failed">Couldn\'t complete the operation</string>
+    <string name="core_fileop_failed_detail">Couldn\'t complete the operation: %1$s</string>
+    <string name="core_fileop_write_failed">Couldn\'t write the file</string>
+    <string name="core_fileop_write_failed_detail">Couldn\'t write the file: %1$s</string>
+
+    <!-- Audio output -->
+    <string name="core_audio_channels">%1$d ch</string>
+    <string name="core_audio_cap">%1$s %2$s</string>
+    <string name="core_audio_direct_spdif">Passthrough · S/PDIF</string>
+    <string name="core_audio_direct_hdmi">Passthrough · HDMI</string>
+    <string name="core_audio_unknown">unknown</string>
+    <string name="core_audio_khz_whole">%1$d kHz</string>
+    <string name="core_audio_khz">%1$.1f kHz</string>
+    <string name="core_audio_dev_line_out">line out</string>
+    <string name="core_audio_dev_speaker">speaker</string>
+    <string name="core_audio_dev_headphones">headphones</string>
+
+    <!-- HDMI-CEC: PS3 -->
+    <string name="core_ps3_on">on</string>
+    <string name="core_ps3_off">off</string>
+    <string name="core_ps3_powering_on">PS3 is turning on. Switch the TV to HDMI %1$d</string>
+    <string name="core_ps3_powering_off">PS3 is turning off</string>
+    <string name="core_ps3_send_failed">Couldn\'t send the command to PS3</string>
+
+    <!-- Clock -->
+    <string name="core_clock_content_time_date">Time and date</string>
+    <string name="core_clock_content_time_only">Time only</string>
+    <string name="core_clock_content_date_only">Date only</string>
+
+    <!-- Device info -->
+    <string name="core_device_cores">cores: %1$d</string>
+    <string name="core_device_ghz">%1$.1f GHz</string>
+    <string name="core_device_mhz">%1$d MHz</string>
+    <string name="core_device_memory_value">%1$d GB (%2$d MB)</string>
+    <string name="core_device_gb">%1$.1f GB</string>
+    <string name="core_device_android_bits">%1$s · %2$d-bit</string>
+    <string name="core_device_adb_off">off · changed in developer options</string>
+    <string name="core_device_adb_port">port %1$d · turn off after debugging</string>
+    <string name="core_device_adb_usb_only">USB only · network port closed</string>
+    <string name="core_device_row_cpu">Processor</string>
+    <string name="core_device_row_frequency">Frequency</string>
+    <string name="core_device_row_memory">Memory</string>
+    <string name="core_device_row_storage">Storage /data</string>
+    <string name="core_device_row_patch">Security patch</string>
+
+    <!-- Network -->
+    <string name="core_signal_dbm">%1$d dBm</string>
+    <string name="core_signal_dbm_level">%1$d dBm · %2$d of %3$d</string>
+    <string name="core_speed_mbps">%1$d Mbps</string>
+
+    <!-- Permissions -->
+    <string name="core_perm_storage">Storage</string>
+    <string name="core_perm_microphone">Microphone</string>
+    <string name="core_perm_location">Location</string>
+    <string name="core_perm_camera">Camera</string>
+
+    <!-- Power -->
+    <string name="core_power_needs_system_build">needs the system build</string>
+    <string name="core_power_failed">failed, the system refused</string>
+
+    <!-- Screensaver and sleep timer -->
+    <string name="core_idle_timeout_5min">5 min</string>
+    <string name="core_idle_timeout_10min">10 min</string>
+    <string name="core_idle_timeout_15min">15 min</string>
+    <string name="core_idle_timeout_30min">30 min</string>
+    <string name="core_idle_timeout_1h">1 h</string>
+    <string name="core_sleep_less_than_minute">less than a minute</string>
+    <string name="core_sleep_minutes_left">%1$d min left</string>
+
+    <!-- Stock apps -->
+    <string name="core_stock_music">our music player</string>
+    <string name="core_stock_video">our video player</string>
+    <string name="core_stock_photos">our photo viewer</string>
+    <string name="core_stock_gallery">Media → Photos</string>
+    <string name="core_stock_files">Media (file manager — LN-28.3)</string>
+    <string name="core_stock_installer">system package installer</string>
+    <string name="core_stock_pppoe">not needed for Ethernet and Wi-Fi</string>
+    <string name="core_stock_media_center">without it there is no DLNA or AirPlay</string>
+    <string name="core_stock_ota">the manufacturer\'s update server is down</string>
+    <string name="core_stock_superuser">root dialog; su itself stays</string>
+
+    <!-- Storage volumes -->
+    <string name="core_volume_sd">SD card</string>
+    <string name="core_volume_usb">USB drive</string>
+    <string name="core_volume_numbered">%1$s %2$d</string>
+    <string name="core_volume_path">%1$s / %2$s</string>
+    <string name="core_size_gb">%1$d GB</string>
+    <string name="core_size_mb">%1$d MB</string>
+
+    <!-- FTP service -->
+    <string name="core_ftp_notification_starting">Starting…</string>
+    <string name="core_ftp_port_busy">Port %1$d is in use</string>
+    <string name="core_ftp_notification_running">Running: %1$s</string>
+    <string name="core_ftp_notification_no_network">Running, no network</string>
+    <string name="core_ftp_channel_name">FTP server</string>
+    <string name="core_ftp_notification_title">TV-Shot FTP server</string>
+    <string name="core_ftp_notification_stop">Turn off</string>
+
+    <!-- MainActivity and AppNavHost -->
+    <string name="app_toast_pin_hint">Hold OK on an app to pin it</string>
+    <string name="app_notice_presentation_as_pdf">You can view the presentation here if you save it as a PDF</string>
+    <string name="app_notice_no_handler">No app can open this file</string>
+    <string name="app_notice_install_advanced_only">Installing apps is available in Advanced mode only</string>
+</resources>

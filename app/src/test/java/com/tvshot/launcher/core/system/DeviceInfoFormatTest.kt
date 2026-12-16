@@ -3,6 +3,7 @@ package com.tvshot.launcher.core.system
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
+import com.tvshot.launcher.core.i18n.UkText
 
 class DeviceInfoFormatTest {
     private val box = DeviceFacts(
@@ -33,27 +34,27 @@ class DeviceInfoFormatTest {
                 "Патч безпеки" to "2016-08-01",
                 "Wi-Fi" to "SSV6051",
             ),
-            DeviceInfoFormat.rows(box),
+            DeviceInfoFormat.rows(box).map { UkText.uk(it.first) to UkText.uk(it.second) },
         )
     }
 
     @Test
     fun unknownValuesAreSkippedOrFallBack() {
-        assertEquals("xyz1 · ядер: 6", DeviceInfoFormat.cpu("xyz1", "0xfff", 6))
-        assertEquals("xyz1", DeviceInfoFormat.cpu("xyz1", null, null))
+        assertEquals("xyz1 · ядер: 6", UkText.of(DeviceInfoFormat.cpu("xyz1", "0xfff", 6)))
+        assertEquals("xyz1", UkText.of(DeviceInfoFormat.cpu("xyz1", null, null)))
         assertNull(DeviceInfoFormat.cpu(null, null, null))
         assertNull(DeviceInfoFormat.frequency(0))
-        assertEquals("900 МГц", DeviceInfoFormat.frequency(900_000))
-        assertEquals("2 ГБ (1900 МБ)", DeviceInfoFormat.memory(1900L * 1024 * 1024))
+        assertEquals("900 МГц", UkText.of(DeviceInfoFormat.frequency(900_000)))
+        assertEquals("2 ГБ (1900 МБ)", UkText.of(DeviceInfoFormat.memory(1900L * 1024 * 1024)))
         val bare = box.copy(cpuPart = null, maxFreqKhz = null, wifiChip = null, securityPatch = "")
-        assertEquals(listOf("Процесор", "Памʼять", "Сховище /data", "Android"), DeviceInfoFormat.rows(bare).map { it.first })
+        assertEquals(listOf("Процесор", "Памʼять", "Сховище /data", "Android"), DeviceInfoFormat.rows(bare).map { UkText.uk(it.first) })
     }
 
     @Test
     fun adbHintReflectsState() {
-        assertEquals("порт 5555 · вимкни після налагодження", DeviceInfoFormat.adbHint(true, 5555))
-        assertEquals("лише USB · мережевий порт не відкрито", DeviceInfoFormat.adbHint(true, null))
-        assertEquals("вимкнено · змінюється в параметрах розробника", DeviceInfoFormat.adbHint(false, 5555))
+        assertEquals("порт 5555 · вимкни після налагодження", UkText.of(DeviceInfoFormat.adbHint(true, 5555)))
+        assertEquals("лише USB · мережевий порт не відкрито", UkText.of(DeviceInfoFormat.adbHint(true, null)))
+        assertEquals("вимкнено · змінюється в параметрах розробника", UkText.of(DeviceInfoFormat.adbHint(false, 5555)))
     }
 
     @Test

@@ -23,7 +23,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.tvshot.launcher.core.design.SectionLabel
 import com.tvshot.launcher.core.data.apps.AppIconStyle
-import com.tvshot.launcher.core.design.label
+import com.tvshot.launcher.core.design.labelRes
 import com.tvshot.launcher.core.design.AnimationMode
 import com.tvshot.launcher.core.design.Radii
 import com.tvshot.launcher.core.design.SettingToggleRow
@@ -32,8 +32,9 @@ import com.tvshot.launcher.core.design.ToggleSwitch
 import com.tvshot.launcher.core.design.TvFocusSurface
 import com.tvshot.launcher.core.design.TvShotTheme
 import com.tvshot.launcher.core.design.TvText
+import androidx.compose.ui.res.stringResource
 
-private val animationOptions = AnimationMode.entries.map { it.label() }
+private val animationOptions = AnimationMode.entries.map { it.labelRes() }
 private val themeOptions = ThemeChoice.entries.map { it.label }
 private val tileOptions = TileSize.entries.map { it.label }
 private val iconStyleOptions = AppIconStyle.entries.map { it.label() }
@@ -70,7 +71,7 @@ fun SettingsScreen(
                 SegmentedSettingRow(
                     title = "Анімації",
                     subtitle = state.animation.hint(),
-                    options = animationOptions,
+                    options = animationOptions.map { stringResource(it) },
                     selectedIndex = state.animation.ordinal,
                     onSelect = { actions.onAnimation(AnimationMode.entries[it]) },
                     focusRequester = first,

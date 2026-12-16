@@ -29,6 +29,7 @@ import com.tvshot.launcher.core.design.TvIcons
 import com.tvshot.launcher.core.design.TvShotTheme
 import com.tvshot.launcher.core.design.TvText
 import com.tvshot.launcher.core.design.tryFocus
+import androidx.compose.ui.res.stringResource
 
 @Immutable
 data class HomeSettingsUiState(
@@ -159,7 +160,7 @@ fun HomeSettingsScreen(state: HomeSettingsUiState, actions: HomeSettingsActions,
                     SegmentedSettingRow(
                         title = "Затримка",
                         subtitle = "після завантаження системи",
-                        options = delayLabels,
+                        options = delayLabels.map { stringResource(it) },
                         selectedIndex = state.autostart.delay.ordinal,
                         onSelect = { actions.onDelay(AutostartDelay.values()[it]) },
                     )

@@ -80,6 +80,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.tvshot.launcher.core.i18n.asString
 
 private sealed interface StorageDialog {
     data class Eject(val name: String, val usb: Boolean) : StorageDialog
@@ -174,7 +175,7 @@ internal fun StoragePage(
             return@SysPageScaffold
         }
         val vols = volumes.orEmpty()
-        val names = volumeDisplayNames(vols)
+        val names = volumeDisplayNames(vols).map { it.asString() }
         SectionList(Modifier.weight(1f)) {
             item(key = "memory") {
                 breakdown?.let { MemoryCard(it, counting, done, pkgs.size, allFailed, scan, first) }

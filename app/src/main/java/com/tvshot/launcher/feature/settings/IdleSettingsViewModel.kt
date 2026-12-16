@@ -20,6 +20,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.tvshot.launcher.core.i18n.asString
+import com.tvshot.launcher.core.i18n.UiText
 
 /** Системний тайм-аут заставки: [value] `null` = ще не прочитано; [writable] = є `WRITE_SETTINGS`. */
 data class TimeoutState(val value: IdleTimeout? = null, val writable: Boolean = false)
@@ -114,7 +116,7 @@ class IdleSettingsViewModel(private val graph: AppGraph) : ViewModel() {
     }
 
     /** Корінь тому → людська назва («USB-накопичувач»), щоб не показувати UUID у шляху (LN-12.10). */
-    private var rootNames: Map<String, String> = emptyMap()
+    private var rootNames: Map<String, UiText> = emptyMap()
 
     private fun showVolumes(focusPath: String? = null) {
         pickerJob?.cancel()
@@ -123,14 +125,14 @@ class IdleSettingsViewModel(private val graph: AppGraph) : ViewModel() {
             val volumes = withContext(Dispatchers.IO) { graph.storageMonitor.snapshot() }
             val names = volumeDisplayNames(volumes)
             rootNames = volumes.zip(names) { v, name -> v.root.path to name }.toMap()
-            val rows = volumes.zip(names) { v, name -> FolderRow(name, "", v.root.path) }
+            val rows = volumes.zip(names) { v, name -> FolderRow(name.asString(graph.resources), "", v.root.path) }
             _picker.value = FolderPickerState(rows = rows, focusPath = focusPath)
         }
     }
 
     private fun showFolder(path: String, focusPath: String? = null) {
         pickerJob?.cancel()
-        val label = volumePathLabel(path, rootNames)
+        val label = volumePathLabel(path, rootNames).asString(graph.resources)
         _picker.value = FolderPickerState(currentPath = path, currentLabel = label, loading = true)
         pickerJob = viewModelScope.launch {
             val rows = graph.mediaBrowser.list(File(path))

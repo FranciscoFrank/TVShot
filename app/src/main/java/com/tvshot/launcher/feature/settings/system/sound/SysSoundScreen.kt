@@ -52,6 +52,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.tvshot.launcher.core.i18n.asString
 
 /**
  * «Звук» (LN-23.5, макет SysSound). Гучність (`STREAM_MUSIC`) змінюється напряму: звичайний
@@ -93,10 +94,10 @@ internal fun SysSoundScreen(
             SysInfoCard(
                 label = "Вихід",
                 lines = buildList {
-                    snapshot?.devices?.let { add("Пристрій" to it) }
-                    add("Формат" to AudioOutputLogic.modeLabel(snapshot?.mode))
-                    AudioOutputLogic.sampleRate(snapshot?.sampleRateHz)?.let { add("Частота" to it) }
-                    AudioOutputLogic.capsLabel(snapshot?.caps.orEmpty())?.let { add("Телевізор приймає" to it) }
+                    snapshot?.devices?.let { add("Пристрій" to it.asString()) }
+                    add("Формат" to AudioOutputLogic.modeLabel(snapshot?.mode).asString())
+                    AudioOutputLogic.sampleRate(snapshot?.sampleRateHz)?.let { add("Частота" to it.asString()) }
+                    AudioOutputLogic.capsLabel(snapshot?.caps.orEmpty())?.let { add("Телевізор приймає" to it.asString()) }
                 },
             )
             HintCard(
@@ -134,7 +135,7 @@ internal fun SysSoundScreen(
             }
         } else {
             val c = TvShotTheme.colors
-            val value = AudioOutputLogic.modeLabel(snapshot?.mode)
+            val value = AudioOutputLogic.modeLabel(snapshot?.mode).asString()
             SettingRow(
                 title = "Аудіовихід",
                 subtitle = "змінюється в налаштуваннях Android",

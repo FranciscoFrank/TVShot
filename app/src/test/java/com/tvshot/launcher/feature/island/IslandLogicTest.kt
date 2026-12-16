@@ -5,10 +5,11 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import com.tvshot.launcher.core.i18n.UiText
 
 class IslandLogicTest {
     private fun item(id: String, priority: Int, token: Int = 0) = IslandItem(
-        id, IslandGlyph.Siren, IslandTone.Alert, priority, null, "t", "s", "d", token, 1000,
+        id, IslandGlyph.Siren, IslandTone.Alert, priority, null, UiText.Raw("t"), UiText.Raw("s"), UiText.Raw("d"), token, 1000,
     )
 
     @Test fun leadIsHighestPriority() {

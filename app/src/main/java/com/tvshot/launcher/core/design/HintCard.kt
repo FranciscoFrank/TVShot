@@ -11,6 +11,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.res.stringResource
+import com.tvshot.launcher.R
 
 /** Картка-підказка на `strong` (макет: «ПІДКАЗКА»). [footer] для фокусованих посилань. */
 @Composable
@@ -29,7 +31,7 @@ fun HintCard(
             .padding(28.dp),
         verticalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.l),
     ) {
-        SectionLabel("Підказка", color = c.onStrongMuted)
+        SectionLabel(stringResource(R.string.core_hint_label), color = c.onStrongMuted)
         TvText(title, style = t.heading, color = c.onStrong)
         for (p in paragraphs) {
             TvText(p, style = t.bodyS.copy(lineHeight = 27.sp), color = c.onStrongMuted)

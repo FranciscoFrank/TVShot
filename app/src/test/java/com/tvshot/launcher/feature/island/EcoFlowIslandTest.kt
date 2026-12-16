@@ -8,6 +8,7 @@ import com.tvshot.launcher.core.data.ecoflow.StationState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
+import com.tvshot.launcher.core.i18n.UkText
 
 class EcoFlowIslandTest {
     private fun snap(
@@ -31,17 +32,17 @@ class EcoFlowIslandTest {
     @Test
     fun idleStationIsQuietAccent() {
         val item = EcoFlowIsland.item(StationState(snapshot = snap()))!!
-        assertEquals("80%", item.compactLabel)
+        assertEquals("80%", UkText.of(item.compactLabel))
         assertEquals(IslandTone.Accent, item.tone)
         assertEquals(IslandGlyph.Battery, item.glyph)
-        assertEquals("очікування", item.subtitle)
+        assertEquals("очікування", UkText.of(item.subtitle))
         assertEquals(40, item.priority)
     }
 
     @Test
     fun dischargingShowsWattsAndTimeLeft() {
         val s = snap(out = 120, state = ChargeState.DISCHARGING, grid = false, dsg = 300)
-        assertEquals("120 Вт · ще 5 год", EcoFlowIsland.subtitle(s))
+        assertEquals("120 Вт · ще 5 год", UkText.of(EcoFlowIsland.subtitle(s)))
     }
 
     @Test
@@ -49,7 +50,7 @@ class EcoFlowIslandTest {
         val s = snap(state = ChargeState.CHARGING, chg = 80, input = 400)
         val item = EcoFlowIsland.item(StationState(snapshot = s))!!
         assertEquals(IslandGlyph.Bolt, item.glyph)
-        assertEquals("заряджається · до повної 1 год 20 хв", item.subtitle)
+        assertEquals("заряджається · до повної 1 год 20 хв", UkText.of(item.subtitle))
     }
 
     @Test
@@ -58,7 +59,7 @@ class EcoFlowIslandTest {
         val item = EcoFlowIsland.item(StationState(snapshot = s, notice = StationNotice(3, StationNotice.Kind.GridLost)))!!
         assertEquals(IslandTone.Alert, item.tone)
         assertEquals(IslandGlyph.PlugOff, item.glyph)
-        assertEquals("Світло зникло · 80 %", item.title)
+        assertEquals("Світло зникло · 80 %", UkText.of(item.title))
         assertEquals(3, item.expandToken)
         assertEquals(EcoFlowIsland.GRID_EXPAND_MS, item.expandMillis)
     }
@@ -72,8 +73,8 @@ class EcoFlowIslandTest {
     @Test
     fun unreachableShowsLastCharge() {
         val item = EcoFlowIsland.item(StationState(link = LinkState(down = true, lastSoc = 64)))!!
-        assertEquals("Станція не відповідає", item.title)
-        assertEquals("востаннє 64 %", item.subtitle)
-        assertEquals("?", item.compactLabel)
+        assertEquals("Станція не відповідає", UkText.of(item.title))
+        assertEquals("востаннє 64 %", UkText.of(item.subtitle))
+        assertEquals("?", UkText.of(item.compactLabel))
     }
 }

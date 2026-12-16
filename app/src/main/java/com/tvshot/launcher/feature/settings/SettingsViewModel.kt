@@ -24,6 +24,7 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import com.tvshot.launcher.core.i18n.asString
 
 /** Відображення вибору теми в UI на модель DataStore й назад (порядок значень збігається). */
 fun ThemeChoice.toPreference(): ThemePreference = when (this) {
@@ -45,11 +46,11 @@ fun TileSizePreference.toChoice(): TileSize =
     if (this == TileSizePreference.Compact) TileSize.Compact else TileSize.Regular
 
 /** Накладає збережені налаштування на стан екрана «Вигляд». */
-fun DeviceFacts.toUiState(): DeviceInfoUiState = DeviceInfoUiState(
+fun DeviceFacts.toUiState(resources: android.content.res.Resources): DeviceInfoUiState = DeviceInfoUiState(
     model = model,
-    specs = DeviceInfoFormat.rows(this).map { (k, v) -> SpecRow(k, v) },
+    specs = DeviceInfoFormat.rows(this).map { (k, v) -> SpecRow(k.asString(resources), v.asString(resources)) },
     adbEnabled = adbEnabled,
-    adbHint = DeviceInfoFormat.adbHint(adbEnabled, adbTcpPort),
+    adbHint = DeviceInfoFormat.adbHint(adbEnabled, adbTcpPort).asString(resources),
 )
 
 fun AppearanceUiState.withSettings(s: LauncherSettingsState): AppearanceUiState = copy(
@@ -84,7 +85,7 @@ class SettingsViewModel(private val graph: AppGraph) : ViewModel() {
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LauncherSettingsState())
 
     /** Живі дані картки «Про пристрій» (LN-7.4): читаються один раз у фоні. */
-    val device: StateFlow<DeviceInfoUiState?> = flow { emit(graph.deviceInfoReader.read().toUiState()) }
+    val device: StateFlow<DeviceInfoUiState?> = flow { emit(graph.deviceInfoReader.read().toUiState(graph.resources)) }
         .flowOn(Dispatchers.IO)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 

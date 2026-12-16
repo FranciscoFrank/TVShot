@@ -4,6 +4,7 @@ import androidx.compose.runtime.Immutable
 import com.tvshot.launcher.core.system.storage.StoragePermissionState
 import com.tvshot.launcher.feature.player.MiniPlayerState
 import com.tvshot.launcher.feature.player.fakeMiniPlayerState
+import com.tvshot.launcher.core.i18n.UiText
 
 @Immutable
 data class MediaSource(
@@ -11,7 +12,7 @@ data class MediaSource(
     /** Скорочена мітка у значку, якщо [usb] = false (`SD`, `Вн`). */
     val mono: String,
     val usb: Boolean,
-    val name: String,
+    val name: UiText,
     /** `32 ГБ · 18,7 ГБ вільно` або `не вставлено`. */
     val meta: String,
     /** Частка зайнятого місця для смужки; `null` = смужки немає. */
@@ -51,7 +52,7 @@ data class MediaUiState(
     val canAddNetwork: Boolean = false,
     val filter: MediaFilter,
     /** Хлібні крихти, готові до показу (див. [buildBreadcrumbs]). */
-    val breadcrumbs: List<String>,
+    val breadcrumbs: List<UiText>,
     /** `8 елементів · за датою ↓` (див. [itemsSummary]). */
     val summary: String,
     val items: List<MediaItem>,
@@ -62,7 +63,7 @@ data class MediaUiState(
     /** Стан дозволу для пояснення, коли [content] = [MediaContent.NeedsPermission]. */
     val permission: StoragePermissionState = StoragePermissionState.Granted,
     /** Банер над сіткою: мало місця, формат не підтримується тощо. */
-    val warning: String? = null,
+    val warning: UiText? = null,
     /** Картка, на яку повернути фокус (папка, з якої піднялися), або `null` = перша. */
     val focusItemId: String? = null,
     /** Збільшується при переході між папками: екран заново ставить фокус. */
@@ -133,9 +134,9 @@ fun fakeMediaState(
     val items = filterItems(all, filter)
     return MediaUiState(
         sources = listOf(
-            MediaSource("usb", "USB", true, "USB-накопичувач", storageMeta(32 * gib, (18.7 * gib).toLong()), usedFraction(32 * gib, (18.7 * gib).toLong())),
-            MediaSource("sd", "SD", false, "SD-картка", "не вставлено"),
-            MediaSource("int", "Вн", false, "Внутрішня памʼять", "2,4 ГБ вільно"),
+            MediaSource("usb", "USB", true, UiText.Raw("USB-накопичувач"), storageMeta(32 * gib, (18.7 * gib).toLong()), usedFraction(32 * gib, (18.7 * gib).toLong())),
+            MediaSource("sd", "SD", false, UiText.Raw("SD-картка"), "не вставлено"),
+            MediaSource("int", "Вн", false, UiText.Raw("Внутрішня памʼять"), "2,4 ГБ вільно"),
         ),
         selectedSourceId = "usb",
         network = listOf(
@@ -144,7 +145,7 @@ fun fakeMediaState(
         ),
 
         canAddNetwork = true,        filter = filter,
-        breadcrumbs = buildBreadcrumbs("USB", emptyList(), filter),
+        breadcrumbs = buildBreadcrumbs(UiText.Raw("USB"), emptyList(), filter),
         summary = itemsSummary(items.size, SortOrder.DateDesc),
         items = items,
         miniPlayer = if (withMiniPlayer) fakeMiniPlayerState() else null,

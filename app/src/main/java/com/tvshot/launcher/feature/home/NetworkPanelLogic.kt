@@ -4,10 +4,13 @@ import androidx.compose.runtime.Immutable
 import com.tvshot.launcher.core.system.NetworkKind
 import com.tvshot.launcher.core.system.net.InterfaceDetails
 import com.tvshot.launcher.core.system.net.formatSignal
+import com.tvshot.launcher.core.i18n.UiText
 
 /** Рядок панелі: підпис і одне чи кілька значень (кожне з нового рядка). */
 @Immutable
-data class NetworkRow(val label: String, val values: List<String>)
+data class NetworkRow(val label: String, val values: List<UiText>)
+
+private fun raw(values: List<String>): List<UiText> = values.map { UiText.Raw(it) }
 
 private const val NONE = "—"
 
@@ -26,14 +29,14 @@ fun interfaceTitle(d: InterfaceDetails): String {
  * є; решта без значення дає «—».
  */
 fun networkRows(d: InterfaceDetails): List<NetworkRow> = buildList {
-    add(NetworkRow("Інтернет", listOf(if (d.hasInternet) "є" else "немає")))
-    if (d.kind == NetworkKind.WiFi && d.ssid != null) add(NetworkRow("SSID", listOf(d.ssid)))
+    add(NetworkRow("Інтернет", raw(listOf(if (d.hasInternet) "є" else "немає"))))
+    if (d.kind == NetworkKind.WiFi && d.ssid != null) add(NetworkRow("SSID", raw(listOf(d.ssid))))
     if (d.kind == NetworkKind.WiFi && d.rssi != null) add(NetworkRow("Сигнал", listOf(formatSignal(d.rssi, d.level))))
-    add(NetworkRow("IPv4", d.ipv4.ifEmpty { listOf(NONE) }))
-    if (d.ipv6.isNotEmpty()) add(NetworkRow("IPv6", d.ipv6))
-    add(NetworkRow("MAC", listOf(d.mac ?: NONE)))
-    add(NetworkRow("Шлюз", listOf(d.gateway ?: NONE)))
-    add(NetworkRow("DNS", d.dns.ifEmpty { listOf(NONE) }))
+    add(NetworkRow("IPv4", raw(d.ipv4.ifEmpty { listOf(NONE) })))
+    if (d.ipv6.isNotEmpty()) add(NetworkRow("IPv6", raw(d.ipv6)))
+    add(NetworkRow("MAC", raw(listOf(d.mac ?: NONE))))
+    add(NetworkRow("Шлюз", raw(listOf(d.gateway ?: NONE))))
+    add(NetworkRow("DNS", raw(d.dns.ifEmpty { listOf(NONE) })))
     if (d.linkSpeed != null) add(NetworkRow("Швидкість", listOf(d.linkSpeed)))
 }
 

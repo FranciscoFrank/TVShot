@@ -22,6 +22,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
+import com.tvshot.launcher.R
 
 /** Висота згасання внизу прокручуваного списку (LN-25.15/25.18/25.19). */
 val ScrollShadeHeight: Dp = 112.dp
@@ -110,7 +112,7 @@ fun BoxScope.MoreBelowCue(state: LazyListState, modifier: Modifier = Modifier) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        TvText("ще $more нижче", style = TvShotTheme.typography.metaS, color = c.onStrong, maxLines = 1)
+        TvText(stringResource(R.string.core_scroll_more_below, more), style = TvShotTheme.typography.metaS, color = c.onStrong, maxLines = 1)
         TvIcon(TvIcons.ChevronDown, c.onStrong, size = 18.dp)
     }
 }

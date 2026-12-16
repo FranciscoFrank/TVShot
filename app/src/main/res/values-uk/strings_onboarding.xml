@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="onboarding_step_theme">Тема й акцент</string>
+    <string name="onboarding_step_city">Місто для погоди</string>
+    <string name="onboarding_step_home">Зробити головним екраном</string>
+    <string name="onboarding_welcome_title">Вітаємо в TV-Shot</string>
+    <string name="onboarding_welcome_text">Три короткі кроки — і приставка готова. Усе можна змінити пізніше в налаштуваннях.</string>
+    <string name="onboarding_city_title">Яке у вас місто?</string>
+    <string name="onboarding_city_text">Для погоди на головному екрані й заставці. Місто можна змінити пізніше.</string>
+    <string name="onboarding_home_title">Зробіть TV-Shot головним</string>
+    <string name="onboarding_home_text">Щоб кнопка Home на пульті завжди вела сюди, один раз оберіть TV-Shot у системному вікні.</string>
+    <string name="onboarding_step_counter">Крок %1$d / %2$d</string>
+    <string name="onboarding_step_description">Крок %1$d: %2$s</string>
+    <string name="onboarding_step_description_current">Крок %1$d: %2$s, поточний</string>
+    <string name="onboarding_step_description_done">Крок %1$d: %2$s, готово</string>
+    <string name="onboarding_choose_theme">Оберіть тему</string>
+    <string name="onboarding_accent">Акцент</string>
+    <string name="onboarding_next">Далі</string>
+    <string name="onboarding_back">Назад</string>
+    <string name="onboarding_skip">Пропустити</string>
+    <string name="onboarding_done">Готово</string>
+    <string name="onboarding_selected">вибрано</string>
+    <string name="onboarding_theme_description">Тема: %1$s</string>
+    <string name="onboarding_theme_description_selected">Тема: %1$s, вибрано</string>
+    <string name="onboarding_accent_description">Акцент: %1$s</string>
+    <string name="onboarding_accent_description_selected">Акцент: %1$s, вибрано</string>
+    <string name="onboarding_choose_city">Оберіть місто</string>
+    <string name="onboarding_other_city">Інше місто…</string>
+    <string name="onboarding_other_city_description">Обрати інше місто</string>
+    <string name="onboarding_city_description">Місто: %1$s</string>
+    <string name="onboarding_city_description_selected">Місто: %1$s, вибрано</string>
+    <string name="onboarding_how_to">Як це зробити</string>
+    <string name="onboarding_instruction_home">Натисніть кнопку Home на пульті.</string>
+    <string name="onboarding_instruction_choose">У вікні оберіть TV-Shot.</string>
+    <string name="onboarding_instruction_always">Натисніть «Завжди», а не «Лише зараз».</string>
+    <string name="onboarding_instruction_description">%1$d. %2$s</string>
+    <string name="onboarding_show_window">Показати вікно</string>
+    <string name="onboarding_dialog_description">Приклад системного вікна: оберіть TV-Shot і натисніть «Завжди»</string>
+    <string name="onboarding_dialog_title">Завершити дію за допомогою</string>
+    <string name="onboarding_dialog_default_option">Стандартний екран</string>
+    <string name="onboarding_dialog_just_once">Лише зараз</string>
+    <string name="onboarding_dialog_always">Завжди</string>
+    <string name="onboarding_hint_choose">вибрати</string>
+    <string name="onboarding_hint_select">обрати</string>
+    <string name="onboarding_hint_back">назад</string>
+    <string name="onboarding_hint_open_picker">відкрити вибір</string>
+</resources>

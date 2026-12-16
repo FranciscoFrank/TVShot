@@ -30,6 +30,7 @@ import com.tvshot.launcher.core.design.TvShotTheme
 import com.tvshot.launcher.core.design.TvText
 import com.tvshot.launcher.core.i18n.rememberDateNames
 import com.tvshot.launcher.core.system.ClockFormat
+import androidx.compose.ui.res.stringResource
 
 private val contentOptions = ClockContent.entries.map { it.label }
 private val hourOptions = listOf("24 год", "12 год")
@@ -68,7 +69,7 @@ fun ClockSettingsScreen(
             item(key = "content") {
                 SegmentedSettingRow(
                     title = "Що показувати",
-                    options = contentOptions,
+                    options = contentOptions.map { stringResource(it) },
                     selectedIndex = state.content.ordinal,
                     onSelect = { actions.onContent(ClockContent.entries[it]) },
                     focusRequester = first,

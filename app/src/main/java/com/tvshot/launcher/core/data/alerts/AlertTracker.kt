@@ -1,5 +1,8 @@
 package com.tvshot.launcher.core.data.alerts
 
+import com.tvshot.launcher.R
+import com.tvshot.launcher.core.i18n.UiText
+
 /** Що показувати на острівці щодо тривоги. [episode] росте з кожною новою тривогою. */
 sealed interface AlertStatus {
     data object Calm : AlertStatus
@@ -57,21 +60,21 @@ class AlertTracker(
 
 /** Формати тривалості: довгий для підпису, короткий для вузької плашки. */
 object AlertFormat {
-    fun long(minutes: Long): String = when {
-        minutes < 60 -> "$minutes хв"
+    fun long(minutes: Long): UiText = when {
+        minutes < 60 -> UiText.res(R.string.core_duration_min, minutes)
         minutes < 24 * 60 -> {
             val rest = minutes % 60
-            if (rest == 0L) "${minutes / 60} год" else "${minutes / 60} год $rest хв"
+            if (rest == 0L) UiText.res(R.string.core_duration_hour, minutes / 60) else UiText.res(R.string.core_duration_hour_min, minutes / 60, rest)
         }
         else -> {
             val hours = minutes % (24 * 60) / 60
-            if (hours == 0L) "${minutes / (24 * 60)} д" else "${minutes / (24 * 60)} д $hours год"
+            if (hours == 0L) UiText.res(R.string.core_duration_day, minutes / (24 * 60)) else UiText.res(R.string.core_duration_day_hour, minutes / (24 * 60), hours)
         }
     }
 
-    fun compact(minutes: Long): String = when {
-        minutes < 60 -> "$minutes′"
-        minutes < 24 * 60 -> "${minutes / 60}г"
-        else -> "${minutes / (24 * 60)}д"
+    fun compact(minutes: Long): UiText = when {
+        minutes < 60 -> UiText.res(R.string.core_duration_compact_min, minutes)
+        minutes < 24 * 60 -> UiText.res(R.string.core_duration_compact_hour, minutes / 60)
+        else -> UiText.res(R.string.core_duration_compact_day, minutes / (24 * 60))
     }
 }

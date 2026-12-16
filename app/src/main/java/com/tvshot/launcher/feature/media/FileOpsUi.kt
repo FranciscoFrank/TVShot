@@ -50,6 +50,7 @@ import com.tvshot.launcher.core.design.TvButton
 import com.tvshot.launcher.core.design.TvShotTheme
 import com.tvshot.launcher.core.design.TvText
 import com.tvshot.launcher.feature.input.typeTarget
+import com.tvshot.launcher.core.i18n.asString
 
 /** Усі діалоги файлових операцій: на екрані завжди не більше одного. */
 @Composable
@@ -151,7 +152,7 @@ private fun NameDialog(d: FileDialog.NameInput, onSubmit: (String) -> Unit, onDi
         TvText(if (rename) "Перейменувати" else "Нова папка", style = t.title)
         val confirm = remember { FocusRequester() }
         NameField(value, { value = it }, { onSubmit(value.text) }, field, if (rename) "Нова назва" else "Назва папки", confirm)
-        if (d.error != null) TvText(d.error, style = t.bodyS, color = c.error)
+        if (d.error != null) TvText(d.error.asString(), style = t.bodyS, color = c.error)
         else TvText("ОК на полі відкриває клавіатуру", style = t.meta, color = c.textMuted)
         Row(horizontalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.m)) {
             TvButton(text = if (rename) "Зберегти" else "Створити", onClick = { onSubmit(value.text) }, primary = true, focusRequester = confirm)

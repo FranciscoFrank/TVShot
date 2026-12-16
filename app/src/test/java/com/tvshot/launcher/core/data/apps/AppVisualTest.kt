@@ -3,6 +3,8 @@ package com.tvshot.launcher.core.data.apps
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
+import com.tvshot.launcher.core.i18n.UkText
+import com.tvshot.launcher.core.i18n.UiText
 
 class AppVisualTest {
     @Test fun exactMatches() {
@@ -50,9 +52,9 @@ class AppVisualTest {
     }
 
     @Test fun subtitles() {
-        assertEquals("відео онлайн", AppVisual.Glyph(AppGlyph.VideoStream).subtitle())
-        assertEquals("застосунок", AppVisual.Monogram("ST").subtitle())
+        assertEquals("відео онлайн", UkText.of(AppVisual.Glyph(AppGlyph.VideoStream).subtitle()))
+        assertEquals("застосунок", UkText.of(AppVisual.Monogram("ST").subtitle()))
         assertNull(AppVisual.Original.subtitle())
-        AppGlyph.entries.forEach { assert(it.subtitle.isNotBlank()) { "$it has no subtitle" } }
+        AppGlyph.entries.forEach { assert(UkText.uk(UiText.res(it.subtitle)).isNotBlank()) { "$it has no subtitle" } }
     }
 }

@@ -20,6 +20,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.tvshot.launcher.core.i18n.asString
 
 private const val PollMs = 500L
 
@@ -157,7 +158,7 @@ internal fun RadioRoute(graph: AppGraph, onBack: () -> Unit, onClip: (Intent) ->
         favorites = favorites.toSet(),
         onAir = onAir,
         elapsed = elapsed,
-        sleepTimerText = sleepLeft?.let(SleepTimerLogic::label),
+        sleepTimerText = sleepLeft?.let { SleepTimerLogic.label(it).asString() },
         clipTrack = clipTrack,
     )
 }

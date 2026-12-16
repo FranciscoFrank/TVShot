@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="alerts_header_settings">Налаштування</string>
+    <string name="alerts_crumb_home">Головний екран ›</string>
+    <string name="alerts_crumb_alert">Повітряна тривога ›</string>
+    <string name="alerts_title">Повітряна тривога</string>
+    <string name="alerts_area_text">Місцевість, за якою стежить острівець збоку екрана. Він показує тривогу й відбій; коли тихо, мовчить.</string>
+    <string name="alerts_district_text">Район, за яким стежить острівець. «Уся область» — тривога на всю область чи в будь-якому її районі; окремі громади не враховуються.</string>
+    <string name="alerts_current">Зараз: %1$s</string>
+    <string name="alerts_dot_title">Крапка, коли тихо</string>
+    <string name="alerts_dot_choose_first">спершу виберіть область</string>
+    <string name="alerts_dot_subtitle">маленький значок острівця у спокої</string>
+    <string name="alerts_off">Не показувати</string>
+    <string name="alerts_selected">вибрано</string>
+    <string name="alerts_whole_state">Уся область</string>
+    <string name="alerts_whole_area">уся область</string>
+    <string name="alerts_selection_label">%1$s · %2$s</string>
+    <string name="alerts_source_note">Джерело: alerts.in.ua через ubilling.net.ua, раз на 30 с, без ключа.</string>
+    <string name="alerts_hint_title">Як це працює</string>
+    <string name="alerts_hint_choose">Виберіть область, потім район. «Уся область» — тривога на всю область чи в будь-якому її районі.</string>
+    <string name="alerts_hint_siren">Під час тривоги збоку з\'являється значок сирени з хвилинами, перші 10 секунд ще й підпис.</string>
+    <string name="alerts_hint_clear">Відбій показується хвилину й зникає. Без інтернету острівець просто мовчить.</string>
+    <string name="alerts_hint_link_failed">Зараз немає зв\'язку із сервісом тривог, дані оновляться самі.</string>
+</resources>

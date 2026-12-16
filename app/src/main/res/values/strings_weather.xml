@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="weather_header_settings">Settings</string>
+    <string name="weather_crumb_home">Home screen ›</string>
+    <string name="weather_title">Weather</string>
+    <string name="weather_intro">City for the widget next to the clock. Data: Open-Meteo, no sign-up.</string>
+    <string name="weather_show_title">Show weather</string>
+    <string name="weather_show_subtitle">next to the clock on the home screen</string>
+    <string name="weather_city_description">%1$s, %2$s</string>
+    <string name="weather_popular">Popular</string>
+    <string name="weather_units">Units</string>
+    <string name="weather_units_description">Temperature units</string>
+    <string name="weather_hint_title">Remote and search</string>
+    <string name="weather_hint_typing">Typing with the remote is slow, so popular cities are on top.</string>
+    <string name="weather_hint_letters">2–3 letters are enough.</string>
+    <string name="weather_search_description">City search</string>
+    <string name="weather_search_loading">Searching…</string>
+    <string name="weather_search_empty">Nothing found</string>
+    <string name="weather_search_error">Search failed. Check the network.</string>
+    <string name="weather_now_label">Now on the home screen</string>
+    <string name="weather_not_loaded">Weather not loaded yet</string>
+    <string name="weather_now_summary">%1$s, %2$s · %3$s</string>
+    <string name="weather_updated">updated at %1$02d:%2$02d</string>
+</resources>

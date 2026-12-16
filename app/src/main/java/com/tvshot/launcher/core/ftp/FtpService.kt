@@ -1,6 +1,8 @@
 package com.tvshot.launcher.core.ftp
 
 import android.app.Notification
+import com.tvshot.launcher.core.i18n.UiText
+import com.tvshot.launcher.R
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -57,7 +59,7 @@ class FtpService : Service() {
             stopSelf()
             return START_NOT_STICKY
         }
-        startForeground(NOTIFICATION_ID, notification("Запуск…"))
+        startForeground(NOTIFICATION_ID, notification(getString(R.string.core_ftp_notification_starting)))
         if (server != null) return START_NOT_STICKY
         val graph = (application as TvShotApp).graph
         val sc = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -75,7 +77,7 @@ class FtpService : Service() {
         try {
             srv.start()
         } catch (e: IOException) {
-            graph.ftpRuntime.failed("Порт ${FtpServer.DEFAULT_PORT} зайнятий")
+            graph.ftpRuntime.failed(UiText.res(R.string.core_ftp_port_busy, FtpServer.DEFAULT_PORT))
             stopSelf()
             return
         }
@@ -83,7 +85,7 @@ class FtpService : Service() {
         acquireWakeLock()
         graph.ftpRuntime.started()
         val ip = FtpAddress.current()
-        notify(ip?.let { "Працює: ${FtpAddress.url(it)}" } ?: "Працює, мережі немає")
+        notify(ip?.let { getString(R.string.core_ftp_notification_running, FtpAddress.url(it)) } ?: getString(R.string.core_ftp_notification_no_network))
         store.settings.collect { s ->
             settings = s
             updateTls(s)
@@ -136,7 +138,7 @@ class FtpService : Service() {
     private fun notification(text: String): Notification {
         val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         val b = if (Build.VERSION.SDK_INT >= 26) {
-            nm.createNotificationChannel(NotificationChannel(CHANNEL, "FTP-сервер", NotificationManager.IMPORTANCE_LOW))
+            nm.createNotificationChannel(NotificationChannel(CHANNEL, getString(R.string.core_ftp_channel_name), NotificationManager.IMPORTANCE_LOW))
             Notification.Builder(this, CHANNEL)
         } else {
             @Suppress("DEPRECATION")
@@ -147,10 +149,10 @@ class FtpService : Service() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
         b.setSmallIcon(android.R.drawable.stat_sys_upload)
-            .setContentTitle("FTP-сервер TV-Shot")
+            .setContentTitle(getString(R.string.core_ftp_notification_title))
             .setContentText(text)
             .setOngoing(true)
-            .addAction(Notification.Action.Builder(Icon.createWithResource(this, android.R.drawable.ic_menu_close_clear_cancel), "Вимкнути", stop).build())
+            .addAction(Notification.Action.Builder(Icon.createWithResource(this, android.R.drawable.ic_menu_close_clear_cancel), getString(R.string.core_ftp_notification_stop), stop).build())
         return b.build()
     }
 

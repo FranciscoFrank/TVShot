@@ -4,10 +4,11 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import com.tvshot.launcher.core.i18n.UiText
 
 class EjectHelpTest {
     private fun src(id: String, removable: Boolean, usb: Boolean = true) =
-        MediaSource(id, "X", usb, id, "", removable = removable)
+        MediaSource(id, "X", usb, UiText.Raw(id), "", removable = removable)
 
     @Test fun actionDependsOnKind() {
         assertEquals("android.settings.INTERNAL_STORAGE_SETTINGS", EjectHelp.settingsAction(usb = true))

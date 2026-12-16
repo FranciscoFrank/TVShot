@@ -1,6 +1,8 @@
 package com.tvshot.launcher.core.system
 
 import android.content.Context
+import com.tvshot.launcher.core.i18n.UiText
+import com.tvshot.launcher.R
 import android.content.pm.PackageManager
 import android.os.PowerManager
 import android.os.SystemClock
@@ -23,9 +25,9 @@ object PowerLogic {
         PowerAction.Restart -> if (hasReboot) null else PowerBlock.NoPermission
     }
 
-    fun note(block: PowerBlock): String = when (block) {
-        PowerBlock.NoPermission -> "потрібна системна збірка"
-        PowerBlock.Failed -> "не вдалося, система відмовила"
+    fun note(block: PowerBlock): UiText = when (block) {
+        PowerBlock.NoPermission -> UiText.res(R.string.core_power_needs_system_build)
+        PowerBlock.Failed -> UiText.res(R.string.core_power_failed)
     }
 }
 

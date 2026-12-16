@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Спільний текст core: дизайн, система, дані, FTP (LN-37.4). -->
+<resources>
+    <!-- Design -->
+    <string name="core_toggle_on">Увімкнено</string>
+    <string name="core_toggle_off">Вимкнено</string>
+    <string name="core_hint_label">Підказка</string>
+    <string name="core_back">Назад</string>
+    <string name="core_scroll_more_below">ще %1$d нижче</string>
+    <string name="core_accent_olive">Олива</string>
+    <string name="core_accent_moss">Мох</string>
+    <string name="core_accent_khaki">Хакі</string>
+    <string name="core_theme_light">Світла</string>
+    <string name="core_theme_dark">Темна</string>
+    <string name="core_animation_full">Повні</string>
+    <string name="core_animation_light">Легкі</string>
+    <string name="core_animation_off">Вимкнені</string>
+
+    <!-- Separators and durations -->
+    <string name="core_join_dot">%1$s · %2$s</string>
+    <string name="core_duration_min">%1$d хв</string>
+    <string name="core_duration_hour">%1$d год</string>
+    <string name="core_duration_hour_min">%1$d год %2$d хв</string>
+    <string name="core_duration_day">%1$d д</string>
+    <string name="core_duration_day_hour">%1$d д %2$d год</string>
+    <string name="core_duration_compact_min">%1$d′</string>
+    <string name="core_duration_compact_hour">%1$dг</string>
+    <string name="core_duration_compact_day">%1$dд</string>
+
+    <!-- App glyph subtitles -->
+    <string name="core_glyph_settings">налаштування Android</string>
+    <string name="core_glyph_screen_mirror">дзеркало екрана</string>
+    <string name="core_glyph_video_stream">відео онлайн</string>
+    <string name="core_glyph_browser">браузер</string>
+    <string name="core_glyph_music">музика</string>
+    <string name="core_glyph_video_player">відеоплеєр</string>
+    <string name="core_glyph_files">файли</string>
+    <string name="core_glyph_gallery">фото</string>
+    <string name="core_glyph_clock">годинник</string>
+    <string name="core_glyph_store">застосунки</string>
+    <string name="core_glyph_messenger">повідомлення</string>
+    <string name="core_glyph_tv">телебачення</string>
+    <string name="core_glyph_terminal">термінал</string>
+    <string name="core_glyph_app">застосунок</string>
+
+    <!-- Autostart delay -->
+    <string name="core_autostart_delay_now">Одразу</string>
+    <string name="core_autostart_delay_5s">5 с</string>
+    <string name="core_autostart_delay_10s">10 с</string>
+    <string name="core_autostart_delay_30s">30 с</string>
+
+    <!-- Backup -->
+    <string name="core_backup_tree_primary">Пам\'ять приставки</string>
+    <string name="core_backup_tree_usb">USB-накопичувач</string>
+    <string name="core_backup_tree_path">%1$s / %2$s</string>
+    <string name="core_backup_err_create">Не вдалося створити файл у вибраній папці.</string>
+    <string name="core_backup_err_open">Не вдалося відкрити файл для запису.</string>
+    <string name="core_backup_err_no_folder">Немає доступної папки для запису.</string>
+    <string name="core_backup_err_save">Не вдалося зберегти копію: %1$s</string>
+
+    <!-- File operations -->
+    <string name="core_fileop_name_empty">Назва не може бути порожньою</string>
+    <string name="core_fileop_name_slash">Назва не може містити «/»</string>
+    <string name="core_fileop_name_invalid">Недопустима назва</string>
+    <string name="core_fileop_name_dot">Назва не може починатися з крапки: файл стане прихованим</string>
+    <string name="core_fileop_name_too_long">Назва задовга</string>
+    <string name="core_fileop_copy_into_itself">Папку не можна скопіювати саму в себе</string>
+    <string name="core_fileop_move_into_itself">Папку не можна перенести саму в себе</string>
+    <string name="core_fileop_no_space">Недостатньо місця на накопичувачі</string>
+    <string name="core_fileop_same_location">Файл уже в цій папці</string>
+    <string name="core_fileop_copied_not_removed">Скопійовано, але оригінал не видалено: %1$s</string>
+    <string name="core_fileop_exists_file">Файл із такою назвою вже є</string>
+    <string name="core_fileop_exists_any">Файл чи папка з такою назвою вже є</string>
+    <string name="core_fileop_rename_failed">Не вдалося перейменувати</string>
+    <string name="core_fileop_mkdir_failed">Не вдалося створити папку</string>
+    <string name="core_fileop_mkdir_failed_named">Не вдалося створити папку «%1$s»</string>
+    <string name="core_fileop_read_failed_named">Не вдалося прочитати «%1$s»</string>
+    <string name="core_fileop_delete_failed_named">Не вдалося видалити «%1$s»</string>
+    <string name="core_fileop_too_deep">Забагато вкладених папок</string>
+    <string name="core_fileop_file_not_found">Файл не знайдено: можливо, накопичувач відключено</string>
+    <string name="core_fileop_folder_not_found">Папку не знайдено</string>
+    <string name="core_fileop_not_writable">Сюди не можна записувати: накопичувач лише для читання або система не дає доступу</string>
+    <string name="core_fileop_cancelled">Скасовано</string>
+    <string name="core_fileop_failed">Не вдалося виконати операцію</string>
+    <string name="core_fileop_failed_detail">Не вдалося виконати операцію: %1$s</string>
+    <string name="core_fileop_write_failed">Не вдалося записати файл</string>
+    <string name="core_fileop_write_failed_detail">Не вдалося записати файл: %1$s</string>
+
+    <!-- Audio output -->
+    <string name="core_audio_channels">%1$d кан.</string>
+    <string name="core_audio_cap">%1$s %2$s</string>
+    <string name="core_audio_direct_spdif">Пряма передача · S/PDIF</string>
+    <string name="core_audio_direct_hdmi">Пряма передача · HDMI</string>
+    <string name="core_audio_unknown">невідомо</string>
+    <string name="core_audio_khz_whole">%1$d кГц</string>
+    <string name="core_audio_khz">%1$.1f кГц</string>
+    <string name="core_audio_dev_line_out">лінійний вихід</string>
+    <string name="core_audio_dev_speaker">динамік</string>
+    <string name="core_audio_dev_headphones">навушники</string>
+
+    <!-- HDMI-CEC: PS3 -->
+    <string name="core_ps3_on">увімк.</string>
+    <string name="core_ps3_off">вимк.</string>
+    <string name="core_ps3_powering_on">PS3 вмикається. Перемкніть телевізор на HDMI %1$d</string>
+    <string name="core_ps3_powering_off">PS3 вимикається</string>
+    <string name="core_ps3_send_failed">Не вдалося надіслати команду PS3</string>
+
+    <!-- Clock -->
+    <string name="core_clock_content_time_date">Час і дата</string>
+    <string name="core_clock_content_time_only">Лише час</string>
+    <string name="core_clock_content_date_only">Лише дата</string>
+
+    <!-- Device info -->
+    <string name="core_device_cores">ядер: %1$d</string>
+    <string name="core_device_ghz">%1$.1f ГГц</string>
+    <string name="core_device_mhz">%1$d МГц</string>
+    <string name="core_device_memory_value">%1$d ГБ (%2$d МБ)</string>
+    <string name="core_device_gb">%1$.1f ГБ</string>
+    <string name="core_device_android_bits">%1$s · %2$d-біт</string>
+    <string name="core_device_adb_off">вимкнено · змінюється в параметрах розробника</string>
+    <string name="core_device_adb_port">порт %1$d · вимкни після налагодження</string>
+    <string name="core_device_adb_usb_only">лише USB · мережевий порт не відкрито</string>
+    <string name="core_device_row_cpu">Процесор</string>
+    <string name="core_device_row_frequency">Частота</string>
+    <string name="core_device_row_memory">Памʼять</string>
+    <string name="core_device_row_storage">Сховище /data</string>
+    <string name="core_device_row_patch">Патч безпеки</string>
+
+    <!-- Network -->
+    <string name="core_signal_dbm">%1$d dBm</string>
+    <string name="core_signal_dbm_level">%1$d dBm · %2$d з %3$d</string>
+    <string name="core_speed_mbps">%1$d Мбіт/с</string>
+
+    <!-- Permissions -->
+    <string name="core_perm_storage">Сховище</string>
+    <string name="core_perm_microphone">Мікрофон</string>
+    <string name="core_perm_location">Місцезнаходження</string>
+    <string name="core_perm_camera">Камера</string>
+
+    <!-- Power -->
+    <string name="core_power_needs_system_build">потрібна системна збірка</string>
+    <string name="core_power_failed">не вдалося, система відмовила</string>
+
+    <!-- Screensaver and sleep timer -->
+    <string name="core_idle_timeout_5min">5 хв</string>
+    <string name="core_idle_timeout_10min">10 хв</string>
+    <string name="core_idle_timeout_15min">15 хв</string>
+    <string name="core_idle_timeout_30min">30 хв</string>
+    <string name="core_idle_timeout_1h">1 год</string>
+    <string name="core_sleep_less_than_minute">менше хвилини</string>
+    <string name="core_sleep_minutes_left">ще %1$d хв</string>
+
+    <!-- Stock apps -->
+    <string name="core_stock_music">наш плеєр музики</string>
+    <string name="core_stock_video">наш відеоплеєр</string>
+    <string name="core_stock_photos">наш перегляд фото</string>
+    <string name="core_stock_gallery">Медіа → Фото</string>
+    <string name="core_stock_files">Медіа (файловий менеджер — LN-28.3)</string>
+    <string name="core_stock_installer">системний установник пакетів</string>
+    <string name="core_stock_pppoe">не потрібен для Ethernet і Wi-Fi</string>
+    <string name="core_stock_media_center">без нього немає DLNA й AirPlay</string>
+    <string name="core_stock_ota">сервер оновлень виробника не працює</string>
+    <string name="core_stock_superuser">діалог root; сам su лишається</string>
+
+    <!-- Storage volumes -->
+    <string name="core_volume_sd">SD-картка</string>
+    <string name="core_volume_usb">USB-накопичувач</string>
+    <string name="core_volume_numbered">%1$s %2$d</string>
+    <string name="core_volume_path">%1$s / %2$s</string>
+    <string name="core_size_gb">%1$d ГБ</string>
+    <string name="core_size_mb">%1$d МБ</string>
+
+    <!-- FTP service -->
+    <string name="core_ftp_notification_starting">Запуск…</string>
+    <string name="core_ftp_port_busy">Порт %1$d зайнятий</string>
+    <string name="core_ftp_notification_running">Працює: %1$s</string>
+    <string name="core_ftp_notification_no_network">Працює, мережі немає</string>
+    <string name="core_ftp_channel_name">FTP-сервер</string>
+    <string name="core_ftp_notification_title">FTP-сервер TV-Shot</string>
+    <string name="core_ftp_notification_stop">Вимкнути</string>
+
+    <!-- MainActivity and AppNavHost -->
+    <string name="app_toast_pin_hint">Утримуйте OK на застосунку, щоб закріпити його</string>
+    <string name="app_notice_presentation_as_pdf">Презентацію можна показати тут, якщо зберегти її як PDF</string>
+    <string name="app_notice_no_handler">Немає застосунку, що відкриває цей файл</string>
+    <string name="app_notice_install_advanced_only">Встановлення застосунків — лише в розширеному режимі</string>
+</resources>

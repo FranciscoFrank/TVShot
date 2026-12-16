@@ -1,18 +1,20 @@
 package com.tvshot.launcher.core.system
 
 import android.content.ComponentName
+import com.tvshot.launcher.R
+import androidx.annotation.StringRes
 import android.content.Context
 import android.content.pm.PackageManager
 import android.provider.Settings
 import com.tvshot.launcher.feature.idle.IdleDreamService
 
 /** Через скільки бездіяльності вмикається заставка (`screen_off_timeout`, LN-12.12). */
-enum class IdleTimeout(val label: String, val millis: Int) {
-    Minutes5("5 хв", 5 * 60_000),
-    Minutes10("10 хв", 10 * 60_000),
-    Minutes15("15 хв", 15 * 60_000),
-    Minutes30("30 хв", 30 * 60_000),
-    Hour1("1 год", 60 * 60_000);
+enum class IdleTimeout(@StringRes val label: Int, val millis: Int) {
+    Minutes5(R.string.core_idle_timeout_5min, 5 * 60_000),
+    Minutes10(R.string.core_idle_timeout_10min, 10 * 60_000),
+    Minutes15(R.string.core_idle_timeout_15min, 15 * 60_000),
+    Minutes30(R.string.core_idle_timeout_30min, 30 * 60_000),
+    Hour1(R.string.core_idle_timeout_1h, 60 * 60_000);
 
     companion object {
         /** Найближчий варіант до системного значення (воно могло бути задане не нами). */

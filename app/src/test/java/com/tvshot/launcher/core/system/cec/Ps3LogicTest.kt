@@ -5,6 +5,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import com.tvshot.launcher.core.i18n.UkText
 
 class Ps3LogicTest {
     @Test
@@ -33,8 +34,8 @@ class Ps3LogicTest {
 
     @Test
     fun texts() {
-        assertEquals("PS3 вмикається. Перемкніть телевізор на HDMI 2", Ps3Logic.powerOnNotice(2))
-        assertEquals("вимк.", Ps3Logic.stateText(Ps3Power.Standby))
+        assertEquals("PS3 вмикається. Перемкніть телевізор на HDMI 2", UkText.of(Ps3Logic.powerOnNotice(2)))
+        assertEquals("вимк.", UkText.of(Ps3Logic.stateText(Ps3Power.Standby)))
         assertNull(Ps3Logic.stateText(Ps3Power.Unknown))
     }
 }

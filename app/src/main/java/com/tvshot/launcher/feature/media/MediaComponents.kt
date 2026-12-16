@@ -51,6 +51,8 @@ import com.tvshot.launcher.core.design.TvIcons
 import com.tvshot.launcher.core.design.TvShotTheme
 import com.tvshot.launcher.core.design.TvText
 import com.tvshot.launcher.core.design.ProgressTrack
+import com.tvshot.launcher.core.i18n.UiText
+import com.tvshot.launcher.core.i18n.asString
 
 /**
  * Картка накопичувача (макет Media, сайдбар): значок 52/r16, назва, `meta`, смужка заповнення.
@@ -95,7 +97,7 @@ internal fun SourceCard(
                 Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.stackGap),
             ) {
-                TvText(source.name, style = t.title, color = if (on) c.onStrong else c.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                TvText(source.name.asString(), style = t.title, color = if (on) c.onStrong else c.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 TvText(source.meta, style = t.meta, color = if (on) c.onStrongMuted else c.textMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 if (source.usedFraction != null) {
                     ProgressTrack(
@@ -318,7 +320,7 @@ internal fun MediaCard(
 
 /** Хлібні крихти: сегменти `meta` через `›` (`soft`), останній — `text` жирніше. Не фокусуються. */
 @Composable
-internal fun Breadcrumbs(segments: List<String>, modifier: Modifier = Modifier) {
+internal fun Breadcrumbs(segments: List<UiText>,  modifier: Modifier = Modifier) {
     val c = TvShotTheme.colors
     val t = TvShotTheme.typography
     val base = t.metaL
@@ -332,7 +334,7 @@ internal fun Breadcrumbs(segments: List<String>, modifier: Modifier = Modifier) 
             val isLast = i == segments.lastIndex
             if (i > 0) TvText("›", style = base, color = c.soft)
             TvText(
-                s,
+                s.asString(),
                 style = if (isLast) last else base,
                 color = if (isLast) c.text else c.textMuted,
                 maxLines = 1,

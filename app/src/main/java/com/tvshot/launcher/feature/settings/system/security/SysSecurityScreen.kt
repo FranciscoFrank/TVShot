@@ -43,6 +43,7 @@ import com.tvshot.launcher.feature.settings.system.SysLinkValueRow
 import com.tvshot.launcher.feature.settings.system.SysPageScaffold
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import androidx.compose.ui.res.stringResource
 
 /** Ключ `Settings.Secure` «Невідомі джерела»; літерал, бо константа застаріла з API 17. */
 private const val INSTALL_NON_MARKET_APPS = "install_non_market_apps"
@@ -162,7 +163,7 @@ private fun PermissionCountsRow(counts: Map<PermissionGroup, Int>?) {
         horizontalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.m),
     ) {
         for (group in PermissionGroup.entries) {
-            CountCard(group.label, counts?.get(group)?.toString() ?: "…")
+            CountCard(stringResource(group.label), counts?.get(group)?.toString() ?: "…")
         }
     }
 }

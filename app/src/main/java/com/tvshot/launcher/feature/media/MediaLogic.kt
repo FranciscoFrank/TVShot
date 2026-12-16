@@ -1,5 +1,7 @@
 package com.tvshot.launcher.feature.media
 
+import com.tvshot.launcher.core.i18n.UiText
+
 /** Чиста логіка браузера медіа: фільтри, хлібні крихти, підписи (без UI). */
 
 enum class MediaFilter(val label: String) {
@@ -40,11 +42,11 @@ internal fun filterItems(items: List<MediaItem>, filter: MediaFilter): List<Medi
     if (filter == MediaFilter.Files) items else items.filter { filter.accepts(it.kind) }
 
 /** `USB › Фільми › Відео`: корінь, вкладені папки, а для фільтра не «Усе» ще й його назва. */
-internal fun buildBreadcrumbs(root: String, folders: List<String>, filter: MediaFilter): List<String> =
+internal fun buildBreadcrumbs(root: UiText, folders: List<String>, filter: MediaFilter): List<UiText> =
     buildList {
         add(root)
-        addAll(folders)
-        if (filter != MediaFilter.All) add(filter.label)
+        addAll(folders.map { UiText.Raw(it) })
+        if (filter != MediaFilter.All) add(UiText.Raw(filter.label))
     }
 
 /** Українська множина: 1 елемент, 2–4 елементи, 5+ і 11–14 елементів. */

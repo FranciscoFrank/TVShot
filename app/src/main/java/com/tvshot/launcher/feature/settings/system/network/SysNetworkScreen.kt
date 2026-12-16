@@ -47,6 +47,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.tvshot.launcher.core.i18n.asString
 
 private const val POLL_MS = 3_000L
 private const val SCAN_EVERY = 4
@@ -150,7 +151,7 @@ internal fun SysNetworkScreen(
                 item(key = "eth") {
                     SettingRow(
                         title = NetworkLogic.ethernetTitle(eth != null),
-                        subtitle = NetworkLogic.ethernetSubtitle(eth?.ipv4?.firstOrNull(), eth?.linkSpeed),
+                        subtitle = NetworkLogic.ethernetSubtitle(eth?.ipv4?.firstOrNull(), eth?.linkSpeed?.asString()),
                         contentDescription = "Ethernet. Тип адреси, DHCP чи статичний, змінюється в налаштуваннях Android",
                         onClick = { openAndroidSetting(AndroidSettingsLinks.find(AndroidSettingsLinks.NETWORK).action) },
                         focusRequester = first,
@@ -181,7 +182,7 @@ internal fun SysNetworkScreen(
                         ) {
                             TvText(NetworkLogic.wifiStatusTitle(wifiLink.ssid), style = TvShotTheme.typography.title, maxLines = 1)
                             TvText(
-                                NetworkLogic.wifiStatusSubtitle(wifiLink.ipv4.firstOrNull(), wifiLink.level, wifiLink.linkSpeed),
+                                NetworkLogic.wifiStatusSubtitle(wifiLink.ipv4.firstOrNull(), wifiLink.level, wifiLink.linkSpeed?.asString()),
                                 style = TvShotTheme.typography.meta,
                                 color = TvShotTheme.colors.textMuted,
                                 maxLines = 1,

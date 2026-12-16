@@ -1,6 +1,7 @@
 package com.tvshot.launcher.feature.media
 
 import androidx.compose.runtime.Immutable
+import com.tvshot.launcher.core.i18n.UiText
 
 /** Дії меню картки (LN-28.4). */
 enum class FileAction(val label: String) {
@@ -28,7 +29,7 @@ sealed interface FileDialog {
         val path: String?,
         val initial: String,
         val folder: Boolean,
-        val error: String? = null,
+        val error: UiText? = null,
     ) : FileDialog
 }
 

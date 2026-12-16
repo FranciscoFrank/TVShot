@@ -51,6 +51,7 @@ import com.tvshot.launcher.core.design.TvText
 import com.tvshot.launcher.core.design.VerticalDivider
 import com.tvshot.launcher.core.i18n.rememberDateNames
 import com.tvshot.launcher.feature.player.MiniPlayer
+import com.tvshot.launcher.core.i18n.asString
 
 private val FilterLabels: List<String> = MediaFilter.entries.map { it.label }
 
@@ -147,7 +148,7 @@ fun MediaScreen(
                 state.fileOps.clip?.let { clip ->
                     ClipboardBar(clip, state.fileOps.canPaste, actions.onPaste, actions.onCancelClip, Modifier.padding(horizontal = GridMargin))
                 }
-                state.warning?.let { WarningBanner(it, Modifier.padding(horizontal = GridMargin)) }
+                state.warning?.let { WarningBanner(it.asString(), Modifier.padding(horizontal = GridMargin)) }
                 Box(Modifier.weight(1f).fillMaxWidth()) {
                     when (state.content) {
                         MediaContent.Items -> ItemGrid(state, actions, targetItem, gridState, thumbnails)
@@ -166,7 +167,7 @@ fun MediaScreen(
     }
     if (ejectOpen && ejectTarget != null) {
         EjectDialog(
-            sourceName = ejectTarget.name,
+            sourceName = ejectTarget.name.asString(),
             onOpenSettings = {
                 ejectOpen = false
                 actions.onOpenSystemStorage(EjectHelp.settingsAction(ejectTarget.usb))

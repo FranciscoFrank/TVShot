@@ -2,6 +2,8 @@ package com.tvshot.launcher.feature.media
 
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import com.tvshot.launcher.core.i18n.UkText
+import com.tvshot.launcher.core.i18n.UiText
 
 class MediaLogicTest {
     private val gib = 1024L * 1024 * 1024
@@ -21,11 +23,11 @@ class MediaLogicTest {
     @Test fun photoKeepsFoldersAndPhoto() =
         assertEquals(listOf("dir", "p"), filterItems(sample, MediaFilter.Photo).map { it.id })
 
-    @Test fun breadcrumbsRoot() = assertEquals(listOf("USB"), buildBreadcrumbs("USB", emptyList(), MediaFilter.All))
+    @Test fun breadcrumbsRoot() = assertEquals(listOf("USB"), buildBreadcrumbs(UiText.Raw("USB"), emptyList(), MediaFilter.All).map { UkText.uk(it) })
     @Test fun breadcrumbsFilter() =
-        assertEquals(listOf("USB", "Відео"), buildBreadcrumbs("USB", emptyList(), MediaFilter.Video))
+        assertEquals(listOf("USB", "Відео"), buildBreadcrumbs(UiText.Raw("USB"), emptyList(), MediaFilter.Video).map { UkText.uk(it) })
     @Test fun breadcrumbsFolders() =
-        assertEquals(listOf("USB", "Фільми", "2024", "Музика"), buildBreadcrumbs("USB", listOf("Фільми", "2024"), MediaFilter.Music))
+        assertEquals(listOf("USB", "Фільми", "2024", "Музика"), buildBreadcrumbs(UiText.Raw("USB"), listOf("Фільми", "2024"), MediaFilter.Music).map { UkText.uk(it) })
 
     @Test fun plural() {
         assertEquals("елемент", pluralUk(1, "елемент", "елементи", "елементів"))

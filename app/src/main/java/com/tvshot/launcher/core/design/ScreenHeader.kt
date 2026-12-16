@@ -9,6 +9,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
+import com.tvshot.launcher.R
 
 /**
  * Шапка екрана макета: кругла «Назад» 64 dp, заголовок [TvShotTypography.display] (44 sp),
@@ -28,7 +30,7 @@ fun ScreenHeader(
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(22.dp)) {
-            IconButton(backIcon, "Назад", onBack)
+            IconButton(backIcon, stringResource(R.string.core_back), onBack)
             TvText(title, style = TvShotTheme.typography.display, maxLines = 1)
         }
         trailing()

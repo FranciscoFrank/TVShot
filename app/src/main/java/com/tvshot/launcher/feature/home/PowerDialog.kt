@@ -38,6 +38,7 @@ import com.tvshot.launcher.core.system.SleepTimer
 import com.tvshot.launcher.core.system.SleepTimerLogic
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import com.tvshot.launcher.core.i18n.asString
 
 /**
  * Діалог живлення (LN-14.3, макет DlgPower): «Сон» і «Перезавантажити». Недоступна дія (немає
@@ -111,7 +112,7 @@ fun PowerDialog(power: PowerControl, sleepTimer: SleepTimer, onDismiss: () -> Un
                     color = c.textMuted,
                 )
                 if (failed == PowerAction.Restart) {
-                    TvText(PowerLogic.note(PowerBlock.Failed), style = t.meta, color = c.error)
+                    TvText(PowerLogic.note(PowerBlock.Failed).asString(), style = t.meta, color = c.error)
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                     TvButton("Скасувати", onClick = { confirm = false }, primary = true, focusRequester = first)
@@ -143,7 +144,7 @@ fun PowerDialog(power: PowerControl, sleepTimer: SleepTimer, onDismiss: () -> Un
                     PowerCard(
                         icon = ShellIcons.Timer,
                         title = "Таймер сну",
-                        subtitle = timerLeft?.let(SleepTimerLogic::label) ?: "30 / 60 / 90 хв",
+                        subtitle = timerLeft?.let { SleepTimerLogic.label(it).asString() } ?: "30 / 60 / 90 хв",
                         enabled = true,
                         requester = null,
                         modifier = Modifier.weight(1f),
@@ -155,9 +156,10 @@ fun PowerDialog(power: PowerControl, sleepTimer: SleepTimer, onDismiss: () -> Un
     }
 }
 
+@Composable
 private fun noteOr(block: PowerBlock?, failed: Boolean, normal: String): String = when {
-    block != null -> PowerLogic.note(block)
-    failed -> PowerLogic.note(PowerBlock.Failed)
+    block != null -> PowerLogic.note(block).asString()
+    failed -> PowerLogic.note(PowerBlock.Failed).asString()
     else -> normal
 }
 

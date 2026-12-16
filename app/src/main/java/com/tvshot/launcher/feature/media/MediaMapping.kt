@@ -17,6 +17,7 @@ import com.tvshot.launcher.core.system.storage.VolumeKind
 import com.tvshot.launcher.core.system.storage.isLowSpace
 import com.tvshot.launcher.core.system.storage.volumeDisplayNames
 import java.io.File
+import com.tvshot.launcher.core.i18n.UiText
 
 const val INTERNAL_SOURCE_ID = "internal"
 
@@ -45,7 +46,7 @@ data class MediaModel(
     val listing: MediaListing = MediaListing.Idle,
     val permission: StoragePermissionState = StoragePermissionState.NotAsked,
     val focusTick: Int = 0,
-    val notice: String? = null,
+    val notice: UiText? = null,
     /** Позиції перегляду для смужок на картках відео (LN-10.3). */
     val positions: PositionBook = PositionBook.Empty,
     /** «Продовжити перегляд»: незавершені відео, файли яких на місці (LN-10.4). */
@@ -115,7 +116,7 @@ internal fun MediaModel.sourceIds(): Set<String> =
 /** Корені, які обходить галерея: усі томи й внутрішня пам'ять. */
 internal fun MediaModel.galleryRoots(): List<File> = volumes.map { it.root } + listOfNotNull(internal?.root)
 
-private fun volumeSource(v: StorageVolume, name: String) = MediaSource(
+private fun volumeSource(v: StorageVolume, name: UiText) = MediaSource(
     id = v.id,
     mono = if (v.kind == VolumeKind.Sd) "SD" else "USB",
     usb = v.kind == VolumeKind.Usb,
@@ -133,7 +134,7 @@ internal fun MediaModel.sources(): List<MediaSource> {
             id = INTERNAL_SOURCE_ID,
             mono = "Вн",
             usb = false,
-            name = "Внутрішня памʼять",
+            name = UiText.Raw("Внутрішня памʼять"),
             meta = if (low) "Мало місця · ${formatSize(it.freeBytes)} вільно" else storageMeta(it.totalBytes, it.freeBytes),
             usedFraction = usedFraction(it.totalBytes, it.freeBytes),
             lowSpace = low,
@@ -144,7 +145,7 @@ internal fun MediaModel.sources(): List<MediaSource> {
             id = GALLERY_SOURCE_ID,
             mono = "",
             usb = false,
-            name = "Усі фото",
+            name = UiText.Raw("Усі фото"),
             meta = "з усіх носіїв · за датою",
             gallery = true,
         )
@@ -158,7 +159,7 @@ fun buildMediaUiState(m: MediaModel): MediaUiState {
     val root = m.rootPathOf(m.nav.sourceId)
     val gallery = m.nav.sourceId == GALLERY_SOURCE_ID
     val breadcrumbs = if (selected == null || root == null || m.nav.path == null) {
-        listOf("Накопичувачі")
+        listOf(UiText.Raw("Накопичувачі"))
     } else if (gallery) {
         listOf(selected.name)
     } else {
@@ -166,7 +167,7 @@ fun buildMediaUiState(m: MediaModel): MediaUiState {
     }
     var items = emptyList<MediaItem>()
     var sections = emptyList<GalleryUiSection>()
-    var warning: String? = m.notice
+    var warning: UiText? = m.notice
     var emptyText = "Тут порожньо"
     val content = when {
         m.permission != StoragePermissionState.Granted -> MediaContent.NeedsPermission
@@ -194,7 +195,7 @@ fun buildMediaUiState(m: MediaModel): MediaUiState {
         }
     }
     if (warning == null && selected?.lowSpace == true) {
-        warning = "Мало вільного місця: ${selected.meta.substringAfter("· ")}"
+        warning = UiText.Raw("Мало вільного місця: ${selected.meta.substringAfter("· ")}")
     }
     // Рядок «Продовжити» лише в корені накопичувача і там, де видно відео.
     val atRoot = root != null && m.nav.path == root && !gallery

@@ -110,7 +110,7 @@ class AppRepository(
         val candidates = ArrayList<AppEntry>()
         collect(Intent.CATEGORY_LEANBACK_LAUNCHER, leanback = true, into = candidates)
         collect(Intent.CATEGORY_LAUNCHER, leanback = false, into = candidates)
-        val collator = Collator.getInstance(Locale("uk", "UA"))
+        val collator = Collator.getInstance(Locale.getDefault())
         return buildAppList(candidates, OwnPackages) { a, b -> collator.compare(a, b) }
     }
 

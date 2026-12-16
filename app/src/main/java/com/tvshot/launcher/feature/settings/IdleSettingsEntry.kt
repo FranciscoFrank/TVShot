@@ -4,7 +4,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.produceState
-import com.tvshot.launcher.core.design.label
+import com.tvshot.launcher.core.design.labelRes
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import androidx.compose.runtime.SideEffect
@@ -27,6 +27,7 @@ import com.tvshot.launcher.feature.idle.OwnScreensaver
 import com.tvshot.launcher.feature.idle.IdleSettingsState
 import com.tvshot.launcher.feature.idle.CollectionPhoto
 import java.time.LocalDateTime
+import androidx.compose.ui.res.stringResource
 
 /** Зразок для перегляду: поточний момент (температура умовна: перегляд не ходить у мережу). */
 private fun previewMoment(now: LocalDateTime) = PreviewMoment(
@@ -43,6 +44,7 @@ internal fun IdleSettingsState.toUi(
     header: SettingsHeaderState,
     now: LocalDateTime,
     accent: Accent,
+    accentName: String,
     /** Скільки фото в колекції акценту; `null` = ще рахується. */
     collectionCount: Int?,
     timeout: TimeoutState = TimeoutState(),
@@ -56,7 +58,7 @@ internal fun IdleSettingsState.toUi(
         timeout = timeout.value,
         timeoutWritable = timeout.writable,
         photoSource = photoSource,
-        collectionLabel = collectionLabel(accent, collectionCount),
+        collectionLabel = collectionLabel(accent, collectionCount, accentName),
         folderLabel = IdleSceneLogic.folderLabel(photoFolder),
         clockContent = clockContent,
         seconds = seconds,
@@ -71,10 +73,10 @@ internal fun IdleSettingsState.toUi(
     )
 
 /** «Хакі · 16 фото»; порожня колекція = фото ще не залили на приставку (LN-12.5). */
-internal fun collectionLabel(accent: Accent, count: Int?): String = when {
-    count == null -> accent.label()
-    count == 0 -> "${accent.label()} · фото не завантажено"
-    else -> "${accent.label()} · $count фото"
+internal fun collectionLabel(accent: Accent, count: Int?, accentName: String): String = when {
+    count == null -> accentName
+    count == 0 -> "$accentName · фото не завантажено"
+    else -> "$accentName · $count фото"
 }
 
 /** «Заставка» на справжніх налаштуваннях: зміни одразу пишуться в DataStore, заставка їх читає. */
@@ -143,7 +145,7 @@ internal fun IdleSettingsEntry(
         val photos by produceState<List<CollectionPhoto>?>(null, accent) {
             value = withContext(Dispatchers.IO) { graph.idleCollections.photos(accent) }
         }
-        IdleCollectionScreen("Колекція «${accent.label()}»", photos, clockText, onBack = { showCollection = false })
+        IdleCollectionScreen("Колекція «${stringResource(accent.labelRes())}»", photos, clockText, onBack = { showCollection = false })
     } else {
         val count by produceState<Int?>(null, accent) {
             value = withContext(Dispatchers.IO) { graph.idleCollections.count(accent) }
@@ -156,7 +158,7 @@ internal fun IdleSettingsEntry(
             val dir = withContext(Dispatchers.IO) { OwnScreensaver.ensure() }
             value = if (dir == null) "папку не створено" else IdleSceneLogic.filesLabel(IdleSceneLogic.slides(graph.mediaBrowser.list(dir)).size)
         }
-        val state = saved.toUi(SettingsHeaderState(clockText), LocalDateTime.now(), accent, count, timeout, ownLabel)
+        val state = saved.toUi(SettingsHeaderState(clockText), LocalDateTime.now(), accent, stringResource(accent.labelRes()), count, timeout, ownLabel)
         IdleSettingsScreen(state, actions, focusFolderRow = wasPicking, focusCollectionRow = wasInCollection)
     }
 }

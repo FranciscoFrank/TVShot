@@ -47,6 +47,7 @@ import com.tvshot.launcher.core.system.net.NetworkDetailsReader
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
+import com.tvshot.launcher.core.i18n.asString
 
 private val PanelWidth = 700.dp
 private val LabelWidth = 150.dp
@@ -145,7 +146,7 @@ private fun InterfaceBlock(d: InterfaceDetails) {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 TvText(row.label, Modifier.width(LabelWidth), style = t.metaS, color = c.textMuted, maxLines = 1)
                 Column(Modifier.weight(1f)) {
-                    for (v in row.values) TvText(v, style = t.metaL, maxLines = 1)
+                    for (v in row.values) TvText(v.asString(), style = t.metaL, maxLines = 1)
                 }
             }
         }

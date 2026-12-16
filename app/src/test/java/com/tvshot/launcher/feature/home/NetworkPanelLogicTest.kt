@@ -5,15 +5,18 @@ import com.tvshot.launcher.core.system.net.InterfaceDetails
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
+import com.tvshot.launcher.R
+import com.tvshot.launcher.core.i18n.UiText
+import com.tvshot.launcher.core.i18n.UkText
 
 class NetworkPanelLogicTest {
     private val eth = InterfaceDetails(
         kind = NetworkKind.Ethernet, ifaceName = "eth0",
         ipv4 = listOf("192.168.0.111"), ipv6 = emptyList(), mac = "00:11:22:33:44:55",
-        gateway = "192.168.0.1", dns = listOf("8.8.8.8", "1.1.1.1"), linkSpeed = "100 Мбіт/с", hasInternet = true,
+        gateway = "192.168.0.1", dns = listOf("8.8.8.8", "1.1.1.1"), linkSpeed = UiText.res(R.string.core_speed_mbps, 100), hasInternet = true,
     )
 
-    private fun rows(d: InterfaceDetails) = networkRows(d).associate { it.label to it.values }
+    private fun rows(d: InterfaceDetails) = networkRows(d).associate { it.label to it.values.map { v -> UkText.uk(v) } }
 
     @Test fun titles() {
         assertEquals("Ethernet · eth0", interfaceTitle(eth))

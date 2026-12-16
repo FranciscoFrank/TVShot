@@ -1,14 +1,17 @@
 package com.tvshot.launcher.core.data.backup
 
+import com.tvshot.launcher.R
+import com.tvshot.launcher.core.i18n.UiText
+
 /**
  * Людський підпис папки з SAF-ідентифікатора документа (`<том>:<шлях>`):
  * `primary:Download` -> «Пам'ять приставки / Download», `1A2B-3C4D:TV-Shot` -> «USB-накопичувач / TV-Shot» (UUID тому користувачу нічого не каже).
  */
-fun treeLabel(documentId: String): String {
+fun treeLabel(documentId: String): UiText {
     val volume = documentId.substringBefore(':')
     val path = documentId.substringAfter(':', "").trim('/')
-    val head = if (volume == "primary") "Пам'ять приставки" else "USB-накопичувач"
-    return if (path.isEmpty()) head else "$head / $path"
+    val head = UiText.res(if (volume == "primary") R.string.core_backup_tree_primary else R.string.core_backup_tree_usb)
+    return if (path.isEmpty()) head else UiText.res(R.string.core_backup_tree_path, head, path)
 }
 
 /**

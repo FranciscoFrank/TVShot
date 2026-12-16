@@ -1,12 +1,13 @@
 package com.tvshot.launcher.core.system
 
 import android.content.Context
+import com.tvshot.launcher.core.i18n.UiText
+import com.tvshot.launcher.R
 import android.content.pm.PackageManager
 import android.media.AudioDeviceInfo
 import android.media.AudioManager
 import com.tvshot.launcher.core.system.cpu.SystemControl
 import java.io.File
-import java.util.Locale
 
 /**
  * Цифровий аудіовихід Amlogic: `/sys/class/audiodsp/digital_raw` (перевірено на приставці:
@@ -36,23 +37,23 @@ object AudioOutputLogic {
     }.toList()
 
     /** `2 ch` → «2.0», `6 ch` → «5.1», `8 ch` → «7.1». */
-    fun channelLayout(channels: Int): String = when (channels) {
-        1 -> "1.0"
-        2 -> "2.0"
-        6 -> "5.1"
-        8 -> "7.1"
-        else -> "$channels кан."
+    fun channelLayout(channels: Int): UiText = when (channels) {
+        1 -> UiText.Raw("1.0")
+        2 -> UiText.Raw("2.0")
+        6 -> UiText.Raw("5.1")
+        8 -> UiText.Raw("7.1")
+        else -> UiText.res(R.string.core_audio_channels, channels)
     }
 
     /** «PCM 2.0 · AC-3 5.1» для вікна «ТВ приймає». */
-    fun capsLabel(caps: List<AudioCap>): String? =
-        caps.joinToString(" · ") { "${it.coding} ${channelLayout(it.channels)}" }.ifEmpty { null }
+    fun capsLabel(caps: List<AudioCap>): UiText? =
+        caps.map { UiText.res(R.string.core_audio_cap, it.coding, channelLayout(it.channels)) }.joinedDot()
 
-    fun modeLabel(mode: DigitalOutput?): String = when (mode) {
-        DigitalOutput.Pcm -> "PCM"
-        DigitalOutput.Spdif -> "Пряма передача · S/PDIF"
-        DigitalOutput.Hdmi -> "Пряма передача · HDMI"
-        null -> "невідомо"
+    fun modeLabel(mode: DigitalOutput?): UiText = when (mode) {
+        DigitalOutput.Pcm -> UiText.Raw("PCM")
+        DigitalOutput.Spdif -> UiText.res(R.string.core_audio_direct_spdif)
+        DigitalOutput.Hdmi -> UiText.res(R.string.core_audio_direct_hdmi)
+        null -> UiText.res(R.string.core_audio_unknown)
     }
 
     /** Індекс сегмента «PCM / Пряма»: будь-яка пряма передача = 1. */
@@ -62,34 +63,32 @@ object AudioOutputLogic {
         if (max <= 0) 0 else Math.round(index * 100f / max).coerceIn(0, 100)
 
     /** `44100` → «44,1 кГц», `48000` → «48 кГц». */
-    fun sampleRate(hz: Int?): String? {
+    fun sampleRate(hz: Int?): UiText? {
         if (hz == null || hz <= 0) return null
-        val khz = hz / 1000.0
-        val s = if (hz % 1000 == 0) "${hz / 1000}" else String.format(Locale.ROOT, "%.1f", khz).replace('.', ',')
-        return "$s кГц"
+        return if (hz % 1000 == 0) UiText.res(R.string.core_audio_khz_whole, hz / 1000) else UiText.res(R.string.core_audio_khz, hz / 1000.0)
     }
 
     /** Назва виходу за `AudioDeviceInfo.TYPE_*`; невідомі типи пропускаються. */
-    fun deviceName(type: Int): String? = when (type) {
-        AudioDeviceInfo.TYPE_HDMI -> "HDMI"
-        AudioDeviceInfo.TYPE_LINE_DIGITAL -> "S/PDIF"
-        AudioDeviceInfo.TYPE_LINE_ANALOG, AudioDeviceInfo.TYPE_AUX_LINE -> "лінійний вихід"
-        AudioDeviceInfo.TYPE_BUILTIN_SPEAKER -> "динамік"
-        AudioDeviceInfo.TYPE_WIRED_HEADPHONES, AudioDeviceInfo.TYPE_WIRED_HEADSET -> "навушники"
-        AudioDeviceInfo.TYPE_BLUETOOTH_A2DP -> "Bluetooth"
-        AudioDeviceInfo.TYPE_USB_DEVICE, AudioDeviceInfo.TYPE_USB_ACCESSORY -> "USB"
+    fun deviceName(type: Int): UiText? = when (type) {
+        AudioDeviceInfo.TYPE_HDMI -> UiText.Raw("HDMI")
+        AudioDeviceInfo.TYPE_LINE_DIGITAL -> UiText.Raw("S/PDIF")
+        AudioDeviceInfo.TYPE_LINE_ANALOG, AudioDeviceInfo.TYPE_AUX_LINE -> UiText.res(R.string.core_audio_dev_line_out)
+        AudioDeviceInfo.TYPE_BUILTIN_SPEAKER -> UiText.res(R.string.core_audio_dev_speaker)
+        AudioDeviceInfo.TYPE_WIRED_HEADPHONES, AudioDeviceInfo.TYPE_WIRED_HEADSET -> UiText.res(R.string.core_audio_dev_headphones)
+        AudioDeviceInfo.TYPE_BLUETOOTH_A2DP -> UiText.Raw("Bluetooth")
+        AudioDeviceInfo.TYPE_USB_DEVICE, AudioDeviceInfo.TYPE_USB_ACCESSORY -> UiText.Raw("USB")
         else -> null
     }
 
-    fun devicesLabel(types: List<Int>): String? =
-        types.mapNotNull(::deviceName).distinct().joinToString(" · ").ifEmpty { null }
+    fun devicesLabel(types: List<Int>): UiText? =
+        types.mapNotNull(::deviceName).distinct().joinedDot()
 }
 
 /** Знімок аудіовиходу для сторінки «Звук»: читається у фоні (sysfs). */
 data class AudioOutputSnapshot(
     val mode: DigitalOutput?,
     val caps: List<AudioCap>,
-    val devices: String?,
+    val devices: UiText?,
     val sampleRateHz: Int?,
 )
 

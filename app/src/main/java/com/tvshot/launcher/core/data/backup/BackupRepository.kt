@@ -18,6 +18,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
+import com.tvshot.launcher.R
+import com.tvshot.launcher.core.i18n.UiText
 
 /** Файл копії, знайдений на накопичувачі: [uri] (SAF) або [path] (звичайний файл, лише читання). */
 data class BackupFileRef(
@@ -30,8 +32,8 @@ data class BackupFileRef(
 
 sealed interface ExportResult {
     /** [where] = підпис папки для користувача, [name] = ім'я файлу. */
-    data class Saved(val where: String, val name: String) : ExportResult
-    data class Failed(val reason: String) : ExportResult
+    data class Saved(val where: UiText, val name: String) : ExportResult
+    data class Failed(val reason: UiText) : ExportResult
 }
 
 /**
@@ -78,18 +80,18 @@ class BackupRepository(
                 val treeUri = tree.toUri()
                 val parent = DocumentsContract.buildDocumentUriUsingTree(treeUri, DocumentsContract.getTreeDocumentId(treeUri))
                 val created = DocumentsContract.createDocument(resolver, parent, "application/json", name)
-                    ?: return@withContext ExportResult.Failed("Не вдалося створити файл у вибраній папці.")
+                    ?: return@withContext ExportResult.Failed(UiText.res(R.string.core_backup_err_create))
                 resolver.openOutputStream(created, "w")?.use { it.write(text.toByteArray(Charsets.UTF_8)) }
-                    ?: return@withContext ExportResult.Failed("Не вдалося відкрити файл для запису.")
+                    ?: return@withContext ExportResult.Failed(UiText.res(R.string.core_backup_err_open))
                 ExportResult.Saved(treeLabel(DocumentsContract.getTreeDocumentId(treeUri)), name)
             } else {
                 val dir = downloadDir()
-                    ?: return@withContext ExportResult.Failed("Немає доступної папки для запису.")
+                    ?: return@withContext ExportResult.Failed(UiText.res(R.string.core_backup_err_no_folder))
                 File(dir, name).writeText(text, Charsets.UTF_8)
-                ExportResult.Saved("Download", name)
+                ExportResult.Saved(UiText.Raw("Download"), name)
             }
         } catch (e: Exception) {
-            ExportResult.Failed("Не вдалося зберегти копію: ${e.message ?: e.javaClass.simpleName}")
+            ExportResult.Failed(UiText.res(R.string.core_backup_err_save, e.message ?: e.javaClass.simpleName))
         }
     }
 

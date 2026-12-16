@@ -66,6 +66,9 @@ import com.tvshot.launcher.feature.input.typeTarget
 import com.tvshot.launcher.core.design.TvText
 import com.tvshot.launcher.core.design.ScreenHeader
 import com.tvshot.launcher.feature.home.ShellIcons
+import com.tvshot.launcher.R
+import androidx.compose.ui.res.stringResource
+import com.tvshot.launcher.core.i18n.asString
 
 /**
  * Налаштування погоди (LN-6.2, макет Weather): пошук міста, результати, популярні, одиниці й
@@ -99,7 +102,7 @@ fun WeatherSettingsScreen(
             .padding(horizontal = sp.safeHorizontal, vertical = sp.safeVertical),
         verticalArrangement = Arrangement.spacedBy(sp.xxl),
     ) {
-        ScreenHeader(title = "Налаштування", onBack = onBack) {
+        ScreenHeader(title = stringResource(R.string.weather_header_settings), onBack = onBack) {
             TvText(clockText, style = t.clockM)
         }
         Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(sp.xxl)) {
@@ -108,17 +111,17 @@ fun WeatherSettingsScreen(
                 verticalArrangement = Arrangement.spacedBy(sp.m),
             ) {
                 Column(Modifier.padding(start = 4.dp, end = 4.dp, bottom = sp.l), verticalArrangement = Arrangement.spacedBy(sp.m)) {
-                    TvText("Головний екран ›", style = t.meta, color = c.textMuted)
-                    TvText("Погода", style = t.headline)
+                    TvText(stringResource(R.string.weather_crumb_home), style = t.meta, color = c.textMuted)
+                    TvText(stringResource(R.string.weather_title), style = t.headline)
                     TvText(
-                        "Місто для віджета біля годинника. Дані: Open-Meteo, без реєстрації.",
+                        stringResource(R.string.weather_intro),
                         style = t.bodyS,
                         color = c.textMuted,
                     )
                 }
                 SettingToggleRow(
-                    title = "Показувати погоду",
-                    subtitle = "біля годинника на головному екрані",
+                    title = stringResource(R.string.weather_show_title),
+                    subtitle = stringResource(R.string.weather_show_subtitle),
                     checked = state.enabled,
                     onCheckedChange = onEnabledChange,
                 )
@@ -128,13 +131,13 @@ fun WeatherSettingsScreen(
                 state.results.forEach { city ->
                     SettingRow(
                         title = city.name,
-                        contentDescription = "${city.name}, ${city.region}",
+                        contentDescription = stringResource(R.string.weather_city_description, city.name, city.region),
                         onClick = { onPickCity(city) },
                         trailing = { _ -> TvText(city.region, style = t.meta, color = c.textMuted, maxLines = 1) },
                     )
                 }
                 Box(Modifier.padding(start = 4.dp, top = sp.m)) {
-                    SectionLabel("Популярні", color = c.textMuted)
+                    SectionLabel(stringResource(R.string.weather_popular), color = c.textMuted)
                 }
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -156,20 +159,20 @@ fun WeatherSettingsScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
-                    TvText("Одиниці", style = t.title)
+                    TvText(stringResource(R.string.weather_units), style = t.title)
                     Segmented(
                         options = listOf("°C", "°F"),
                         selectedIndex = if (state.fahrenheit) 1 else 0,
                         onSelect = { onUnitsChange(it == 1) },
-                        contentDescription = "Одиниці температури",
+                        contentDescription = stringResource(R.string.weather_units_description),
                     )
                 }
             }
             Column(Modifier.width(400.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
                 NowCard(state.now, state.fahrenheit)
                 HintCard(
-                    title = "Пульт і пошук",
-                    paragraphs = listOf("Друкувати пультом довго, тому зверху популярні міста.", "Достатньо 2–3 літер."),
+                    title = stringResource(R.string.weather_hint_title),
+                    paragraphs = listOf(stringResource(R.string.weather_hint_typing), stringResource(R.string.weather_hint_letters)),
                 )
             }
         }
@@ -183,6 +186,7 @@ private fun CitySearchField(query: String, onQueryChange: (String) -> Unit, requ
     var focused by remember { mutableStateOf(false) }
     val keyboard = LocalSoftwareKeyboardController.current
     val shape = RoundedCornerShape(Radii.settingRow)
+    val searchDescription = stringResource(R.string.weather_search_description)
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -225,7 +229,7 @@ private fun CitySearchField(query: String, onQueryChange: (String) -> Unit, requ
                 .typeTarget(requester)
                 .focusRequester(requester)
                 .onFocusChanged { focused = it.isFocused }
-                .semantics { contentDescription = "Пошук міста" },
+                .semantics { contentDescription = searchDescription },
         )
     }
 }
@@ -235,9 +239,9 @@ private fun CitySearchField(query: String, onQueryChange: (String) -> Unit, requ
 private fun SearchStatusLine(status: SearchStatus) {
     val c = TvShotTheme.colors
     val (text, color) = when (status) {
-        SearchStatus.Loading -> "Шукаю…" to c.textMuted
-        SearchStatus.Empty -> "Нічого не знайдено" to c.textMuted
-        SearchStatus.Error -> "Не вдалося виконати пошук. Перевірте мережу." to c.error
+        SearchStatus.Loading -> stringResource(R.string.weather_search_loading) to c.textMuted
+        SearchStatus.Empty -> stringResource(R.string.weather_search_empty) to c.textMuted
+        SearchStatus.Error -> stringResource(R.string.weather_search_error) to c.error
         else -> return
     }
     TvText(text, style = TvShotTheme.typography.bodyS, color = color, modifier = Modifier.padding(start = 4.dp))
@@ -256,9 +260,9 @@ private fun NowCard(now: WeatherNow?, fahrenheit: Boolean) {
             .padding(28.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        TvText("Зараз на головному", style = t.meta, color = c.textMuted, uppercase = true)
+        TvText(stringResource(R.string.weather_now_label), style = t.meta, color = c.textMuted, uppercase = true)
         if (now == null) {
-            TvText("Погоду ще не завантажено", style = t.body, color = c.textMuted)
+            TvText(stringResource(R.string.weather_not_loaded), style = t.body, color = c.textMuted)
         } else {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 TvIcon(WeatherIcons.vector(now.condition.icon), c.text, size = 40.dp)
@@ -270,7 +274,7 @@ private fun NowCard(now: WeatherNow?, fahrenheit: Boolean) {
                 )
             }
             TvText(
-                "${now.city}, ${now.condition.label} · ${WeatherFormat.updated(now.updatedHour, now.updatedMinute)}",
+                stringResource(R.string.weather_now_summary, now.city, now.condition.label, WeatherFormat.updated(now.updatedHour, now.updatedMinute).asString()),
                 style = t.bodyM,
                 color = c.textMuted,
             )

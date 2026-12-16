@@ -4,6 +4,8 @@ import com.tvshot.launcher.core.system.cec.Ps3Power
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
+import com.tvshot.launcher.R
+import com.tvshot.launcher.core.i18n.UiText
 
 class Ps3ChipTest {
     @Test
@@ -15,8 +17,8 @@ class Ps3ChipTest {
 
     @Test
     fun showsOnAndStandby() {
-        assertEquals(Ps3ChipState(on = true, stateText = "увімк."), ps3Chip(true, Ps3Power.On))
-        assertEquals(Ps3ChipState(on = false, stateText = "вимк."), ps3Chip(true, Ps3Power.Standby))
+        assertEquals(Ps3ChipState(on = true, stateText = UiText.res(R.string.core_ps3_on)), ps3Chip(true, Ps3Power.On))
+        assertEquals(Ps3ChipState(on = false, stateText = UiText.res(R.string.core_ps3_off)), ps3Chip(true, Ps3Power.Standby))
     }
 }
 

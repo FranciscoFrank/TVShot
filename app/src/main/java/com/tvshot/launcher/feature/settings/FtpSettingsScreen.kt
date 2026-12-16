@@ -36,6 +36,8 @@ import com.tvshot.launcher.core.design.TvText
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import com.tvshot.launcher.core.i18n.UiText
+import com.tvshot.launcher.core.i18n.asString
 
 /** Активне підключення клієнта. [progress] 0..1 для поточної передачі, `null` якщо її немає. */
 @Immutable
@@ -63,7 +65,7 @@ data class FtpUiState(
     val connections: List<FtpConnection>,
     val freeSpace: String,
     /** Помилка запуску (порт зайнятий) замість рядка стану. */
-    val error: String? = null,
+    val error: UiText? = null,
     /** Підпис під вибором папки: чому флешка недоступна чи лише для читання. */
     val rootNote: String? = null,
     /** FTPS увімкнено (LN-18.5). */
@@ -104,7 +106,7 @@ fun FtpSettingsScreen(
     ) { first ->
         SectionList(Modifier.weight(1f)) {
             item(key = "enabled") {
-                val status = state.error ?: ftpStatusText(state.enabled, state.autoOff, state.nowMinutes)
+                val status = state.error?.asString() ?: ftpStatusText(state.enabled, state.autoOff, state.nowMinutes)
                 SettingRow(
                     title = "FTP-сервер",
                     subtitle = status,

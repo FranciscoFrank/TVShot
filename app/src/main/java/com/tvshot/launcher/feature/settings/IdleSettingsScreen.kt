@@ -40,6 +40,7 @@ import com.tvshot.launcher.core.design.TvText
 import com.tvshot.launcher.core.design.neutralColors
 import com.tvshot.launcher.core.design.tvShotColors
 import com.tvshot.launcher.core.i18n.rememberDateNames
+import androidx.compose.ui.res.stringResource
 
 private val idleModeOptions = IdleMode.entries.map { it.label }
 private val idleClockOptions = IdleClockContent.entries.map { it.label }
@@ -110,7 +111,7 @@ fun IdleSettingsScreen(
             item(key = "timeout") {
                 SegmentedSettingRow(
                     title = "Вмикати через",
-                    options = idleTimeoutOptions,
+                    options = idleTimeoutOptions.map { stringResource(it) },
                     selectedIndex = state.timeout?.ordinal ?: -1,
                     onSelect = { actions.onTimeout(IdleTimeout.entries[it]) },
                     subtitle = if (state.timeoutWritable) "бездіяльності" else "змінюється в системі ↗",

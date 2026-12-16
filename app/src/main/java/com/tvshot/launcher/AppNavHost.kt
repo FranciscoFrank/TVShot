@@ -124,6 +124,8 @@ import com.tvshot.launcher.feature.alerts.AlertSettingsRoute
 import com.tvshot.launcher.feature.island.IslandHost
 import com.tvshot.launcher.feature.island.rememberIslandState
 import com.tvshot.launcher.feature.weather.rememberWeatherWidget
+import com.tvshot.launcher.core.i18n.asString
+import com.tvshot.launcher.core.i18n.UiText
 
 /** Дії платформи (Intent-и), які навігація не знає: їх надає Activity. */
 internal class PlatformActions(
@@ -380,7 +382,7 @@ private fun HomeEntry(
                 known = volumes.map { it.id }.toSet()
                 if (arrived != null && quick == null && !networkOpen) {
                     usbToast = Notices.usbFound(
-                        sizeText = formatVolumeSize(arrived.totalBytes).orEmpty(),
+                        sizeText = formatVolumeSize(arrived.totalBytes)?.asString(appContext.resources).orEmpty(),
                         videos = 0,
                         tracks = 0,
                         nowMs = SystemClock.elapsedRealtime(),
@@ -494,7 +496,7 @@ private fun HomeEntry(
         LaunchedEffect(quickOpen) { if (quickOpen) graph.sleepTimer.trackWhileVisible() }
         quick?.let { menu ->
             QuickMenu(
-                state = menu.copy(sleepTimerText = sleepLeft?.let(SleepTimerLogic::label)),
+                state = menu.copy(sleepTimerText = sleepLeft?.let { SleepTimerLogic.label(it).asString() }),
                 onAction = { action ->
                     if (action == QuickAction.FreeMemory) {
                         val packages = closablePackages
@@ -512,7 +514,7 @@ private fun HomeEntry(
                             QuickAction.Power -> powerOpen = true
                             QuickAction.Ps3 -> {
                                 restoreTick++
-                                quickScope.launch { runPs3Toggle(graph.ps3Monitor) { ps3Notice = it } }
+                                quickScope.launch { runPs3Toggle(graph.ps3Monitor, appContext.resources) { ps3Notice = it } }
                             }
                             else -> restoreTick++
                         }
@@ -584,10 +586,10 @@ private fun MediaEntry(
                         MediaKind.Folder -> Unit
                         MediaKind.File if PdfLogic.isPdf(target.path) -> navigator.push(Screen.PdfViewer(target.path))
                         MediaKind.File if PdfLogic.isPresentation(target.path) ->
-                            vm.showNotice("Презентацію можна показати тут, якщо зберегти її як PDF")
+                            vm.showNotice(UiText.res(R.string.app_notice_presentation_as_pdf))
                         MediaKind.File -> when (openExternalFile(context, target.path, advanced)) {
-                            FileOpenResult.NoHandler -> vm.showNotice("Немає застосунку, що відкриває цей файл")
-                            FileOpenResult.AdvancedOnly -> vm.showNotice("Встановлення застосунків — лише в розширеному режимі")
+                            FileOpenResult.NoHandler -> vm.showNotice(UiText.res(R.string.app_notice_no_handler))
+                            FileOpenResult.AdvancedOnly -> vm.showNotice(UiText.res(R.string.app_notice_install_advanced_only))
                             FileOpenResult.Opened -> Unit
                         }
                     }
@@ -638,14 +640,14 @@ private fun OnboardingEntry(navigator: Navigator, graph: AppGraph, pop: () -> Un
  * Дія «Увімкнути/Вимкнути PS3» зі швидкого меню (LN-26.5): надсилає кадри, показує банер
  * ([onNotice]) і через [Ps3Logic.REFRESH_AFTER_ACTION_MS] перечитує стан.
  */
-private suspend fun runPs3Toggle(monitor: com.tvshot.launcher.core.system.cec.Ps3Monitor, onNotice: (Notice) -> Unit) {
+private suspend fun runPs3Toggle(monitor: com.tvshot.launcher.core.system.cec.Ps3Monitor, resources: android.content.res.Resources, onNotice: (Notice) -> Unit) {
     val hdmi = monitor.state.value.hdmiPort
     val message = when (monitor.toggle()) {
         com.tvshot.launcher.core.system.cec.Ps3Power.Standby -> Ps3Logic.powerOnNotice(hdmi)
         com.tvshot.launcher.core.system.cec.Ps3Power.On -> Ps3Logic.POWER_OFF_NOTICE
         else -> Ps3Logic.SEND_FAILED_NOTICE
     }
-    onNotice(Notices.ps3(message, SystemClock.elapsedRealtime()))
+    onNotice(Notices.ps3(message.asString(resources), SystemClock.elapsedRealtime()))
     delay(Ps3Logic.REFRESH_AFTER_ACTION_MS)
     monitor.refresh()
 }

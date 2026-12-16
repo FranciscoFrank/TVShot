@@ -40,8 +40,8 @@ class IdleCollectionsTest {
 
     @Test
     fun collectionLabelShowsCountOrMissingPhotos() {
-        assertEquals("Хакі · 16 фото", collectionLabel(Accent.Khaki, 16))
-        assertEquals("Мох · фото не завантажено", collectionLabel(Accent.Moss, 0))
-        assertEquals("Олива", collectionLabel(Accent.Olive, null))
+        assertEquals("Хакі · 16 фото", collectionLabel(Accent.Khaki, 16, "Хакі"))
+        assertEquals("Мох · фото не завантажено", collectionLabel(Accent.Moss, 0, "Мох"))
+        assertEquals("Олива", collectionLabel(Accent.Olive, null, "Олива"))
     }
 }

@@ -42,6 +42,8 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.tvshot.launcher.R
+import com.tvshot.launcher.core.i18n.UiText
 
 /** Файл, який треба відкрити у плеєрі. */
 /** [gallery]: ◀/▶ у переглядачі йдуть по всій галереї ([GalleryPlaylist]), а не по папці. */
@@ -179,7 +181,7 @@ class MediaViewModel(
             return null
         }
         if (entry.unsupported) {
-            model.update { it.copy(notice = "Android 6 не відтворює цей формат (HEIC). Файл пропущено.") }
+            model.update { it.copy(notice = UiText.Raw("Android 6 не відтворює цей формат (HEIC). Файл пропущено.")) }
             return null
         }
         val kind = entry.toKind() ?: return null
@@ -211,7 +213,7 @@ class MediaViewModel(
     }
 
     /** Пояснення під сіткою (не вдалося відкрити файл тощо). */
-    fun showNotice(text: String) = model.update { it.copy(notice = text) }
+    fun showNotice(text: UiText) = model.update { it.copy(notice = text) }
 
     /** Повертає `true`, якщо треба вийти з Медіа. */
     fun onBack(): Boolean {
@@ -410,7 +412,7 @@ class MediaViewModel(
         }
     }
 
-    private fun finishOp(focusPath: String?, dirs: List<File>, notice: String?, clearClip: Boolean) {
+    private fun finishOp(focusPath: String?, dirs: List<File>, notice: UiText?, clearClip: Boolean) {
         dirs.forEach(browser::invalidate)
         model.update {
             it.copy(
@@ -423,8 +425,8 @@ class MediaViewModel(
         reload()
     }
 
-    private fun messageOf(e: Throwable): String =
-        (e as? FileOpException)?.message ?: "Не вдалося виконати операцію${e.message?.let { ": $it" }.orEmpty()}"
+    private fun messageOf(e: Throwable): UiText =
+        (e as? FileOpException)?.text ?: e.message?.let { UiText.res(R.string.core_fileop_failed_detail, it) } ?: UiText.res(R.string.core_fileop_failed)
 
     override fun onCleared() {
         GalleryPlaylist.paths = emptyList()

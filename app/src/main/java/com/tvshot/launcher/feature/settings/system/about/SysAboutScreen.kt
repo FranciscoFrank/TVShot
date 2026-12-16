@@ -45,6 +45,7 @@ import com.tvshot.launcher.feature.settings.system.SystemSignatureChip
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
+import com.tvshot.launcher.core.i18n.asString
 
 private const val DEVICE_NAME_KEY = "device_name"
 private const val DEVICE_NAME_ACTION = "android.settings.DEVICE_NAME"
@@ -68,6 +69,7 @@ internal fun SysAboutScreen(
 ) {
     val context = LocalContext.current
     val power = graph.powerControl
+    val rebootFailed = PowerLogic.note(com.tvshot.launcher.core.system.PowerBlock.Failed).asString()
     val factory = remember(context) { FactoryReset(context) }
     val canWriteSecure = remember(context) {
         context.checkSelfPermission(android.Manifest.permission.WRITE_SECURE_SETTINGS) == android.content.pm.PackageManager.PERMISSION_GRANTED
@@ -103,7 +105,7 @@ internal fun SysAboutScreen(
                 SysInfoCard(
                     label = Build.MODEL,
                     lines = buildList {
-                        facts?.let { addAll(DeviceInfoFormat.rows(it)) }
+                        facts?.let { addAll(DeviceInfoFormat.rows(it).map { (k, v) -> k.asString() to v.asString() }) }
                         add("TV-Shot" to BuildConfig.VERSION_NAME)
                     },
                 )
@@ -140,7 +142,7 @@ internal fun SysAboutScreen(
             } else {
                 ActionRow(
                     title = "Перезавантажити",
-                    subtitle = PowerLogic.note(rebootBlock),
+                    subtitle = PowerLogic.note(rebootBlock).asString(),
                     requester = rebootRow,
                     onClick = {},
                     trailing = { SystemSignatureChip() },
@@ -175,7 +177,7 @@ internal fun SysAboutScreen(
                 text = "Усе закриється, увімкнення триває близько хвилини.",
                 confirmLabel = "Перезавантажити",
                 error = error,
-                onConfirm = { if (!power.reboot()) error = PowerLogic.note(com.tvshot.launcher.core.system.PowerBlock.Failed) },
+                onConfirm = { if (!power.reboot()) error = rebootFailed },
                 onDismiss = { step = Step.None },
             )
             Step.ResetLauncher -> AboutConfirmDialog(

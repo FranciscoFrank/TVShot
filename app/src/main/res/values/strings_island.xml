@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="island_description">Island: %1$s</string>
+    <string name="island_description_calm">calm</string>
+    <string name="island_alert_none_title">No air raid alert</string>
+    <string name="island_alert_none_description">No air raid alert, %1$s</string>
+    <string name="island_alert_active_title">Air raid alert</string>
+    <string name="island_alert_active_subtitle">%1$s · %2$s</string>
+    <string name="island_alert_active_description">Air raid alert, %1$s, %2$s</string>
+    <string name="island_alert_clear_title">All clear</string>
+    <string name="island_alert_clear_subtitle">lasted %1$s</string>
+    <string name="island_alert_clear_description">All clear, %1$s, lasted %2$s</string>
+    <string name="island_eco_down_title">Station not responding</string>
+    <string name="island_eco_last_soc">last seen at %1$d %%</string>
+    <string name="island_eco_offline">off or no Wi-Fi</string>
+    <string name="island_eco_down_description">Power station not responding</string>
+    <string name="island_eco_grid_lost">Power is out</string>
+    <string name="island_eco_grid_restored">Power is back</string>
+    <string name="island_eco_low">Low battery</string>
+    <string name="island_eco_full">Station charged</string>
+    <string name="island_eco_default">Station</string>
+    <string name="island_eco_compact">%1$d%%</string>
+    <string name="island_eco_title_soc">%1$s · %2$d %%</string>
+    <string name="island_eco_description">Power station, %1$d percent, %2$s</string>
+    <string name="island_eco_charging">charging</string>
+    <string name="island_eco_until_full">%1$s to full</string>
+    <string name="island_eco_watts">%1$d W</string>
+    <string name="island_eco_remaining">%1$s left</string>
+    <string name="island_eco_discharging">discharging</string>
+    <string name="island_eco_idle">idle</string>
+</resources>

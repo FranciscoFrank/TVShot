@@ -464,7 +464,7 @@ class MainActivity : ComponentActivity() {
 
     /** «Закріпити» в сітці лише підказує, як закріпити (повний потік: меню дій на довге OK). */
     private fun showPinHint() {
-        Toast.makeText(this, "Утримуйте OK на застосунку, щоб закріпити його", Toast.LENGTH_LONG).show()
+        Toast.makeText(this, R.string.app_toast_pin_hint, Toast.LENGTH_LONG).show()
     }
 
     /** Екран «Про застосунок»; фолбек — загальні налаштування (CLAUDE.md §7). */

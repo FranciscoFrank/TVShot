@@ -1,13 +1,15 @@
 package com.tvshot.launcher.core.system
 
 import android.Manifest
+import com.tvshot.launcher.core.i18n.UiText
+import com.tvshot.launcher.R
 import android.content.Context
 import android.content.pm.PackageManager
 import androidx.compose.runtime.Immutable
 
 /** Стоковий застосунок приставки, який TV-Shot замінює (LN-28.5). [replacement] — чим саме. */
 @Immutable
-data class StockApp(val pkg: String, val label: String, val replacement: String)
+data class StockApp(val pkg: String, val label: String, val replacement: UiText)
 
 /** Стан пакета на приставці. */
 enum class StockAppState { Enabled, Disabled, Missing }
@@ -36,17 +38,17 @@ object StockApps {
     )
 
     val catalog: List<StockApp> = listOf(
-        StockApp("com.android.music", "Music", "наш плеєр музики"),
-        StockApp("com.droidlogic.videoplayer", "MoviePlayer", "наш відеоплеєр"),
-        StockApp("com.droidlogic.imageplayer", "ImagePlayer", "наш перегляд фото"),
-        StockApp("com.android.gallery3d", "Gallery", "Медіа → Фото"),
-        StockApp("com.droidlogic.FileBrower", "FileBrowser", "Медіа (файловий менеджер — LN-28.3)"),
-        StockApp("com.droidlogic.appinstall", "AppInstaller", "системний установник пакетів"),
-        StockApp("com.android.browser", "Browser", "Chrome"),
-        StockApp("com.droidlogic.PPPoE", "PPPoE", "не потрібен для Ethernet і Wi-Fi"),
-        StockApp("com.droidlogic.mediacenter", "Media Center", "без нього немає DLNA й AirPlay"),
-        StockApp("com.droidlogic.otaupgrade", "UPDATE&BACKUP", "сервер оновлень виробника не працює"),
-        StockApp("com.thirdparty.superuser", "Superuser", "діалог root; сам su лишається"),
+        StockApp("com.android.music", "Music", UiText.res(R.string.core_stock_music)),
+        StockApp("com.droidlogic.videoplayer", "MoviePlayer", UiText.res(R.string.core_stock_video)),
+        StockApp("com.droidlogic.imageplayer", "ImagePlayer", UiText.res(R.string.core_stock_photos)),
+        StockApp("com.android.gallery3d", "Gallery", UiText.res(R.string.core_stock_gallery)),
+        StockApp("com.droidlogic.FileBrower", "FileBrowser", UiText.res(R.string.core_stock_files)),
+        StockApp("com.droidlogic.appinstall", "AppInstaller", UiText.res(R.string.core_stock_installer)),
+        StockApp("com.android.browser", "Browser", UiText.Raw("Chrome")),
+        StockApp("com.droidlogic.PPPoE", "PPPoE", UiText.res(R.string.core_stock_pppoe)),
+        StockApp("com.droidlogic.mediacenter", "Media Center", UiText.res(R.string.core_stock_media_center)),
+        StockApp("com.droidlogic.otaupgrade", "UPDATE&BACKUP", UiText.res(R.string.core_stock_ota)),
+        StockApp("com.thirdparty.superuser", "Superuser", UiText.res(R.string.core_stock_superuser)),
     )
 
     fun isProtected(pkg: String): Boolean = pkg in protectedPackages

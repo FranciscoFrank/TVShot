@@ -1,13 +1,15 @@
 package com.tvshot.launcher.core.data.autostart
 
 import androidx.compose.runtime.Immutable
+import androidx.annotation.StringRes
+import com.tvshot.launcher.R
 
 /** Затримка перед запуском застосунку після завантаження (LN-13.2). */
-enum class AutostartDelay(val seconds: Int, val label: String) {
-    None(0, "Одразу"),
-    Short(5, "5 с"),
-    Medium(10, "10 с"),
-    Long(30, "30 с");
+enum class AutostartDelay(val seconds: Int, @StringRes val label: Int) {
+    None(0, R.string.core_autostart_delay_now),
+    Short(5, R.string.core_autostart_delay_5s),
+    Medium(10, R.string.core_autostart_delay_10s),
+    Long(30, R.string.core_autostart_delay_30s);
 
     val millis: Long get() = seconds * 1000L
 

@@ -1,23 +1,25 @@
 package com.tvshot.launcher.core.system
 
 import android.annotation.SuppressLint
+import com.tvshot.launcher.R
+import androidx.annotation.StringRes
 import android.content.Context
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
 
 /** Група runtime-дозволів для лічильників на сторінці «Безпека» (LN-23.9). */
-enum class PermissionGroup(val label: String, val permissions: Set<String>) {
+enum class PermissionGroup(@StringRes val label: Int, val permissions: Set<String>) {
     Storage(
-        "Сховище",
+        R.string.core_perm_storage,
         setOf("android.permission.READ_EXTERNAL_STORAGE", "android.permission.WRITE_EXTERNAL_STORAGE"),
     ),
-    Microphone("Мікрофон", setOf("android.permission.RECORD_AUDIO")),
+    Microphone(R.string.core_perm_microphone, setOf("android.permission.RECORD_AUDIO")),
     Location(
-        "Місцезнаходження",
+        R.string.core_perm_location,
         setOf("android.permission.ACCESS_FINE_LOCATION", "android.permission.ACCESS_COARSE_LOCATION"),
     ),
-    Camera("Камера", setOf("android.permission.CAMERA")),
+    Camera(R.string.core_perm_camera, setOf("android.permission.CAMERA")),
 }
 
 /** Дозволи одного застосунку: запитані й, для кожного, чи надано (`REQUESTED_PERMISSION_GRANTED`). */
