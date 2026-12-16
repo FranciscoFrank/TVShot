@@ -1,5 +1,7 @@
 package com.tvshot.launcher.feature.media
 
+import com.tvshot.launcher.R
+import com.tvshot.launcher.core.i18n.UiText
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -11,9 +13,9 @@ class FileOpsLogicTest {
     }
 
     @Test fun percentIsClamped() {
-        assertEquals(0, FileOpsLogic.percent(FileProgress("c", "a")))
-        assertEquals(50, FileOpsLogic.percent(FileProgress("c", "a", 50, 100)))
-        assertEquals(100, FileOpsLogic.percent(FileProgress("c", "a", 300, 100)))
+        assertEquals(0, FileOpsLogic.percent(FileProgress(UiText.Empty, "a")))
+        assertEquals(50, FileOpsLogic.percent(FileProgress(UiText.Empty, "a", 50, 100)))
+        assertEquals(100, FileOpsLogic.percent(FileProgress(UiText.Empty, "a", 300, 100)))
     }
 
     @Test fun neighborPrefersNextThenPrevious() {
@@ -25,7 +27,7 @@ class FileOpsLogicTest {
     }
 
     @Test fun clipTitleNamesTheAction() {
-        assertEquals("Копіювання «x»", FileOpsLogic.clipTitle(FileClip("/p/x", "x", move = false)))
-        assertEquals("Переміщення «x»", FileOpsLogic.clipTitle(FileClip("/p/x", "x", move = true)))
+        assertEquals(UiText.res(R.string.media_clip_copying, "x"), FileOpsLogic.clipTitle(FileClip("/p/x", "x", move = false)))
+        assertEquals(UiText.res(R.string.media_clip_moving, "x"), FileOpsLogic.clipTitle(FileClip("/p/x", "x", move = true)))
     }
 }

@@ -36,6 +36,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRestorer
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -49,10 +50,12 @@ import com.tvshot.launcher.core.design.ThemeMode
 import com.tvshot.launcher.core.design.TvShotTheme
 import com.tvshot.launcher.core.design.TvText
 import com.tvshot.launcher.core.design.VerticalDivider
+import com.tvshot.launcher.R
+import com.tvshot.launcher.core.i18n.UiText
+import com.tvshot.launcher.core.i18n.asString
 import com.tvshot.launcher.core.i18n.rememberDateNames
 import com.tvshot.launcher.feature.player.MiniPlayer
 
-private val FilterLabels: List<String> = MediaFilter.entries.map { it.label }
 
 /** Поле під кільце фокуса, масштаб 1.05 і тінь: сітка обрізає вміст за своїми межами. */
 private val GridMargin = 28.dp
@@ -81,6 +84,7 @@ fun MediaScreen(
     val ejectTarget = EjectHelp.target(state.sources, state.selectedSourceId)
     var handledTick by remember { mutableIntStateOf(-1) }
     val thumbnails = rememberMediaThumbnails()
+    val filterLabels = MediaFilter.entries.map { stringResource(it.label) }
 
     BackHandler(onBack = actions.onBack)
     // Стартовий фокус і фокус після переходу між папками: картка (папка, з якої піднялися, чи перша),
@@ -104,12 +108,12 @@ fun MediaScreen(
             .padding(horizontal = sp.safeHorizontal, vertical = sp.safeVertical),
         verticalArrangement = Arrangement.spacedBy(sp.xxl),
     ) {
-        ScreenHeader(title = "Медіа", onBack = actions.onBack) {
+        ScreenHeader(title = stringResource(R.string.media_title), onBack = actions.onBack) {
             Segmented(
-                options = FilterLabels,
+                options = filterLabels,
                 selectedIndex = state.filter.ordinal,
                 onSelect = { actions.onFilter(MediaFilter.entries[it]) },
-                contentDescription = "Фільтр медіа",
+                contentDescription = stringResource(R.string.media_filter_description),
             )
         }
         Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(sp.xxl)) {
@@ -125,20 +129,20 @@ fun MediaScreen(
                     if (state.content == MediaContent.Items || state.fileOps.canCreateFolder) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(sp.m)) {
                             if (state.content == MediaContent.Items) {
-                                TvText(state.summary, style = t.meta, color = c.textMuted, maxLines = 1)
+                                TvText(state.summary.asString(), style = t.meta, color = c.textMuted, maxLines = 1)
                                 Chip(
-                                    text = "Сортування",
+                                    text = stringResource(R.string.media_sort_chip),
                                     selected = false,
                                     onClick = actions.onSort,
-                                    contentDescription = "Сортування ${state.sort.label}, натисніть, щоб змінити",
+                                    contentDescription = stringResource(R.string.media_sort_description, stringResource(state.sort.label)),
                                 )
                             }
                             if (state.fileOps.canCreateFolder) {
                                 Chip(
-                                    text = "Нова папка",
+                                    text = stringResource(R.string.media_new_folder_chip),
                                     selected = false,
                                     onClick = actions.onNewFolder,
-                                    contentDescription = "Створити нову папку тут",
+                                    contentDescription = stringResource(R.string.media_new_folder_description),
                                 )
                             }
                         }
@@ -152,10 +156,10 @@ fun MediaScreen(
                     when (state.content) {
                         MediaContent.Items -> ItemGrid(state, actions, targetItem, gridState, thumbnails)
                         MediaContent.NeedsPermission -> PermissionPanel(state.permission, actions.onPermission, Modifier.align(Alignment.Center))
-                        MediaContent.Loading -> TvText("Завантаження…", Modifier.align(Alignment.Center), style = t.title, color = c.textMuted)
-                        MediaContent.Error -> TvText("Не вдалося прочитати папку", Modifier.align(Alignment.Center), style = t.title, color = c.error)
+                        MediaContent.Loading -> TvText(stringResource(R.string.media_loading), Modifier.align(Alignment.Center), style = t.title, color = c.textMuted)
+                        MediaContent.Error -> TvText(stringResource(R.string.media_error_read_folder), Modifier.align(Alignment.Center), style = t.title, color = c.error)
                         MediaContent.Empty, MediaContent.NoSource ->
-                            TvText(state.emptyText, Modifier.align(Alignment.Center), style = t.title, color = c.textMuted)
+                            TvText(state.emptyText.asString(), Modifier.align(Alignment.Center), style = t.title, color = c.textMuted)
                     }
                 }
                 if (state.miniPlayer != null) {
@@ -199,7 +203,7 @@ private fun Sidebar(
         verticalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.m),
     ) {
         TvText(
-            "Накопичувачі",
+            stringResource(R.string.media_sidebar_sources),
             Modifier.padding(start = 4.dp, bottom = 6.dp),
             style = t.label,
             color = c.textMuted,
@@ -229,7 +233,7 @@ private fun Sidebar(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                SectionLabel("Мережа", color = c.text)
+                SectionLabel(stringResource(R.string.media_sidebar_network), color = c.text)
                 TvText(NetworkSources.protocols(state.network), style = t.meta, color = c.textMuted)
             }
             state.network.forEach { n ->
@@ -262,7 +266,7 @@ private fun ItemGrid(
             verticalArrangement = Arrangement.spacedBy(24.dp),
         ) {
             if (continueItems.isNotEmpty()) {
-                item(key = "h:continue", span = { GridItemSpan(maxLineSpan) }) { GridSectionLabel("Продовжити перегляд") }
+                item(key = "h:continue", span = { GridItemSpan(maxLineSpan) }) { GridSectionLabel(stringResource(R.string.media_section_continue)) }
                 items(continueItems, key = { "continue:${it.id}" }) { item ->
                     MediaCard(
                         item = item,
@@ -272,7 +276,7 @@ private fun ItemGrid(
                         thumbnails = thumbnails,
                     )
                 }
-                item(key = "h:files", span = { GridItemSpan(maxLineSpan) }) { GridSectionLabel("Файли") }
+                item(key = "h:files", span = { GridItemSpan(maxLineSpan) }) { GridSectionLabel(stringResource(R.string.media_section_files)) }
             }
             val fileCard: @Composable (MediaItem) -> Unit = { item ->
                 MediaCard(
@@ -297,10 +301,10 @@ private fun ItemGrid(
 }
 
 @Composable
-private fun WarningBanner(text: String, modifier: Modifier = Modifier) {
+private fun WarningBanner(text: UiText, modifier: Modifier = Modifier) {
     val c = TvShotTheme.colors
     TvText(
-        text,
+        text.asString(),
         modifier.fillMaxWidth().background(c.errorSoft, RoundedCornerShape(Radii.chip)).padding(horizontal = 18.dp, vertical = 12.dp),
         style = TvShotTheme.typography.body,
         color = c.error,
@@ -316,19 +320,19 @@ private fun PermissionPanel(permission: StoragePermissionState, onAction: () -> 
     RequestInitialFocus(first)
     val (title, body, button) = when (permission) {
         StoragePermissionState.DeniedCanAsk -> Triple(
-            "Без доступу файли не видно",
-            "Дозвіл не надано. Лаунчер лише читає файли з накопичувачів і нічого не змінює.",
-            "Спробувати ще раз",
+            stringResource(R.string.media_permission_denied_title),
+            stringResource(R.string.media_permission_denied_body),
+            stringResource(R.string.media_permission_denied_button),
         )
         StoragePermissionState.DeniedPermanently -> Triple(
-            "Доступ до файлів вимкнено",
-            "Увімкніть дозвіл «Пам'ять» у налаштуваннях застосунку, щоб бачити файли.",
-            "Відкрити налаштування застосунку",
+            stringResource(R.string.media_permission_blocked_title),
+            stringResource(R.string.media_permission_blocked_body),
+            stringResource(R.string.media_permission_blocked_button),
         )
         else -> Triple(
-            "Потрібен доступ до файлів",
-            "Щоб показати відео, музику й фото з USB, SD та пам'яті, лаунчеру потрібен дозвіл на читання файлів.",
-            "Дозволити",
+            stringResource(R.string.media_permission_needed_title),
+            stringResource(R.string.media_permission_needed_body),
+            stringResource(R.string.media_permission_needed_button),
         )
     }
     Column(modifier.width(720.dp), verticalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.xl), horizontalAlignment = Alignment.CenterHorizontally) {

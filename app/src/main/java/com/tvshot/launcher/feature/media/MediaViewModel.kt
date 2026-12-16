@@ -6,6 +6,8 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import com.tvshot.launcher.R
+import com.tvshot.launcher.core.i18n.UiText
 import com.tvshot.launcher.feature.player.PdfLogic
 import com.tvshot.launcher.core.data.AppGraph
 import com.tvshot.launcher.core.data.media.ContinueWatching
@@ -179,7 +181,7 @@ class MediaViewModel(
             return null
         }
         if (entry.unsupported) {
-            model.update { it.copy(notice = "Android 6 не відтворює цей формат (HEIC). Файл пропущено.") }
+            model.update { it.copy(notice = UiText.res(R.string.media_notice_heic)) }
             return null
         }
         val kind = entry.toKind() ?: return null
@@ -211,7 +213,7 @@ class MediaViewModel(
     }
 
     /** Пояснення під сіткою (не вдалося відкрити файл тощо). */
-    fun showNotice(text: String) = model.update { it.copy(notice = text) }
+    fun showNotice(text: UiText) = model.update { it.copy(notice = text) }
 
     /** Повертає `true`, якщо треба вийти з Медіа. */
     fun onBack(): Boolean {
@@ -284,7 +286,7 @@ class MediaViewModel(
                 updateOps { it.copy(dialog = null, clip = FileClip(menu.path, menu.name, move = action == FileAction.Move)) }
                 refocus(menu.path)
             }
-            FileAction.Rename -> updateOps { it.copy(dialog = FileDialog.NameInput(menu.path, menu.name, entry.isDirectory)) }
+            FileAction.Rename -> updateOps { it.copy(dialog = FileDialog.NameInput(menu.path, UiText.Raw(menu.name), entry.isDirectory)) }
             FileAction.Delete -> updateOps { it.copy(dialog = FileDialog.ConfirmDelete(menu.path, menu.name, entry.isDirectory)) }
         }
     }
@@ -292,7 +294,7 @@ class MediaViewModel(
     fun onNewFolder() {
         val m = model.value
         if (busy() || m.fileOps.dialog != null || m.listing !is MediaListing.Loaded || m.nav.sourceId == GALLERY_SOURCE_ID) return
-        updateOps { it.copy(dialog = FileDialog.NameInput(null, "Нова папка", folder = true)) }
+        updateOps { it.copy(dialog = FileDialog.NameInput(null, UiText.res(R.string.media_new_folder_default), folder = true)) }
     }
 
     fun dismissDialog() {
@@ -327,7 +329,7 @@ class MediaViewModel(
         if (!model.value.fileOps.advanced) return
         val file = File(d.path)
         val next = FileOpsLogic.neighbor(state.value.items.map { it.id }, d.path)
-        startOp("Видалення", d.name, listOfNotNull(file.parentFile), next, clearClip = model.value.fileOps.clip?.path == d.path) { control ->
+        startOp(UiText.res(R.string.media_op_deleting), d.name, listOfNotNull(file.parentFile), next, clearClip = model.value.fileOps.clip?.path == d.path) { control ->
             ops.delete(file, control)
             null
         }
@@ -341,7 +343,7 @@ class MediaViewModel(
         if (clip.move && !m.fileOps.advanced) return
         val src = File(clip.path)
         val dir = File(dirPath)
-        startOp(if (clip.move) "Переміщення" else "Копіювання", clip.name, listOfNotNull(dir, src.parentFile), null, clearClip = true) { control ->
+        startOp(UiText.res(if (clip.move) R.string.media_op_moving else R.string.media_op_copying), clip.name, listOfNotNull(dir, src.parentFile), null, clearClip = true) { control ->
             if (clip.move) ops.move(src, dir, control) else ops.copy(src, dir, control)
         }
     }
@@ -353,7 +355,7 @@ class MediaViewModel(
         if (busy()) return
         if (d.path != null && !m.fileOps.advanced) return
         val name = text.trim()
-        FileNames.validate(name)?.let { err -> return updateOps { it.copy(dialog = d.copy(error = err)) } }
+        FileNames.validate(name)?.let { err -> return updateOps { it.copy(dialog = d.copy(error = UiText.Raw(err))) } }
         val dir = File(m.nav.path ?: return)
         opJob = viewModelScope.launch {
             val result = runCatching {
@@ -370,7 +372,7 @@ class MediaViewModel(
     }
 
     private fun startOp(
-        title: String,
+        title: UiText,
         name: String,
         dirs: List<File>,
         focusAfter: String?,
@@ -410,7 +412,7 @@ class MediaViewModel(
         }
     }
 
-    private fun finishOp(focusPath: String?, dirs: List<File>, notice: String?, clearClip: Boolean) {
+    private fun finishOp(focusPath: String?, dirs: List<File>, notice: UiText?, clearClip: Boolean) {
         dirs.forEach(browser::invalidate)
         model.update {
             it.copy(
@@ -423,8 +425,11 @@ class MediaViewModel(
         reload()
     }
 
-    private fun messageOf(e: Throwable): String =
-        (e as? FileOpException)?.message ?: "Не вдалося виконати операцію${e.message?.let { ": $it" }.orEmpty()}"
+    /** Текст [FileOpException] дає `core/data/media` (поки українською, LN-37.5), тому `Raw`. */
+    private fun messageOf(e: Throwable): UiText =
+        (e as? FileOpException)?.message?.let(UiText::Raw)
+            ?: e.message?.let { UiText.res(R.string.media_error_operation_detail, it) }
+            ?: UiText.res(R.string.media_error_operation)
 
     override fun onCleared() {
         GalleryPlaylist.paths = emptyList()

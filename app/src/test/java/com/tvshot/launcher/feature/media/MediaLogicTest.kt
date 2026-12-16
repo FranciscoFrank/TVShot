@@ -1,5 +1,7 @@
 package com.tvshot.launcher.feature.media
 
+import com.tvshot.launcher.R
+import com.tvshot.launcher.core.i18n.UiText
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -7,7 +9,7 @@ class MediaLogicTest {
     private val gib = 1024L * 1024 * 1024
     private val mib = 1024L * 1024
 
-    private fun item(id: String, kind: MediaKind) = MediaItem(id, id, "", kind)
+    private fun item(id: String, kind: MediaKind) = MediaItem(id, id, UiText.Empty, kind)
     private val sample = listOf(
         item("dir", MediaKind.Folder), item("v", MediaKind.Video),
         item("a", MediaKind.Audio), item("p", MediaKind.Photo),
@@ -21,31 +23,44 @@ class MediaLogicTest {
     @Test fun photoKeepsFoldersAndPhoto() =
         assertEquals(listOf("dir", "p"), filterItems(sample, MediaFilter.Photo).map { it.id })
 
-    @Test fun breadcrumbsRoot() = assertEquals(listOf("USB"), buildBreadcrumbs("USB", emptyList(), MediaFilter.All))
+    private val usb = UiText.Raw("USB")
+
+    @Test fun breadcrumbsRoot() = assertEquals(listOf(usb), buildBreadcrumbs(usb, emptyList(), MediaFilter.All))
     @Test fun breadcrumbsFilter() =
-        assertEquals(listOf("USB", "Відео"), buildBreadcrumbs("USB", emptyList(), MediaFilter.Video))
+        assertEquals(listOf(usb, UiText.res(R.string.media_filter_video)), buildBreadcrumbs(usb, emptyList(), MediaFilter.Video))
     @Test fun breadcrumbsFolders() =
-        assertEquals(listOf("USB", "Фільми", "2024", "Музика"), buildBreadcrumbs("USB", listOf("Фільми", "2024"), MediaFilter.Music))
+        assertEquals(
+            listOf(usb, UiText.Raw("Фільми"), UiText.Raw("2024"), UiText.res(R.string.media_filter_music)),
+            buildBreadcrumbs(usb, listOf("Фільми", "2024"), MediaFilter.Music),
+        )
 
-    @Test fun plural() {
-        assertEquals("елемент", pluralUk(1, "елемент", "елементи", "елементів"))
-        assertEquals("елементи", pluralUk(3, "елемент", "елементи", "елементів"))
-        assertEquals("елементів", pluralUk(8, "елемент", "елементи", "елементів"))
-        assertEquals("елементів", pluralUk(11, "елемент", "елементи", "елементів"))
-        assertEquals("елементів", pluralUk(14, "елемент", "елементи", "елементів"))
-        assertEquals("елемент", pluralUk(21, "елемент", "елементи", "елементів"))
-        assertEquals("елементів", pluralUk(0, "елемент", "елементи", "елементів"))
+    @Test fun summary() = assertEquals(
+        UiText.res(R.string.media_summary, UiText.plural(R.plurals.media_item_count, 8), UiText.res(R.string.media_sort_date_desc)),
+        itemsSummary(8, SortOrder.DateDesc),
+    )
+
+    private fun unit(id: Int) = UiText.res(id)
+    @Test fun sizeWholeGb() = assertEquals(UiText.res(R.string.media_size_whole, 32, unit(R.string.media_unit_gb)), sizeText(32 * gib))
+    @Test fun sizeTenthsGb() =
+        assertEquals(UiText.res(R.string.media_size_tenths, 18, 7, unit(R.string.media_unit_gb)), sizeText((18.7 * gib).toLong()))
+    @Test fun sizeMb() = assertEquals(UiText.res(R.string.media_size_whole, 412, unit(R.string.media_unit_mb)), sizeText(412 * mib))
+    @Test fun sizeBytes() = assertEquals(UiText.res(R.string.media_size_whole, 12, unit(R.string.media_unit_b)), sizeText(12))
+    @Test fun sizeKb() = assertEquals(UiText.res(R.string.media_size_whole, 3, unit(R.string.media_unit_kb)), sizeText(3 * 1024))
+    @Test fun sizeLargeNoFraction() =
+        assertEquals(UiText.res(R.string.media_size_whole, 120, unit(R.string.media_unit_gb)), sizeText((120.4 * gib).toLong()))
+    @Test fun sizeNegative() = assertEquals(UiText.Raw("—"), sizeText(-1))
+    @Test fun storage() = assertEquals(
+        UiText.res(R.string.media_storage_meta, sizeText(32 * gib), sizeText((18.7 * gib).toLong())),
+        storageMeta(32 * gib, (18.7 * gib).toLong()),
+    )
+
+    // The plain-string shim still serves the settings screens until they move to resources.
+    @Test fun legacyStringSize() {
+        assertEquals("18,7 ГБ", formatSize((18.7 * gib).toLong()))
+        assertEquals("32 ГБ", formatSize(32 * gib))
+        assertEquals("12 Б", formatSize(12))
+        assertEquals("—", formatSize(-1))
     }
-    @Test fun summary() = assertEquals("8 елементів · за датою ↓", itemsSummary(8, SortOrder.DateDesc))
-
-    @Test fun sizeWholeGb() = assertEquals("32 ГБ", formatSize(32 * gib))
-    @Test fun sizeTenthsGb() = assertEquals("18,7 ГБ", formatSize((18.7 * gib).toLong()))
-    @Test fun sizeMb() = assertEquals("412 МБ", formatSize(412 * mib))
-    @Test fun sizeBytes() = assertEquals("12 Б", formatSize(12))
-    @Test fun sizeKb() = assertEquals("3 КБ", formatSize(3 * 1024))
-    @Test fun sizeLargeNoFraction() = assertEquals("120 ГБ", formatSize((120.4 * gib).toLong()))
-    @Test fun sizeNegative() = assertEquals("—", formatSize(-1))
-    @Test fun storage() = assertEquals("32 ГБ · 18,7 ГБ вільно", storageMeta(32 * gib, (18.7 * gib).toLong()))
     @Test fun usedShare() = assertEquals(0.5f, usedFraction(100, 50), 0.0001f)
     @Test fun usedUnknown() = assertEquals(0f, usedFraction(0, 0), 0f)
 }

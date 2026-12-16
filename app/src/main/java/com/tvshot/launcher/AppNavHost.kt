@@ -28,6 +28,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.runtime.LaunchedEffect
+import com.tvshot.launcher.core.i18n.UiText
 import com.tvshot.launcher.core.data.AppGraph
 import com.tvshot.launcher.core.data.settings.TileSizePreference
 import com.tvshot.launcher.core.data.settings.UiMode
@@ -584,10 +585,10 @@ private fun MediaEntry(
                         MediaKind.Folder -> Unit
                         MediaKind.File if PdfLogic.isPdf(target.path) -> navigator.push(Screen.PdfViewer(target.path))
                         MediaKind.File if PdfLogic.isPresentation(target.path) ->
-                            vm.showNotice("Презентацію можна показати тут, якщо зберегти її як PDF")
+                            vm.showNotice(UiText.res(R.string.media_notice_presentation))
                         MediaKind.File -> when (openExternalFile(context, target.path, advanced)) {
-                            FileOpenResult.NoHandler -> vm.showNotice("Немає застосунку, що відкриває цей файл")
-                            FileOpenResult.AdvancedOnly -> vm.showNotice("Встановлення застосунків — лише в розширеному режимі")
+                            FileOpenResult.NoHandler -> vm.showNotice(UiText.res(R.string.media_notice_no_handler))
+                            FileOpenResult.AdvancedOnly -> vm.showNotice(UiText.res(R.string.media_notice_advanced_only))
                             FileOpenResult.Opened -> Unit
                         }
                     }

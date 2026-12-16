@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Media browser, file manager and "Safely remove" text (LN-37.4). -->
+<resources>
+    <!-- Screen and filters -->
+    <string name="media_title">Media</string>
+    <string name="media_filter_description">Media filter</string>
+    <string name="media_filter_all">All</string>
+    <string name="media_filter_video">Video</string>
+    <string name="media_filter_music">Music</string>
+    <string name="media_filter_photo">Photos</string>
+    <string name="media_filter_files">Files</string>
+    <string name="media_sort_chip">Sort</string>
+    <string name="media_sort_description">Sorted %1$s, press to change</string>
+    <string name="media_sort_date_desc">by date ↓</string>
+    <string name="media_sort_date_asc">by date ↑</string>
+    <string name="media_sort_name_asc">by name</string>
+    <string name="media_sort_name_desc">by name ↓</string>
+    <string name="media_sort_size_desc">by size ↓</string>
+    <string name="media_sort_size_asc">by size ↑</string>
+    <!-- %1$s: item count with a noun, %2$s: sort order -->
+    <string name="media_summary">%1$s · %2$s</string>
+    <plurals name="media_item_count">
+        <item quantity="one">%d item</item>
+        <item quantity="other">%d items</item>
+    </plurals>
+    <plurals name="media_gallery_summary">
+        <item quantity="one">%d photo · by date taken</item>
+        <item quantity="other">%d photos · by date taken</item>
+    </plurals>
+    <string name="media_loading">Loading…</string>
+    <string name="media_error_read_folder">Couldn\'t read the folder</string>
+    <string name="media_sidebar_sources">Drives</string>
+    <string name="media_sidebar_network">Network</string>
+    <string name="media_section_continue">Continue watching</string>
+    <string name="media_section_files">Files</string>
+    <string name="media_breadcrumb_sources">Drives</string>
+
+    <!-- Sizes: %1$d whole part, %2$d tenth, %3$s unit -->
+    <string name="media_unit_b">B</string>
+    <string name="media_unit_kb">KB</string>
+    <string name="media_unit_mb">MB</string>
+    <string name="media_unit_gb">GB</string>
+    <string name="media_unit_tb">TB</string>
+    <string name="media_size_whole">%1$d %2$s</string>
+    <string name="media_size_tenths">%1$d.%2$d %3$s</string>
+    <string name="media_storage_meta">%1$s · %2$s free</string>
+    <string name="media_storage_low_meta">Low space · %1$s free</string>
+    <string name="media_warning_low_space">Low on space: %1$s free</string>
+    <string name="media_meta_join2">%1$s · %2$s</string>
+    <string name="media_meta_join3">%1$s · %2$s · %3$s</string>
+
+    <!-- Sources -->
+    <string name="media_source_internal">Internal storage</string>
+    <string name="media_source_internal_mono">Int</string>
+    <string name="media_source_gallery">All photos</string>
+    <string name="media_source_gallery_meta">from all drives · by date</string>
+    <string name="media_source_description_open">%1$s, %2$s, open</string>
+    <string name="media_description_pair">%1$s, %2$s</string>
+    <string name="media_network_media_center">Media Center</string>
+    <string name="media_network_add">Add network folder</string>
+
+    <!-- Cards -->
+    <string name="media_kind_folder">Folder</string>
+    <string name="media_kind_video">Video</string>
+    <string name="media_kind_music">Music</string>
+    <string name="media_kind_photo">Photo</string>
+    <string name="media_kind_app">App</string>
+    <string name="media_kind_file">File</string>
+    <string name="media_item_unsupported">Format not supported</string>
+    <!-- %1$s kind, %2$s name, %3$s details, %4$d percent watched -->
+    <string name="media_card_description">%1$s %2$s, %3$s</string>
+    <string name="media_card_description_progress">%1$s %2$s, %3$s, watched %4$d%%</string>
+
+    <!-- Empty states, notices -->
+    <string name="media_empty_default">Nothing here</string>
+    <string name="media_empty_no_sources">No drives: insert a USB drive or SD card</string>
+    <string name="media_empty_pick_source">Pick a drive on the left</string>
+    <string name="media_empty_no_type">No files of this type</string>
+    <string name="media_empty_no_photos">No photos found</string>
+    <string name="media_notice_heic">Android 6 can\'t play this format (HEIC). File skipped.</string>
+    <string name="media_notice_presentation">Save the presentation as PDF to view it here</string>
+    <string name="media_notice_no_handler">No app can open this file</string>
+    <string name="media_notice_advanced_only">Installing apps is only available in Advanced mode</string>
+
+    <!-- Storage permission -->
+    <string name="media_permission_needed_title">File access needed</string>
+    <string name="media_permission_needed_body">To show video, music and photos from USB, SD and storage, the launcher needs permission to read files.</string>
+    <string name="media_permission_needed_button">Allow</string>
+    <string name="media_permission_denied_title">Files are hidden without access</string>
+    <string name="media_permission_denied_body">Permission not granted. The launcher only reads files from drives and never changes them.</string>
+    <string name="media_permission_denied_button">Try again</string>
+    <string name="media_permission_blocked_title">File access is off</string>
+    <string name="media_permission_blocked_body">Turn on the “Storage” permission in the app settings to see files.</string>
+    <string name="media_permission_blocked_button">Open app settings</string>
+
+    <!-- Safely remove -->
+    <string name="media_eject_title">Safely remove</string>
+    <string name="media_eject_body">The launcher can\'t eject “%1$s” itself: Android 6 doesn\'t allow it. Open the storage settings, tap “Eject” next to the drive, and only then remove it.</string>
+    <string name="media_eject_open_settings">Open settings</string>
+    <string name="media_cancel">Cancel</string>
+
+    <!-- File actions -->
+    <string name="media_action_copy">Copy</string>
+    <string name="media_action_move">Move</string>
+    <string name="media_action_rename">Rename</string>
+    <string name="media_action_delete">Delete</string>
+    <string name="media_action_description">%1$s “%2$s”</string>
+    <string name="media_dialog_back_hint">Back: close</string>
+    <string name="media_delete_title">Delete “%1$s”?</string>
+    <string name="media_delete_body_folder">The folder and everything in it will be deleted. This can\'t be undone.</string>
+    <string name="media_delete_body_file">The file will be deleted for good. This can\'t be undone.</string>
+    <string name="media_delete_description">Delete “%1$s” for good</string>
+    <string name="media_new_folder_default">New folder</string>
+    <string name="media_new_folder_title">New folder</string>
+    <string name="media_new_folder_chip">New folder</string>
+    <string name="media_new_folder_description">Create a new folder here</string>
+    <string name="media_name_field_rename">New name</string>
+    <string name="media_name_field_folder">Folder name</string>
+    <string name="media_name_hint">OK on the field opens the keyboard</string>
+    <string name="media_save">Save</string>
+    <string name="media_create">Create</string>
+
+    <!-- Operations: copy, move, delete -->
+    <string name="media_op_deleting">Deleting</string>
+    <string name="media_op_moving">Moving</string>
+    <string name="media_op_copying">Copying</string>
+    <string name="media_clip_moving">Moving “%1$s”</string>
+    <string name="media_clip_copying">Copying “%1$s”</string>
+    <string name="media_clip_open_target">%1$s: open the destination folder</string>
+    <string name="media_paste_here">Paste here</string>
+    <string name="media_paste_description">Paste “%1$s” here</string>
+    <string name="media_clip_cancel_move">Cancel move</string>
+    <string name="media_clip_cancel_copy">Cancel copy</string>
+    <!-- %1$d percent, %2$s done, %3$s total -->
+    <string name="media_progress_line">%1$d%% · %2$s of %3$s</string>
+    <string name="media_error_operation">The operation failed</string>
+    <string name="media_error_operation_detail">The operation failed: %1$s</string>
+</resources>

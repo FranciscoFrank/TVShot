@@ -1,13 +1,16 @@
 package com.tvshot.launcher.feature.media
 
+import androidx.annotation.StringRes
 import androidx.compose.runtime.Immutable
+import com.tvshot.launcher.R
+import com.tvshot.launcher.core.i18n.UiText
 
 /** Дії меню картки (LN-28.4). */
-enum class FileAction(val label: String) {
-    Copy("Копіювати"),
-    Move("Перемістити"),
-    Rename("Перейменувати"),
-    Delete("Видалити"),
+enum class FileAction(@StringRes val label: Int) {
+    Copy(R.string.media_action_copy),
+    Move(R.string.media_action_move),
+    Rename(R.string.media_action_rename),
+    Delete(R.string.media_action_delete),
 }
 
 /** Вибраний для вставки файл чи папка: «буфер обміну» файлового менеджера. */
@@ -26,16 +29,16 @@ sealed interface FileDialog {
     @Immutable
     data class NameInput(
         val path: String?,
-        val initial: String,
+        val initial: UiText,
         val folder: Boolean,
-        val error: String? = null,
+        val error: UiText? = null,
     ) : FileDialog
 }
 
 /** Операція, що виконується; [visible] стає `true` лише якщо вона триває довше за мить. */
 @Immutable
 data class FileProgress(
-    val title: String,
+    val title: UiText,
     val currentName: String,
     val doneBytes: Long = 0,
     val totalBytes: Long = 0,
@@ -67,7 +70,8 @@ internal object FileOpsLogic {
     fun menuActions(advanced: Boolean): List<FileAction> =
         if (advanced) FileAction.entries else listOf(FileAction.Copy)
 
-    fun clipTitle(clip: FileClip): String = (if (clip.move) "Переміщення" else "Копіювання") + " «${clip.name}»"
+    fun clipTitle(clip: FileClip): UiText =
+        UiText.res(if (clip.move) R.string.media_clip_moving else R.string.media_clip_copying, clip.name)
 
     fun percent(p: FileProgress): Int =
         if (p.totalBytes <= 0) 0 else (p.doneBytes * 100 / p.totalBytes).toInt().coerceIn(0, 100)

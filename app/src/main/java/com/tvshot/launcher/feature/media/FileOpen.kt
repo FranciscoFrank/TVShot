@@ -6,16 +6,14 @@ import android.content.Intent
 import android.net.Uri
 import android.webkit.MimeTypeMap
 import com.tvshot.launcher.core.data.media.MediaClassifier
+import com.tvshot.launcher.core.i18n.DateNames
 import java.io.File
 import java.time.Instant
 import java.time.ZoneId
-import java.time.format.DateTimeFormatter
 
 /** Файловий менеджер (LN-28.3): чисті правила підпису й типу файлу. */
 internal object FileOpenLogic {
     const val APK_MIME = "application/vnd.android.package-archive"
-
-    private val dateFormat = DateTimeFormatter.ofPattern("dd.MM.yyyy")
 
     /** Типи, яких може не знати `MimeTypeMap` старого Android. */
     private val known = mapOf(
@@ -34,10 +32,15 @@ internal object FileOpenLogic {
 
     fun knownMime(name: String): String? = known[MediaClassifier.extension(name)]
 
-    /** `12,4 МБ · 03.12.2026`; без дати, якщо файлова система її не дала. */
-    fun fileMeta(sizeLabel: String, modifiedMs: Long, zone: ZoneId = ZoneId.systemDefault()): String =
-        if (modifiedMs <= 0L) sizeLabel
-        else sizeLabel + " · " + Instant.ofEpochMilli(modifiedMs).atZone(zone).format(dateFormat)
+    /**
+     * Дата зміни для підпису картки файлу: `03.12.2026` (порядок частин за мовою інтерфейсу), `null`,
+     * якщо файлова система її не дала. Форматується там, де показується, а не у ViewModel.
+     */
+    fun modifiedLabel(modifiedMs: Long, names: DateNames, zone: ZoneId = ZoneId.systemDefault()): String? {
+        if (modifiedMs <= 0L) return null
+        val date = Instant.ofEpochMilli(modifiedMs).atZone(zone)
+        return names.fullNumeric(date.dayOfMonth, date.monthValue, date.year)
+    }
 }
 
 /** Чим закінчилася спроба відкрити файл. */

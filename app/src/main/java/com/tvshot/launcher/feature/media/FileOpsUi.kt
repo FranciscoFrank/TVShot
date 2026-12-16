@@ -36,6 +36,9 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.res.stringResource
+import com.tvshot.launcher.R
+import com.tvshot.launcher.core.i18n.asString
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextRange
@@ -97,16 +100,17 @@ private fun FileMenuDialog(menu: FileDialog.Menu, onAction: (FileAction) -> Unit
         TvText(menu.name, style = t.title, maxLines = 2)
         Column(verticalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.m)) {
             menu.actions.forEachIndexed { i, action ->
+                val label = stringResource(action.label)
                 TvButton(
-                    text = action.label,
+                    text = label,
                     onClick = { onAction(action) },
                     modifier = Modifier.fillMaxWidth(),
-                    contentDescription = "${action.label} «${menu.name}»",
+                    contentDescription = stringResource(R.string.media_action_description, label, menu.name),
                     focusRequester = if (i == 0) first else null,
                 )
             }
         }
-        TvText("Назад: закрити", style = t.meta, color = c.textMuted)
+        TvText(stringResource(R.string.media_dialog_back_hint), style = t.meta, color = c.textMuted)
     }
 }
 
@@ -119,16 +123,19 @@ private fun ConfirmDeleteDialog(d: FileDialog.ConfirmDelete, onConfirm: () -> Un
     RequestInitialFocus(cancel)
     BackHandler(onBack = onDismiss)
     DialogPanel {
-        TvText("Видалити «${d.name}»?", style = t.title, maxLines = 2)
+        TvText(stringResource(R.string.media_delete_title, d.name), style = t.title, maxLines = 2)
         TvText(
-            if (d.folder) "Папку буде видалено разом з усім вмістом. Цю дію не можна скасувати."
-            else "Файл буде видалено назавжди. Цю дію не можна скасувати.",
+            stringResource(if (d.folder) R.string.media_delete_body_folder else R.string.media_delete_body_file),
             style = t.body,
             color = c.textMuted,
         )
         Row(horizontalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.m)) {
-            TvButton(text = "Скасувати", onClick = onDismiss, primary = true, focusRequester = cancel)
-            TvButton(text = "Видалити", onClick = onConfirm, contentDescription = "Видалити «${d.name}» назавжди")
+            TvButton(text = stringResource(R.string.media_cancel), onClick = onDismiss, primary = true, focusRequester = cancel)
+            TvButton(
+                text = stringResource(R.string.media_action_delete),
+                onClick = onConfirm,
+                contentDescription = stringResource(R.string.media_delete_description, d.name),
+            )
         }
     }
 }
@@ -141,21 +148,28 @@ private fun NameDialog(d: FileDialog.NameInput, onSubmit: (String) -> Unit, onDi
     RequestInitialFocus(field)
     BackHandler(onBack = onDismiss)
     val rename = d.path != null
+    val initial = d.initial.asString()
     var value by remember {
         // Курсор перед розширенням: переважно змінюють саме назву.
-        val dot = d.initial.lastIndexOf('.')
-        val end = if (rename && !d.folder && dot > 0) dot else d.initial.length
-        mutableStateOf(TextFieldValue(d.initial, TextRange(end)))
+        val dot = initial.lastIndexOf('.')
+        val end = if (rename && !d.folder && dot > 0) dot else initial.length
+        mutableStateOf(TextFieldValue(initial, TextRange(end)))
     }
     DialogPanel {
-        TvText(if (rename) "Перейменувати" else "Нова папка", style = t.title)
+        TvText(stringResource(if (rename) R.string.media_action_rename else R.string.media_new_folder_title), style = t.title)
         val confirm = remember { FocusRequester() }
-        NameField(value, { value = it }, { onSubmit(value.text) }, field, if (rename) "Нова назва" else "Назва папки", confirm)
-        if (d.error != null) TvText(d.error, style = t.bodyS, color = c.error)
-        else TvText("ОК на полі відкриває клавіатуру", style = t.meta, color = c.textMuted)
+        NameField(
+            value, { value = it }, { onSubmit(value.text) }, field,
+            stringResource(if (rename) R.string.media_name_field_rename else R.string.media_name_field_folder), confirm,
+        )
+        if (d.error != null) TvText(d.error.asString(), style = t.bodyS, color = c.error)
+        else TvText(stringResource(R.string.media_name_hint), style = t.meta, color = c.textMuted)
         Row(horizontalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.m)) {
-            TvButton(text = if (rename) "Зберегти" else "Створити", onClick = { onSubmit(value.text) }, primary = true, focusRequester = confirm)
-            TvButton(text = "Скасувати", onClick = onDismiss)
+            TvButton(
+                text = stringResource(if (rename) R.string.media_save else R.string.media_create),
+                onClick = { onSubmit(value.text) }, primary = true, focusRequester = confirm,
+            )
+            TvButton(text = stringResource(R.string.media_cancel), onClick = onDismiss)
         }
     }
 }
@@ -221,17 +235,17 @@ private fun ProgressDialog(p: FileProgress, onCancel: () -> Unit) {
     RequestInitialFocus(cancel)
     BackHandler(onBack = onCancel)
     DialogPanel {
-        TvText(p.title, style = t.title)
+        TvText(p.title.asString(), style = t.title)
         TvText(p.currentName, style = t.body, color = c.textMuted, maxLines = 1)
         if (p.totalBytes > 0) {
             ProgressTrack(fraction = p.doneBytes.toFloat() / p.totalBytes, height = 10.dp)
             TvText(
-                "${FileOpsLogic.percent(p)}% · ${formatSize(p.doneBytes)} з ${formatSize(p.totalBytes)}",
+                stringResource(R.string.media_progress_line, FileOpsLogic.percent(p), sizeText(p.doneBytes).asString(), sizeText(p.totalBytes).asString()),
                 style = t.meta,
                 color = c.textMuted,
             )
         }
-        TvButton(text = "Скасувати", onClick = onCancel, primary = true, focusRequester = cancel)
+        TvButton(text = stringResource(R.string.media_cancel), onClick = onCancel, primary = true, focusRequester = cancel)
     }
 }
 
@@ -246,6 +260,7 @@ internal fun ClipboardBar(
 ) {
     val c = TvShotTheme.colors
     val t = TvShotTheme.typography
+    val title = FileOpsLogic.clipTitle(clip).asString()
     Row(
         modifier
             .fillMaxWidth()
@@ -255,14 +270,24 @@ internal fun ClipboardBar(
         horizontalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.m),
     ) {
         TvText(
-            if (canPaste) FileOpsLogic.clipTitle(clip) else FileOpsLogic.clipTitle(clip) + ": відкрийте папку призначення",
+            if (canPaste) title else stringResource(R.string.media_clip_open_target, title),
             Modifier.weight(1f),
             style = t.body,
             maxLines = 1,
         )
         if (canPaste) {
-            Chip(text = "Вставити сюди", selected = true, onClick = onPaste, contentDescription = "Вставити сюди «${clip.name}»")
+            Chip(
+                text = stringResource(R.string.media_paste_here),
+                selected = true,
+                onClick = onPaste,
+                contentDescription = stringResource(R.string.media_paste_description, clip.name),
+            )
         }
-        Chip(text = "Скасувати", selected = false, onClick = onCancel, contentDescription = "Скасувати ${if (clip.move) "переміщення" else "копіювання"}")
+        Chip(
+            text = stringResource(R.string.media_cancel),
+            selected = false,
+            onClick = onCancel,
+            contentDescription = stringResource(if (clip.move) R.string.media_clip_cancel_move else R.string.media_clip_cancel_copy),
+        )
     }
 }
