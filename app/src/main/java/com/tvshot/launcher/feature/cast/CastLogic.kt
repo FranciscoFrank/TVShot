@@ -1,7 +1,10 @@
 package com.tvshot.launcher.feature.cast
 
+import androidx.annotation.StringRes
+import com.tvshot.launcher.R
 import com.tvshot.launcher.core.data.pins.DefaultPins
 import com.tvshot.launcher.core.design.TvIcons
+import com.tvshot.launcher.core.i18n.UiText
 import com.tvshot.launcher.feature.home.ShellIcons
 
 /** Що на приставці приймає трансляцію (LN-11.1). */
@@ -36,50 +39,73 @@ object CastLogic {
     fun state(receiver: CastReceiver, deviceName: String, p2pName: String?): CastUiState {
         val shown = if (receiver == CastReceiver.Miracast && !p2pName.isNullOrBlank()) p2pName else deviceName
         val pick = when (receiver) {
-            CastReceiver.AirScreen -> "Оберіть назву, яку показує AirScreen"
-            else -> "Оберіть «$shown»"
+            CastReceiver.AirScreen -> UiText.res(R.string.cast_step_pick_airscreen)
+            else -> UiText.res(R.string.cast_step_pick_name, shown)
         }
-        val needAirScreen = listOf("Потрібен приймач на приставці: APK ставиться з флешки")
+        val needAirScreen = listOf(UiText.res(R.string.cast_step_need_receiver))
         val iphone = CastPlatform(
-            "iPhone / iPad", "AirPlay", ShellIcons.Smartphone,
+            UiText.Raw("iPhone / iPad"), UiText.Raw("AirPlay"), ShellIcons.Smartphone,
             if (receiver == CastReceiver.AirScreen) {
-                listOf("Відкрийте Пункт керування", "Натисніть «Повтор екрана»", pick)
+                listOf(
+                    UiText.res(R.string.cast_step_ios_control_center),
+                    UiText.res(R.string.cast_step_ios_mirroring),
+                    pick,
+                )
             } else {
                 needAirScreen
             },
         )
         val android = when (receiver) {
             CastReceiver.AirScreen -> CastPlatform(
-                "Android", "Cast · Miracast", ShellIcons.Smartphone,
-                listOf("Відкрийте шторку швидких налаштувань", "Натисніть «Трансляція» або Smart View", pick),
+                UiText.Raw("Android"), UiText.Raw("Cast · Miracast"), ShellIcons.Smartphone,
+                listOf(
+                    UiText.res(R.string.cast_step_android_open_shade),
+                    UiText.res(R.string.cast_step_android_cast_or_smart_view),
+                    pick,
+                ),
             )
             CastReceiver.Miracast -> CastPlatform(
-                "Android", "Miracast · Smart View", ShellIcons.Smartphone,
-                listOf("Відкрийте шторку швидких налаштувань", "Натисніть Smart View або «Бездротовий екран»", pick),
+                UiText.Raw("Android"), UiText.Raw("Miracast · Smart View"), ShellIcons.Smartphone,
+                listOf(
+                    UiText.res(R.string.cast_step_android_open_shade),
+                    UiText.res(R.string.cast_step_android_smart_view_or_wireless),
+                    pick,
+                ),
             )
-            CastReceiver.None -> CastPlatform("Android", "Cast · Miracast", ShellIcons.Smartphone, needAirScreen)
+            CastReceiver.None ->
+                CastPlatform(UiText.Raw("Android"), UiText.Raw("Cast · Miracast"), ShellIcons.Smartphone, needAirScreen)
         }
+        val laptopTitle = UiText.res(R.string.cast_platform_laptop)
         val laptop = when (receiver) {
             CastReceiver.AirScreen -> CastPlatform(
-                "Ноутбук", "Windows · Chrome", TvIcons.Laptop,
-                listOf("Windows: натисніть Win + K", "Chrome: меню ⋮ → «Транслювати»", pick),
+                laptopTitle, UiText.Raw("Windows · Chrome"), TvIcons.Laptop,
+                listOf(
+                    UiText.res(R.string.cast_step_laptop_win_k_windows),
+                    UiText.res(R.string.cast_step_laptop_chrome_cast),
+                    pick,
+                ),
             )
             CastReceiver.Miracast -> CastPlatform(
-                "Ноутбук", "Windows", TvIcons.Laptop,
-                listOf("Натисніть Win + K", "Зачекайте, поки зʼявиться приставка", pick),
+                laptopTitle, UiText.Raw("Windows"), TvIcons.Laptop,
+                listOf(
+                    UiText.res(R.string.cast_step_laptop_win_k),
+                    UiText.res(R.string.cast_step_laptop_wait),
+                    pick,
+                ),
             )
-            CastReceiver.None -> CastPlatform("Ноутбук", "Windows · Chrome", TvIcons.Laptop, needAirScreen)
+            CastReceiver.None -> CastPlatform(laptopTitle, UiText.Raw("Windows · Chrome"), TvIcons.Laptop, needAirScreen)
         }
         return CastUiState(
             receiver = receiver,
             deviceName = shown,
             platforms = listOf(iphone, android, laptop),
-            footnote = when (receiver) {
-                CastReceiver.AirScreen -> "Телефон і приставка мають бути в одній домашній мережі."
-                CastReceiver.Miracast ->
-                    "Приставку видно, поки відкритий екран Miracast. Спільна мережа Wi-Fi не потрібна."
-                CastReceiver.None -> "Скопіюйте APK приймача (наприклад, AirScreen) на флешку й відкрийте його в «Медіа» → «Файли»."
-            },
+            footnote = UiText.res(
+                when (receiver) {
+                    CastReceiver.AirScreen -> R.string.cast_footnote_airscreen
+                    CastReceiver.Miracast -> R.string.cast_footnote_miracast
+                    CastReceiver.None -> R.string.cast_footnote_none
+                },
+            ),
         )
     }
 }

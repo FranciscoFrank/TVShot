@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Casting screen (instructions) -->
+    <string name="cast_screen_title">Трансляція</string>
+    <string name="cast_banner_label">Назва приставки в мережі</string>
+    <string name="cast_status_airscreen">Приймач: AirScreen</string>
+    <string name="cast_status_miracast">Приймач: Miracast</string>
+    <string name="cast_status_none">Немає приймача</string>
+    <string name="cast_action_open_airscreen">Відкрити AirScreen</string>
+    <string name="cast_action_enable_miracast">Увімкнути Miracast</string>
+    <string name="cast_action_open_media">Відкрити «Медіа»</string>
+    <string name="cast_platform_laptop">Ноутбук</string>
+    <string name="cast_step_pick_airscreen">Оберіть назву, яку показує AirScreen</string>
+    <string name="cast_step_pick_name">Оберіть «%1$s»</string>
+    <string name="cast_step_need_receiver">Потрібен приймач на приставці: APK ставиться з флешки</string>
+    <string name="cast_step_ios_control_center">Відкрийте Пункт керування</string>
+    <string name="cast_step_ios_mirroring">Натисніть «Повтор екрана»</string>
+    <string name="cast_step_android_open_shade">Відкрийте шторку швидких налаштувань</string>
+    <string name="cast_step_android_cast_or_smart_view">Натисніть «Трансляція» або Smart View</string>
+    <string name="cast_step_android_smart_view_or_wireless">Натисніть Smart View або «Бездротовий екран»</string>
+    <string name="cast_step_laptop_win_k_windows">Windows: натисніть Win + K</string>
+    <string name="cast_step_laptop_chrome_cast">Chrome: меню ⋮ → «Транслювати»</string>
+    <string name="cast_step_laptop_win_k">Натисніть Win + K</string>
+    <string name="cast_step_laptop_wait">Зачекайте, поки зʼявиться приставка</string>
+    <string name="cast_footnote_airscreen">Телефон і приставка мають бути в одній домашній мережі.</string>
+    <string name="cast_footnote_miracast">Приставку видно, поки відкритий екран Miracast. Спільна мережа Wi-Fi не потрібна.</string>
+    <string name="cast_footnote_none">Скопіюйте APK приймача (наприклад, AirScreen) на флешку й відкрийте його в «Медіа» → «Файли».</string>
+
+    <!-- Miracast: common -->
+    <string name="cast_device_unknown">Пристрій</string>
+    <string name="cast_state_on">Увімкнено</string>
+    <string name="cast_state_off">Вимкнено</string>
+    <string name="cast_casting_hint">Back двічі або утримати — завершити</string>
+    <string name="cast_note_ended">Трансляцію завершено</string>
+    <string name="cast_note_rename_failed">Не вдалося змінити назву</string>
+    <string name="cast_unavailable_lib">libwfd_jni.so не завантажилась</string>
+    <string name="cast_network_none">Без мережі</string>
+    <string name="cast_network_ethernet">Ethernet · онлайн</string>
+    <string name="cast_network_wifi">Wi-Fi · онлайн</string>
+    <string name="cast_network_other">Мережа · онлайн</string>
+    <string name="cast_end_stopped">%1$s завершив трансляцію</string>
+    <string name="cast_end_link_lost">%1$s відключився: сигнал слабкий або трансляцію зупинили</string>
+    <string name="cast_end_failed">Не вдалося підключити «%1$s»</string>
+    <string name="cast_end_timeout">«%1$s» не відповів за 20 секунд</string>
+
+    <!-- Miracast: connection request, connecting, lost -->
+    <string name="cast_request_countdown">відхилю через %1$d:%2$02d</string>
+    <string name="cast_request_title">Запит на підключення</string>
+    <string name="cast_request_chip_trusted">буде довірений</string>
+    <string name="cast_request_chip_unknown">незнайомий пристрій</string>
+    <string name="cast_request_wants_to_share">%1$s хоче показати екран</string>
+    <string name="cast_request_accept">Прийняти</string>
+    <string name="cast_request_decline">Відхилити</string>
+    <string name="cast_request_hint_select">вибрати</string>
+    <string name="cast_request_hint_decline">відхилити</string>
+    <string name="cast_request_trust">Довіряти цьому пристрою</string>
+    <string name="cast_connecting">підключається…</string>
+    <string name="cast_connecting_step_rtsp">Узгодження RTSP</string>
+    <string name="cast_connecting_step_first_frame">Перший кадр</string>
+    <string name="cast_connecting_hint_cancel">скасувати</string>
+    <string name="cast_lost_reason_link_lost">Сигнал 2,4 ГГц слабкий або трансляцію зупинили на телефоні</string>
+    <string name="cast_lost_reason_timeout">Пристрій не відповів за 20 секунд. Спробуйте ще раз</string>
+    <string name="cast_lost_reason_failed">Не вдалося домовитися з пристроєм. Спробуйте ще раз</string>
+    <string name="cast_lost_reason_stopped">Трансляцію завершено на пристрої</string>
+    <string name="cast_lost_title_disconnected">%1$s відключився</string>
+    <string name="cast_lost_title_not_connected">%1$s не підключився</string>
+    <string name="cast_lost_wait_again">Чекати знову</string>
+    <string name="cast_lost_go_home">На головний</string>
+    <string name="cast_lost_auto_return">Без дії за %1$d секунд — назад в очікування</string>
+
+    <!-- Miracast: rename and trusted dialogs -->
+    <string name="cast_rename_title">Назва для телефонів</string>
+    <string name="cast_rename_empty">Назва не може бути порожньою</string>
+    <plurals name="cast_rename_too_long">
+        <item quantity="one">задовга: приберіть %d байт</item>
+        <item quantity="few">задовга: приберіть %d байти</item>
+        <item quantity="many">задовга: приберіть %d байтів</item>
+        <item quantity="other">задовга: приберіть %d байтів</item>
+    </plurals>
+    <plurals name="cast_rename_left">
+        <item quantity="one">ще %d байт</item>
+        <item quantity="few">ще %d байти</item>
+        <item quantity="many">ще %d байтів</item>
+        <item quantity="other">ще %d байтів</item>
+    </plurals>
+    <string name="cast_rename_bytes_note">Кирилиця займає 2 байти на літеру, разом до %1$d байтів.</string>
+    <string name="cast_rename_save">Зберегти</string>
+    <string name="cast_rename_cancel">Скасувати</string>
+    <string name="cast_trusted_title">Довірені пристрої</string>
+    <string name="cast_trusted_empty">Поки нікого. Довірити пристрій можна в запиті на підключення.</string>
+    <string name="cast_trusted_remove_hint">OK — забрати довіру</string>
+    <string name="cast_trusted_item_a11y">%1$s, %2$s. OK — забрати довіру</string>
+    <string name="cast_trusted_done">Готово</string>
+
+    <!-- Miracast: waiting screen -->
+    <string name="cast_wait_platform_android_protocol">Miracast · «Трансляція екрана»</string>
+    <string name="cast_wait_platform_ios_protocol">Miracast не підтримує</string>
+    <string name="cast_wait_howto_android_shade">Шторка → «Трансляція» або Smart View</string>
+    <string name="cast_wait_howto_pick_name">Оберіть «%1$s»</string>
+    <string name="cast_wait_howto_win_k">Натисніть Win + K</string>
+    <string name="cast_wait_howto_ios_airplay">Використайте AirPlay — «Повтор екрана»</string>
+    <string name="cast_wait_howto_ios_no_airplay">Приймача AirPlay на приставці немає</string>
+    <string name="cast_wait_howto_title">Як підключитися</string>
+    <string name="cast_wait_name_label">Назва для телефонів і ноутбуків</string>
+    <string name="cast_wait_off_note">поки прийом вимкнено, телефони приставку не бачать</string>
+    <string name="cast_wait_turn_off">Вимкнути прийом</string>
+    <string name="cast_wait_wifi_direct_needs_wifi">Wi-Fi Direct працює лише з увімкненим Wi-Fi</string>
+    <string name="cast_wait_primary_turn_on">Увімкнути прийом</string>
+    <string name="cast_wait_primary_enable_wifi">Увімкнути Wi-Fi</string>
+    <string name="cast_wait_primary_rename">Перейменувати</string>
+    <string name="cast_wait_stat_quality">якість</string>
+    <string name="cast_wait_stat_sound_value">ПРИСТАВКА</string>
+    <string name="cast_wait_stat_sound">звук</string>
+    <string name="cast_wait_stat_ask">ПИТАТИ</string>
+    <string name="cast_wait_stat_dont_ask">НЕ ПИТАТИ</string>
+    <string name="cast_wait_stat_confirmation">підтвердження</string>
+    <string name="cast_wait_stat_frequency">2,4 ГГц</string>
+    <string name="cast_wait_ready_off">Прийом вимкнено</string>
+    <string name="cast_wait_ready_ready">Готово до підключення</string>
+    <string name="cast_wait_ready_starting">Запуск…</string>
+    <string name="cast_wait_ready_wifi_off">Wi-Fi вимкнено</string>
+    <string name="cast_wait_ready_unsupported">Недоступно на цій прошивці</string>
+    <string name="cast_wait_tile_confirm_title">Підтвердження</string>
+    <string name="cast_wait_tile_confirm_sub">незнайомі пристрої</string>
+    <string name="cast_wait_tile_confirm_ask_a11y">Підтвердження: питати</string>
+    <string name="cast_wait_tile_confirm_never_a11y">Підтвердження: не питати</string>
+    <string name="cast_wait_tile_confirm_ask">Питати ›</string>
+    <string name="cast_wait_tile_confirm_never">Не питати ›</string>
+    <string name="cast_wait_tile_trusted_title">Довірені пристрої</string>
+    <string name="cast_wait_tile_trusted_sub">підключаються без запиту</string>
+    <string name="cast_wait_tile_trusted_a11y">Довірені пристрої: %1$d</string>
+    <string name="cast_wait_tile_after_title">Після завершення</string>
+    <string name="cast_wait_tile_after_sub">куди повернутися</string>
+    <string name="cast_wait_tile_after_home_a11y">Після завершення: на головний</string>
+    <string name="cast_wait_tile_after_here_a11y">Після завершення: сюди</string>
+    <string name="cast_wait_tile_after_home">На головний ›</string>
+    <string name="cast_wait_tile_after_here">Сюди ›</string>
+    <string name="cast_wait_tile_keep_title">Тримати екран</string>
+    <string name="cast_wait_tile_keep_sub">не вмикати заставку</string>
+    <string name="cast_wait_footer_settings">налаштування</string>
+    <string name="cast_wait_footer_instructions">інструкції</string>
+    <string name="cast_wait_footer_back">назад</string>
+    <string name="cast_wait_footer_wifi_note">Wi-Fi лишається ввімкненим навіть на Ethernet — через нього йде Wi-Fi Direct</string>
+</resources>

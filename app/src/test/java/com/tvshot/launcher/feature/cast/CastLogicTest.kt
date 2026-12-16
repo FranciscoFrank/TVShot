@@ -1,7 +1,8 @@
 package com.tvshot.launcher.feature.cast
 
+import com.tvshot.launcher.R
+import com.tvshot.launcher.core.i18n.UiText
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class CastLogicTest {
@@ -21,7 +22,7 @@ class CastLogicTest {
     fun `miracast shows the wifi direct name`() {
         val s = CastLogic.state(CastReceiver.Miracast, "MXQ Pro", "SamsungDisplay[Miracast]")
         assertEquals("SamsungDisplay[Miracast]", s.deviceName)
-        assertTrue(s.platforms[1].steps.last().contains("SamsungDisplay[Miracast]"))
+        assertEquals(UiText.res(R.string.cast_step_pick_name, "SamsungDisplay[Miracast]"), s.platforms[1].steps.last())
     }
 
     @Test
@@ -33,7 +34,7 @@ class CastLogicTest {
     fun `iphone needs airscreen unless it is installed`() {
         val miracast = CastLogic.state(CastReceiver.Miracast, "MXQ Pro", "p2p")
         assertEquals(1, miracast.platforms[0].steps.size)
-        assertTrue(miracast.platforms[0].steps[0].contains("APK"))
+        assertEquals(UiText.res(R.string.cast_step_need_receiver), miracast.platforms[0].steps[0])
         val air = CastLogic.state(CastReceiver.AirScreen, "MXQ Pro", "p2p")
         assertEquals(3, air.platforms[0].steps.size)
         assertEquals("MXQ Pro", air.deviceName)

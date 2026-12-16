@@ -1,6 +1,7 @@
 package com.tvshot.launcher.feature.cast.miracast
 
 import androidx.activity.compose.BackHandler
+import androidx.annotation.StringRes
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -37,7 +38,11 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.tvshot.launcher.R
+import com.tvshot.launcher.core.i18n.UiText
+import com.tvshot.launcher.core.i18n.asString
 import com.tvshot.launcher.core.design.HorizontalDivider
 import com.tvshot.launcher.core.design.KeyHint
 import com.tvshot.launcher.core.design.KeyHintRow
@@ -56,17 +61,24 @@ import com.tvshot.launcher.core.design.TvText
 import com.tvshot.launcher.core.design.requestInitialFocus
 
 /** Одна картка «Як підключитися»: платформа, протокол і кроки (макет Miracast). */
-private class HowTo(val title: String, val protocol: String, val icon: ImageVector, val steps: List<String>)
+private class HowTo(val title: UiText, val protocol: UiText, val icon: ImageVector, val steps: List<UiText>)
 
 private fun howToCards(name: String, airScreen: Boolean): List<HowTo> = listOf(
     HowTo(
-        "Android", "Miracast · «Трансляція екрана»", TvIcons.Phone,
-        listOf("Шторка → «Трансляція» або Smart View", "Оберіть «$name»"),
+        UiText.Raw("Android"), UiText.res(R.string.cast_wait_platform_android_protocol), TvIcons.Phone,
+        listOf(UiText.res(R.string.cast_wait_howto_android_shade), UiText.res(R.string.cast_wait_howto_pick_name, name)),
     ),
-    HowTo("Windows", "Miracast · Win + K", TvIcons.Laptop, listOf("Натисніть Win + K", "Оберіть «$name»")),
     HowTo(
-        "iPhone / iPad", "Miracast не підтримує", TvIcons.Phone,
-        if (airScreen) listOf("Використайте AirPlay — «Повтор екрана»") else listOf("Приймача AirPlay на приставці немає"),
+        UiText.Raw("Windows"), UiText.Raw("Miracast · Win + K"), TvIcons.Laptop,
+        listOf(UiText.res(R.string.cast_wait_howto_win_k), UiText.res(R.string.cast_wait_howto_pick_name, name)),
+    ),
+    HowTo(
+        UiText.Raw("iPhone / iPad"), UiText.res(R.string.cast_wait_platform_ios_protocol), TvIcons.Phone,
+        if (airScreen) {
+            listOf(UiText.res(R.string.cast_wait_howto_ios_airplay))
+        } else {
+            listOf(UiText.res(R.string.cast_wait_howto_ios_no_airplay))
+        },
     ),
 )
 
@@ -106,7 +118,7 @@ fun MiracastWaitingScreen(
             ScreenHeader(title = "Miracast", onBack = actions.onBack) {
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     InfoPill("Wi-Fi Direct", TvIcons.Link)
-                    InfoPill(state.network, TvIcons.Home)
+                    InfoPill(state.network.asString(), TvIcons.Home)
                 }
             }
             Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(28.dp)) {
@@ -187,7 +199,7 @@ private fun MainCard(
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(28.dp)) {
             ReadinessPill(state.readiness)
             Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
-                SectionLabel("Назва для телефонів і ноутбуків")
+                SectionLabel(stringResource(R.string.cast_wait_name_label))
                 TvText(
                     state.deviceName,
                     style = t.displayL,
@@ -198,7 +210,7 @@ private fun MainCard(
             val off = state.readiness == MiracastReadiness.Off
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 TvButton(
-                    text = primaryLabel(state.readiness),
+                    text = stringResource(primaryLabel(state.readiness)),
                     onClick = onPrimary,
                     primary = true,
                     leadingIcon = when {
@@ -214,14 +226,14 @@ private fun MainCard(
                 )
                 if (off) {
                     TvText(
-                        "поки прийом вимкнено, телефони приставку не бачать",
+                        stringResource(R.string.cast_wait_off_note),
                         style = t.metaS,
                         color = c.textMuted,
                         modifier = Modifier.padding(start = 12.dp).weight(1f, fill = false),
                     )
                 } else {
                     TvButton(
-                        text = "Вимкнути прийом",
+                        text = stringResource(R.string.cast_wait_turn_off),
                         onClick = onTurnOff,
                         focusRequester = secondary,
                         modifier = Modifier.focusProperties {
@@ -231,28 +243,32 @@ private fun MainCard(
                     )
                 }
             }
-            if (wifiOff) TvText("Wi-Fi Direct працює лише з увімкненим Wi-Fi", style = t.metaS, color = c.textMuted)
+            if (wifiOff) TvText(stringResource(R.string.cast_wait_wifi_direct_needs_wifi), style = t.metaS, color = c.textMuted)
             HorizontalDivider()
             StatsRow(state.prefs.confirm)
-            if (state.note != null) TvText(state.note, style = t.meta, color = c.textMuted)
+            if (state.note != null) TvText(state.note.asString(), style = t.meta, color = c.textMuted)
         }
     }
 }
 
 /** Головна кнопка картки: увімкнути прийом, увімкнути Wi-Fi або перейменувати. */
-internal fun primaryLabel(readiness: MiracastReadiness): String = when (readiness) {
-    MiracastReadiness.Off -> "Увімкнути прийом"
-    MiracastReadiness.WifiOff -> "Увімкнути Wi-Fi"
-    else -> "Перейменувати"
+@StringRes
+internal fun primaryLabel(readiness: MiracastReadiness): Int = when (readiness) {
+    MiracastReadiness.Off -> R.string.cast_wait_primary_turn_on
+    MiracastReadiness.WifiOff -> R.string.cast_wait_primary_enable_wifi
+    else -> R.string.cast_wait_primary_rename
 }
 
 @Composable
 private fun StatsRow(confirm: MiracastConfirm) {
     Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
-        Stat("1080p · 30", "якість")
-        Stat("ПРИСТАВКА", "звук")
-        Stat(if (confirm == MiracastConfirm.Ask) "ПИТАТИ" else "НЕ ПИТАТИ", "підтвердження")
-        Stat("2,4 ГГц", "Wi-Fi Direct")
+        Stat("1080p · 30", stringResource(R.string.cast_wait_stat_quality))
+        Stat(stringResource(R.string.cast_wait_stat_sound_value), stringResource(R.string.cast_wait_stat_sound))
+        Stat(
+            stringResource(if (confirm == MiracastConfirm.Ask) R.string.cast_wait_stat_ask else R.string.cast_wait_stat_dont_ask),
+            stringResource(R.string.cast_wait_stat_confirmation),
+        )
+        Stat(stringResource(R.string.cast_wait_stat_frequency), "Wi-Fi Direct")
     }
 }
 
@@ -271,13 +287,14 @@ private fun Stat(value: String, caption: String) {
 @Composable
 private fun ReadinessPill(readiness: MiracastReadiness) {
     val c = TvShotTheme.colors
-    val (label, bad) = when (readiness) {
-        MiracastReadiness.Off -> "Прийом вимкнено" to false
-        MiracastReadiness.Ready -> "Готово до підключення" to false
-        MiracastReadiness.Starting -> "Запуск…" to false
-        MiracastReadiness.WifiOff -> "Wi-Fi вимкнено" to true
-        MiracastReadiness.Unsupported -> "Недоступно на цій прошивці" to true
+    val (labelRes, bad) = when (readiness) {
+        MiracastReadiness.Off -> R.string.cast_wait_ready_off to false
+        MiracastReadiness.Ready -> R.string.cast_wait_ready_ready to false
+        MiracastReadiness.Starting -> R.string.cast_wait_ready_starting to false
+        MiracastReadiness.WifiOff -> R.string.cast_wait_ready_wifi_off to true
+        MiracastReadiness.Unsupported -> R.string.cast_wait_ready_unsupported to true
     }
+    val label = stringResource(labelRes)
     // Вимкнений прийом — не помилка: сіра крапка без акценту.
     val idle = readiness == MiracastReadiness.Off
     val dot = when {
@@ -336,14 +353,14 @@ private fun ArcsIllustration() {
 @Composable
 private fun HowToColumn(state: MiracastWaitingState, airScreen: FocusRequester, onOpenAirScreen: () -> Unit) {
     Column(Modifier.width(600.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        SectionLabel("Як підключитися")
+        SectionLabel(stringResource(R.string.cast_wait_howto_title))
         val cards = howToCards(state.deviceName, state.airScreenInstalled)
         cards.forEachIndexed { i, card ->
             val last = i == cards.lastIndex
             HowToCard(card, numbered = !last || state.airScreenInstalled) {
                 if (last && state.airScreenInstalled) {
                     TvButton(
-                        text = "Відкрити AirScreen",
+                        text = stringResource(R.string.cast_action_open_airscreen),
                         onClick = onOpenAirScreen,
                         leadingIcon = TvIcons.Cast,
                         focusRequester = airScreen,
@@ -372,8 +389,8 @@ private fun HowToCard(card: HowTo, numbered: Boolean, extra: @Composable () -> U
                 TvIcon(card.icon, c.text, size = 24.dp)
             }
             Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                TvText(card.title, style = t.heading, maxLines = 1)
-                TvText(card.protocol, style = t.metaS, color = c.textMuted, maxLines = 1)
+                TvText(card.title.asString(), style = t.heading, maxLines = 1)
+                TvText(card.protocol.asString(), style = t.metaS, color = c.textMuted, maxLines = 1)
             }
         }
         card.steps.forEachIndexed { i, step ->
@@ -383,7 +400,7 @@ private fun HowToCard(card: HowTo, numbered: Boolean, extra: @Composable () -> U
                         TvText("${i + 1}", style = t.metricS)
                     }
                 }
-                TvText(step, style = t.bodyS, modifier = Modifier.weight(1f))
+                TvText(step.asString(), style = t.bodyS, modifier = Modifier.weight(1f))
             }
         }
         extra()
@@ -404,24 +421,42 @@ private fun SettingsRow(
     val t = TvShotTheme.typography
     val ask = prefs.confirm == MiracastConfirm.Ask
     val home = prefs.after == MiracastAfter.Home
+    val up2 = Modifier.focusProperties { this.up = up }
+    val keepState = stringResource(if (prefs.keepScreenOn) R.string.cast_state_on else R.string.cast_state_off)
+    val keepTitle = stringResource(R.string.cast_wait_tile_keep_title)
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-        val up2 = Modifier.focusProperties { this.up = up }
-        SettingTile("Підтвердження", "незнайомі пристрої", onConfirm, Modifier.weight(1f).then(up2),
-            "Підтвердження: ${if (ask) "питати" else "не питати"}", first) {
-            TvText(if (ask) "Питати ›" else "Не питати ›", style = t.meta, maxLines = 1)
-        }
-        SettingTile("Довірені пристрої", "підключаються без запиту", onTrusted, Modifier.weight(1f).then(up2),
-            "Довірені пристрої: ${prefs.trusted.size}", trustedFocus) {
-            TvText("${prefs.trusted.size} ›", style = t.meta, maxLines = 1)
-        }
-        SettingTile("Після завершення", "куди повернутися", onAfter, Modifier.weight(1f).then(up2),
-            "Після завершення: ${if (home) "на головний" else "сюди"}") {
-            TvText(if (home) "На головний ›" else "Сюди ›", style = t.meta, maxLines = 1)
+        SettingTile(
+            stringResource(R.string.cast_wait_tile_confirm_title), stringResource(R.string.cast_wait_tile_confirm_sub),
+            onConfirm, Modifier.weight(1f).then(up2),
+            stringResource(if (ask) R.string.cast_wait_tile_confirm_ask_a11y else R.string.cast_wait_tile_confirm_never_a11y),
+            first,
+        ) {
+            TvText(
+                stringResource(if (ask) R.string.cast_wait_tile_confirm_ask else R.string.cast_wait_tile_confirm_never),
+                style = t.meta, maxLines = 1,
+            )
         }
         SettingTile(
-            "Тримати екран", "не вмикати заставку", onKeepScreen,
-            Modifier.weight(1f).then(up2).semantics { stateDescription = if (prefs.keepScreenOn) "Увімкнено" else "Вимкнено" },
-            "Тримати екран", role = Role.Switch,
+            stringResource(R.string.cast_wait_tile_trusted_title), stringResource(R.string.cast_wait_tile_trusted_sub),
+            onTrusted, Modifier.weight(1f).then(up2),
+            stringResource(R.string.cast_wait_tile_trusted_a11y, prefs.trusted.size), trustedFocus,
+        ) {
+            TvText("${prefs.trusted.size} ›", style = t.meta, maxLines = 1)
+        }
+        SettingTile(
+            stringResource(R.string.cast_wait_tile_after_title), stringResource(R.string.cast_wait_tile_after_sub),
+            onAfter, Modifier.weight(1f).then(up2),
+            stringResource(if (home) R.string.cast_wait_tile_after_home_a11y else R.string.cast_wait_tile_after_here_a11y),
+        ) {
+            TvText(
+                stringResource(if (home) R.string.cast_wait_tile_after_home else R.string.cast_wait_tile_after_here),
+                style = t.meta, maxLines = 1,
+            )
+        }
+        SettingTile(
+            keepTitle, stringResource(R.string.cast_wait_tile_keep_sub), onKeepScreen,
+            Modifier.weight(1f).then(up2).semantics { stateDescription = keepState },
+            keepTitle, role = Role.Switch,
         ) { ToggleSwitch(prefs.keepScreenOn) }
     }
 }
@@ -471,16 +506,16 @@ private fun Footer(readiness: MiracastReadiness, airScreen: Boolean) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
         KeyHintRow(
             listOf(
-                KeyHint("OK", primaryLabel(readiness).replaceFirstChar { it.lowercase() }),
-                KeyHint("↓", "налаштування"),
-                KeyHint("→", "інструкції").takeIf { airScreen },
-                KeyHint("Back", "назад"),
+                KeyHint("OK", stringResource(primaryLabel(readiness)).replaceFirstChar { it.lowercase() }),
+                KeyHint("↓", stringResource(R.string.cast_wait_footer_settings)),
+                KeyHint("→", stringResource(R.string.cast_wait_footer_instructions)).takeIf { airScreen },
+                KeyHint("Back", stringResource(R.string.cast_wait_footer_back)),
             ).filterNotNull(),
         )
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             TvIcon(TvIcons.WiFi, c.textMuted, size = 20.dp)
             TvText(
-                "Wi-Fi лишається ввімкненим навіть на Ethernet — через нього йде Wi-Fi Direct",
+                stringResource(R.string.cast_wait_footer_wifi_note),
                 style = TvShotTheme.typography.metaS,
                 color = c.textMuted,
                 maxLines = 1,
@@ -492,7 +527,7 @@ private fun Footer(readiness: MiracastReadiness, airScreen: Boolean) {
 internal fun fakeMiracastState(readiness: MiracastReadiness = MiracastReadiness.Ready) = MiracastWaitingState(
     readiness = readiness,
     deviceName = "MXQ Pro · вітальня",
-    network = "Ethernet · онлайн",
+    network = UiText.res(R.string.cast_network_ethernet),
     prefs = MiracastPrefs(
         trusted = listOf(TrustedDevice("aa:bb:cc:dd:ee:01", "Galaxy S23"), TrustedDevice("aa:bb:cc:dd:ee:02", "Ноутбук Олі")),
     ),

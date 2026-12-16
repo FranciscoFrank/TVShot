@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Casting screen (instructions) -->
+    <string name="cast_screen_title">Casting</string>
+    <string name="cast_banner_label">Box name on the network</string>
+    <string name="cast_status_airscreen">Receiver: AirScreen</string>
+    <string name="cast_status_miracast">Receiver: Miracast</string>
+    <string name="cast_status_none">No receiver</string>
+    <string name="cast_action_open_airscreen">Open AirScreen</string>
+    <string name="cast_action_enable_miracast">Turn on Miracast</string>
+    <string name="cast_action_open_media">Open \"Media\"</string>
+    <string name="cast_platform_laptop">Laptop</string>
+    <string name="cast_step_pick_airscreen">Pick the name AirScreen shows</string>
+    <string name="cast_step_pick_name">Pick \"%1$s\"</string>
+    <string name="cast_step_need_receiver">A receiver is needed on the box: install its APK from a USB drive</string>
+    <string name="cast_step_ios_control_center">Open Control Center</string>
+    <string name="cast_step_ios_mirroring">Tap \"Screen Mirroring\"</string>
+    <string name="cast_step_android_open_shade">Open the quick settings panel</string>
+    <string name="cast_step_android_cast_or_smart_view">Tap \"Cast\" or Smart View</string>
+    <string name="cast_step_android_smart_view_or_wireless">Tap Smart View or \"Wireless display\"</string>
+    <string name="cast_step_laptop_win_k_windows">Windows: press Win + K</string>
+    <string name="cast_step_laptop_chrome_cast">Chrome: menu ⋮ → \"Cast…\"</string>
+    <string name="cast_step_laptop_win_k">Press Win + K</string>
+    <string name="cast_step_laptop_wait">Wait for the box to appear</string>
+    <string name="cast_footnote_airscreen">The phone and the box must be on the same home network.</string>
+    <string name="cast_footnote_miracast">The box is visible while the Miracast screen is open. A shared Wi-Fi network is not needed.</string>
+    <string name="cast_footnote_none">Copy the receiver APK (for example, AirScreen) to a USB drive and open it in \"Media\" → \"Files\".</string>
+
+    <!-- Miracast: common -->
+    <string name="cast_device_unknown">Device</string>
+    <string name="cast_state_on">On</string>
+    <string name="cast_state_off">Off</string>
+    <string name="cast_casting_hint">Press Back twice or hold it to stop</string>
+    <string name="cast_note_ended">Casting ended</string>
+    <string name="cast_note_rename_failed">Couldn\'t change the name</string>
+    <string name="cast_unavailable_lib">libwfd_jni.so failed to load</string>
+    <string name="cast_network_none">No network</string>
+    <string name="cast_network_ethernet">Ethernet · online</string>
+    <string name="cast_network_wifi">Wi-Fi · online</string>
+    <string name="cast_network_other">Network · online</string>
+    <string name="cast_end_stopped">%1$s ended the cast</string>
+    <string name="cast_end_link_lost">%1$s disconnected: the signal is weak or the cast was stopped</string>
+    <string name="cast_end_failed">Couldn\'t connect \"%1$s\"</string>
+    <string name="cast_end_timeout">\"%1$s\" didn\'t respond in 20 seconds</string>
+
+    <!-- Miracast: connection request, connecting, lost -->
+    <string name="cast_request_countdown">will decline in %1$d:%2$02d</string>
+    <string name="cast_request_title">Connection request</string>
+    <string name="cast_request_chip_trusted">will be trusted</string>
+    <string name="cast_request_chip_unknown">unknown device</string>
+    <string name="cast_request_wants_to_share">%1$s wants to share its screen</string>
+    <string name="cast_request_accept">Accept</string>
+    <string name="cast_request_decline">Decline</string>
+    <string name="cast_request_hint_select">select</string>
+    <string name="cast_request_hint_decline">decline</string>
+    <string name="cast_request_trust">Trust this device</string>
+    <string name="cast_connecting">connecting…</string>
+    <string name="cast_connecting_step_rtsp">RTSP handshake</string>
+    <string name="cast_connecting_step_first_frame">First frame</string>
+    <string name="cast_connecting_hint_cancel">cancel</string>
+    <string name="cast_lost_reason_link_lost">The 2.4 GHz signal is weak or the cast was stopped on the phone</string>
+    <string name="cast_lost_reason_timeout">The device didn\'t respond in 20 seconds. Try again</string>
+    <string name="cast_lost_reason_failed">Couldn\'t negotiate with the device. Try again</string>
+    <string name="cast_lost_reason_stopped">The cast was ended on the device</string>
+    <string name="cast_lost_title_disconnected">%1$s disconnected</string>
+    <string name="cast_lost_title_not_connected">%1$s didn\'t connect</string>
+    <string name="cast_lost_wait_again">Wait again</string>
+    <string name="cast_lost_go_home">Go to Home</string>
+    <string name="cast_lost_auto_return">No action in %1$d seconds: back to waiting</string>
+
+    <!-- Miracast: rename and trusted dialogs -->
+    <string name="cast_rename_title">Name for phones</string>
+    <string name="cast_rename_empty">The name can\'t be empty</string>
+    <plurals name="cast_rename_too_long">
+        <item quantity="one">too long: remove %d byte</item>
+        <item quantity="other">too long: remove %d bytes</item>
+    </plurals>
+    <plurals name="cast_rename_left">
+        <item quantity="one">%d byte left</item>
+        <item quantity="other">%d bytes left</item>
+    </plurals>
+    <string name="cast_rename_bytes_note">Cyrillic letters take 2 bytes each, up to %1$d bytes in total.</string>
+    <string name="cast_rename_save">Save</string>
+    <string name="cast_rename_cancel">Cancel</string>
+    <string name="cast_trusted_title">Trusted devices</string>
+    <string name="cast_trusted_empty">Nobody yet. You can trust a device in the connection request.</string>
+    <string name="cast_trusted_remove_hint">OK — remove trust</string>
+    <string name="cast_trusted_item_a11y">%1$s, %2$s. OK — remove trust</string>
+    <string name="cast_trusted_done">Done</string>
+
+    <!-- Miracast: waiting screen -->
+    <string name="cast_wait_platform_android_protocol">Miracast · \"Cast screen\"</string>
+    <string name="cast_wait_platform_ios_protocol">Miracast is not supported</string>
+    <string name="cast_wait_howto_android_shade">Shade → \"Cast\" or Smart View</string>
+    <string name="cast_wait_howto_pick_name">Pick \"%1$s\"</string>
+    <string name="cast_wait_howto_win_k">Press Win + K</string>
+    <string name="cast_wait_howto_ios_airplay">Use AirPlay — \"Screen Mirroring\"</string>
+    <string name="cast_wait_howto_ios_no_airplay">There is no AirPlay receiver on the box</string>
+    <string name="cast_wait_howto_title">How to connect</string>
+    <string name="cast_wait_name_label">Name for phones and laptops</string>
+    <string name="cast_wait_off_note">while receiving is off, phones can\'t see the box</string>
+    <string name="cast_wait_turn_off">Turn off receiving</string>
+    <string name="cast_wait_wifi_direct_needs_wifi">Wi-Fi Direct works only with Wi-Fi turned on</string>
+    <string name="cast_wait_primary_turn_on">Turn on receiving</string>
+    <string name="cast_wait_primary_enable_wifi">Turn on Wi-Fi</string>
+    <string name="cast_wait_primary_rename">Rename</string>
+    <string name="cast_wait_stat_quality">quality</string>
+    <string name="cast_wait_stat_sound_value">BOX</string>
+    <string name="cast_wait_stat_sound">sound</string>
+    <string name="cast_wait_stat_ask">ASK</string>
+    <string name="cast_wait_stat_dont_ask">DON\'T ASK</string>
+    <string name="cast_wait_stat_confirmation">confirmation</string>
+    <string name="cast_wait_stat_frequency">2.4 GHz</string>
+    <string name="cast_wait_ready_off">Receiving is off</string>
+    <string name="cast_wait_ready_ready">Ready to connect</string>
+    <string name="cast_wait_ready_starting">Starting…</string>
+    <string name="cast_wait_ready_wifi_off">Wi-Fi is off</string>
+    <string name="cast_wait_ready_unsupported">Not available on this firmware</string>
+    <string name="cast_wait_tile_confirm_title">Confirmation</string>
+    <string name="cast_wait_tile_confirm_sub">unknown devices</string>
+    <string name="cast_wait_tile_confirm_ask_a11y">Confirmation: ask</string>
+    <string name="cast_wait_tile_confirm_never_a11y">Confirmation: don\'t ask</string>
+    <string name="cast_wait_tile_confirm_ask">Ask ›</string>
+    <string name="cast_wait_tile_confirm_never">Don\'t ask ›</string>
+    <string name="cast_wait_tile_trusted_title">Trusted devices</string>
+    <string name="cast_wait_tile_trusted_sub">connect without asking</string>
+    <string name="cast_wait_tile_trusted_a11y">Trusted devices: %1$d</string>
+    <string name="cast_wait_tile_after_title">After casting</string>
+    <string name="cast_wait_tile_after_sub">where to go back</string>
+    <string name="cast_wait_tile_after_home_a11y">After casting: Home</string>
+    <string name="cast_wait_tile_after_here_a11y">After casting: here</string>
+    <string name="cast_wait_tile_after_home">Home ›</string>
+    <string name="cast_wait_tile_after_here">Here ›</string>
+    <string name="cast_wait_tile_keep_title">Keep screen on</string>
+    <string name="cast_wait_tile_keep_sub">no screensaver</string>
+    <string name="cast_wait_footer_settings">settings</string>
+    <string name="cast_wait_footer_instructions">instructions</string>
+    <string name="cast_wait_footer_back">back</string>
+    <string name="cast_wait_footer_wifi_note">Wi-Fi stays on even over Ethernet — Wi-Fi Direct uses it</string>
+</resources>

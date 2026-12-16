@@ -16,6 +16,8 @@ import android.os.Looper
 import android.os.SystemClock
 import android.util.Log
 import com.droidlogic.miracast.SinkActivity
+import com.tvshot.launcher.R
+import com.tvshot.launcher.core.i18n.UiText
 import com.tvshot.launcher.core.system.cpu.SystemControl
 import com.tvshot.launcher.core.system.systemProperty
 import java.io.File
@@ -52,7 +54,7 @@ sealed interface MiracastEvent {
     data class Ended(val source: TrustedDevice?, val reason: MiracastEnd, val detail: String) : MiracastEvent
 
     /** Прошивка чи дозволи не дають власного приймача. [detail] — для «Розширеного» режиму. */
-    data class Unavailable(val detail: String) : MiracastEvent
+    data class Unavailable(val detail: UiText) : MiracastEvent
 }
 
 /**
@@ -118,7 +120,7 @@ class MiracastReceiver(
 
     fun start() {
         if (!SinkActivity.load()) {
-            emit(MiracastEvent.Unavailable("libwfd_jni.so не завантажилась"))
+            emit(MiracastEvent.Unavailable(UiText.res(R.string.cast_unavailable_lib)))
             return
         }
         val ch = manager.initialize(context, Looper.getMainLooper(), null)
@@ -229,7 +231,7 @@ class MiracastReceiver(
             WifiP2pManager::class.java
                 .getMethod("setWFDInfo", WifiP2pManager.Channel::class.java, cls, WifiP2pManager.ActionListener::class.java)
                 .invoke(manager, ch, info, listener("setWFDInfo($enabled)"))
-        }.onFailure { if (enabled) emit(MiracastEvent.Unavailable("setWFDInfo: ${it.cause ?: it}")) }
+        }.onFailure { if (enabled) emit(MiracastEvent.Unavailable(UiText.Raw("setWFDInfo: ${it.cause ?: it}"))) }
     }
 
     private fun onConnectionChanged(intent: Intent) {
@@ -298,7 +300,7 @@ class MiracastReceiver(
 
     private fun WifiP2pDevice?.toSource() = TrustedDevice(
         address = this?.deviceAddress.orEmpty(),
-        name = this?.deviceName?.takeIf { it.isNotBlank() } ?: "Пристрій",
+        name = this?.deviceName?.takeIf { it.isNotBlank() } ?: context.getString(R.string.cast_device_unknown),
     )
 
     private fun wfdPort(device: WifiP2pDevice): Int? = runCatching {

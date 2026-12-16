@@ -24,9 +24,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.tvshot.launcher.R
 import com.tvshot.launcher.core.design.TvShotTheme
 import com.tvshot.launcher.core.design.TvText
 import com.tvshot.launcher.feature.cast.CastLogic
@@ -64,7 +66,7 @@ class MiracastActivity : ComponentActivity() {
                         MiracastWaitingScreen(state, remember { actions() })
                     }
                     is MiracastPhase.Connecting -> MiracastConnectingScreen(p.source.name, p.step)
-                    is MiracastPhase.Casting -> CastingLayer(p.source.name, "Back двічі або утримати — завершити", plateRequests)
+                    is MiracastPhase.Casting -> CastingLayer(p.source.name, stringResource(R.string.cast_casting_hint), plateRequests)
                     is MiracastPhase.Lost -> {
                         LaunchedEffect(p) {
                             delay(MiracastRequestLogic.LOST_AUTO_RETURN_S * 1000L)
