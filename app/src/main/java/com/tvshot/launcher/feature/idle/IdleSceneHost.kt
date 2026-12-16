@@ -16,6 +16,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
@@ -169,7 +170,12 @@ private fun PhotoLayer(frame: SlideshowFrame, tint: Boolean, fadeIn: Boolean) {
     Image(
         bitmap = frame.image,
         contentDescription = null,
-        modifier = Modifier.fillMaxSize().graphicsLayer { this.alpha = alpha.value },
+        // Альфа множиться на саме малювання фото, без позаекранного шару 1920×1088 (8 МБ у кеші GPU,
+        // LN-17.8): кадр — одне зображення, перекриттів усередині немає.
+        modifier = Modifier.fillMaxSize().graphicsLayer {
+            this.alpha = alpha.value
+            compositingStrategy = CompositingStrategy.ModulateAlpha
+        },
         contentScale = if (IdleSceneLogic.cropsToFill(frame.width, frame.height)) ContentScale.Crop else ContentScale.Fit,
         colorFilter = tone,
     )
