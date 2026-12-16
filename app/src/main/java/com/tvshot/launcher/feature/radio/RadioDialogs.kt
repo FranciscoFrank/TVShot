@@ -1,5 +1,9 @@
 package com.tvshot.launcher.feature.radio
 
+import com.tvshot.launcher.core.i18n.UiText
+import com.tvshot.launcher.core.i18n.asString
+import com.tvshot.launcher.R
+import androidx.compose.ui.res.stringResource
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -53,7 +57,7 @@ internal fun AddStationDialog(existing: List<RadioStation>, onAdd: (String) -> U
     RequestInitialFocus(field)
     BackHandler(onBack = onDismiss)
     var value by remember { mutableStateOf(TextFieldValue("")) }
-    var error by remember { mutableStateOf<String?>(null) }
+    var error by remember { mutableStateOf<UiText?>(null) }
     var busy by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     fun submit() {
@@ -72,9 +76,9 @@ internal fun AddStationDialog(existing: List<RadioStation>, onAdd: (String) -> U
         }
     }
     DialogPanel {
-        TvText("Додати станцію", style = t.title)
+        TvText(stringResource(R.string.radio_add_station), style = t.title)
         TvText(
-            "Ключ станції на tavr media: частина після tavr.tvstitch.com/, наприклад HitFM.",
+            stringResource(R.string.radio_add_hint),
             style = t.body,
             color = c.textMuted,
         )
@@ -86,15 +90,24 @@ internal fun AddStationDialog(existing: List<RadioStation>, onAdd: (String) -> U
             },
             onDone = ::submit,
             requester = field,
-            description = "Ключ станції",
+            description = stringResource(R.string.radio_key_field),
             down = confirm,
         )
         val message = error
-        if (message != null) TvText(message, style = t.bodyS, color = c.error)
-        else TvText(if (busy) "Перевіряємо станцію…" else "ОК на полі відкриває клавіатуру", style = t.meta, color = c.textMuted)
+        if (message != null) TvText(message.asString(), style = t.bodyS, color = c.error)
+        else TvText(
+            stringResource(if (busy) R.string.radio_checking_station else R.string.radio_keyboard_hint),
+            style = t.meta,
+            color = c.textMuted,
+        )
         Row(horizontalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.m)) {
-            TvButton(text = if (busy) "Перевірка…" else "Додати", onClick = ::submit, primary = true, focusRequester = confirm)
-            TvButton(text = "Скасувати", onClick = onDismiss)
+            TvButton(
+                text = stringResource(if (busy) R.string.radio_checking else R.string.radio_add),
+                onClick = ::submit,
+                primary = true,
+                focusRequester = confirm,
+            )
+            TvButton(text = stringResource(R.string.radio_cancel), onClick = onDismiss)
         }
     }
 }
@@ -116,23 +129,23 @@ internal fun StationMenuDialog(
     DialogPanel {
         TvText(station.name, style = t.title, maxLines = 2)
         Column(verticalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.m)) {
-            val favoriteLabel = if (favorite) "Прибрати з обраного" else "Додати в обране"
+            val favoriteLabel = stringResource(if (favorite) R.string.radio_menu_favorite_remove else R.string.radio_menu_favorite_add)
             TvButton(
                 text = favoriteLabel,
                 onClick = onToggleFavorite,
                 leadingIcon = RadioIcons.Heart,
-                contentDescription = "$favoriteLabel: ${station.name}",
+                contentDescription = stringResource(R.string.radio_menu_favorite_description, favoriteLabel, station.name),
                 focusRequester = first,
             )
             if (station.custom) {
                 TvButton(
-                    text = "Прибрати зі списку",
+                    text = stringResource(R.string.radio_menu_remove),
                     onClick = onRemove,
                     leadingIcon = TvIcons.Trash,
-                    contentDescription = "Прибрати станцію ${station.name} зі списку",
+                    contentDescription = stringResource(R.string.radio_menu_remove_description, station.name),
                 )
             }
         }
-        TvText("Назад: закрити", style = t.meta, color = c.textMuted)
+        TvText(stringResource(R.string.radio_dialog_back_hint), style = t.meta, color = c.textMuted)
     }
 }

@@ -3,6 +3,8 @@ package com.tvshot.launcher.feature.radio
 import androidx.compose.runtime.Immutable
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
+import com.tvshot.launcher.R
+import com.tvshot.launcher.core.i18n.UiText
 
 /** Станція ТАВР Медіа (LN-27.1): progressive MP3 за адресою `https://tavr.tvstitch.com/<slug>`. */
 @Immutable
@@ -67,7 +69,7 @@ data class RadioSnapshot(
     val station: RadioStation,
     val phase: RadioPhase,
     val icyTitle: String?,
-    val error: String?,
+    val error: UiText?,
 )
 
 /**
@@ -95,44 +97,52 @@ fun cleanIcyTitle(raw: String?, stationName: String? = null): String? {
 }
 
 /** Дружнє повідомлення про помилку потоку; мережеві коди відрізняються від збою станції. */
-fun radioErrorMessage(errorCode: Int): String = when (errorCode) {
-    PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED,
-    PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT ->
-        "Немає зв'язку з мережею. Перевірте інтернет і спробуйте ще раз."
-    PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS,
-    PlaybackException.ERROR_CODE_IO_INVALID_HTTP_CONTENT_TYPE ->
-        "Станція зараз не відповідає. Спробуйте іншу або повторіть пізніше."
-    PlaybackException.ERROR_CODE_AUDIO_TRACK_INIT_FAILED,
-    PlaybackException.ERROR_CODE_AUDIO_TRACK_WRITE_FAILED ->
-        "Не вдалося запустити звук."
-    else -> "Не вдалося увімкнути станцію. Спробуйте ще раз."
-}
+fun radioErrorMessage(errorCode: Int): UiText = UiText.res(
+    when (errorCode) {
+        PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED,
+        PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT -> R.string.radio_error_network
+        PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS,
+        PlaybackException.ERROR_CODE_IO_INVALID_HTTP_CONTENT_TYPE -> R.string.radio_error_station
+        PlaybackException.ERROR_CODE_AUDIO_TRACK_INIT_FAILED,
+        PlaybackException.ERROR_CODE_AUDIO_TRACK_WRITE_FAILED -> R.string.radio_error_audio
+        else -> R.string.radio_error_generic
+    },
+)
+
+/** Жанр станції; для власної станції (її жанр не зберігається) — «моя станція». */
+fun stationGenre(station: RadioStation): UiText =
+    if (station.custom) UiText.res(R.string.radio_genre_custom) else UiText.Raw(station.genre)
 
 /** Підпис під назвою станції в картці: «в ефірі» для поточної, що грає, інакше жанр. */
-fun stationCardSubtitle(station: RadioStation, current: RadioStation?, phase: RadioPhase?): String =
-    if (station.slug == current?.slug && phase == RadioPhase.Playing) "в ефірі" else station.genre
+fun stationCardSubtitle(station: RadioStation, current: RadioStation?, phase: RadioPhase?): UiText =
+    if (station.slug == current?.slug && phase == RadioPhase.Playing) UiText.res(R.string.radio_on_air_short)
+    else stationGenre(station)
 
 /** Позначка-чип у панелі: `НАЖИВО` лише коли звук справді йде. */
-fun radioBadge(phase: RadioPhase?): String = when (phase) {
-    RadioPhase.Playing -> "НАЖИВО"
-    RadioPhase.Loading -> "ПІДКЛЮЧЕННЯ"
-    RadioPhase.Paused -> "ПАУЗА"
-    RadioPhase.Error -> "ПОМИЛКА"
-    null -> "СТАНЦІЯ"
-}
+fun radioBadge(phase: RadioPhase?): UiText = UiText.res(
+    when (phase) {
+        RadioPhase.Playing -> R.string.radio_badge_live
+        RadioPhase.Loading -> R.string.radio_badge_connecting
+        RadioPhase.Paused -> R.string.radio_badge_paused
+        RadioPhase.Error -> R.string.radio_badge_error
+        null -> R.string.radio_badge_station
+    },
+)
 
 /** Великий рядок панелі: назва з ICY, якщо є, інакше стан. */
-fun radioHeadline(phase: RadioPhase?, icyTitle: String?): String = when (phase) {
-    null -> "Натисніть OK, щоб слухати"
-    RadioPhase.Loading -> "Підключення…"
-    RadioPhase.Paused -> "Пауза"
-    RadioPhase.Error -> "Немає звуку"
-    RadioPhase.Playing -> icyTitle ?: "Пряма трансляція"
+fun radioHeadline(phase: RadioPhase?, icyTitle: String?): UiText = when (phase) {
+    null -> UiText.res(R.string.radio_headline_idle)
+    RadioPhase.Loading -> UiText.res(R.string.radio_headline_connecting)
+    RadioPhase.Paused -> UiText.res(R.string.radio_headline_paused)
+    RadioPhase.Error -> UiText.res(R.string.radio_headline_error)
+    RadioPhase.Playing -> icyTitle?.let(UiText::Raw) ?: UiText.res(R.string.radio_headline_live)
 }
 
 /** Підпис головної кнопки: пауза, повтор після помилки чи запуск. */
-fun radioPlayLabel(phase: RadioPhase?): String = when (phase) {
-    RadioPhase.Playing, RadioPhase.Loading -> "Пауза"
-    RadioPhase.Error -> "Спробувати знову"
-    RadioPhase.Paused, null -> "Слухати"
-}
+fun radioPlayLabel(phase: RadioPhase?): UiText = UiText.res(
+    when (phase) {
+        RadioPhase.Playing, RadioPhase.Loading -> R.string.radio_play_pause
+        RadioPhase.Error -> R.string.radio_play_retry
+        RadioPhase.Paused, null -> R.string.radio_play_listen
+    },
+)

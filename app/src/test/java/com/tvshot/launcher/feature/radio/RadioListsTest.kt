@@ -1,5 +1,6 @@
 package com.tvshot.launcher.feature.radio
 
+import com.tvshot.launcher.core.i18n.UiText
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -61,8 +62,8 @@ class RadioListsTest {
     @Test
     fun emptyStatesHaveTexts() {
         RadioTab.entries.forEach {
-            assertTrue(RadioLists.emptyTitle(it).isNotBlank())
-            assertTrue(RadioLists.emptyHint(it).isNotBlank())
+            assertTrue(RadioLists.emptyTitle(it) != UiText.Empty)
+            assertTrue(RadioLists.emptyHint(it) != UiText.Empty)
         }
     }
 }

@@ -2,6 +2,8 @@ package com.tvshot.launcher.feature.radio
 
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
+import com.tvshot.launcher.R
+import com.tvshot.launcher.core.i18n.UiText
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
@@ -69,22 +71,22 @@ class RadioLogicTest {
     fun cardSubtitle() {
         val a = RadioStations.all[0]
         val b = RadioStations.all[1]
-        assertEquals("в ефірі", stationCardSubtitle(a, a, RadioPhase.Playing))
-        assertEquals(a.genre, stationCardSubtitle(a, a, RadioPhase.Paused))
-        assertEquals(b.genre, stationCardSubtitle(b, a, RadioPhase.Playing))
-        assertEquals(a.genre, stationCardSubtitle(a, null, null))
+        assertEquals(UiText.res(R.string.radio_on_air_short), stationCardSubtitle(a, a, RadioPhase.Playing))
+        assertEquals(UiText.Raw(a.genre), stationCardSubtitle(a, a, RadioPhase.Paused))
+        assertEquals(UiText.Raw(b.genre), stationCardSubtitle(b, a, RadioPhase.Playing))
+        assertEquals(UiText.Raw(a.genre), stationCardSubtitle(a, null, null))
     }
 
     @Test
     fun headlineAndLabels() {
-        assertEquals("Океан Ельзи - Обійми", radioHeadline(RadioPhase.Playing, "Океан Ельзи - Обійми"))
-        assertEquals("Пряма трансляція", radioHeadline(RadioPhase.Playing, null))
-        assertEquals("Підключення…", radioHeadline(RadioPhase.Loading, "ignored"))
-        assertEquals("Пауза", radioHeadline(RadioPhase.Paused, "ignored"))
-        assertEquals("НАЖИВО", radioBadge(RadioPhase.Playing))
-        assertEquals("ПОМИЛКА", radioBadge(RadioPhase.Error))
-        assertEquals("Спробувати знову", radioPlayLabel(RadioPhase.Error))
-        assertEquals("Пауза", radioPlayLabel(RadioPhase.Playing))
-        assertEquals("Слухати", radioPlayLabel(null))
+        assertEquals(UiText.Raw("Океан Ельзи - Обійми"), radioHeadline(RadioPhase.Playing, "Океан Ельзи - Обійми"))
+        assertEquals(UiText.res(R.string.radio_headline_live), radioHeadline(RadioPhase.Playing, null))
+        assertEquals(UiText.res(R.string.radio_headline_connecting), radioHeadline(RadioPhase.Loading, "ignored"))
+        assertEquals(UiText.res(R.string.radio_headline_paused), radioHeadline(RadioPhase.Paused, "ignored"))
+        assertEquals(UiText.res(R.string.radio_badge_live), radioBadge(RadioPhase.Playing))
+        assertEquals(UiText.res(R.string.radio_badge_error), radioBadge(RadioPhase.Error))
+        assertEquals(UiText.res(R.string.radio_play_retry), radioPlayLabel(RadioPhase.Error))
+        assertEquals(UiText.res(R.string.radio_play_pause), radioPlayLabel(RadioPhase.Playing))
+        assertEquals(UiText.res(R.string.radio_play_listen), radioPlayLabel(null))
     }
 }

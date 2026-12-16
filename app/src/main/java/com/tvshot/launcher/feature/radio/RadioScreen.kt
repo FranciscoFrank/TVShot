@@ -1,5 +1,8 @@
 package com.tvshot.launcher.feature.radio
 
+import com.tvshot.launcher.core.i18n.asString
+import com.tvshot.launcher.R
+import androidx.compose.ui.res.stringResource
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -147,14 +150,14 @@ fun RadioScreen(
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(22.dp)) {
-                IconButton(TvIcons.Back, "Назад", actions.onBack)
-                TvText("Радіо", style = t.display, maxLines = 1)
+                IconButton(TvIcons.Back, stringResource(R.string.radio_back), actions.onBack)
+                TvText(stringResource(R.string.radio_title), style = t.display, maxLines = 1)
             }
             Segmented(
-                options = RadioTab.entries.map { it.label },
+                options = RadioTab.entries.map { stringResource(it.label) },
                 selectedIndex = tab.ordinal,
                 onSelect = { actions.onTab(RadioTab.entries[it]) },
-                contentDescription = "Вкладка радіо",
+                contentDescription = stringResource(R.string.radio_tabs_description),
                 focusRequester = tabRequester,
             )
         }
@@ -253,7 +256,7 @@ private fun NowPlayingPanel(
             CoverPlaceholder(station)
             Column(verticalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.stackGapLarge)) {
                 TvText(station.name, style = t.displayL, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                TvText("${station.genre} · ТАВР Медіа", style = t.metaS, color = c.textMuted, maxLines = 1)
+                TvText(stringResource(R.string.radio_station_line, stationGenre(station).asString()), style = t.metaS, color = c.textMuted, maxLines = 1)
             }
         }
         Box(Modifier.width(2.dp).fillMaxHeight().background(c.outline, RoundedCornerShape(1.dp)))
@@ -261,7 +264,7 @@ private fun NowPlayingPanel(
         Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.SpaceBetween) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 TvText(
-                    radioBadge(phase),
+                    radioBadge(phase).asString(),
                     style = t.label,
                     color = if (failed) c.error else c.onStrong,
                     modifier = Modifier
@@ -269,11 +272,11 @@ private fun NowPlayingPanel(
                         .padding(horizontal = 14.dp, vertical = 8.dp),
                     maxLines = 1,
                 )
-                TvText("MP3 · 128 кбіт/с", style = t.metaS, color = c.textMuted, maxLines = 1)
+                TvText(stringResource(R.string.radio_stream_quality), style = t.metaS, color = c.textMuted, maxLines = 1)
             }
             Column(verticalArrangement = Arrangement.spacedBy(22.dp)) {
                 if (live && (track != null || stationBreak || snapshot.icyTitle != null)) {
-                    TvText("ЗАРАЗ В ЕФІРІ", style = t.label, color = c.textMuted, maxLines = 1)
+                    TvText(stringResource(R.string.radio_now_on_air), style = t.label, color = c.textMuted, maxLines = 1)
                 }
                 when {
                     track != null -> {
@@ -282,31 +285,31 @@ private fun NowPlayingPanel(
                         if (elapsed != null) ElapsedRow(elapsed)
                     }
                     stationBreak -> {
-                        TvText("Ефір ${station.name}", style = t.displayL, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                        TvText("між піснями", style = t.bodyL, color = c.textMuted, maxLines = 1)
+                        TvText(stringResource(R.string.radio_station_break, station.name), style = t.displayL, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        TvText(stringResource(R.string.radio_between_songs), style = t.bodyL, color = c.textMuted, maxLines = 1)
                     }
                     else -> TvText(
-                        radioHeadline(phase, snapshot?.icyTitle),
+                        radioHeadline(phase, snapshot?.icyTitle).asString(),
                         style = t.displayL,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
-                if (failed && snapshot.error != null) ErrorNote(snapshot.error)
+                if (failed && snapshot.error != null) ErrorNote(snapshot.error.asString())
             }
             Column(verticalArrangement = Arrangement.spacedBy(26.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                    RoundControl(PlayerIcons.Previous, "Попередня станція", actions.onPrevious)
+                    RoundControl(PlayerIcons.Previous, stringResource(R.string.radio_previous_station), actions.onPrevious)
                     RoundControl(
                         icon = if (phase == RadioPhase.Playing || phase == RadioPhase.Loading) PlayerIcons.Pause else PlayerIcons.Play,
-                        contentDescription = radioPlayLabel(phase),
+                        contentDescription = radioPlayLabel(phase).asString(),
                         onClick = actions.onPlayPause,
                         primary = true,
                         size = 76.dp,
                         iconSize = 34.dp,
                         focusRequester = playRequester,
                     )
-                    RoundControl(PlayerIcons.Next, "Наступна станція", actions.onNext)
+                    RoundControl(PlayerIcons.Next, stringResource(R.string.radio_next_station), actions.onNext)
                 }
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     FavoritePill(favorite, station.name) { actions.onToggleFavorite(station) }
@@ -326,7 +329,10 @@ private fun FavoritePill(favorite: Boolean, stationName: String, onClick: () -> 
     val c = TvShotTheme.colors
     TvFocusSurface(
         onClick = onClick,
-        contentDescription = (if (favorite) "Прибрати з обраного: " else "Додати в обране: ") + stationName,
+        contentDescription = stringResource(
+            if (favorite) R.string.radio_favorite_remove_description else R.string.radio_favorite_add_description,
+            stationName,
+        ),
         modifier = Modifier.height(60.dp),
         radius = 30.dp,
         scale = 1.04f,
@@ -342,7 +348,7 @@ private fun FavoritePill(favorite: Boolean, stationName: String, onClick: () -> 
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             TvIcon(if (favorite) RadioIcons.HeartFilled else RadioIcons.Heart, tint, size = 26.dp)
-            TvText(if (favorite) "В обраному" else "В обране", style = TvShotTheme.typography.bodyS, color = tint, maxLines = 1)
+            TvText(stringResource(if (favorite) R.string.radio_favorite_on else R.string.radio_favorite_off), style = TvShotTheme.typography.bodyS, color = tint, maxLines = 1)
         }
     }
 }
@@ -355,9 +361,10 @@ private fun FavoritePill(favorite: Boolean, stationName: String, onClick: () -> 
 private fun SleepTimerPill(left: String?, onClick: () -> Unit) {
     val c = TvShotTheme.colors
     val active = left != null
+    val description = if (left != null) stringResource(R.string.radio_sleep_description_active, left) else stringResource(R.string.radio_sleep_description_idle)
     TvFocusSurface(
         onClick = onClick,
-        contentDescription = if (active) "Таймер сну: $left. Змінити" else "Увімкнути таймер сну на 30 хвилин",
+        contentDescription = description,
         modifier = Modifier.height(60.dp),
         radius = 30.dp,
         scale = 1.04f,
@@ -373,7 +380,7 @@ private fun SleepTimerPill(left: String?, onClick: () -> Unit) {
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             TvIcon(com.tvshot.launcher.feature.home.ShellIcons.Timer, tint, size = 26.dp)
-            TvText(left ?: "Таймер сну", style = TvShotTheme.typography.bodyS, color = tint, maxLines = 1)
+            TvText(left ?: stringResource(R.string.radio_sleep_label), style = TvShotTheme.typography.bodyS, color = tint, maxLines = 1)
         }
     }
 }
@@ -384,7 +391,7 @@ private fun ClipPill(track: TrackEntry, onClick: () -> Unit) {
     val c = TvShotTheme.colors
     TvFocusSurface(
         onClick = onClick,
-        contentDescription = "Кліп: ${track.song}, ${track.singer}. Відкрити в SmartTube",
+        contentDescription = stringResource(R.string.radio_clip_description, track.song, track.singer),
         modifier = Modifier.height(60.dp),
         radius = 30.dp,
         scale = 1.04f,
@@ -399,7 +406,7 @@ private fun ClipPill(track: TrackEntry, onClick: () -> Unit) {
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             TvIcon(RadioIcons.Clip, tint, size = 26.dp)
-            TvText("Кліп", style = TvShotTheme.typography.bodyS, color = tint, maxLines = 1)
+            TvText(stringResource(R.string.radio_clip), style = TvShotTheme.typography.bodyS, color = tint, maxLines = 1)
         }
     }
 }
@@ -409,8 +416,9 @@ private fun ClipPill(track: TrackEntry, onClick: () -> Unit) {
 private fun ElapsedRow(elapsed: String) {
     val c = TvShotTheme.colors
     val t = TvShotTheme.typography
+    val description = stringResource(R.string.radio_elapsed_description, elapsed)
     Row(
-        Modifier.padding(top = 6.dp).semantics { contentDescription = "Зіграно $elapsed, тривалість невідома" },
+        Modifier.padding(top = 6.dp).semantics { contentDescription = description },
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(18.dp),
     ) {
@@ -443,7 +451,7 @@ private fun RecentlyPlayed(entries: List<TrackEntry>) {
             .background(c.bg, RoundedCornerShape(26.dp))
             .padding(start = 28.dp, end = 28.dp, top = 28.dp, bottom = 12.dp),
     ) {
-        TvText("НЕЩОДАВНО ГРАЛО", style = t.label, color = c.textMuted, maxLines = 1)
+        TvText(stringResource(R.string.radio_recent_title), style = t.label, color = c.textMuted, maxLines = 1)
         Spacer(Modifier.height(14.dp))
         entries.forEach { e ->
             Box(Modifier.fillMaxWidth().height(1.dp).background(c.outline))
@@ -471,6 +479,7 @@ private fun RecentlyPlayed(entries: List<TrackEntry>) {
 private fun ErrorNote(message: String) {
     val c = TvShotTheme.colors
     val shape = RoundedCornerShape(Radii.tileSmall)
+    val description = stringResource(R.string.radio_error_description, message)
     TvText(
         message,
         style = TvShotTheme.typography.bodyL,
@@ -480,7 +489,7 @@ private fun ErrorNote(message: String) {
             .background(c.errorSoft, shape)
             .border(2.dp, c.error, shape)
             .padding(horizontal = 28.dp, vertical = 20.dp)
-            .semantics { contentDescription = "Помилка. $message" },
+            .semantics { contentDescription = description },
     )
 }
 
@@ -488,11 +497,12 @@ private fun ErrorNote(message: String) {
 private fun CoverPlaceholder(station: RadioStation) {
     val c = TvShotTheme.colors
     val t = TvShotTheme.typography
+    val description = stringResource(R.string.radio_station_description, station.name)
     Box(
         Modifier
             .size(CoverSize)
             .background(c.surfaceMuted, RoundedCornerShape(30.dp))
-            .semantics { contentDescription = "Станція ${station.name}" },
+            .semantics { contentDescription = description },
     ) {
         Canvas(Modifier.fillMaxSize()) {
             val center = Offset(size.width / 2, size.height / 2)
@@ -538,7 +548,7 @@ private fun StationStrip(
     Column(verticalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.l)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             TvText(
-                if (tab == RadioTab.All) "СТАНЦІЇ ТАВР МЕДІА" else tab.label.uppercase(),
+                if (tab == RadioTab.All) stringResource(R.string.radio_strip_title) else stringResource(tab.label).uppercase(),
                 style = t.label,
                 color = c.textMuted,
                 maxLines = 1,
@@ -563,7 +573,7 @@ private fun StationStrip(
                             station = station,
                             current = current,
                             favorite = station.slug in favorites,
-                            subtitle = stationCardSubtitle(station, selected, snapshot?.phase),
+                            subtitle = stationCardSubtitle(station, selected, snapshot?.phase).asString(),
                             onClick = { actions.onStation(station) },
                             onLongClick = { onMenu(station) },
                             focusRequester = if (station.slug == focusSlug) startRequester else null,
@@ -582,6 +592,9 @@ private fun EmptyTab(tab: RadioTab) {
     val c = TvShotTheme.colors
     val t = TvShotTheme.typography
     val shape = RoundedCornerShape(Radii.tileSmall)
+    val title = RadioLists.emptyTitle(tab).asString()
+    val hint = RadioLists.emptyHint(tab).asString()
+    val description = stringResource(R.string.radio_empty_description, title, hint)
     Row(
         Modifier
             .fillMaxWidth()
@@ -589,13 +602,13 @@ private fun EmptyTab(tab: RadioTab) {
             .border(2.dp, c.outline, shape)
             .padding(horizontal = 28.dp)
             .semantics(mergeDescendants = true) {
-                contentDescription = RadioLists.emptyTitle(tab) + ". " + RadioLists.emptyHint(tab)
+                contentDescription = description
             },
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(28.dp),
     ) {
-        TvText(RadioLists.emptyTitle(tab), style = t.title, maxLines = 1)
-        TvText(RadioLists.emptyHint(tab), style = t.body, color = c.textMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        TvText(title, style = t.title, maxLines = 1)
+        TvText(hint, style = t.body, color = c.textMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -605,7 +618,7 @@ private fun AddStationCard(onClick: () -> Unit, focusRequester: FocusRequester) 
     val c = TvShotTheme.colors
     TvFocusSurface(
         onClick = onClick,
-        contentDescription = "Додати станцію",
+        contentDescription = stringResource(R.string.radio_add_station),
         modifier = Modifier.size(300.dp, 104.dp),
         radius = Radii.tileSmall,
         restColor = Color.Transparent,
@@ -627,7 +640,7 @@ private fun AddStationCard(onClick: () -> Unit, focusRequester: FocusRequester) 
                 TvIcon(TvIcons.Plus, if (focused) c.onStrong else c.text, size = 28.dp)
             }
             TvText(
-                "Додати станцію",
+                stringResource(R.string.radio_add_station),
                 style = TvShotTheme.typography.bodyStrong,
                 color = if (focused) c.onStrong else c.text,
                 maxLines = 1,
@@ -652,7 +665,11 @@ private fun StationCard(
     TvFocusSurface(
         onClick = onClick,
         onLongClick = onLongClick,
-        contentDescription = "${station.name}, $subtitle" + if (favorite) ", в обраному" else "",
+        contentDescription = stringResource(
+            if (favorite) R.string.radio_station_card_favorite else R.string.radio_station_card,
+            station.name,
+            subtitle,
+        ),
         modifier = Modifier.size(300.dp, 104.dp),
         radius = Radii.tileSmall,
         restBorder = if (current) c.strong else c.outline,
