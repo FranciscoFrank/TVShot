@@ -75,6 +75,16 @@ class StringResourcesTest {
     }
 
     @Test
+    fun noResourceIdInConstVal() {
+        // R8 folds a `const val` copy of an id to 0 in release builds (crash seen on the box, LN-37.4).
+        val pattern = Regex("""const\s+val\s+\w+(\s*:\s*Int)?\s*=\s*R\.""")
+        val hits = File("src/main/java").walkTopDown().filter { it.extension == "kt" }
+            .flatMap { f -> f.readLines().mapIndexedNotNull { i, line -> if (pattern.containsMatchIn(line)) "${f.name}:${i + 1}" else null } }
+            .toList()
+        assertTrue("resource ids in const val: $hits", hits.isEmpty())
+    }
+
+    @Test
     fun catalogReadsSampleCorrectly() {
         val sample = Catalog.parse(
             """

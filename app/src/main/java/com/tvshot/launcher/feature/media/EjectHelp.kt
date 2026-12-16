@@ -10,7 +10,8 @@ import com.tvshot.launcher.core.i18n.UiText
  * з коду не можна (CLAUDE.md §7), тож лаунчер пояснює це й відкриває системний екран сховища.
  */
 internal object EjectHelp {
-    @StringRes const val TITLE = R.string.media_eject_title
+    // Not `const`: R8 in release builds folded the copied id to 0 and the eject dialog crashed.
+    @StringRes val TITLE = R.string.media_eject_title
 
     /** Обробник дії перевіряє `resolveActivity` і має фолбек `ACTION_SETTINGS`. */
     fun settingsAction(usb: Boolean): String =
