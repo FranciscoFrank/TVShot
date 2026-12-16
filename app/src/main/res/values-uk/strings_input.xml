@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Key names (the keys of the bottom hint bar) -->
+    <string name="input_key_ok_hold">OK утрим.</string>
+    <string name="input_key_enter_hold">Enter утрим.</string>
+    <string name="input_key_mouse_left">ЛКМ</string>
+    <string name="input_key_mouse_right">ПКМ</string>
+    <string name="input_key_type">Друк</string>
+
+    <!-- Hint labels -->
+    <string name="input_hint_back">назад</string>
+    <string name="input_hint_open">відкрити</string>
+    <string name="input_hint_launch">запустити</string>
+    <string name="input_hint_actions">дії</string>
+    <string name="input_hint_menu">меню</string>
+    <string name="input_hint_toggle">перемкнути</string>
+    <string name="input_hint_choose">вибір</string>
+    <string name="input_hint_apply">застосувати</string>
+    <string name="input_hint_buttons">кнопки</string>
+    <string name="input_hint_press">натиснути</string>
+    <string name="input_hint_close">закрити</string>
+    <string name="input_hint_enter_text">ввести</string>
+    <string name="input_hint_select">вибрати</string>
+    <string name="input_hint_action_menu">меню дій</string>
+    <string name="input_hint_scroll">гортати</string>
+    <string name="input_hint_wheel_scroll">коліщатко — гортати</string>
+    <string name="input_hint_navigate">навігація</string>
+    <string name="input_hint_types_text">вводить текст</string>
+    <string name="input_hint_done">готово</string>
+
+    <!-- Mouse connected toast -->
+    <string name="input_mouse_connected_title">Підключено мишу</string>
+    <string name="input_mouse_connected_hint">курсор увімкнено · D-pad поверне фокус</string>
+    <string name="input_mouse_connected_a11y">%1$s, %2$s</string>
+</resources>

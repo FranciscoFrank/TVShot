@@ -66,13 +66,14 @@ fun InputOverlay(
 private fun BoxScope.HintBarHost(sink: HintSink, mode: InputMode, canGoBack: Boolean) {
     if (sink.suppressed > 0) return
     val override = sink.override
-    val hints = when {
+    val specs = when {
         override != null -> HintMapping.adapt(override, mode)
         else -> {
             val kind = (if (mode == InputMode.Mouse) sink.hovered else null) ?: sink.focused ?: return
             HintMapping.hints(kind, mode).let { if (canGoBack) it else HintMapping.withoutBack(it) }
         }
     }
+    val hints = specs.toKeyHints()
     val placement = if (override != null) sink.overridePlacement else HintPlacement.Screen
     when (placement.side) {
         HintPlacement.Side.Screen ->

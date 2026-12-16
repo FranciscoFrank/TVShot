@@ -1,6 +1,8 @@
 package com.tvshot.launcher.feature.input
 
 import android.view.InputDevice
+import com.tvshot.launcher.R
+import com.tvshot.launcher.core.i18n.UiText
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -65,8 +67,14 @@ class InputModeTest {
 
     @Test
     fun hintsPerMode() {
-        assertEquals(listOf("ЛКМ", "ПКМ", "⇕", "Esc"), hintsFor(InputMode.Mouse).map { it.key })
-        assertEquals(listOf("← ↑ → ↓", "Enter", "Esc"), hintsFor(InputMode.Keyboard).map { it.key })
+        assertEquals(
+            listOf(UiText.res(R.string.input_key_mouse_left), UiText.res(R.string.input_key_mouse_right), UiText.Raw("⇕"), UiText.Raw("Esc")),
+            hintsFor(InputMode.Mouse).map { it.key },
+        )
+        assertEquals(
+            listOf(UiText.Raw("← ↑ → ↓"), UiText.Raw("Enter"), UiText.Raw("Esc")),
+            hintsFor(InputMode.Keyboard).map { it.key },
+        )
         assertTrue(hintsFor(InputMode.Remote).isEmpty())
     }
 }

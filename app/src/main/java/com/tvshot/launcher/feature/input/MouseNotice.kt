@@ -25,8 +25,10 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.tvshot.launcher.R
 import com.tvshot.launcher.core.design.Radii
 import com.tvshot.launcher.core.design.AnimationMode
 import com.tvshot.launcher.core.design.LocalAnimationMode
@@ -48,9 +50,6 @@ private val MouseIcon: ImageVector by lazy {
     }.build()
 }
 
-internal const val MOUSE_NOTICE_TITLE = "Підключено мишу"
-internal const val MOUSE_NOTICE_HINT = "курсор увімкнено · D-pad поверне фокус"
-
 /**
  * Тост «Підключено мишу» (макет MouseMode): пілюля `strong` 56 dp з тінню. Показ і ховання
  * лише прозорістю через `graphicsLayer`; сам час показу (≈3 с) задає викликач.
@@ -69,6 +68,9 @@ fun MouseConnectedNotice(visible: Boolean, modifier: Modifier = Modifier) {
     val titleStyle = remember(t) { t.bodyM.copy(fontWeight = FontWeight.Medium) }
     val hintStyle = t.metaS
     if (alpha == 0f && !visible) return
+    val title = stringResource(R.string.input_mouse_connected_title)
+    val hint = stringResource(R.string.input_mouse_connected_hint)
+    val a11y = stringResource(R.string.input_mouse_connected_a11y, title, hint)
     Row(
         modifier = modifier
             .graphicsLayer {
@@ -79,7 +81,7 @@ fun MouseConnectedNotice(visible: Boolean, modifier: Modifier = Modifier) {
             }
             .semantics {
                 liveRegion = LiveRegionMode.Polite
-                contentDescription = "$MOUSE_NOTICE_TITLE, $MOUSE_NOTICE_HINT"
+                contentDescription = a11y
             }
             .height(56.dp)
             .background(c.strong, RoundedCornerShape(Radii.tileLarge))
@@ -88,7 +90,7 @@ fun MouseConnectedNotice(visible: Boolean, modifier: Modifier = Modifier) {
         horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         TvIcon(MouseIcon, c.onStrong, size = 24.dp)
-        TvText(MOUSE_NOTICE_TITLE, style = titleStyle, color = c.onStrong, maxLines = 1)
-        TvText(MOUSE_NOTICE_HINT, style = hintStyle, color = c.onStrongMuted, maxLines = 1)
+        TvText(title, style = titleStyle, color = c.onStrong, maxLines = 1)
+        TvText(hint, style = hintStyle, color = c.onStrongMuted, maxLines = 1)
     }
 }
