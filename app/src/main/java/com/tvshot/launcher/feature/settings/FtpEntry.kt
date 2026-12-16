@@ -1,6 +1,8 @@
 package com.tvshot.launcher.feature.settings
 
 import androidx.compose.runtime.Composable
+import com.tvshot.launcher.core.i18n.UiText
+import com.tvshot.launcher.R
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -38,7 +40,7 @@ internal fun FtpContent.toUiState(header: SettingsHeaderState): FtpUiState {
         header = header,
         enabled = runtime.running,
         nowMinutes = cal.get(Calendar.HOUR_OF_DAY) * 60 + cal.get(Calendar.MINUTE),
-        address = ip?.let { FtpAddress.url(it, FtpServer.DEFAULT_PORT) } ?: "мережі немає",
+        address = ip?.let { FtpAddress.url(it, FtpServer.DEFAULT_PORT) }?.let { UiText.Raw(it) } ?: UiText.res(R.string.settings_ftp_address_none),
         login = FtpServer.USER,
         password = s.password,
         root = s.root,
@@ -47,7 +49,7 @@ internal fun FtpContent.toUiState(header: SettingsHeaderState): FtpUiState {
         connections = runtime.connections.map {
             FtpConnection(
                 ip = it.ip,
-                client = "FTP-клієнт",
+                client = UiText.res(R.string.settings_ftp_client),
                 duration = ftpDuration(nowMs - it.openedAt),
                 transferName = it.transferName?.let { n -> (if (it.upload) "↑ " else "↓ ") + n },
                 progress = it.progress,

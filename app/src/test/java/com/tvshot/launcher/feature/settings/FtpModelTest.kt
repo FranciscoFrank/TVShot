@@ -1,26 +1,30 @@
 package com.tvshot.launcher.feature.settings
 
 import org.junit.Assert.assertEquals
+import com.tvshot.launcher.core.i18n.UiText
+import com.tvshot.launcher.R
 import org.junit.Assert.assertNull
 import org.junit.Test
 
 class FtpModelTest {
     @Test fun formatsDuration() {
-        assertEquals("щойно", ftpDuration(30_000))
-        assertEquals("5 хв", ftpDuration(5 * 60_000L))
-        assertEquals("1 год 5 хв", ftpDuration(65 * 60_000L))
+        assertEquals(UiText.res(R.string.settings_ftp_duration_now), ftpDuration(30_000))
+        assertEquals(UiText.res(R.string.settings_ftp_duration_minutes, 5L), ftpDuration(5 * 60_000L))
+        assertEquals(UiText.res(R.string.settings_ftp_duration_hours, 1L, 5L), ftpDuration(65 * 60_000L))
     }
 
     @Test fun formatsFreeSpace() {
-        assertEquals("—", ftpFreeSpace(null))
-        assertEquals("850 МБ", ftpFreeSpace(850L shl 20))
-        assertEquals("2,0 ГБ", ftpFreeSpace(2L shl 30))
+        assertEquals(UiText.Raw("—"), ftpFreeSpace(null))
+        assertEquals(UiText.res(R.string.settings_ftp_free_mb, 850L), ftpFreeSpace(850L shl 20))
+        assertEquals(UiText.res(R.string.settings_ftp_free_gb, 2.0), ftpFreeSpace(2L shl 30))
     }
 
     @Test fun explainsRootProblems() {
         assertNull(ftpRootNote(FtpRoot.Media, available = true, writable = true))
-        assertEquals("флешку не знайдено", ftpRootNote(FtpRoot.Usb, available = false, writable = false))
-        assertEquals("на флешку запис недоступний: лише читання", ftpRootNote(FtpRoot.Usb, available = true, writable = false))
+        assertEquals(UiText.res(R.string.settings_ftp_root_note_usb_missing), ftpRootNote(FtpRoot.Usb, available = false, writable = false))
+        assertEquals(UiText.res(R.string.settings_ftp_root_note_unavailable), ftpRootNote(FtpRoot.Media, available = false, writable = false))
+        assertEquals(UiText.res(R.string.settings_ftp_root_note_usb_read_only), ftpRootNote(FtpRoot.Usb, available = true, writable = false))
+        assertEquals(UiText.res(R.string.settings_ftp_root_note_read_only), ftpRootNote(FtpRoot.Media, available = true, writable = false))
     }
 
     @Test fun splitsFingerprintIntoFourLines() {

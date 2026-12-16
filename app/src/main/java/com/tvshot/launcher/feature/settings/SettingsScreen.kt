@@ -24,6 +24,9 @@ import androidx.compose.ui.unit.dp
 import com.tvshot.launcher.core.design.SectionLabel
 import com.tvshot.launcher.core.data.apps.AppIconStyle
 import com.tvshot.launcher.core.design.label
+import androidx.compose.ui.res.stringResource
+import com.tvshot.launcher.R
+import com.tvshot.launcher.core.i18n.asString
 import com.tvshot.launcher.core.design.AnimationMode
 import com.tvshot.launcher.core.design.Radii
 import com.tvshot.launcher.core.design.SettingToggleRow
@@ -33,11 +36,6 @@ import com.tvshot.launcher.core.design.TvFocusSurface
 import com.tvshot.launcher.core.design.TvShotTheme
 import com.tvshot.launcher.core.design.TvText
 
-private val animationOptions = AnimationMode.entries.map { it.label() }
-private val themeOptions = ThemeChoice.entries.map { it.label }
-private val tileOptions = TileSize.entries.map { it.label }
-private val iconStyleOptions = AppIconStyle.entries.map { it.label() }
-
 /** «Вигляд і анімації» (макет Settings): налаштування посередині, «Про пристрій» і ADB праворуч. */
 @Composable
 fun SettingsScreen(
@@ -46,6 +44,10 @@ fun SettingsScreen(
     modifier: Modifier = Modifier,
 ) {
     val technical = ModeVisibility.showTechnicalCards(LocalUiMode.current)
+    val animationOptions = AnimationMode.entries.map { it.label() }
+    val themeOptions = ThemeChoice.entries.map { stringResource(it.label) }
+    val tileOptions = TileSize.entries.map { stringResource(it.label) }
+    val iconStyleOptions = AppIconStyle.entries.map { it.label().asString() }
     // Майстер підміняє екран; після повернення список прокручено донизу, тож фокус ставимо
     // на рядок, з якого його відкрили (§5), а не на перший (LN-7.9).
     var fromWizard by rememberSaveable { mutableStateOf(false) }
@@ -68,19 +70,19 @@ fun SettingsScreen(
         SectionList(Modifier.weight(1f)) {
             item(key = "animation") {
                 SegmentedSettingRow(
-                    title = "Анімації",
-                    subtitle = state.animation.hint(),
+                    title = stringResource(R.string.settings_appearance_animations),
+                    subtitle = state.animation.hint().asString(),
                     options = animationOptions,
                     selectedIndex = state.animation.ordinal,
                     onSelect = { actions.onAnimation(AnimationMode.entries[it]) },
                     focusRequester = first,
                 )
             }
-            item(key = "accent") { AccentSettingRow("Акцентний колір", state.accent, actions.onAccent) }
+            item(key = "accent") { AccentSettingRow(stringResource(R.string.settings_appearance_accent), state.accent, actions.onAccent) }
             item(key = "theme") {
                 SegmentedSettingRow(
-                    title = "Тема",
-                    subtitle = "або автоматично за часом доби",
+                    title = stringResource(R.string.settings_appearance_theme),
+                    subtitle = stringResource(R.string.settings_appearance_theme_hint),
                     options = themeOptions,
                     selectedIndex = state.theme.ordinal,
                     onSelect = { actions.onTheme(ThemeChoice.entries[it]) },
@@ -88,8 +90,8 @@ fun SettingsScreen(
             }
             item(key = "tiles") {
                 SegmentedSettingRow(
-                    title = "Розмір плиток",
-                    subtitle = state.tileSize.hint,
+                    title = stringResource(R.string.settings_appearance_tiles),
+                    subtitle = stringResource(state.tileSize.hint),
                     options = tileOptions,
                     selectedIndex = state.tileSize.ordinal,
                     onSelect = { actions.onTileSize(TileSize.entries[it]) },
@@ -97,8 +99,8 @@ fun SettingsScreen(
             }
             item(key = "iconStyle") {
                 SegmentedSettingRow(
-                    title = "Іконки застосунків",
-                    subtitle = state.iconStyle.hint(),
+                    title = stringResource(R.string.settings_appearance_icons),
+                    subtitle = state.iconStyle.hint().asString(),
                     options = iconStyleOptions,
                     selectedIndex = state.iconStyle.ordinal,
                     onSelect = { actions.onIconStyle(AppIconStyle.entries[it]) },
@@ -107,8 +109,8 @@ fun SettingsScreen(
             if (state.iconStyle == AppIconStyle.TvShot) {
                 item(key = "monograms") {
                     SettingToggleRow(
-                        title = "Монограми для решти застосунків",
-                        subtitle = "дві літери замість чужої іконки",
+                        title = stringResource(R.string.settings_appearance_monograms),
+                        subtitle = stringResource(R.string.settings_appearance_monograms_hint),
                         checked = state.monograms,
                         onCheckedChange = actions.onMonograms,
                     )
@@ -116,24 +118,24 @@ fun SettingsScreen(
             }
             item(key = "clock24") {
                 SettingToggleRow(
-                    title = "Годинник у форматі 24 год",
-                    subtitle = "09:52 · дата під годинником",
+                    title = stringResource(R.string.settings_appearance_clock24),
+                    subtitle = stringResource(R.string.settings_appearance_clock24_hint),
                     checked = state.clock24,
                     onCheckedChange = actions.onClock24,
                 )
             }
             item(key = "patterns") {
                 SettingToggleRow(
-                    title = "Фонові візерунки",
-                    subtitle = "Статичні, без живих шпалер",
+                    title = stringResource(R.string.settings_appearance_patterns),
+                    subtitle = stringResource(R.string.settings_appearance_patterns_hint),
                     checked = state.patterns,
                     onCheckedChange = actions.onPatterns,
                 )
             }
             item(key = "seasonal") {
                 SettingToggleRow(
-                    title = "Сезонне оформлення",
-                    subtitle = "Сніг узимку, гарбузи на Гелловін, мушлі влітку",
+                    title = stringResource(R.string.settings_appearance_seasonal),
+                    subtitle = stringResource(R.string.settings_appearance_seasonal_hint),
                     checked = state.seasonal,
                     onCheckedChange = actions.onSeasonal,
                 )
@@ -141,16 +143,16 @@ fun SettingsScreen(
             if (technical) {
                 item(key = "hints") {
                     SettingToggleRow(
-                        title = "Показувати підказки",
-                        subtitle = "кнопки внизу екрана; у простому режимі завжди",
+                        title = stringResource(R.string.settings_appearance_hints),
+                        subtitle = stringResource(R.string.settings_appearance_hints_hint),
                         checked = state.showHints,
                         onCheckedChange = actions.onShowHints,
                     )
                 }
                 item(key = "statusBar") {
                     SettingToggleRow(
-                        title = "Рядок стану внизу",
-                        subtitle = "CPU · RAM · сховище · температура",
+                        title = stringResource(R.string.settings_appearance_statusbar),
+                        subtitle = stringResource(R.string.settings_appearance_statusbar_hint),
                         checked = state.statusBar,
                         onCheckedChange = actions.onStatusBar,
                     )
@@ -158,8 +160,8 @@ fun SettingsScreen(
                 if (state.cpuTunable) {
                     item(key = "fastCpu") {
                         SettingToggleRow(
-                            title = "Швидкий відгук процесора",
-                            subtitle = "плавніший фокус · ядра не засинають",
+                            title = stringResource(R.string.settings_appearance_fastcpu),
+                            subtitle = stringResource(R.string.settings_appearance_fastcpu_hint),
                             checked = state.fastCpu,
                             onCheckedChange = actions.onFastCpu,
                         )
@@ -172,11 +174,11 @@ fun SettingsScreen(
                         fromWizard = true
                         actions.onOnboarding()
                     },
-                    contentDescription = "Показати майстер першого запуску",
+                    contentDescription = stringResource(R.string.settings_appearance_wizard_description),
                     focusRequester = wizardRequester,
                 ) {
-                    TvText("Майстер першого запуску", style = TvShotTheme.typography.title)
-                    TvText("показати знову", style = TvShotTheme.typography.meta, color = TvShotTheme.colors.textMuted)
+                    TvText(stringResource(R.string.settings_appearance_wizard), style = TvShotTheme.typography.title)
+                    TvText(stringResource(R.string.settings_appearance_wizard_hint), style = TvShotTheme.typography.meta, color = TvShotTheme.colors.textMuted)
                 }
             }
         }
@@ -195,7 +197,7 @@ internal fun DeviceCard(info: DeviceInfoUiState, modifier: Modifier = Modifier) 
             .padding(28.dp),
         verticalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.l),
     ) {
-        SectionLabel("Про пристрій", color = c.onStrongMuted)
+        SectionLabel(stringResource(R.string.settings_device_title), color = c.onStrongMuted)
         TvText(
             info.model,
             modifier = Modifier.padding(bottom = 4.dp),
@@ -238,10 +240,9 @@ internal fun DeviceCard(info: DeviceInfoUiState, modifier: Modifier = Modifier) 
 internal fun AdbCard(info: DeviceInfoUiState, onOpen: () -> Unit, modifier: Modifier = Modifier) {
     val c = TvShotTheme.colors
     val t = TvShotTheme.typography
-    val state = if (info.adbEnabled) "увімкнено" else "вимкнено"
     TvFocusSurface(
         onClick = onOpen,
-        contentDescription = "Мережевий ADB: $state. Відкрити параметри розробника",
+        contentDescription = stringResource(if (info.adbEnabled) R.string.settings_adb_description_on else R.string.settings_adb_description_off),
         modifier = modifier.fillMaxWidth(),
         radius = Radii.settingRow,
         scale = 1f,
@@ -258,7 +259,7 @@ internal fun AdbCard(info: DeviceInfoUiState, onOpen: () -> Unit, modifier: Modi
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
-                TvText("Мережевий ADB", style = t.titleM)
+                TvText(stringResource(R.string.settings_adb_title), style = t.titleM)
                 ToggleSwitch(info.adbEnabled)
             }
             TvText(info.adbHint, style = t.metaS, color = c.textMuted)

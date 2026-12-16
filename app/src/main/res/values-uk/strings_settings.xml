@@ -1,0 +1,371 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Settings screens (LN-37.4). Conventions: docs/I18N.md. -->
+<resources>
+    <!-- Android block: item titles and subtitles -->
+    <string name="settings_android_network_title">Мережа</string>
+    <string name="settings_android_network_subtitle">Як приставка підключається до інтернету.</string>
+    <string name="settings_android_display_title">Екран</string>
+    <string name="settings_android_display_subtitle">Роздільна здатність, HDR і HDMI-CEC.</string>
+    <string name="settings_android_sound_title">Звук</string>
+    <string name="settings_android_sound_subtitle">Гучність і куди йде звук.</string>
+    <string name="settings_android_apps_title">Застосунки</string>
+    <string name="settings_android_apps_subtitle">Встановлені застосунки, їхній розмір і дозволи.</string>
+    <string name="settings_android_storage_title">Сховище</string>
+    <string name="settings_android_storage_subtitle">Що займає місце і як його звільнити.</string>
+    <string name="settings_android_date_title">Дата і мова</string>
+    <string name="settings_android_date_subtitle">Мова системи, час і розкладки клавіатури.</string>
+    <string name="settings_android_security_title">Безпека</string>
+    <string name="settings_android_security_subtitle">Звідки ставити застосунки і хто що може.</string>
+    <string name="settings_android_about_title">Про пристрій</string>
+    <string name="settings_android_about_subtitle">Назва, перезавантаження і скидання.</string>
+
+    <!-- Appearance -->
+    <string name="settings_animation_hint_full">Масштаб, тінь і переходи</string>
+    <string name="settings_animation_hint_light">Легкі — тільки фокус і переходи</string>
+    <string name="settings_animation_hint_off">Без анімацій, фокус показує кільце</string>
+    <string name="settings_theme_light">Світла</string>
+    <string name="settings_theme_dark">Темна</string>
+    <string name="settings_theme_auto">Авто</string>
+    <string name="settings_tiles_compact">Компактні</string>
+    <string name="settings_tiles_compact_hint">10 застосунків у рядку</string>
+    <string name="settings_tiles_regular">Звичайні</string>
+    <string name="settings_tiles_regular_hint">8 застосунків у рядку</string>
+    <string name="settings_icon_style_original">Оригінальні</string>
+    <string name="settings_icon_style_original_hint">Такі, як їх зробив автор застосунку</string>
+    <string name="settings_icon_style_tvshot_hint">Єдиний стиль: однотонні значки на підкладці</string>
+    <string name="settings_appearance_animations">Анімації</string>
+    <string name="settings_appearance_accent">Акцентний колір</string>
+    <string name="settings_appearance_theme">Тема</string>
+    <string name="settings_appearance_theme_hint">або автоматично за часом доби</string>
+    <string name="settings_appearance_tiles">Розмір плиток</string>
+    <string name="settings_appearance_icons">Іконки застосунків</string>
+    <string name="settings_appearance_monograms">Монограми для решти застосунків</string>
+    <string name="settings_appearance_monograms_hint">дві літери замість чужої іконки</string>
+    <string name="settings_appearance_clock24">Годинник у форматі 24 год</string>
+    <string name="settings_appearance_clock24_hint">09:52 · дата під годинником</string>
+    <string name="settings_appearance_patterns">Фонові візерунки</string>
+    <string name="settings_appearance_patterns_hint">Статичні, без живих шпалер</string>
+    <string name="settings_appearance_seasonal">Сезонне оформлення</string>
+    <string name="settings_appearance_seasonal_hint">Сніг узимку, гарбузи на Гелловін, мушлі влітку</string>
+    <string name="settings_appearance_hints">Показувати підказки</string>
+    <string name="settings_appearance_hints_hint">кнопки внизу екрана; у простому режимі завжди</string>
+    <string name="settings_appearance_statusbar">Рядок стану внизу</string>
+    <string name="settings_appearance_statusbar_hint">CPU · RAM · сховище · температура</string>
+    <string name="settings_appearance_fastcpu">Швидкий відгук процесора</string>
+    <string name="settings_appearance_fastcpu_hint">плавніший фокус · ядра не засинають</string>
+    <string name="settings_appearance_wizard">Майстер першого запуску</string>
+    <string name="settings_appearance_wizard_hint">показати знову</string>
+    <string name="settings_appearance_wizard_description">Показати майстер першого запуску</string>
+    <string name="settings_device_title">Про пристрій</string>
+    <string name="settings_adb_title">Мережевий ADB</string>
+    <string name="settings_adb_description_on">Мережевий ADB: увімкнено. Відкрити параметри розробника</string>
+    <string name="settings_adb_description_off">Мережевий ADB: вимкнено. Відкрити параметри розробника</string>
+
+    <!-- Shared components -->
+    <string name="settings_row_selected">%1$s, вибрано</string>
+    <string name="settings_state_on">Увімкнено</string>
+    <string name="settings_state_off">Вимкнено</string>
+    <string name="settings_preview_label">Перегляд</string>
+    <string name="settings_stepper_earlier">%1$s: раніше</string>
+    <string name="settings_stepper_later">%1$s: пізніше</string>
+
+    <!-- Clock tabs and the Home tab -->
+    <string name="settings_clock_tab_home">Головний екран</string>
+    <string name="settings_clock_tab_idle">Заставка</string>
+    <string name="settings_clock_hint_title">Без секунд — спокійніше</string>
+    <string name="settings_clock_hint_body">Годинник оновлюється раз на хвилину. Секунди корисні хіба для кухонного таймера.</string>
+    <string name="settings_clock_content">Що показувати</string>
+    <string name="settings_clock_hour_format">Формат часу</string>
+    <string name="settings_clock_hour24">24 год</string>
+    <string name="settings_clock_hour12">12 год</string>
+    <string name="settings_clock_seconds">Секунди</string>
+    <string name="settings_clock_seconds_hint">оновлення щосекунди — трохи більше роботи</string>
+    <string name="settings_clock_date_format">Формат дати</string>
+    <string name="settings_clock_weather">Погода біля годинника</string>
+    <string name="settings_clock_weather_hint">місто: Головний екран › Погода</string>
+    <string name="settings_clock_city">Місто для погоди</string>
+    <string name="settings_clock_city_hint">вибір зі списку або пошук</string>
+
+    <!-- Screensaver -->
+    <string name="settings_idle_mode_clock">Годинник</string>
+    <string name="settings_idle_mode_photo">Фото</string>
+    <string name="settings_idle_mode_photo_clock">Фото + годинник</string>
+    <string name="settings_idle_clock_time_date">Час і дата</string>
+    <string name="settings_idle_clock_time_only">Лише час</string>
+    <string name="settings_idle_clock_none">Без годинника</string>
+    <string name="settings_idle_hint_accent_title">Фото під акцент</string>
+    <string name="settings_idle_hint_usb_title">«Тонувати» = під акцент</string>
+    <string name="settings_idle_hint_own_title">Моя заставка</string>
+    <string name="settings_idle_hint_scenes_title">Ілюстрації</string>
+    <string name="settings_idle_hint_accent_body">Добірка підібрана під акцент теми: зміниш акцент — зміниться й добірка.</string>
+    <string name="settings_idle_hint_usb_body">Фото з флешки злегка підфарбовується в кольори теми.</string>
+    <string name="settings_idle_hint_scenes_body">Спокійні малюнки пагорбів, хвиль і кілець у кольорах теми й акценту. Малюються на місці, пам\'яті майже не займають.</string>
+    <string name="settings_idle_hint_own_body_folder">Поклади фото й відео в папку %1$s у внутрішній пам\'яті: через FTP-сервер лаунчера чи з флешки.</string>
+    <string name="settings_idle_hint_own_body_playback">Відео грають без звуку до кінця, фото змінюються з вибраним інтервалом.</string>
+    <string name="settings_idle_system_link">Яка заставка — системне налаштування ↗</string>
+    <string name="settings_idle_mode">Що показувати</string>
+    <string name="settings_idle_timeout">Вмикати через</string>
+    <string name="settings_idle_timeout_hint">бездіяльності</string>
+    <string name="settings_idle_timeout_system">змінюється в системі ↗</string>
+    <string name="settings_idle_interval">Змінювати фото</string>
+    <string name="settings_idle_source">Звідки фото</string>
+    <string name="settings_idle_collection">Колекція</string>
+    <string name="settings_idle_collection_hint">фото й автори · під акцент теми</string>
+    <string name="settings_idle_own_folder">Папка</string>
+    <string name="settings_idle_own_folder_hint">внутрішня пам\'ять › %1$s · OK = перечитати</string>
+    <string name="settings_idle_own_not_created">папку не створено</string>
+    <string name="settings_idle_usb_folder">Папка з фото</string>
+    <string name="settings_idle_usb_folder_none">Не вибрано</string>
+    <string name="settings_idle_usb_folder_hint">на флешці або SD-картці</string>
+    <string name="settings_idle_clock">Годинник</string>
+    <string name="settings_idle_seconds">Секунди</string>
+    <string name="settings_idle_weather">Погода</string>
+    <string name="settings_idle_music">Музика</string>
+    <string name="settings_idle_tint">Тонувати</string>
+    <string name="settings_idle_blur">Розмиття</string>
+    <string name="settings_idle_blur_off">вимк</string>
+    <string name="settings_idle_blur_hint">◄ ► сила, ліворуч до кінця = вимкнено</string>
+    <string name="settings_idle_collection_label_empty">%1$s · фото не завантажено</string>
+    <plurals name="settings_idle_collection_label_count">
+        <item quantity="one">%1$s · %2$d фото</item>
+        <item quantity="few">%1$s · %2$d фото</item>
+        <item quantity="many">%1$s · %2$d фото</item>
+        <item quantity="other">%1$s · %2$d фото</item>
+    </plurals>
+
+    <!-- Screensaver collection -->
+    <string name="settings_collection_title">Колекція «%1$s»</string>
+    <string name="settings_collection_intro">Фото з Unsplash під акцент теми. Зміниш акцент — зміниться й добірка.</string>
+    <string name="settings_collection_loading">Читаю…</string>
+    <string name="settings_collection_empty">Фото цієї колекції ще не завантажено на приставку.</string>
+    <string name="settings_collection_photo_description">Фото: %1$s</string>
+    <string name="settings_collection_viewer_description">Фото: %1$s, %2$d з %3$d</string>
+    <string name="settings_collection_viewer_caption">Фото: %1$s · Unsplash · %2$d / %3$d</string>
+    <string name="settings_collection_hint_browse">гортати</string>
+    <string name="settings_collection_hint_back">до колекції</string>
+
+    <!-- Screensaver folder picker -->
+    <string name="settings_folder_picker_title">Папка з фото</string>
+    <string name="settings_folder_picker_choose_volume">Оберіть накопичувач</string>
+    <string name="settings_folder_picker_permission_message">Щоб побачити флешку, дозвольте застосунку читати накопичувачі.</string>
+    <string name="settings_folder_picker_permission_button">Дозволити доступ</string>
+    <string name="settings_folder_picker_loading">Читаю…</string>
+    <string name="settings_folder_picker_no_volumes">Накопичувачів не знайдено. Підключіть флешку або SD-картку.</string>
+    <string name="settings_folder_picker_choose_this">Обрати цю папку</string>
+    <string name="settings_folder_picker_empty">Підпапок немає</string>
+
+    <!-- Home screen settings -->
+    <string name="settings_home_builtin_cast">Трансляція</string>
+    <string name="settings_home_builtin_media">Медіа</string>
+    <string name="settings_home_builtin_radio">Радіо</string>
+    <string name="settings_home_hint_title">Автозапуск</string>
+    <string name="settings_home_hint_after_boot">Після ввімкнення приставки лаунчер сам відкриє вибраний застосунок.</string>
+    <string name="settings_home_hint_delay">Затримка дає системі й мережі піднятися.</string>
+    <string name="settings_home_hidden">Приховані застосунки</string>
+    <string name="settings_home_hidden_hint">відкрити</string>
+    <string name="settings_home_restore">Повернути плитку «%1$s»</string>
+    <string name="settings_home_restore_hint">на «Головне»</string>
+    <string name="settings_home_restore_description">Повернути плитку %1$s на головний екран</string>
+    <string name="settings_home_autostart_label">Автозапуск після ввімкнення</string>
+    <string name="settings_home_app">Застосунок</string>
+    <string name="settings_home_launcher_only">Лише лаунчер</string>
+    <string name="settings_home_app_description">Застосунок для автозапуску: %1$s</string>
+    <string name="settings_home_app_description_none">Застосунок для автозапуску: лише лаунчер</string>
+    <string name="settings_home_delay">Затримка</string>
+    <string name="settings_home_delay_hint">після завантаження системи</string>
+    <string name="settings_home_reset_label">Скидання</string>
+    <string name="settings_home_reset">Скинути налаштування лаунчера</string>
+    <string name="settings_home_reset_confirm">Повернути типові тему, закріплені, приховані, місто й автозапуск? PIN збережеться.</string>
+    <string name="settings_home_reset_cancel">Скасувати</string>
+    <string name="settings_home_reset_do">Скинути</string>
+
+    <!-- Hidden apps -->
+    <string name="settings_hidden_back">Назад</string>
+    <string name="settings_hidden_breadcrumb">Головний екран ›</string>
+    <string name="settings_hidden_intro">Вимкнені тут не показуються на головному екрані, але працюють як звичайно.</string>
+    <string name="settings_hidden_hint_title">Нічого не видаляється</string>
+    <string name="settings_hidden_hint_tile">Приховування лише прибирає плитку.</string>
+    <string name="settings_hidden_hint_restore">Повернути застосунок можна тут у будь-який момент.</string>
+    <string name="settings_hidden_show_description">Показати %1$s на головному екрані</string>
+    <string name="settings_hidden_row_state">приховано</string>
+    <string name="settings_hidden_show">Показати</string>
+    <string name="settings_hidden_empty_title">Немає прихованих застосунків</string>
+    <string name="settings_hidden_empty_body">Щоб приховати застосунок, утримуйте OK на його плитці й виберіть «Приховати».</string>
+    <string name="settings_hidden_counter_label">Приховано</string>
+    <plurals name="settings_hidden_counter_total">
+        <item quantity="one">з %d застосунку</item>
+        <item quantity="few">з %d застосунків</item>
+        <item quantity="many">з %d застосунків</item>
+        <item quantity="other">з %d застосунків</item>
+    </plurals>
+
+    <!-- Island settings -->
+    <string name="settings_island_alerts">Повітряна тривога</string>
+    <string name="settings_island_alerts_off">вимкнено</string>
+    <string name="settings_island_ecoflow">Зарядна станція EcoFlow</string>
+    <string name="settings_island_ecoflow_serial">станція %1$s</string>
+    <string name="settings_island_ecoflow_none">не під\'єднано</string>
+    <string name="settings_island_hint_what">Плашка праворуч на головному екрані. Сама розгортається, коли щось сталося: тривога, зникло світло, сідає станція.</string>
+    <string name="settings_island_hint_remote">Щоб відкрити її з пульта, натисніть → з крайньої плитки ряду.</string>
+
+    <!-- Stock apps -->
+    <string name="settings_stock_missing">немає на приставці</string>
+    <string name="settings_stock_replaced_by">замінює: %1$s</string>
+    <string name="settings_stock_disabled_replaced_by">вимкнено · замінює: %1$s</string>
+    <string name="settings_stock_hint_reversible">Оборотно</string>
+    <string name="settings_stock_hint_needs_system">Потрібна збірка system</string>
+    <string name="settings_stock_hint_data_kept">Вимкнений застосунок зникає зі списків, але його дані лишаються.</string>
+    <string name="settings_stock_hint_restore">Повернути — тим самим перемикачем. Запасний лаунчер і системні налаштування тут не показуються.</string>
+    <string name="settings_stock_hint_signed_only">Вимикати застосунки може лише збірка з платформним підписом.</string>
+    <string name="settings_stock_hint_read_only">Тут видно стан, але змінити його не можна.</string>
+    <string name="settings_stock_loading">Читаю…</string>
+
+    <!-- Backup -->
+    <string name="settings_backup_transition">%1$s → %2$s</string>
+    <plurals name="settings_backup_apps_added">
+        <item quantity="one">+%d застосунок</item>
+        <item quantity="few">+%d застосунки</item>
+        <item quantity="many">+%d застосунків</item>
+        <item quantity="other">+%d застосунків</item>
+    </plurals>
+    <plurals name="settings_backup_apps_removed">
+        <item quantity="one">−%d застосунок</item>
+        <item quantity="few">−%d застосунки</item>
+        <item quantity="many">−%d застосунків</item>
+        <item quantity="other">−%d застосунків</item>
+    </plurals>
+    <string name="settings_backup_included_pinned">«Головне» і порядок</string>
+    <string name="settings_backup_included_hidden">приховані</string>
+    <string name="settings_backup_included_theme">тема й акцент</string>
+    <string name="settings_backup_included_city">місто погоди</string>
+    <string name="settings_backup_included_mode">режим</string>
+    <string name="settings_backup_change_theme">Тема</string>
+    <string name="settings_backup_change_accent">Акцент</string>
+    <string name="settings_backup_change_animations">Анімації</string>
+    <string name="settings_backup_change_patterns">Візерунки фону</string>
+    <string name="settings_backup_change_pinned">«Головне»</string>
+    <string name="settings_backup_change_city">Місто погоди</string>
+    <string name="settings_backup_city_none">не вибрано</string>
+    <string name="settings_backup_change_weather">Погода</string>
+    <string name="settings_backup_change_degrees">Градуси</string>
+    <string name="settings_backup_change_alerts">Тривоги</string>
+    <string name="settings_backup_change_alert_region">Регіон тривог</string>
+    <string name="settings_backup_alert_region_other">інший</string>
+    <string name="settings_backup_change_calm_siren">Сирена в спокої</string>
+    <string name="settings_backup_change_hidden">Приховані застосунки</string>
+    <string name="settings_backup_off">вимкнено</string>
+    <string name="settings_backup_on">увімкнено</string>
+    <string name="settings_backup_list_other_order">інший склад чи порядок</string>
+    <string name="settings_backup_list_other">інший склад</string>
+    <string name="settings_backup_error_tree_access">Не вдалося запам\'ятати доступ до папки. Спробуйте обрати її ще раз.</string>
+    <string name="settings_backup_message_invalid">Цей файл не схожий на копію TV-Shot або пошкоджений.</string>
+    <string name="settings_backup_message_too_new">Копію створено новішою версією TV-Shot (схема %1$d). Оновіть лаунчер, щоб її відновити.</string>
+    <string name="settings_backup_message_same">У цій копії нічого не відрізняється від поточних налаштувань.</string>
+    <string name="settings_backup_message_restored">Налаштування відновлено.</string>
+    <string name="settings_backup_target_pick">USB: оберіть папку</string>
+    <string name="settings_backup_export_path">%1$s / %2$s</string>
+    <string name="settings_backup_pin_note">PIN у копію не потрапляє: на новій приставці його задають заново.</string>
+    <string name="settings_backup_hint_title">Перед імпортом</string>
+    <string name="settings_backup_hint_preview">Ви побачите, що саме зміниться, і зможете скасувати.</string>
+    <string name="settings_backup_hint_skipped">Застосунки, яких немає на цій приставці, пропускаються.</string>
+    <string name="settings_backup_other_folder">Інша папка на флешці</string>
+    <string name="settings_backup_restore_title">Відновити з USB</string>
+    <string name="settings_backup_no_files_usb">Копій не знайдено. Якщо копія лежить в іншій папці, оберіть її кнопкою «Інша папка на флешці».</string>
+    <string name="settings_backup_no_files_no_usb">Копій не знайдено. Підключіть флешку, на якій збережено копію TV-Shot.</string>
+    <string name="settings_backup_apply">Застосувати</string>
+    <string name="settings_backup_cancel">Скасувати</string>
+    <string name="settings_backup_export_description">Зберегти на USB: %1$s</string>
+    <string name="settings_backup_export_title">Зберегти на USB</string>
+    <string name="settings_backup_status_no_usb">Флешку не підключено: копія збережеться в папку Download.</string>
+    <string name="settings_backup_status_picking">Оберіть папку на флешці в системному вікні.</string>
+    <string name="settings_backup_status_exporting">Зберігаю…</string>
+    <string name="settings_backup_status_done">Збережено: %1$s / %2$s</string>
+    <string name="settings_backup_file_state_selected">Вибрано</string>
+    <string name="settings_backup_file_description">%1$s, %2$s</string>
+    <string name="settings_backup_file_description_selected">%1$s, %2$s, вибрано</string>
+    <string name="settings_backup_file_label_selected">вибрано</string>
+    <string name="settings_backup_changes_label">Що зміниться</string>
+
+    <!-- FTP server -->
+    <string name="settings_ftp_auto_off_1h">1 год</string>
+    <string name="settings_ftp_auto_off_3h">3 год</string>
+    <string name="settings_ftp_auto_off_never">ніколи</string>
+    <string name="settings_ftp_root_media">Медіа на приставці</string>
+    <string name="settings_ftp_root_usb">Флешка USB</string>
+    <string name="settings_ftp_status_off">вимкнено</string>
+    <string name="settings_ftp_status_on_manual">працює · без автовимкнення</string>
+    <string name="settings_ftp_status_on_until">працює · вимкнеться сам о %1$s</string>
+    <string name="settings_ftp_duration_now">щойно</string>
+    <string name="settings_ftp_duration_minutes">%1$d хв</string>
+    <string name="settings_ftp_duration_hours">%1$d год %2$d хв</string>
+    <string name="settings_ftp_free_gb">%1$.1f ГБ</string>
+    <string name="settings_ftp_free_mb">%1$d МБ</string>
+    <string name="settings_ftp_root_note_usb_missing">флешку не знайдено</string>
+    <string name="settings_ftp_root_note_unavailable">папка недоступна</string>
+    <string name="settings_ftp_root_note_usb_read_only">на флешку запис недоступний: лише читання</string>
+    <string name="settings_ftp_root_note_read_only">запис недоступний: лише читання</string>
+    <string name="settings_ftp_address_none">мережі немає</string>
+    <string name="settings_ftp_client">FTP-клієнт</string>
+    <string name="settings_ftp_description">FTP-сервер: %1$s</string>
+    <string name="settings_ftp_root">Папка</string>
+    <string name="settings_ftp_root_hint">що бачить компʼютер</string>
+    <string name="settings_ftp_read_only">Лише читання</string>
+    <string name="settings_ftp_read_only_hint">компʼютер зможе тільки копіювати з приставки</string>
+    <string name="settings_ftp_tls">Шифрування (FTPS)</string>
+    <string name="settings_ftp_tls_on">увімкнено: вхід лише через TLS</string>
+    <string name="settings_ftp_tls_off">потрібен клієнт із «явним FTP через TLS»</string>
+    <string name="settings_ftp_auto_off">Вимикати автоматично</string>
+    <string name="settings_ftp_hint_plain_title">Тільки вдома</string>
+    <string name="settings_ftp_hint_plain_warning">Звичайний FTP передає пароль і файли без шифрування. Користуйтеся ним лише вдома, у довіреній мережі, і не відкривайте порт 2121 у роутері.</string>
+    <string name="settings_ftp_hint_plain_advice">Щоб зашифрувати зʼєднання, увімкніть «Шифрування (FTPS)».</string>
+    <string name="settings_ftp_hint_tls_title">Зʼєднання зашифроване</string>
+    <string name="settings_ftp_hint_tls_body">Клієнт покаже сертифікат приставки. Довіряйте йому, лише якщо відбиток SHA-256 збігається:</string>
+    <string name="settings_ftp_address_label">Адреса для компʼютера</string>
+    <string name="settings_ftp_login">Логін</string>
+    <string name="settings_ftp_password">Пароль</string>
+    <string name="settings_ftp_new_password">Новий пароль</string>
+    <string name="settings_ftp_connected_label">Підключено зараз</string>
+    <string name="settings_ftp_no_connections">Немає підключень</string>
+    <string name="settings_ftp_server_off">Сервер вимкнено</string>
+    <string name="settings_ftp_free_space">вільно на приставці: %1$s</string>
+    <string name="settings_ftp_connection_line">%1$s · %2$s</string>
+
+    <!-- Parental control -->
+    <string name="settings_weekday_mon">Пн</string>
+    <string name="settings_weekday_tue">Вт</string>
+    <string name="settings_weekday_wed">Ср</string>
+    <string name="settings_weekday_thu">Чт</string>
+    <string name="settings_weekday_fri">Пт</string>
+    <string name="settings_weekday_sat">Сб</string>
+    <string name="settings_weekday_sun">Нд</string>
+    <string name="settings_parental_days_none">без днів</string>
+    <string name="settings_parental_days_all">щодня</string>
+    <string name="settings_parental_days_range">%1$s–%2$s</string>
+    <string name="settings_parental_days_join">%1$s, %2$s</string>
+    <string name="settings_parental_hint_title">Це зручність, а не замок</string>
+    <string name="settings_parental_hint_accidental">PIN зупиняє випадкові запуски з головного екрана лаунчера.</string>
+    <string name="settings_parental_hint_bypass">Це не захист від обходу: застосунок можна відкрити через системні налаштування Android, інший лаунчер чи ADB.</string>
+    <string name="settings_parental_hint_schedule">Розклад один для всіх застосунків під PIN. Поза розкладом запуск закритий, але PIN його відкриває.</string>
+    <string name="settings_parental_mode">Режим лаунчера</string>
+    <string name="settings_parental_mode_advanced">Розширений</string>
+    <string name="settings_parental_mode_simple">Простий</string>
+    <string name="settings_parental_status_on">увімкнено</string>
+    <string name="settings_parental_status_off">вимкнено</string>
+    <string name="settings_parental_simple_note_on">Батьківський контроль увімкнено. Налаштування змінюються в «Розширеному» режимі.</string>
+    <string name="settings_parental_simple_note_off">Батьківський контроль вимкнено. Налаштування змінюються в «Розширеному» режимі.</string>
+    <string name="settings_parental_pin">PIN-код</string>
+    <string name="settings_parental_pin_change">змінити</string>
+    <string name="settings_parental_apps_label">Застосунки під PIN</string>
+    <string name="settings_parental_schedule_label">Розклад</string>
+    <string name="settings_parental_allowed_time">Дозволений час</string>
+    <string name="settings_parental_allowed_time_on">поза ним потрібен PIN</string>
+    <string name="settings_parental_allowed_time_off">вимкнено: завжди PIN</string>
+    <string name="settings_parental_start">Починається</string>
+    <string name="settings_parental_end">Закінчується</string>
+    <string name="settings_parental_midnight">Вікно переходить через північ: дні вказують початок.</string>
+    <string name="settings_parental_app_locked">під PIN</string>
+    <string name="settings_parental_app_free">вільно</string>
+    <string name="settings_parental_app_description">%1$s: %2$s</string>
+    <string name="settings_parental_day_allowed">%1$s, дозволено</string>
+    <string name="settings_parental_day_blocked">%1$s, заборонено</string>
+</resources>

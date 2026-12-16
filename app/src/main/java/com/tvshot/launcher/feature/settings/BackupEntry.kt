@@ -1,6 +1,8 @@
 package com.tvshot.launcher.feature.settings
 
 import android.content.ActivityNotFoundException
+import com.tvshot.launcher.core.i18n.UiText
+import com.tvshot.launcher.R
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -37,13 +39,14 @@ internal fun BackupEntry(graph: AppGraph, nav: SettingsNavActions, clockText: St
             onCancel = vm::cancel,
         )
     }
-    val target = s.folder ?: if (s.hasUsb) "USB: оберіть папку" else "Download"
+    val target = s.folder?.let { UiText.Raw(it) }
+        ?: if (s.hasUsb) UiText.res(R.string.settings_backup_target_pick) else UiText.Raw("Download")
     BackupSettingsScreen(
         state = BackupUiState(
             header = SettingsHeaderState(clockText),
-            exportPath = "$target / ${backupFileName(LocalDateTime.now())}",
-            included = listOf("«Головне» і порядок", "приховані", "тема й акцент", "місто погоди", "режим"),
-            pinNote = "PIN у копію не потрапляє: на новій приставці його задають заново.",
+            exportPath = UiText.res(R.string.settings_backup_export_path, target, backupFileName(LocalDateTime.now())),
+            included = backupIncluded(),
+            pinNote = UiText.res(R.string.settings_backup_pin_note),
             status = s.status,
             hasUsb = s.hasUsb,
             files = s.files,

@@ -1,6 +1,9 @@
 package com.tvshot.launcher.feature.settings
 
 import androidx.activity.compose.BackHandler
+import androidx.annotation.StringRes
+import com.tvshot.launcher.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
@@ -51,10 +54,11 @@ class HomeSettingsActions(
     val onReset: () -> Unit,
 )
 
-internal fun builtinName(id: BuiltinId): String = when (id) {
-    BuiltinId.Cast -> "Трансляція"
-    BuiltinId.Media -> "Медіа"
-    BuiltinId.Radio -> "Радіо"
+@StringRes
+internal fun builtinName(id: BuiltinId): Int = when (id) {
+    BuiltinId.Cast -> R.string.settings_home_builtin_cast
+    BuiltinId.Media -> R.string.settings_home_builtin_media
+    BuiltinId.Radio -> R.string.settings_home_builtin_radio
 }
 
 private val delayLabels = AutostartDelay.values().map { it.label }
@@ -100,10 +104,10 @@ fun HomeSettingsScreen(state: HomeSettingsUiState, actions: HomeSettingsActions,
         modifier = modifier,
         aside = {
             HintCard(
-                title = "Автозапуск",
+                title = stringResource(R.string.settings_home_hint_title),
                 paragraphs = listOf(
-                    "Після ввімкнення приставки лаунчер сам відкриє вибраний застосунок.",
-                    "Затримка дає системі й мережі піднятися.",
+                    stringResource(R.string.settings_home_hint_after_boot),
+                    stringResource(R.string.settings_home_hint_delay),
                 ),
             )
         },
@@ -112,37 +116,41 @@ fun HomeSettingsScreen(state: HomeSettingsUiState, actions: HomeSettingsActions,
             item(key = "hidden") {
                 SelectableRow(
                     onClick = actions.onOpenHidden,
-                    contentDescription = "Приховані застосунки",
+                    contentDescription = stringResource(R.string.settings_home_hidden),
                     focusRequester = first,
                 ) {
-                    TvText("Приховані застосунки", style = t.title)
-                    TvText("відкрити", style = t.meta, color = c.textMuted, maxLines = 1)
+                    TvText(stringResource(R.string.settings_home_hidden), style = t.title)
+                    TvText(stringResource(R.string.settings_home_hidden_hint), style = t.meta, color = c.textMuted, maxLines = 1)
                 }
             }
             items(state.missingBuiltins, key = { "restore-" + it.id }) { id ->
-                val name = builtinName(id)
+                val name = stringResource(builtinName(id))
                 SelectableRow(
                     onClick = { actions.onRestoreBuiltin(id) },
-                    contentDescription = "Повернути плитку $name на головний екран",
+                    contentDescription = stringResource(R.string.settings_home_restore_description, name),
                 ) {
-                    TvText("Повернути плитку «$name»", style = t.title)
-                    TvText("на «Головне»", style = t.meta, color = c.textMuted, maxLines = 1)
+                    TvText(stringResource(R.string.settings_home_restore, name), style = t.title)
+                    TvText(stringResource(R.string.settings_home_restore_hint), style = t.meta, color = c.textMuted, maxLines = 1)
                 }
             }
-            item(key = "label-autostart") { SettingsSectionLabel("Автозапуск після ввімкнення") }
+            item(key = "label-autostart") { SettingsSectionLabel(stringResource(R.string.settings_home_autostart_label)) }
             item(key = "app") {
                 SelectableRow(
                     onClick = { pickerOpen = !pickerOpen },
-                    contentDescription = "Застосунок для автозапуску: ${chosenLabel ?: "лише лаунчер"}",
+                    contentDescription = if (chosenLabel != null) {
+                        stringResource(R.string.settings_home_app_description, chosenLabel)
+                    } else {
+                        stringResource(R.string.settings_home_app_description_none)
+                    },
                     focusRequester = appRow,
                 ) {
-                    TvText("Застосунок", style = t.title)
-                    TvText(chosenLabel ?: "Лише лаунчер", style = t.meta, color = c.textMuted, maxLines = 1)
+                    TvText(stringResource(R.string.settings_home_app), style = t.title)
+                    TvText(chosenLabel ?: stringResource(R.string.settings_home_launcher_only), style = t.meta, color = c.textMuted, maxLines = 1)
                 }
             }
             if (pickerOpen) {
                 item(key = "pick-none") {
-                    PickRow("Лише лаунчер", selected = chosen == null) {
+                    PickRow(stringResource(R.string.settings_home_launcher_only), selected = chosen == null) {
                         actions.onPickApp(null)
                         pickerOpen = false
                     }
@@ -157,23 +165,23 @@ fun HomeSettingsScreen(state: HomeSettingsUiState, actions: HomeSettingsActions,
             if (chosen != null && !pickerOpen) {
                 item(key = "delay") {
                     SegmentedSettingRow(
-                        title = "Затримка",
-                        subtitle = "після завантаження системи",
+                        title = stringResource(R.string.settings_home_delay),
+                        subtitle = stringResource(R.string.settings_home_delay_hint),
                         options = delayLabels,
                         selectedIndex = state.autostart.delay.ordinal,
                         onSelect = { actions.onDelay(AutostartDelay.values()[it]) },
                     )
                 }
             }
-            item(key = "label-reset") { SettingsSectionLabel("Скидання") }
+            item(key = "label-reset") { SettingsSectionLabel(stringResource(R.string.settings_home_reset_label)) }
             item(key = "reset") {
                 if (!confirmReset) {
                     SelectableRow(
                         onClick = { confirmReset = true },
-                        contentDescription = "Скинути налаштування лаунчера",
+                        contentDescription = stringResource(R.string.settings_home_reset),
                         focusRequester = resetRow,
                     ) {
-                        TvText("Скинути налаштування лаунчера", style = t.title)
+                        TvText(stringResource(R.string.settings_home_reset), style = t.title)
                     }
                 } else {
                     ConfirmReset(onConfirm = actions.onReset, onCancel = { confirmReset = false })
@@ -188,7 +196,7 @@ private fun PickRow(label: String, selected: Boolean, onClick: () -> Unit) {
     val c = TvShotTheme.colors
     SelectableRow(
         onClick = onClick,
-        contentDescription = label + if (selected) ", вибрано" else "",
+        contentDescription = if (selected) stringResource(R.string.settings_row_selected, label) else label,
         minHeight = 64,
         role = Role.RadioButton,
     ) {
@@ -210,7 +218,7 @@ private fun ConfirmReset(onConfirm: () -> Unit, onCancel: () -> Unit) {
         modifier = Modifier.padding(start = 4.dp),
     ) {
         TvText(
-            "Повернути типові тему, закріплені, приховані, місто й автозапуск? PIN збережеться.",
+            stringResource(R.string.settings_home_reset_confirm),
             style = TvShotTheme.typography.body,
             color = c.textMuted,
         )
@@ -218,8 +226,8 @@ private fun ConfirmReset(onConfirm: () -> Unit, onCancel: () -> Unit) {
             horizontalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.m),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            TvButton("Скасувати", onCancel, focusRequester = first)
-            TvButton("Скинути", onConfirm, primary = true)
+            TvButton(stringResource(R.string.settings_home_reset_cancel), onCancel, focusRequester = first)
+            TvButton(stringResource(R.string.settings_home_reset_do), onConfirm, primary = true)
         }
     }
 }

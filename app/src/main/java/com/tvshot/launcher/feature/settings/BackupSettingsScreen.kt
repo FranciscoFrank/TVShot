@@ -1,6 +1,10 @@
 package com.tvshot.launcher.feature.settings
 
 import androidx.compose.foundation.background
+import com.tvshot.launcher.core.i18n.asString
+import com.tvshot.launcher.core.i18n.UiText
+import com.tvshot.launcher.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -50,10 +54,10 @@ data class BackupFile(val id: String, val name: String, val modifiedMillis: Long
 data class BackupUiState(
     val header: SettingsHeaderState,
     /** Шлях файлу, у який буде збережено копію. */
-    val exportPath: String,
+    val exportPath: UiText,
     /** Що входить у копію (чипи). */
-    val included: List<String>,
-    val pinNote: String,
+    val included: List<UiText>,
+    val pinNote: UiText,
     val status: ExportStatus = ExportStatus.Idle,
     /** Є змонтована флешка (тоді доступна «Інша папка»). */
     val hasUsb: Boolean = true,
@@ -87,10 +91,10 @@ fun BackupSettingsScreen(
         modifier = modifier,
         aside = {
             HintCard(
-                title = "Перед імпортом",
+                title = stringResource(R.string.settings_backup_hint_title),
                 paragraphs = listOf(
-                    "Ви побачите, що саме зміниться, і зможете скасувати.",
-                    "Застосунки, яких немає на цій приставці, пропускаються.",
+                    stringResource(R.string.settings_backup_hint_preview),
+                    stringResource(R.string.settings_backup_hint_skipped),
                 ),
             )
         },
@@ -112,7 +116,7 @@ fun BackupSettingsScreen(
             item(key = "export") { ExportCard(state, actions.onExport, first) }
             if (state.hasUsb) {
                 item(key = "folder") {
-                    TvButton("Інша папка на флешці", actions.onChangeFolder, leadingIcon = TvIcons.Check)
+                    TvButton(stringResource(R.string.settings_backup_other_folder), actions.onChangeFolder, leadingIcon = TvIcons.Check)
                 }
             }
             item(key = "import-title") {
@@ -122,17 +126,15 @@ fun BackupSettingsScreen(
                     horizontalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.m + 2.dp),
                 ) {
                     TvIcon(SectionIcons.Download, TvShotTheme.colors.text, size = 28.dp)
-                    TvText("Відновити з USB", style = TvShotTheme.typography.heading)
+                    TvText(stringResource(R.string.settings_backup_restore_title), style = TvShotTheme.typography.heading)
                 }
             }
             if (state.files.isEmpty()) {
                 item(key = "no-files") {
                     TvText(
-                        if (state.hasUsb) {
-                            "Копій не знайдено. Якщо копія лежить в іншій папці, оберіть її кнопкою «Інша папка на флешці»."
-                        } else {
-                            "Копій не знайдено. Підключіть флешку, на якій збережено копію TV-Shot."
-                        },
+                        stringResource(
+                            if (state.hasUsb) R.string.settings_backup_no_files_usb else R.string.settings_backup_no_files_no_usb,
+                        ),
                         modifier = Modifier.padding(start = 4.dp),
                         style = TvShotTheme.typography.bodyS,
                         color = TvShotTheme.colors.textMuted,
@@ -150,16 +152,16 @@ fun BackupSettingsScreen(
                     actions.onSelectFile(file.id)
                 }
             }
-            state.message?.let { m -> item(key = "message") { MessageBanner(m.text, m.isError) } }
+            state.message?.let { m -> item(key = "message") { MessageBanner(m.text.asString(), m.isError) } }
             if (state.changes.isNotEmpty()) {
                 item(key = "changes") { ChangesCard(state.changes) }
                 item(key = "buttons") {
                     Row(horizontalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.m)) {
                         TvButton(
-                            "Застосувати", actions.onApply, primary = true, leadingIcon = TvIcons.Check,
+                            stringResource(R.string.settings_backup_apply), actions.onApply, primary = true, leadingIcon = TvIcons.Check,
                             focusRequester = applyRequester,
                         )
-                        TvButton("Скасувати", actions.onCancel)
+                        TvButton(stringResource(R.string.settings_backup_cancel), actions.onCancel)
                     }
                 }
             }
@@ -174,9 +176,10 @@ private fun ExportCard(
     focusRequester: FocusRequester,
 ) {
     val c = TvShotTheme.colors
+    val exportPath = state.exportPath.asString()
     TvFocusSurface(
         onClick = onExport,
-        contentDescription = "Зберегти на USB: ${state.exportPath}",
+        contentDescription = stringResource(R.string.settings_backup_export_description, exportPath),
         modifier = Modifier.fillMaxWidth(),
         radius = Radii.card,
         scale = 1f,
@@ -191,10 +194,10 @@ private fun ExportCard(
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 TvIcon(SectionIcons.Upload, c.text, size = 28.dp)
-                TvText("Зберегти на USB", style = TvShotTheme.typography.heading)
+                TvText(stringResource(R.string.settings_backup_export_title), style = TvShotTheme.typography.heading)
             }
             TvText(
-                state.exportPath,
+                exportPath,
                 modifier = Modifier
                     .background(c.surfaceMuted, RoundedCornerShape(Radii.chip))
                     .padding(horizontal = TvShotTheme.spacing.l, vertical = TvShotTheme.spacing.m),
@@ -204,11 +207,11 @@ private fun ExportCard(
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 for (row in state.included.chunked(3)) {
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        for (item in row) StaticChip(item, icon = TvIcons.Check)
+                        for (item in row) StaticChip(item.asString(), icon = TvIcons.Check)
                     }
                 }
             }
-            TvText(state.pinNote, style = TvShotTheme.typography.bodyXS, color = c.textMuted)
+            TvText(state.pinNote.asString(), style = TvShotTheme.typography.bodyXS, color = c.textMuted)
             StatusLine(state.status)
         }
     }
@@ -219,11 +222,11 @@ private fun ExportCard(
 private fun StatusLine(status: ExportStatus) {
     val text = when (status) {
         ExportStatus.Idle -> return
-        ExportStatus.NoUsb -> "Флешку не підключено: копія збережеться в папку Download."
-        ExportStatus.Picking -> "Оберіть папку на флешці в системному вікні."
-        ExportStatus.Exporting -> "Зберігаю…"
-        is ExportStatus.Done -> "Збережено: ${status.where} / ${status.name}"
-        is ExportStatus.Error -> status.message
+        ExportStatus.NoUsb -> stringResource(R.string.settings_backup_status_no_usb)
+        ExportStatus.Picking -> stringResource(R.string.settings_backup_status_picking)
+        ExportStatus.Exporting -> stringResource(R.string.settings_backup_status_exporting)
+        is ExportStatus.Done -> stringResource(R.string.settings_backup_status_done, status.where, status.name)
+        is ExportStatus.Error -> status.message.asString()
     }
     MessageBanner(text, isError = status is ExportStatus.Error)
 }
@@ -248,10 +251,15 @@ private fun BackupFileRow(file: BackupFile, focusRequester: FocusRequester, onCl
     val dateNames = rememberDateNames()
     val dateLabel = remember(file.modifiedMillis, dateNames) { backupDateLabel(file.modifiedMillis, dateNames) }
     val t = TvShotTheme.typography
+    val selectedState = if (file.selected) stringResource(R.string.settings_backup_file_state_selected) else ""
     SelectableRow(
         onClick = onClick,
-        contentDescription = "${file.name}, $dateLabel${if (file.selected) ", вибрано" else ""}",
-        modifier = Modifier.semantics { stateDescription = if (file.selected) "Вибрано" else "" },
+        contentDescription = stringResource(
+            if (file.selected) R.string.settings_backup_file_description_selected else R.string.settings_backup_file_description,
+            file.name,
+            dateLabel,
+        ),
+        modifier = Modifier.semantics { stateDescription = selectedState },
         minHeight = 76,
         role = Role.RadioButton,
         focusRequester = focusRequester,
@@ -263,7 +271,7 @@ private fun BackupFileRow(file: BackupFile, focusRequester: FocusRequester, onCl
                 TvText(dateLabel, style = t.bodyXS, color = c.textMuted)
             }
         }
-        if (file.selected) TvText("вибрано", style = t.metaS, color = c.textMuted)
+        if (file.selected) TvText(stringResource(R.string.settings_backup_file_label_selected), style = t.metaS, color = c.textMuted)
     }
 }
 
@@ -279,12 +287,12 @@ private fun ChangesCard(changes: List<BackupChange>) {
             .padding(horizontal = 26.dp, vertical = TvShotTheme.spacing.xl),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        SectionLabel("Що зміниться", color = c.textMuted)
+        SectionLabel(stringResource(R.string.settings_backup_changes_label), color = c.textMuted)
         for (change in changes) {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                TvText(change.title, style = t.bodyS)
+                TvText(change.title.asString(), style = t.bodyS)
                 Spacer(Modifier.padding(start = TvShotTheme.spacing.l))
-                TvText(change.value, style = t.meta)
+                TvText(change.value.asString(), style = t.meta)
             }
         }
     }
@@ -292,18 +300,22 @@ private fun ChangesCard(changes: List<BackupChange>) {
 
 fun fakeBackupState() = BackupUiState(
     header = SettingsHeaderState("09:52"),
-    exportPath = "USB / TV-Shot / ${backupFileName(LocalDateTime.of(2026, 12, 3, 9, 52))}",
-    included = listOf("«Головне» і порядок", "приховані", "тема й акцент", "місто погоди", "режим"),
-    pinNote = "PIN у копію не потрапляє: на новій приставці його задають заново.",
+    exportPath = UiText.Raw("USB / TV-Shot / ${backupFileName(LocalDateTime.of(2026, 12, 3, 9, 52))}"),
+    included = backupIncluded(),
+    pinNote = UiText.res(R.string.settings_backup_pin_note),
     files = listOf(
         BackupFile("2026-11-20", "tvshot-backup-20261120-1015.json", previewMillis(2026, 11, 20), selected = true),
         BackupFile("2026-10-02", "tvshot-backup-20261002-0830.json", previewMillis(2026, 10, 2), selected = false),
     ),
     changes = BackupDiff.summary(
         listOf(
-            BackupDiff.transition("Тема", "Світла", "Темна"),
-            BackupDiff.appsDelta("«Головне»", 2),
-            BackupDiff.count("Приховані", 3, 5),
+            BackupDiff.transition(
+                UiText.res(R.string.settings_backup_change_theme),
+                UiText.res(R.string.settings_theme_light),
+                UiText.res(R.string.settings_theme_dark),
+            ),
+            BackupDiff.appsDelta(UiText.res(R.string.settings_backup_change_pinned), 2),
+            BackupDiff.count(UiText.res(R.string.settings_backup_change_hidden), 3, 5),
         ),
     ),
 )

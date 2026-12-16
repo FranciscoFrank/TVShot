@@ -1,6 +1,9 @@
 package com.tvshot.launcher.feature.settings
 
 import com.tvshot.launcher.core.system.ClockContent
+import com.tvshot.launcher.core.design.label
+import com.tvshot.launcher.core.i18n.UiText
+import com.tvshot.launcher.R
 import com.tvshot.launcher.core.system.DateFormatChoice
 import androidx.compose.runtime.Immutable
 import com.tvshot.launcher.core.data.apps.AppIconStyle
@@ -79,7 +82,7 @@ data class IdleUiState(
     val timeoutWritable: Boolean,
     val photoSource: IdlePhotoSource,
     /** «Хакі · 16 фото»: колекція поточного акценту (LN-12.5). */
-    val collectionLabel: String,
+    val collectionLabel: UiText,
     /** Назва вибраної папки з фото; `null` = не вибрано. */
     val folderLabel: String?,
     val clockContent: IdleClockContent,
@@ -97,7 +100,7 @@ data class IdleUiState(
     /** Акцент теми: «Під акцент» малює відповідне фото. */
     val accent: Accent,
     /** «Моя заставка»: «12 файлів», «порожньо»; `null` = ще рахується (LN-12.17). */
-    val ownFolderLabel: String? = null,
+    val ownFolderLabel: UiText? = null,
 )
 
 /** Дії спільні для всіх екранів налаштувань (шапка, сайдбар, блок Android). */
@@ -221,7 +224,7 @@ fun fakeIdleState() = IdleUiState(
     timeout = IdleTimeout.Minutes15,
     timeoutWritable = true,
     photoSource = IdlePhotoSource.Accent,
-    collectionLabel = "Олива · 21 фото",
+    collectionLabel = UiText.plural(R.plurals.settings_idle_collection_label_count, 21, Accent.Olive.label(), 21),
     folderLabel = "Карпати",
     clockContent = IdleClockContent.TimeAndDate,
     seconds = false,

@@ -119,7 +119,7 @@ internal fun SysOpenInAndroidRow(
     val c = TvShotTheme.colors
     SettingRow(
         title = stringResource(R.string.system_open_android_title),
-        subtitle = stringResource(R.string.system_open_android_subtitle, AndroidSettingsLinks.find(androidId).title),
+        subtitle = stringResource(R.string.system_open_android_subtitle, stringResource(AndroidSettingsLinks.find(androidId).titleRes)),
         onClick = { open(AndroidSettingsLinks.find(androidId).action) },
         modifier = modifier.height(88.dp),
         focusRequester = focusRequester,

@@ -1,6 +1,10 @@
 package com.tvshot.launcher.feature.settings
 
 import androidx.compose.runtime.Composable
+import com.tvshot.launcher.core.i18n.asString
+import com.tvshot.launcher.core.i18n.UiText
+import com.tvshot.launcher.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
@@ -29,9 +33,10 @@ data class IslandSettingsUiState(
 
 /** Підписи рядків розділу. Чиста логіка. */
 internal object IslandSubtitles {
-    fun alerts(place: String?): String = place ?: "вимкнено"
+    fun alerts(place: String?): UiText = place?.let { UiText.Raw(it) } ?: UiText.res(R.string.settings_island_alerts_off)
 
-    fun ecoflow(serial: String?): String = serial?.let { "станція $it" } ?: "не під'єднано"
+    fun ecoflow(serial: String?): UiText =
+        if (serial != null) UiText.res(R.string.settings_island_ecoflow_serial, serial) else UiText.res(R.string.settings_island_ecoflow_none)
 }
 
 /**
@@ -53,10 +58,10 @@ fun IslandSettingsScreen(
         modifier = modifier,
         aside = {
             HintCard(
-                title = "Острівець",
+                title = stringResource(R.string.settings_section_island_title),
                 paragraphs = listOf(
-                    "Плашка праворуч на головному екрані. Сама розгортається, коли щось сталося: тривога, зникло світло, сідає станція.",
-                    "Щоб відкрити її з пульта, натисніть → з крайньої плитки ряду.",
+                    stringResource(R.string.settings_island_hint_what),
+                    stringResource(R.string.settings_island_hint_remote),
                 ),
             )
         },
@@ -64,16 +69,16 @@ fun IslandSettingsScreen(
         SectionList(Modifier.weight(1f)) {
             item(key = "alerts") {
                 SettingRow(
-                    title = "Повітряна тривога",
-                    subtitle = IslandSubtitles.alerts(state.alertsPlace),
+                    title = stringResource(R.string.settings_island_alerts),
+                    subtitle = IslandSubtitles.alerts(state.alertsPlace).asString(),
                     onClick = onOpenAlerts,
                     focusRequester = first,
                 )
             }
             item(key = "ecoflow") {
                 SettingRow(
-                    title = "Зарядна станція EcoFlow",
-                    subtitle = IslandSubtitles.ecoflow(state.ecoflowSerial),
+                    title = stringResource(R.string.settings_island_ecoflow),
+                    subtitle = IslandSubtitles.ecoflow(state.ecoflowSerial).asString(),
                     onClick = onOpenEcoFlow,
                 )
             }

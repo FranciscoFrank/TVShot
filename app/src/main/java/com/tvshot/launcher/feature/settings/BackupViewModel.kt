@@ -1,6 +1,8 @@
 package com.tvshot.launcher.feature.settings
 
 import android.net.Uri
+import com.tvshot.launcher.core.i18n.UiText
+import com.tvshot.launcher.R
 import android.provider.DocumentsContract
 import androidx.core.net.toUri
 import androidx.lifecycle.ViewModel
@@ -111,7 +113,7 @@ class BackupViewModel(private val graph: AppGraph) : ViewModel() {
             try {
                 repo.saveTree(uri)
             } catch (e: SecurityException) {
-                local.update { it.copy(status = ExportStatus.Error("Не вдалося запам'ятати доступ до папки. Спробуйте обрати її ще раз.")) }
+                local.update { it.copy(status = ExportStatus.Error(UiText.res(R.string.settings_backup_error_tree_access))) }
                 return@launch
             }
             if (local.value.exportAfterPick) {
@@ -132,7 +134,7 @@ class BackupViewModel(private val graph: AppGraph) : ViewModel() {
         local.update { it.copy(status = ExportStatus.Exporting, pickRequested = false) }
         val status = when (val r = repo.export(tree)) {
             is ExportResult.Saved -> ExportStatus.Done(r.where, r.name)
-            is ExportResult.Failed -> ExportStatus.Error(r.reason)
+            is ExportResult.Failed -> ExportStatus.Error(UiText.Raw(r.reason))
         }
         local.update { it.copy(status = status) }
         refresh.update { it + 1 }
@@ -147,19 +149,16 @@ class BackupViewModel(private val graph: AppGraph) : ViewModel() {
             var pending: BackupDocument? = null
             when (val r = repo.read(ref)) {
                 BackupParseResult.Invalid ->
-                    msg = BackupMessage("Цей файл не схожий на копію TV-Shot або пошкоджений.", isError = true)
+                    msg = BackupMessage(UiText.res(R.string.settings_backup_message_invalid), isError = true)
                 is BackupParseResult.TooNew ->
-                    msg = BackupMessage(
-                        "Копію створено новішою версією TV-Shot (схема ${r.major}). Оновіть лаунчер, щоб її відновити.",
-                        isError = true,
-                    )
+                    msg = BackupMessage(UiText.res(R.string.settings_backup_message_too_new, r.major), isError = true)
                 is BackupParseResult.Ok -> {
                     val installed = graph.appRepository.apps.value.map { it.packageName }.toSet()
                     val incoming = BackupMerge.sanitize(r.document, installed.takeIf { it.isNotEmpty() })
                     val current = BackupMerge.sanitize(repo.snapshot(), null)
                     changes = BackupPreview.build(current, incoming)
                     if (changes.isEmpty()) {
-                        msg = BackupMessage("У цій копії нічого не відрізняється від поточних налаштувань.", isError = false)
+                        msg = BackupMessage(UiText.res(R.string.settings_backup_message_same), isError = false)
                     } else {
                         msg = null
                         pending = incoming
@@ -177,7 +176,7 @@ class BackupViewModel(private val graph: AppGraph) : ViewModel() {
             local.update {
                 it.copy(
                     selectedId = null, changes = emptyList(), pending = null,
-                    message = BackupMessage("Налаштування відновлено.", isError = false),
+                    message = BackupMessage(UiText.res(R.string.settings_backup_message_restored), isError = false),
                 )
             }
         }

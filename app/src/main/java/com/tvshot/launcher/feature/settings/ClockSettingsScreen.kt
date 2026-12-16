@@ -1,6 +1,8 @@
 package com.tvshot.launcher.feature.settings
 
 import com.tvshot.launcher.core.system.ClockContent
+import com.tvshot.launcher.R
+import androidx.compose.ui.res.stringResource
 import com.tvshot.launcher.core.system.DateFormatChoice
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -31,10 +33,6 @@ import com.tvshot.launcher.core.design.TvText
 import com.tvshot.launcher.core.i18n.rememberDateNames
 import com.tvshot.launcher.core.system.ClockFormat
 
-private val contentOptions = ClockContent.entries.map { it.label }
-private val hourOptions = listOf("24 год", "12 год")
-internal val clockTabs = listOf("Головний екран", "Заставка")
-
 /** «Годинник і заставка → Головний екран» (макет ClockSettings, LN-7.6). */
 @Composable
 fun ClockSettingsScreen(
@@ -42,6 +40,8 @@ fun ClockSettingsScreen(
     actions: ClockSettingsActions,
     modifier: Modifier = Modifier,
 ) {
+    val contentOptions = ClockContent.entries.map { it.label }
+    val hourOptions = listOf(stringResource(R.string.settings_clock_hour24), stringResource(R.string.settings_clock_hour12))
     val names = rememberDateNames()
     val dateOptions = remember(names) { DateFormatChoice.entries.map { ClockFormat.sample(it, names) } }
     SettingsScaffold(
@@ -54,9 +54,9 @@ fun ClockSettingsScreen(
                 ClockPreviewPanel(state)
             }
             HintCard(
-                title = "Без секунд — спокійніше",
+                title = stringResource(R.string.settings_clock_hint_title),
                 paragraphs = listOf(
-                    "Годинник оновлюється раз на хвилину. Секунди корисні хіба для кухонного таймера.",
+                    stringResource(R.string.settings_clock_hint_body),
                 ),
             )
         },
@@ -67,7 +67,7 @@ fun ClockSettingsScreen(
         SectionList(Modifier.weight(1f)) {
             item(key = "content") {
                 SegmentedSettingRow(
-                    title = "Що показувати",
+                    title = stringResource(R.string.settings_clock_content),
                     options = contentOptions,
                     selectedIndex = state.content.ordinal,
                     onSelect = { actions.onContent(ClockContent.entries[it]) },
@@ -76,7 +76,7 @@ fun ClockSettingsScreen(
             }
             item(key = "hour") {
                 SegmentedSettingRow(
-                    title = "Формат часу",
+                    title = stringResource(R.string.settings_clock_hour_format),
                     options = hourOptions,
                     selectedIndex = if (state.hour24) 0 else 1,
                     onSelect = { actions.onHour24(it == 0) },
@@ -84,15 +84,15 @@ fun ClockSettingsScreen(
             }
             item(key = "seconds") {
                 SettingToggleRow(
-                    title = "Секунди",
-                    subtitle = "оновлення щосекунди — трохи більше роботи",
+                    title = stringResource(R.string.settings_clock_seconds),
+                    subtitle = stringResource(R.string.settings_clock_seconds_hint),
                     checked = state.seconds,
                     onCheckedChange = actions.onSeconds,
                 )
             }
             item(key = "date") {
                 SegmentedSettingRow(
-                    title = "Формат дати",
+                    title = stringResource(R.string.settings_clock_date_format),
                     options = dateOptions,
                     selectedIndex = state.dateFormat.ordinal,
                     onSelect = { actions.onDateFormat(DateFormatChoice.entries[it]) },
@@ -100,16 +100,16 @@ fun ClockSettingsScreen(
             }
             item(key = "weather") {
                 SettingToggleRow(
-                    title = "Погода біля годинника",
-                    subtitle = "місто: Головний екран › Погода",
+                    title = stringResource(R.string.settings_clock_weather),
+                    subtitle = stringResource(R.string.settings_clock_weather_hint),
                     checked = state.weather,
                     onCheckedChange = actions.onWeather,
                 )
             }
             item(key = "city") {
                 SettingRow(
-                    title = "Місто для погоди",
-                    subtitle = "вибір зі списку або пошук",
+                    title = stringResource(R.string.settings_clock_city),
+                    subtitle = stringResource(R.string.settings_clock_city_hint),
                     onClick = actions.onOpenWeather,
                 )
             }
@@ -122,10 +122,10 @@ fun ClockSettingsScreen(
 internal fun ClockTabs(selectedIndex: Int, onOpenIdle: () -> Unit = {}, onOpenHome: () -> Unit = {}) {
     Row(Modifier.padding(bottom = TvShotTheme.spacing.xs)) {
         Segmented(
-            options = clockTabs,
+            options = listOf(stringResource(R.string.settings_clock_tab_home), stringResource(R.string.settings_clock_tab_idle)),
             selectedIndex = selectedIndex,
             onSelect = { if (it != selectedIndex) if (it == 1) onOpenIdle() else onOpenHome() },
-            contentDescription = "Годинник і заставка",
+            contentDescription = stringResource(R.string.settings_section_clock_title),
         )
     }
 }

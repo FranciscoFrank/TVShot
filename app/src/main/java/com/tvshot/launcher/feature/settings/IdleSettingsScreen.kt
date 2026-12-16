@@ -1,6 +1,9 @@
 package com.tvshot.launcher.feature.settings
 
 import androidx.compose.foundation.Canvas
+import com.tvshot.launcher.core.i18n.asString
+import com.tvshot.launcher.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -41,12 +44,6 @@ import com.tvshot.launcher.core.design.neutralColors
 import com.tvshot.launcher.core.design.tvShotColors
 import com.tvshot.launcher.core.i18n.rememberDateNames
 
-private val idleModeOptions = IdleMode.entries.map { it.label }
-private val idleClockOptions = IdleClockContent.entries.map { it.label }
-private val idleSourceOptions = IdlePhotoSource.entries.map { it.label }
-private val idleTimeoutOptions = IdleTimeout.entries.map { it.label }
-private val idleIntervalOptions = IdlePhotoInterval.entries.map { it.label }
-
 /** «Годинник і заставка → Заставка» (макет IdleSettings, LN-12.4). */
 @Composable
 fun IdleSettingsScreen(
@@ -58,6 +55,11 @@ fun IdleSettingsScreen(
     /** `true` після виходу зі сторінки «Колекція»: фокус повертається на рядок «Колекція». */
     focusCollectionRow: Boolean = false,
 ) {
+    val idleModeOptions = IdleMode.entries.map { stringResource(it.label) }
+    val idleClockOptions = IdleClockContent.entries.map { stringResource(it.label) }
+    val idleSourceOptions = IdlePhotoSource.entries.map { it.label }
+    val idleTimeoutOptions = IdleTimeout.entries.map { it.label }
+    val idleIntervalOptions = IdlePhotoInterval.entries.map { it.label }
     val folderRequester = remember { FocusRequester() }
     val collectionRequester = remember { FocusRequester() }
     val photo = IdlePreviewLogic.photoSettingsVisible(state.mode)
@@ -75,23 +77,25 @@ fun IdleSettingsScreen(
         aside = {
             PreviewCard { IdlePreviewPanel(state) }
             HintCard(
-                title = when (state.photoSource) {
-                    IdlePhotoSource.Accent -> "Фото під акцент"
-                    IdlePhotoSource.Usb -> "«Тонувати» = під акцент"
-                    IdlePhotoSource.Own -> "Моя заставка"
-                    IdlePhotoSource.Scenes -> "Ілюстрації"
-                },
+                title = stringResource(
+                    when (state.photoSource) {
+                        IdlePhotoSource.Accent -> R.string.settings_idle_hint_accent_title
+                        IdlePhotoSource.Usb -> R.string.settings_idle_hint_usb_title
+                        IdlePhotoSource.Own -> R.string.settings_idle_hint_own_title
+                        IdlePhotoSource.Scenes -> R.string.settings_idle_hint_scenes_title
+                    },
+                ),
                 paragraphs = when (state.photoSource) {
-                    IdlePhotoSource.Accent -> listOf("Добірка підібрана під акцент теми: зміниш акцент — зміниться й добірка.")
-                    IdlePhotoSource.Usb -> listOf("Фото з флешки злегка підфарбовується в кольори теми.")
-                    IdlePhotoSource.Scenes -> listOf("Спокійні малюнки пагорбів, хвиль і кілець у кольорах теми й акценту. Малюються на місці, пам'яті майже не займають.")
+                    IdlePhotoSource.Accent -> listOf(stringResource(R.string.settings_idle_hint_accent_body))
+                    IdlePhotoSource.Usb -> listOf(stringResource(R.string.settings_idle_hint_usb_body))
+                    IdlePhotoSource.Scenes -> listOf(stringResource(R.string.settings_idle_hint_scenes_body))
                     IdlePhotoSource.Own -> listOf(
-                        "Поклади фото й відео в папку ${OwnScreensaver.RELATIVE_PATH} у внутрішній пам'яті: через FTP-сервер лаунчера чи з флешки.",
-                        "Відео грають без звуку до кінця, фото змінюються з вибраним інтервалом.",
+                        stringResource(R.string.settings_idle_hint_own_body_folder, OwnScreensaver.RELATIVE_PATH),
+                        stringResource(R.string.settings_idle_hint_own_body_playback),
                     )
                 },
                 footer = {
-                    HintLink("Яка заставка — системне налаштування ↗", actions.onSystemScreensaver)
+                    HintLink(stringResource(R.string.settings_idle_system_link), actions.onSystemScreensaver)
                 },
             )
         },
@@ -100,7 +104,7 @@ fun IdleSettingsScreen(
         SectionList(Modifier.weight(1f)) {
             item(key = "mode") {
                 SegmentedSettingRow(
-                    title = "Що показувати",
+                    title = stringResource(R.string.settings_idle_mode),
                     options = idleModeOptions,
                     selectedIndex = state.mode.ordinal,
                     onSelect = { actions.onMode(IdleMode.entries[it]) },
@@ -109,17 +113,17 @@ fun IdleSettingsScreen(
             }
             item(key = "timeout") {
                 SegmentedSettingRow(
-                    title = "Вмикати через",
+                    title = stringResource(R.string.settings_idle_timeout),
                     options = idleTimeoutOptions,
                     selectedIndex = state.timeout?.ordinal ?: -1,
                     onSelect = { actions.onTimeout(IdleTimeout.entries[it]) },
-                    subtitle = if (state.timeoutWritable) "бездіяльності" else "змінюється в системі ↗",
+                    subtitle = stringResource(if (state.timeoutWritable) R.string.settings_idle_timeout_hint else R.string.settings_idle_timeout_system),
                 )
             }
             if (photo) {
                 item(key = "interval") {
                     SegmentedSettingRow(
-                        title = "Змінювати фото",
+                        title = stringResource(R.string.settings_idle_interval),
                         options = idleIntervalOptions,
                         selectedIndex = state.photoInterval.ordinal,
                         onSelect = { actions.onInterval(IdlePhotoInterval.entries[it]) },
@@ -127,7 +131,7 @@ fun IdleSettingsScreen(
                 }
                 item(key = "source") {
                     SegmentedSettingRow(
-                        title = "Звідки фото",
+                        title = stringResource(R.string.settings_idle_source),
                         options = idleSourceOptions,
                         selectedIndex = state.photoSource.ordinal,
                         onSelect = { actions.onPhotoSource(IdlePhotoSource.entries[it]) },
@@ -137,9 +141,9 @@ fun IdleSettingsScreen(
                     // Лише колекція поточного акценту (LN-12.5): змінити її можна тільки разом з акцентом.
                     item(key = "collection") {
                         SettingValueRow(
-                            title = "Колекція",
-                            value = state.collectionLabel,
-                            subtitle = "фото й автори · під акцент теми",
+                            title = stringResource(R.string.settings_idle_collection),
+                            value = state.collectionLabel.asString(),
+                            subtitle = stringResource(R.string.settings_idle_collection_hint),
                             onClick = actions.onOpenCollection,
                             focusRequester = collectionRequester,
                         )
@@ -147,18 +151,18 @@ fun IdleSettingsScreen(
                 } else if (state.photoSource == IdlePhotoSource.Own) {
                     item(key = "own") {
                         SettingValueRow(
-                            title = "Папка",
-                            value = state.ownFolderLabel ?: "…",
-                            subtitle = "внутрішня пам'ять › ${OwnScreensaver.RELATIVE_PATH} · OK = перечитати",
+                            title = stringResource(R.string.settings_idle_own_folder),
+                            value = state.ownFolderLabel?.asString() ?: "…",
+                            subtitle = stringResource(R.string.settings_idle_own_folder_hint, OwnScreensaver.RELATIVE_PATH),
                             onClick = actions.onRefreshOwn,
                         )
                     }
                 } else if (state.photoSource == IdlePhotoSource.Usb) {
                     item(key = "folder") {
                         SettingValueRow(
-                            title = "Папка з фото",
-                            value = state.folderLabel ?: "Не вибрано",
-                            subtitle = "на флешці або SD-картці",
+                            title = stringResource(R.string.settings_idle_usb_folder),
+                            value = state.folderLabel ?: stringResource(R.string.settings_idle_usb_folder_none),
+                            subtitle = stringResource(R.string.settings_idle_usb_folder_hint),
                             onClick = actions.onPickFolder,
                             focusRequester = folderRequester,
                         )
@@ -168,7 +172,7 @@ fun IdleSettingsScreen(
             if (clock) {
                 item(key = "clock") {
                     SegmentedSettingRow(
-                        title = "Годинник",
+                        title = stringResource(R.string.settings_idle_clock),
                         options = idleClockOptions,
                         selectedIndex = state.clockContent.ordinal,
                         onSelect = { actions.onClockContent(IdleClockContent.entries[it]) },
@@ -177,12 +181,12 @@ fun IdleSettingsScreen(
             }
             item(key = "toggles") {
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    if (clock) CompactToggleCard("Секунди", state.seconds, actions.onSeconds, Modifier.weight(1f))
-                    CompactToggleCard("Погода", state.weather, actions.onWeather, Modifier.weight(1f))
-                    CompactToggleCard("Музика", state.music, actions.onMusic, Modifier.weight(1f))
+                    if (clock) CompactToggleCard(stringResource(R.string.settings_idle_seconds), state.seconds, actions.onSeconds, Modifier.weight(1f))
+                    CompactToggleCard(stringResource(R.string.settings_idle_weather), state.weather, actions.onWeather, Modifier.weight(1f))
+                    CompactToggleCard(stringResource(R.string.settings_idle_music), state.music, actions.onMusic, Modifier.weight(1f))
                     // Колекції вже під акцент, тож «Тонувати» лише для власних фото: з флешки чи «Моєї заставки» (LN-12.15).
                     if (photo && state.photoSource != IdlePhotoSource.Accent && state.photoSource != IdlePhotoSource.Scenes) {
-                        CompactToggleCard("Тонувати", state.tint, actions.onTint, Modifier.weight(1f))
+                        CompactToggleCard(stringResource(R.string.settings_idle_tint), state.tint, actions.onTint, Modifier.weight(1f))
                     }
                 }
             }
@@ -191,14 +195,14 @@ fun IdleSettingsScreen(
                 item(key = "blur") {
                     val level = if (state.blur) state.blurStrength else 0
                     SliderSettingRow(
-                        title = "Розмиття",
+                        title = stringResource(R.string.settings_idle_blur),
                         value = level,
                         range = 0..IdleBlur.STRENGTH_RANGE.last,
-                        valueLabel = if (level == 0) "вимк" else "$level",
+                        valueLabel = if (level == 0) stringResource(R.string.settings_idle_blur_off) else "$level",
                         onChange = { v ->
                             if (v == 0) actions.onBlur(false) else { actions.onBlurStrength(v); actions.onBlur(true) }
                         },
-                        subtitle = "◄ ► сила, ліворуч до кінця = вимкнено",
+                        subtitle = stringResource(R.string.settings_idle_blur_hint),
                     )
                 }
             }

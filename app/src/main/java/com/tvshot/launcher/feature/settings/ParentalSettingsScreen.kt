@@ -1,6 +1,9 @@
 package com.tvshot.launcher.feature.settings
 
 import androidx.compose.foundation.background
+import com.tvshot.launcher.core.i18n.asString
+import com.tvshot.launcher.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.padding
 import com.tvshot.launcher.core.data.apps.AppEntry
 import com.tvshot.launcher.core.data.image.AppImageLoader
@@ -86,6 +89,8 @@ fun ParentalSettingsScreen(
     modifier: Modifier = Modifier,
     loader: AppImageLoader? = null,
 ) {
+    val enabledText = stringResource(if (state.enabled) R.string.settings_state_on else R.string.settings_state_off)
+    val scheduleText = stringResource(if (state.scheduleEnabled) R.string.settings_state_on else R.string.settings_state_off)
     SettingsScaffold(
         header = state.header,
         selectedSectionId = SettingsSections.PARENTAL,
@@ -93,13 +98,11 @@ fun ParentalSettingsScreen(
         modifier = modifier,
         aside = {
             HintCard(
-                title = "Це зручність, а не замок",
+                title = stringResource(R.string.settings_parental_hint_title),
                 paragraphs = listOf(
-                    "PIN зупиняє випадкові запуски з головного екрана лаунчера.",
-                    "Це не захист від обходу: застосунок можна відкрити через системні налаштування " +
-                        "Android, інший лаунчер чи ADB.",
-                    "Розклад один для всіх застосунків під PIN. Поза розкладом запуск закритий, " +
-                        "але PIN його відкриває.",
+                    stringResource(R.string.settings_parental_hint_accidental),
+                    stringResource(R.string.settings_parental_hint_bypass),
+                    stringResource(R.string.settings_parental_hint_schedule),
                 ),
             )
         },
@@ -107,18 +110,18 @@ fun ParentalSettingsScreen(
         SectionList(Modifier.weight(1f)) {
             item(key = "mode") {
                 SettingValueRow(
-                    "Режим лаунчера",
-                    if (state.mode == UiMode.Advanced) "Розширений" else "Простий",
+                    stringResource(R.string.settings_parental_mode),
+                    stringResource(if (state.mode == UiMode.Advanced) R.string.settings_parental_mode_advanced else R.string.settings_parental_mode_simple),
                     actions.onMode,
                     focusRequester = first,
                 )
             }
             if (state.mode == UiMode.Advanced) item(key = "enabled") {
                 SettingRow(
-                    title = "Батьківський контроль",
-                    subtitle = if (state.enabled) "увімкнено" else "вимкнено",
+                    title = stringResource(R.string.settings_section_parental_title),
+                    subtitle = stringResource(if (state.enabled) R.string.settings_parental_status_on else R.string.settings_parental_status_off),
                     onClick = { actions.onEnabled(!state.enabled) },
-                    modifier = Modifier.semantics { stateDescription = if (state.enabled) "Увімкнено" else "Вимкнено" },
+                    modifier = Modifier.semantics { stateDescription = enabledText },
                     role = Role.Switch,
                     trailing = { _ -> ToggleSwitch(state.enabled) },
                 )
@@ -126,8 +129,7 @@ fun ParentalSettingsScreen(
             if (state.mode != UiMode.Advanced) {
                 item(key = "simple-note") {
                     TvText(
-                        (if (state.enabled) "Батьківський контроль увімкнено. " else "Батьківський контроль вимкнено. ") +
-                            "Налаштування змінюються в «Розширеному» режимі.",
+                        stringResource(if (state.enabled) R.string.settings_parental_simple_note_on else R.string.settings_parental_simple_note_off),
                         style = TvShotTheme.typography.bodyM,
                         color = TvShotTheme.colors.textMuted,
                         modifier = Modifier.padding(horizontal = 4.dp, vertical = TvShotTheme.spacing.m),
@@ -135,21 +137,21 @@ fun ParentalSettingsScreen(
                 }
             } else if (state.enabled) {
                 item(key = "pin") {
-                    SettingValueRow("PIN-код", "змінити", actions.onChangePin)
+                    SettingValueRow(stringResource(R.string.settings_parental_pin), stringResource(R.string.settings_parental_pin_change), actions.onChangePin)
                 }
-                item(key = "apps-label") { SettingsSectionLabel("Застосунки під PIN") }
+                item(key = "apps-label") { SettingsSectionLabel(stringResource(R.string.settings_parental_apps_label)) }
                 items(state.apps, key = { it.id }) { app ->
                     AppLockRow(app, loader) { actions.onToggleApp(app.id) }
                 }
-                item(key = "time-label") { SettingsSectionLabel("Розклад") }
+                item(key = "time-label") { SettingsSectionLabel(stringResource(R.string.settings_parental_schedule_label)) }
                 item(key = "schedule") {
                     SettingRow(
-                        title = "Дозволений час",
-                        subtitle = if (state.scheduleEnabled) "поза ним потрібен PIN" else "вимкнено: завжди PIN",
+                        title = stringResource(R.string.settings_parental_allowed_time),
+                        subtitle = stringResource(
+                            if (state.scheduleEnabled) R.string.settings_parental_allowed_time_on else R.string.settings_parental_allowed_time_off,
+                        ),
                         onClick = { actions.onScheduleEnabled(!state.scheduleEnabled) },
-                        modifier = Modifier.semantics {
-                            stateDescription = if (state.scheduleEnabled) "Увімкнено" else "Вимкнено"
-                        },
+                        modifier = Modifier.semantics { stateDescription = scheduleText },
                         role = Role.Switch,
                         trailing = { _ -> ToggleSwitch(state.scheduleEnabled) },
                     )
@@ -160,7 +162,7 @@ fun ParentalSettingsScreen(
                     }
                     item(key = "start") {
                         StepperRow(
-                            "Починається",
+                            stringResource(R.string.settings_parental_start),
                             AccessSchedule.formatMinutes(state.schedule.startMinutes),
                             onMinus = { actions.onShiftStart(-1) },
                             onPlus = { actions.onShiftStart(1) },
@@ -168,7 +170,7 @@ fun ParentalSettingsScreen(
                     }
                     item(key = "end") {
                         StepperRow(
-                            "Закінчується",
+                            stringResource(R.string.settings_parental_end),
                             AccessSchedule.formatMinutes(state.schedule.endMinutes),
                             onMinus = { actions.onShiftEnd(-1) },
                             onPlus = { actions.onShiftEnd(1) },
@@ -177,7 +179,7 @@ fun ParentalSettingsScreen(
                     if (state.schedule.crossesMidnight) {
                         item(key = "midnight") {
                             TvText(
-                                "Вікно переходить через північ: дні вказують початок.",
+                                stringResource(R.string.settings_parental_midnight),
                                 style = TvShotTheme.typography.metaS,
                                 color = TvShotTheme.colors.textMuted,
                                 modifier = Modifier.padding(horizontal = 4.dp),
@@ -194,10 +196,10 @@ fun ParentalSettingsScreen(
 private fun AppLockRow(app: AppLockItem, loader: AppImageLoader?, onClick: () -> Unit) {
     val c = TvShotTheme.colors
     val t = TvShotTheme.typography
-    val state = if (app.locked) "під PIN" else "вільно"
+    val state = stringResource(if (app.locked) R.string.settings_parental_app_locked else R.string.settings_parental_app_free)
     SelectableRow(
         onClick = onClick,
-        contentDescription = "${app.name}: $state",
+        contentDescription = stringResource(R.string.settings_parental_app_description, app.name, state),
         modifier = Modifier.semantics { stateDescription = state },
         role = Role.Switch,
     ) { _ ->
@@ -231,16 +233,20 @@ private fun DaysRow(schedule: AccessSchedule, onToggle: (Weekday) -> Unit) {
                 DayChip(day, schedule.hasDay(day)) { onToggle(day) }
             }
         }
-        TvText(schedule.daysLabel(), style = TvShotTheme.typography.meta, color = TvShotTheme.colors.textMuted)
+        TvText(schedule.daysLabel().asString(), style = TvShotTheme.typography.meta, color = TvShotTheme.colors.textMuted)
     }
 }
 
 @Composable
 private fun DayChip(day: Weekday, selected: Boolean, onClick: () -> Unit) {
     val c = TvShotTheme.colors
+    val dayName = stringResource(day.shortRes)
     TvFocusSurface(
         onClick = onClick,
-        contentDescription = "${day.short}${if (selected) ", дозволено" else ", заборонено"}",
+        contentDescription = stringResource(
+            if (selected) R.string.settings_parental_day_allowed else R.string.settings_parental_day_blocked,
+            dayName,
+        ),
         modifier = Modifier.size(52.dp, 44.dp),
         radius = Radii.chip,
         scale = 1f,
@@ -253,7 +259,7 @@ private fun DayChip(day: Weekday, selected: Boolean, onClick: () -> Unit) {
         contentAlignment = Alignment.Center,
     ) { _ ->
         TvText(
-            day.short,
+            dayName,
             style = TvShotTheme.typography.bodyS,
             color = if (selected) c.onStrong else c.text,
             maxLines = 1,

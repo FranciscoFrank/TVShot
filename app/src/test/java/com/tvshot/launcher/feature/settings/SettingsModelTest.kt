@@ -44,7 +44,7 @@ class SettingsModelTest {
 
     @Test
     fun addingSection_isOneEntry() {
-        val extra = SettingsSection("extra", UiText.Raw("FTP"), UiText.Raw("Доступ до файлів"))
+        val extra = SettingsSection("extra", UiText.Raw("FTP"), UiText.Raw("Files access"))
         val all = SettingsSections.launcher + extra
         assertEquals("extra", SettingsSections.find("extra", all).id)
         assertEquals(all.size - 1, SettingsSections.indexOf("extra", all))
@@ -53,10 +53,10 @@ class SettingsModelTest {
     @Test
     fun androidItems_matchMockupAndHaveSettingsActions() {
         assertEquals(8, AndroidSettingsLinks.items.size)
-        assertTrue(AndroidSettingsLinks.items.all { it.subtitle.isNotBlank() })
+        assertTrue(AndroidSettingsLinks.items.all { it.subtitleRes != 0 })
         assertTrue(AndroidSettingsLinks.items.all { com.tvshot.launcher.core.nav.Screen.forAndroidItem(it.id) != null })
-        assertEquals("Мережа", AndroidSettingsLinks.items.first().title)
-        assertEquals("Про пристрій", AndroidSettingsLinks.items.last().title)
+        assertEquals(R.string.settings_android_network_title, AndroidSettingsLinks.items.first().titleRes)
+        assertEquals(R.string.settings_android_about_title, AndroidSettingsLinks.items.last().titleRes)
         assertTrue(AndroidSettingsLinks.items.all { it.action.startsWith("android.settings.") })
         val actions = AndroidSettingsLinks.items.map { it.action }
         assertEquals(actions.size, actions.toSet().size)
@@ -75,15 +75,18 @@ class SettingsModelTest {
     }
 
     @Test
-    fun labels_areUkrainian() {
+    fun labels_followTheEnums() {
         assertEquals(listOf("Олива", "Мох", "Хакі"), Accent.entries.map { it.label() })
         assertEquals(listOf("Повні", "Легкі", "Вимкнені"), AnimationMode.entries.map { it.label() })
-        assertEquals("Легкі — тільки фокус і переходи", AnimationMode.Light.hint())
+        assertEquals(UiText.res(R.string.settings_animation_hint_light), AnimationMode.Light.hint())
     }
 
     @Test
     fun segmentedOrdinals_matchOptionLists() {
-        assertEquals(listOf("Світла", "Темна", "Авто"), ThemeChoice.entries.map { it.label })
-        assertEquals(listOf("Компактні", "Звичайні"), TileSize.entries.map { it.label })
+        assertEquals(
+            listOf(R.string.settings_theme_light, R.string.settings_theme_dark, R.string.settings_theme_auto),
+            ThemeChoice.entries.map { it.label },
+        )
+        assertEquals(listOf(R.string.settings_tiles_compact, R.string.settings_tiles_regular), TileSize.entries.map { it.label })
     }
 }

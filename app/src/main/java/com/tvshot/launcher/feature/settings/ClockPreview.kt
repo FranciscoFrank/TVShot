@@ -1,6 +1,8 @@
 package com.tvshot.launcher.feature.settings
 
 import androidx.compose.runtime.Immutable
+import com.tvshot.launcher.R
+import androidx.annotation.StringRes
 import com.tvshot.launcher.core.design.Accent
 import com.tvshot.launcher.core.i18n.DateNames
 import com.tvshot.launcher.core.system.ClockContent
@@ -40,17 +42,17 @@ object ClockPreviewFormatter {
 }
 
 /** Режим заставки. */
-enum class IdleMode(val label: String) {
-    Clock("Годинник"),
-    Photo("Фото"),
-    PhotoClock("Фото + годинник"),
+enum class IdleMode(@StringRes val label: Int) {
+    Clock(R.string.settings_idle_mode_clock),
+    Photo(R.string.settings_idle_mode_photo),
+    PhotoClock(R.string.settings_idle_mode_photo_clock),
 }
 
 /** Вміст годинника на заставці. */
-enum class IdleClockContent(val label: String) {
-    TimeAndDate("Час і дата"),
-    TimeOnly("Лише час"),
-    None("Без годинника"),
+enum class IdleClockContent(@StringRes val label: Int) {
+    TimeAndDate(R.string.settings_idle_clock_time_date),
+    TimeOnly(R.string.settings_idle_clock_time_only),
+    None(R.string.settings_idle_clock_none),
 }
 
 /** Чиста логіка того, що малюється у перегляді заставки. */
