@@ -1,5 +1,7 @@
 package com.tvshot.launcher.feature.home
 
+import com.tvshot.launcher.R
+import com.tvshot.launcher.core.i18n.UiText
 import com.tvshot.launcher.core.system.NetworkKind
 import com.tvshot.launcher.core.system.NetworkState
 import kotlinx.coroutines.delay
@@ -14,7 +16,7 @@ import org.junit.Test
 
 class NoticeLogicTest {
     private fun toast(shownAt: Long = 1_000L, timeout: Long? = 10_000L, id: String = "t") =
-        Notice(id, NoticeKind.UsbFound, "a", "b", shownAt, timeout)
+        Notice(id, NoticeKind.UsbFound, UiText.Raw("a"), UiText.Raw("b"), shownAt, timeout)
 
     @Test fun remainingCountsDown() {
         val n = toast()
@@ -60,13 +62,13 @@ class NoticeLogicTest {
 
     @Test fun postKeepsOtherKinds() {
         val banner = Notices.noInternet(NetworkState(), 0L)
-        val usb = Notices.usbFound("32 ГБ", 1, 1, 0L)
+        val usb = Notices.usbFound("32 GB", 1, 1, 0L)
         assertEquals(listOf(banner, usb), Notices.post(listOf(banner), usb))
     }
 
     @Test fun pruneRemovesOnlyExpired() {
         val banner = Notices.noInternet(NetworkState(), 0L)
-        val usb = Notices.usbFound("32 ГБ", 1, 1, 0L)
+        val usb = Notices.usbFound("32 GB", 1, 1, 0L)
         val list = listOf(banner, usb)
         assertEquals(list, Notices.prune(list, Notices.USB_TIMEOUT_MS - 1))
         assertEquals(listOf(banner), Notices.prune(list, Notices.USB_TIMEOUT_MS))
@@ -79,16 +81,16 @@ class NoticeLogicTest {
 
     @Test fun nextExpiry() {
         val banner = Notices.noInternet(NetworkState(), 0L)
-        val usb = Notices.usbFound("32 ГБ", 1, 1, 0L)
+        val usb = Notices.usbFound("32 GB", 1, 1, 0L)
         assertNull(Notices.nextExpiryInMs(listOf(banner), 0L))
         assertEquals(Notices.USB_TIMEOUT_MS - 2_000L, Notices.nextExpiryInMs(listOf(banner, usb), 2_000L))
     }
 
     @Test fun bannerHintDependsOnLink() {
         fun hint(kind: NetworkKind) = Notices.noInternet(NetworkState(kind), 0L).message
-        assertTrue(hint(NetworkKind.None).startsWith("Перевірте кабель Ethernet або Wi-Fi"))
-        assertTrue(hint(NetworkKind.Ethernet).startsWith("Кабель підключено"))
-        assertTrue(hint(NetworkKind.WiFi).startsWith("Wi-Fi підключено"))
+        assertEquals(UiText.res(R.string.home_notice_no_internet_none), hint(NetworkKind.None))
+        assertEquals(UiText.res(R.string.home_notice_no_internet_ethernet), hint(NetworkKind.Ethernet))
+        assertEquals(UiText.res(R.string.home_notice_no_internet_wifi), hint(NetworkKind.WiFi))
         assertNull(Notices.noInternet(NetworkState(), 0L).timeoutMs)
     }
 
@@ -126,23 +128,22 @@ class NoticeLogicTest {
         )
     }
 
-    @Test fun usbSummaryFull() =
-        assertEquals("USB · 32 ГБ · 214 відео, 1 380 треків", Notices.usbSummary("32 ГБ", 214, 1380))
+    private fun dot(a: UiText, b: UiText) = UiText.res(R.string.home_join_dot, a, b)
+    private fun comma(a: UiText, b: UiText) = UiText.res(R.string.home_join_comma, a, b)
+    private val usb = UiText.Raw("USB")
 
-    @Test fun usbSummarySkipsZeroCounts() {
-        assertEquals("USB · 8 ГБ · 3 відео", Notices.usbSummary("8 ГБ", 3, 0))
-        assertEquals("USB · 8 ГБ · 21 трек", Notices.usbSummary("8 ГБ", 0, 21))
-        assertEquals("USB · 8 ГБ", Notices.usbSummary("8 ГБ", 0, 0))
+    @Test fun usbSummaryFull() {
+        val videos = UiText.plural(R.plurals.home_usb_videos, 214, "214")
+        val tracks = UiText.plural(R.plurals.home_usb_tracks, 1380, Notices.grouped(1380))
+        assertEquals(dot(dot(usb, UiText.Raw("32 GB")), comma(videos, tracks)), Notices.usbSummary("32 GB", 214, 1380))
     }
 
-    @Test fun trackPlurals() {
-        assertEquals("трек", Notices.pluralTracks(1))
-        assertEquals("треки", Notices.pluralTracks(2))
-        assertEquals("треків", Notices.pluralTracks(5))
-        assertEquals("треків", Notices.pluralTracks(11))
-        assertEquals("треків", Notices.pluralTracks(14))
-        assertEquals("трек", Notices.pluralTracks(21))
-        assertEquals("треки", Notices.pluralTracks(132))
+    @Test fun usbSummarySkipsZeroCounts() {
+        val gb = UiText.Raw("8 GB")
+        assertEquals(dot(dot(usb, gb), UiText.plural(R.plurals.home_usb_videos, 3, "3")), Notices.usbSummary("8 GB", 3, 0))
+        assertEquals(dot(dot(usb, gb), UiText.plural(R.plurals.home_usb_tracks, 21, "21")), Notices.usbSummary("8 GB", 0, 21))
+        assertEquals(dot(usb, gb), Notices.usbSummary("8 GB", 0, 0))
+        assertEquals(usb, Notices.usbSummary("", 0, 0))
     }
 
     @Test fun grouping() {

@@ -1,5 +1,7 @@
 package com.tvshot.launcher.feature.home
 
+import com.tvshot.launcher.R
+import com.tvshot.launcher.core.i18n.UiText
 import com.tvshot.launcher.core.system.cec.Ps3Power
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -23,8 +25,8 @@ class Ps3ChipTest {
 class QuickMenuPs3Test {
     @Test
     fun labelDependsOnPower() {
-        assertEquals("Увімкнути PS3", QuickMenuLogic.ps3Label(Ps3Power.Standby))
-        assertEquals("Вимкнути PS3", QuickMenuLogic.ps3Label(Ps3Power.On))
+        assertEquals(UiText.res(R.string.home_quick_ps3_on), QuickMenuLogic.ps3Label(Ps3Power.Standby))
+        assertEquals(UiText.res(R.string.home_quick_ps3_off), QuickMenuLogic.ps3Label(Ps3Power.On))
         assertNull(QuickMenuLogic.ps3Label(Ps3Power.Unknown))
         assertNull(QuickMenuLogic.ps3Label(null))
     }

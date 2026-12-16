@@ -30,7 +30,11 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.tvshot.launcher.R
+import com.tvshot.launcher.core.i18n.UiText
+import com.tvshot.launcher.core.i18n.asString
 import com.tvshot.launcher.core.design.KeyHint
 import com.tvshot.launcher.core.design.KeyHintRow
 import com.tvshot.launcher.core.design.Radii
@@ -71,20 +75,20 @@ internal fun MiracastRequestCard(
             verticalArrangement = Arrangement.spacedBy(28.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                SectionLabel("Запит на підключення")
+                SectionLabel(stringResource(R.string.cast_request_title))
                 Box(Modifier.padding(start = 24.dp)) {
-                    Chip(if (trust) "буде довірений" else "незнайомий пристрій")
+                    Chip(stringResource(if (trust) R.string.cast_request_chip_trusted else R.string.cast_request_chip_unknown))
                 }
             }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(28.dp)) {
                 IconTile(TvIcons.Phone, c.strong, c.onStrong)
                 Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                    TvText("$name хоче показати екран", style = t.headline, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    TvText(stringResource(R.string.cast_request_wants_to_share, name), style = t.headline, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        TvButton("Прийняти", onAccept, primary = true, leadingIcon = TvIcons.Check, focusRequester = accept)
-                        TvButton("Відхилити", onDecline)
+                        TvButton(stringResource(R.string.cast_request_accept), onAccept, primary = true, leadingIcon = TvIcons.Check, focusRequester = accept)
+                        TvButton(stringResource(R.string.cast_request_decline), onDecline)
                         TvText(
-                            MiracastRequestLogic.countdown(secondsLeft),
+                            MiracastRequestLogic.countdown(secondsLeft).asString(),
                             style = t.metaS,
                             color = c.textMuted,
                             modifier = Modifier.padding(start = 8.dp),
@@ -93,7 +97,12 @@ internal fun MiracastRequestCard(
                     TrustRow(trust, onTrust)
                 }
             }
-            KeyHintRow(listOf(KeyHint("OK", "вибрати"), KeyHint("Back", "відхилити")))
+            KeyHintRow(
+                listOf(
+                    KeyHint("OK", stringResource(R.string.cast_request_hint_select)),
+                    KeyHint("Back", stringResource(R.string.cast_request_hint_decline)),
+                ),
+            )
         }
     }
 }
@@ -101,10 +110,12 @@ internal fun MiracastRequestCard(
 @Composable
 private fun TrustRow(checked: Boolean, onToggle: () -> Unit) {
     val c = TvShotTheme.colors
+    val label = stringResource(R.string.cast_request_trust)
+    val state = stringResource(if (checked) R.string.cast_state_on else R.string.cast_state_off)
     TvFocusSurface(
         onClick = onToggle,
-        contentDescription = "Довіряти цьому пристрою",
-        modifier = Modifier.height(48.dp).semantics { stateDescription = if (checked) "Увімкнено" else "Вимкнено" },
+        contentDescription = label,
+        modifier = Modifier.height(48.dp).semantics { stateDescription = state },
         radius = 14.dp,
         scale = 1f,
         restColor = c.surface,
@@ -129,7 +140,7 @@ private fun TrustRow(checked: Boolean, onToggle: () -> Unit) {
             ) {
                 if (checked) TvIcon(TvIcons.Check, c.surface, size = 18.dp)
             }
-            TvText("Довіряти цьому пристрою", style = TvShotTheme.typography.bodyS)
+            TvText(label, style = TvShotTheme.typography.bodyS)
         }
     }
 }
@@ -146,16 +157,16 @@ internal fun MiracastConnectingScreen(name: String, step: MiracastStep) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(48.dp)) {
                 Column(verticalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.widthIn(max = 640.dp)) {
                     TvText(name, style = t.displayL, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    TvText("підключається…", style = t.body, color = c.textMuted)
+                    TvText(stringResource(R.string.cast_connecting), style = t.body, color = c.textMuted)
                 }
                 Box(Modifier.width(2.dp).height(170.dp).background(c.outline))
                 Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
                     StepRow("Wi-Fi Direct", MiracastStep.WifiDirect, step)
-                    StepRow("Узгодження RTSP", MiracastStep.Rtsp, step)
-                    StepRow("Перший кадр", MiracastStep.FirstFrame, step)
+                    StepRow(stringResource(R.string.cast_connecting_step_rtsp), MiracastStep.Rtsp, step)
+                    StepRow(stringResource(R.string.cast_connecting_step_first_frame), MiracastStep.FirstFrame, step)
                 }
             }
-            KeyHintRow(listOf(KeyHint("Back", "скасувати")))
+            KeyHintRow(listOf(KeyHint("Back", stringResource(R.string.cast_connecting_hint_cancel))))
         }
     }
 }
@@ -192,7 +203,7 @@ private fun StepRow(label: String, me: MiracastStep, current: MiracastStep) {
  * Автоматичне повернення через 10 с робить [MiracastActivity].
  */
 @Composable
-internal fun MiracastLostScreen(title: String, reason: String, onRetry: () -> Unit, onHome: () -> Unit) {
+internal fun MiracastLostScreen(title: UiText, reason: UiText, onRetry: () -> Unit, onHome: () -> Unit) {
     val c = TvShotTheme.colors
     val t = TvShotTheme.typography
     val retry = remember { FocusRequester() }
@@ -202,14 +213,14 @@ internal fun MiracastLostScreen(title: String, reason: String, onRetry: () -> Un
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(28.dp)) {
             IconTile(TvIcons.WiFiOff, c.surfaceMuted, c.error)
             Column(verticalArrangement = Arrangement.spacedBy(16.dp), modifier = Modifier.widthIn(max = 1000.dp)) {
-                TvText(title, style = t.headline, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                TvText(reason, style = t.body, color = c.textMuted)
+                TvText(title.asString(), style = t.headline, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                TvText(reason.asString(), style = t.body, color = c.textMuted)
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(top = 8.dp)) {
-                    TvButton("Чекати знову", onRetry, primary = true, focusRequester = retry)
-                    TvButton("На головний", onHome, leadingIcon = TvIcons.Home)
+                    TvButton(stringResource(R.string.cast_lost_wait_again), onRetry, primary = true, focusRequester = retry)
+                    TvButton(stringResource(R.string.cast_lost_go_home), onHome, leadingIcon = TvIcons.Home)
                 }
                 TvText(
-                    "Без дії за ${MiracastRequestLogic.LOST_AUTO_RETURN_S} секунд — назад в очікування",
+                    stringResource(R.string.cast_lost_auto_return, MiracastRequestLogic.LOST_AUTO_RETURN_S),
                     style = t.metaS,
                     color = c.textMuted,
                 )
@@ -253,6 +264,6 @@ private fun ConnectingPreview() {
 @Composable
 private fun LostPreview() {
     TvShotTheme(mode = ThemeMode.Light) {
-        MiracastLostScreen("Pixel 8 відключився", MiracastRequestLogic.lostReason(MiracastEnd.LinkLost), {}, {})
+        MiracastLostScreen(MiracastRequestLogic.lostTitle("Pixel 8", MiracastEnd.LinkLost), MiracastRequestLogic.lostReason(MiracastEnd.LinkLost), {}, {})
     }
 }

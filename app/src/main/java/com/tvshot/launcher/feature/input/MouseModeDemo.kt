@@ -55,7 +55,7 @@ internal fun MouseModeDemo(
             modifier = Modifier.align(Alignment.TopCenter).padding(top = 164.dp),
         )
         KeyHintsBar(
-            hints = hintsFor(mode),
+            hints = hintsFor(mode).toKeyHints(),
             modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 150.dp),
         )
         if (mode.showsCursor) CursorDot(cursorKind, cursor)

@@ -1,5 +1,7 @@
 package com.tvshot.launcher.feature.home
 
+import com.tvshot.launcher.R
+import com.tvshot.launcher.core.i18n.UiText
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -13,7 +15,7 @@ class QuickMenuLogicTest {
     @Test fun usedNeverNegative() = assertEquals(0, QuickMenuLogic.usedAfterFree(base.copy(freedMb = 9999)))
     @Test fun negativeFreedIgnored() = assertEquals(528, QuickMenuLogic.usedAfterFree(base.copy(freedMb = -50)))
 
-    @Test fun memoryText() = assertEquals("528 / 818 МБ", QuickMenuLogic.memoryText(528, 818))
+    @Test fun memoryText() = assertEquals(UiText.res(R.string.home_quick_memory, 528, 818), QuickMenuLogic.memoryText(528, 818))
     @Test fun fraction() = assertEquals(0.645f, QuickMenuLogic.memoryFraction(528, 818), 0.001f)
     @Test fun fractionClamped() {
         assertEquals(1f, QuickMenuLogic.memoryFraction(900, 818), 0f)
@@ -21,16 +23,16 @@ class QuickMenuLogicTest {
     }
 
     @Test fun backgroundList() {
-        assertEquals("У фоні: YouTube, Chrome, Netflix", QuickMenuLogic.backgroundText(base.backgroundApps!!))
-        assertEquals("У фоні нічого немає", QuickMenuLogic.backgroundText(emptyList()))
-        assertEquals("У фоні: A, B, C і ще 2", QuickMenuLogic.backgroundText(listOf("A", "B", "C", "D", "E")))
+        assertEquals(UiText.res(R.string.home_quick_bg_list, "YouTube, Chrome, Netflix"), QuickMenuLogic.backgroundText(base.backgroundApps!!))
+        assertEquals(UiText.res(R.string.home_quick_bg_none), QuickMenuLogic.backgroundText(emptyList()))
+        assertEquals(UiText.res(R.string.home_quick_bg_more, "A, B, C", 2), QuickMenuLogic.backgroundText(listOf("A", "B", "C", "D", "E")))
     }
 
     @Test fun texts() {
-        assertEquals("~120 МБ", QuickMenuLogic.estimateText(120))
-        assertEquals("Звільнено 120 МБ", QuickMenuLogic.freedText(120))
-        assertEquals("Режим: Простий", QuickMenuLogic.modeLabel(false))
-        assertEquals("Режим: Розширений", QuickMenuLogic.modeLabel(true))
+        assertEquals(UiText.res(R.string.home_quick_estimate, 120), QuickMenuLogic.estimateText(120))
+        assertEquals(UiText.res(R.string.home_quick_freed, 120), QuickMenuLogic.freedText(120))
+        assertEquals(UiText.res(R.string.home_quick_mode_simple), QuickMenuLogic.modeLabel(false))
+        assertEquals(UiText.res(R.string.home_quick_mode_advanced), QuickMenuLogic.modeLabel(true))
     }
 
     @Test fun freeStateAndClosing() {

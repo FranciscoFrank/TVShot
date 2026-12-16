@@ -11,7 +11,9 @@ import android.provider.Settings
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.tvshot.launcher.R
 import com.tvshot.launcher.core.data.apps.installedOf
+import com.tvshot.launcher.core.i18n.UiText
 import com.tvshot.launcher.feature.cast.CastLogic
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -54,7 +56,7 @@ internal class MiracastViewModel(app: Application) : AndroidViewModel(app) {
     private val readiness = MutableStateFlow(MiracastReadiness.Off)
     private val deviceName = MutableStateFlow(storedP2pName(app) ?: "")
     private val network = MutableStateFlow(networkLabel(app))
-    private val note = MutableStateFlow<String?>(null)
+    private val note = MutableStateFlow<UiText?>(null)
     private val airScreen = MutableStateFlow(false)
     private val _phase = MutableStateFlow<MiracastPhase>(MiracastPhase.Waiting)
     val phase: StateFlow<MiracastPhase> = _phase.asStateFlow()
@@ -154,7 +156,7 @@ internal class MiracastViewModel(app: Application) : AndroidViewModel(app) {
             is MiracastEvent.Ended -> {
                 val byUs = stoppedByUser
                 stoppedByUser = false
-                note.value = if (byUs) "Трансляцію завершено" else MiracastLogic.endNote(event)
+                note.value = if (byUs) UiText.res(R.string.cast_note_ended) else MiracastLogic.endNote(event)
                 // Обрив, тайм-аут чи відмова — окремий стан із причиною; звичайне завершення — одразу очікування.
                 if (!byUs && event.reason != MiracastEnd.Stopped) {
                     _phase.value = MiracastPhase.Lost(event.source, event.reason)
@@ -172,7 +174,7 @@ internal class MiracastViewModel(app: Application) : AndroidViewModel(app) {
 
     fun rename(name: String) {
         val r = receiver ?: return
-        r.rename(name) { ok -> if (!ok) note.value = "Не вдалося змінити назву" }
+        r.rename(name) { ok -> if (!ok) note.value = UiText.res(R.string.cast_note_rename_failed) }
     }
 
     fun toggleConfirm() = edit {
@@ -209,7 +211,7 @@ internal class MiracastViewModel(app: Application) : AndroidViewModel(app) {
             if (p is MiracastPhase.Connecting || p is MiracastPhase.Casting) {
                 stoppedByUser = false
                 _phase.value = MiracastPhase.Waiting
-                note.value = "Трансляцію завершено"
+                note.value = UiText.res(R.string.cast_note_ended)
             }
         }
     }
@@ -243,14 +245,14 @@ internal class MiracastViewModel(app: Application) : AndroidViewModel(app) {
             Settings.Global.getString(context.contentResolver, P2P_NAME)?.takeIf { it.isNotBlank() }
 
         @Suppress("DEPRECATION") // activeNetworkInfo: на API 23 простішого способу немає
-        fun networkLabel(context: Context): String {
+        fun networkLabel(context: Context): UiText {
             val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
             val info = cm.activeNetworkInfo
             return when {
-                info == null || !info.isConnected -> "Без мережі"
-                info.type == ConnectivityManager.TYPE_ETHERNET -> "Ethernet · онлайн"
-                info.type == ConnectivityManager.TYPE_WIFI -> "Wi-Fi · онлайн"
-                else -> "Мережа · онлайн"
+                info == null || !info.isConnected -> UiText.res(R.string.cast_network_none)
+                info.type == ConnectivityManager.TYPE_ETHERNET -> UiText.res(R.string.cast_network_ethernet)
+                info.type == ConnectivityManager.TYPE_WIFI -> UiText.res(R.string.cast_network_wifi)
+                else -> UiText.res(R.string.cast_network_other)
             }
         }
     }

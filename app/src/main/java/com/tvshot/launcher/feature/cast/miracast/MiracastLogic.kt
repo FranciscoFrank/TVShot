@@ -1,5 +1,8 @@
 package com.tvshot.launcher.feature.cast.miracast
 
+import com.tvshot.launcher.R
+import com.tvshot.launcher.core.i18n.UiText
+
 /** Чиста логіка Miracast-приймача (LN-11.6), без Android-залежностей. */
 object MiracastLogic {
     /** Порт RTSP за стандартом Wi-Fi Display, якщо джерело його не повідомило. */
@@ -81,13 +84,14 @@ object MiracastLogic {
     }
 
     /** Підпис на екрані очікування після сесії: людською мовою, без кодів (макет MiracastStates). */
-    fun endNote(e: MiracastEvent.Ended): String {
-        val who = e.source?.name ?: "Пристрій"
+    fun endNote(e: MiracastEvent.Ended): UiText {
+        val name = e.source?.name
+        val who: UiText = if (name != null) UiText.Raw(name) else UiText.res(R.string.cast_device_unknown)
         return when (e.reason) {
-            MiracastEnd.Stopped -> "$who завершив трансляцію"
-            MiracastEnd.LinkLost -> "$who відключився: сигнал слабкий або трансляцію зупинили"
-            MiracastEnd.Failed -> "Не вдалося підключити «$who»"
-            MiracastEnd.Timeout -> "«$who» не відповів за 20 секунд"
+            MiracastEnd.Stopped -> UiText.res(R.string.cast_end_stopped, who)
+            MiracastEnd.LinkLost -> UiText.res(R.string.cast_end_link_lost, who)
+            MiracastEnd.Failed -> UiText.res(R.string.cast_end_failed, who)
+            MiracastEnd.Timeout -> UiText.res(R.string.cast_end_timeout, who)
         }
     }
 }

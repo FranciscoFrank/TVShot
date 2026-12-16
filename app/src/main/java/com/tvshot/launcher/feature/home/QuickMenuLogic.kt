@@ -1,6 +1,8 @@
 package com.tvshot.launcher.feature.home
 
 import androidx.compose.runtime.Immutable
+import com.tvshot.launcher.R
+import com.tvshot.launcher.core.i18n.UiText
 import com.tvshot.launcher.core.system.cec.Ps3Power
 
 enum class QuickAction { FreeMemory, Sleep, Power, Settings, ToggleMode, Ps3 }
@@ -27,9 +29,9 @@ data class QuickMenuState(
 
 object QuickMenuLogic {
     /** Підпис пункту PS3: у режимі очікування вмикаємо, увімкнену вимикаємо; `null` — пункт прихований. Однаковий у обох режимах. */
-    fun ps3Label(power: Ps3Power?): String? = when (power) {
-        Ps3Power.Standby -> "Увімкнути PS3"
-        Ps3Power.On -> "Вимкнути PS3"
+    fun ps3Label(power: Ps3Power?): UiText? = when (power) {
+        Ps3Power.Standby -> UiText.res(R.string.home_quick_ps3_on)
+        Ps3Power.On -> UiText.res(R.string.home_quick_ps3_off)
         else -> null
     }
 
@@ -37,26 +39,27 @@ object QuickMenuLogic {
     fun usedAfterFree(state: QuickMenuState): Int =
         (state.memUsedMb - (state.freedMb ?: 0).coerceAtLeast(0)).coerceAtLeast(0)
 
-    fun memoryText(usedMb: Int, totalMb: Int): String = "$usedMb / $totalMb МБ"
+    fun memoryText(usedMb: Int, totalMb: Int): UiText = UiText.res(R.string.home_quick_memory, usedMb, totalMb)
 
     fun memoryFraction(usedMb: Int, totalMb: Int): Float =
         if (totalMb <= 0) 0f else (usedMb.toFloat() / totalMb).coerceIn(0f, 1f)
 
     /** `У фоні: YouTube, Chrome, Netflix`; понад [limit] скорочується до «і ще N». */
-    fun backgroundText(apps: List<String>, limit: Int = 3): String = when {
-        apps.isEmpty() -> "У фоні нічого немає"
-        apps.size <= limit -> "У фоні: ${apps.joinToString(", ")}"
-        else -> "У фоні: ${apps.take(limit).joinToString(", ")} і ще ${apps.size - limit}"
+    fun backgroundText(apps: List<String>, limit: Int = 3): UiText = when {
+        apps.isEmpty() -> UiText.res(R.string.home_quick_bg_none)
+        apps.size <= limit -> UiText.res(R.string.home_quick_bg_list, apps.joinToString(", "))
+        else -> UiText.res(R.string.home_quick_bg_more, apps.take(limit).joinToString(", "), apps.size - limit)
     }
 
-    fun estimateText(mb: Int): String = "~$mb МБ"
+    fun estimateText(mb: Int): UiText = UiText.res(R.string.home_quick_estimate, mb)
 
-    fun freedText(mb: Int): String = "Звільнено $mb МБ"
+    fun freedText(mb: Int): UiText = UiText.res(R.string.home_quick_freed, mb)
 
     /** «PIN» лише на вході в «Розширений»: повернення в «Простий» PIN не потребує. */
     fun modeTag(advanced: Boolean): String? = if (advanced) null else "PIN"
 
-    fun modeLabel(advanced: Boolean): String = if (advanced) "Режим: Розширений" else "Режим: Простий"
+    fun modeLabel(advanced: Boolean): UiText =
+        UiText.res(if (advanced) R.string.home_quick_mode_advanced else R.string.home_quick_mode_simple)
 
     /** Після успіху друга дія не потрібна: повторне звільнення без змін памʼяті безглузде. */
     fun freeMemoryDone(state: QuickMenuState): Boolean = state.freedMb != null

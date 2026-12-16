@@ -26,6 +26,7 @@ import androidx.savedstate.SavedStateRegistry
 import androidx.savedstate.SavedStateRegistryController
 import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
+import com.tvshot.launcher.R
 import com.tvshot.launcher.core.design.TvShotTheme
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -79,7 +80,7 @@ class MiracastRequestService : AccessibilityService() {
         handling = true
         val shownName = dialog.findAccessibilityNodeInfosByViewId("android:id/value").firstOrNull()?.text?.toString()
         val peer = MiracastSession.invited
-        val name = peer?.name?.takeIf { it.isNotBlank() } ?: shownName?.takeIf { it.isNotBlank() } ?: "Пристрій"
+        val name = peer?.name?.takeIf { it.isNotBlank() } ?: shownName?.takeIf { it.isNotBlank() } ?: getString(R.string.cast_device_unknown)
         scope.launch {
             val prefs = MiracastPrefsStore(applicationContext).prefs.first()
             when (MiracastRequestLogic.decide(prefs.confirm, prefs.trusted, peer?.address)) {

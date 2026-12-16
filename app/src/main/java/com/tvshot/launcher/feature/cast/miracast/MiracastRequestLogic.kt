@@ -1,5 +1,8 @@
 package com.tvshot.launcher.feature.cast.miracast
 
+import com.tvshot.launcher.R
+import com.tvshot.launcher.core.i18n.UiText
+
 /**
  * Чиста логіка станів Miracast (LN-11.8, макет MiracastStates): запит на підключення, кроки
  * підключення й «Зв'язок втрачено». Без Android-залежностей.
@@ -29,9 +32,9 @@ internal object MiracastRequestLogic {
     }
 
     /** «відхилю через 0:27»: секунди не від'ємні, хвилини лише для повноти. */
-    fun countdown(secondsLeft: Int): String {
+    fun countdown(secondsLeft: Int): UiText {
         val s = secondsLeft.coerceAtLeast(0)
-        return "відхилю через %d:%02d".format(s / 60, s % 60)
+        return UiText.res(R.string.cast_request_countdown, s / 60, s % 60)
     }
 
     /**
@@ -49,17 +52,23 @@ internal object MiracastRequestLogic {
     private fun split(raw: String?): List<String> = raw.orEmpty().split(':').map { it.trim() }.filter { it.isNotEmpty() }
 
     /** Причина для стану «Зв'язок втрачено»: людською мовою, без кодів. */
-    fun lostReason(reason: MiracastEnd): String = when (reason) {
-        MiracastEnd.LinkLost -> "Сигнал 2,4 ГГц слабкий або трансляцію зупинили на телефоні"
-        MiracastEnd.Timeout -> "Пристрій не відповів за 20 секунд. Спробуйте ще раз"
-        MiracastEnd.Failed -> "Не вдалося домовитися з пристроєм. Спробуйте ще раз"
-        MiracastEnd.Stopped -> "Трансляцію завершено на пристрої"
-    }
+    fun lostReason(reason: MiracastEnd): UiText = UiText.res(
+        when (reason) {
+            MiracastEnd.LinkLost -> R.string.cast_lost_reason_link_lost
+            MiracastEnd.Timeout -> R.string.cast_lost_reason_timeout
+            MiracastEnd.Failed -> R.string.cast_lost_reason_failed
+            MiracastEnd.Stopped -> R.string.cast_lost_reason_stopped
+        },
+    )
 
     /** Заголовок стану «Зв'язок втрачено». */
-    fun lostTitle(name: String?, reason: MiracastEnd): String {
-        val who = name?.takeIf { it.isNotBlank() } ?: "Пристрій"
-        return if (reason == MiracastEnd.LinkLost) "$who відключився" else "$who не підключився"
+    fun lostTitle(name: String?, reason: MiracastEnd): UiText {
+        val clean = name?.takeIf { it.isNotBlank() }
+        val who: UiText = if (clean != null) UiText.Raw(clean) else UiText.res(R.string.cast_device_unknown)
+        return UiText.res(
+            if (reason == MiracastEnd.LinkLost) R.string.cast_lost_title_disconnected else R.string.cast_lost_title_not_connected,
+            who,
+        )
     }
 }
 

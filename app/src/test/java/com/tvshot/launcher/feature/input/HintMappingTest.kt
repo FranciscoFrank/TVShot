@@ -1,6 +1,8 @@
 package com.tvshot.launcher.feature.input
 
+import com.tvshot.launcher.R
 import com.tvshot.launcher.core.data.settings.UiMode
+import com.tvshot.launcher.core.i18n.UiText
 import com.tvshot.launcher.core.design.HintKind
 import com.tvshot.launcher.core.design.KeyHint
 import com.tvshot.launcher.core.design.OwnerTracker
@@ -12,13 +14,15 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class HintMappingTest {
-    private fun keys(h: List<KeyHint>) = h.map { it.key }
+    private fun keys(h: List<HintSpec>) = h.map { it.key }
+    private fun raw(vararg k: String) = k.map { UiText.Raw(it) }
+    private val lmb = UiText.res(R.string.input_key_mouse_left)
 
     @Test
     fun tileHintsPerInputMode() {
-        assertEquals(listOf("OK", "OK утрим.", "☰"), keys(HintMapping.hints(HintKind.Tile, InputMode.Remote)))
-        assertEquals(listOf("ЛКМ", "ПКМ", "⇕"), keys(HintMapping.hints(HintKind.Tile, InputMode.Mouse)))
-        assertEquals("Enter", HintMapping.hints(HintKind.Tile, InputMode.Keyboard)[1].key)
+        assertEquals(listOf(UiText.Raw("OK"), UiText.res(R.string.input_key_ok_hold), UiText.Raw("☰")), keys(HintMapping.hints(HintKind.Tile, InputMode.Remote)))
+        assertEquals(listOf(lmb, UiText.res(R.string.input_key_mouse_right), UiText.Raw("⇕")), keys(HintMapping.hints(HintKind.Tile, InputMode.Mouse)))
+        assertEquals(UiText.Raw("Enter"), HintMapping.hints(HintKind.Tile, InputMode.Keyboard)[1].key)
     }
 
     @Test
@@ -30,18 +34,19 @@ class HintMappingTest {
 
     @Test
     fun adaptTranslatesScreenHints() {
-        val screen = listOf(KeyHint("OK", "вибрати"), KeyHint("Back", "закрити"), KeyHint("☰", "меню"))
-        assertEquals(screen, HintMapping.adapt(screen, InputMode.Remote))
-        assertEquals(listOf("Enter", "Esc", "☰"), keys(HintMapping.adapt(screen, InputMode.Keyboard)))
-        assertEquals(listOf("ЛКМ", "☰"), keys(HintMapping.adapt(screen, InputMode.Mouse)))
+        val screen = listOf(KeyHint("OK", "select"), KeyHint("Back", "close"), KeyHint("☰", "menu"))
+        assertEquals(raw("OK", "Back", "☰"), keys(HintMapping.adapt(screen, InputMode.Remote)))
+        assertEquals(raw("Enter", "Esc", "☰"), keys(HintMapping.adapt(screen, InputMode.Keyboard)))
+        assertEquals(listOf(lmb, UiText.Raw("☰")), keys(HintMapping.adapt(screen, InputMode.Mouse)))
+        assertEquals(UiText.Raw("select"), HintMapping.adapt(screen, InputMode.Mouse)[0].label)
     }
 
     @Test
     fun rootScreenDropsBackHint() {
         val generic = HintMapping.hints(HintKind.Generic, InputMode.Remote)
-        assertEquals(listOf("OK"), keys(HintMapping.withoutBack(generic)))
+        assertEquals(raw("OK"), keys(HintMapping.withoutBack(generic)))
         val kb = HintMapping.hints(HintKind.Generic, InputMode.Keyboard)
-        assertFalse("Esc" in keys(HintMapping.withoutBack(kb)))
+        assertFalse(UiText.Raw("Esc") in keys(HintMapping.withoutBack(kb)))
     }
 
     @Test

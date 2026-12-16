@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tiles and sections -->
+    <string name="home_tile_cast_title">Трансляція</string>
+    <string name="home_tile_media_title">Медіа</string>
+    <string name="home_tile_radio_title">Радіо</string>
+    <string name="home_tile_radio_subtitle">ТАВР Медіа · онлайн</string>
+    <string name="home_tile_continue">Продовжити</string>
+    <string name="home_tile_pin">Закріпити</string>
+    <string name="home_tile_pin_a11y">Закріпити застосунок на головному</string>
+    <string name="home_section_main">Головне</string>
+    <string name="home_section_all_apps">Усі застосунки</string>
+    <string name="home_moving_hint_move">перемістити</string>
+    <string name="home_moving_hint_done">готово</string>
+
+    <!-- Action menu (long OK on a tile) -->
+    <string name="home_menu_open">Відкрити</string>
+    <string name="home_menu_pin">Закріпити в «Головному»</string>
+    <string name="home_menu_unpin">Відкріпити з «Головного»</string>
+    <string name="home_menu_move">Перемістити</string>
+    <string name="home_menu_hide">Приховати</string>
+    <string name="home_menu_info">Про застосунок</string>
+    <string name="home_menu_uninstall">Видалити</string>
+    <string name="home_menu_in_main">У «Головному»</string>
+    <string name="home_menu_hint_select">вибрати</string>
+    <string name="home_menu_hint_close">закрити меню</string>
+
+    <!-- Top bar and network chip -->
+    <string name="home_top_usb_a11y">USB-накопичувач</string>
+    <string name="home_top_settings_a11y">Налаштування</string>
+    <string name="home_network_none">Немає мережі</string>
+    <string name="home_network_other">Мережа</string>
+    <string name="home_network_no_internet">без інтернету</string>
+    <string name="home_network_a11y">Мережа: %1$s</string>
+    <string name="home_network_a11y_no_internet">Мережа: %1$s, без інтернету</string>
+    <string name="home_network_a11y_signal">Мережа: %1$s, сигнал %2$d з 3</string>
+    <string name="home_network_a11y_no_internet_signal">Мережа: %1$s, без інтернету, сигнал %2$d з 3</string>
+    <string name="home_weather_a11y">Погода, %1$s: %2$s, %3$s</string>
+    <string name="home_weather_a11y_stale">Погода, %1$s: %2$s, %3$s, %4$s</string>
+
+    <!-- Network panel -->
+    <string name="home_netpanel_title">Мережа</string>
+    <string name="home_netpanel_hint_settings">налаштування</string>
+    <string name="home_netpanel_hint_close">закрити</string>
+    <string name="home_netpanel_loading">Читаю дані…</string>
+    <string name="home_netpanel_empty">Немає активних підключень</string>
+    <string name="home_netpanel_settings_button">Налаштування мережі</string>
+    <string name="home_netpanel_row_internet">Інтернет</string>
+    <string name="home_netpanel_internet_yes">є</string>
+    <string name="home_netpanel_internet_no">немає</string>
+    <string name="home_netpanel_row_signal">Сигнал</string>
+    <string name="home_netpanel_row_gateway">Шлюз</string>
+    <string name="home_netpanel_row_speed">Швидкість</string>
+
+    <!-- Notices -->
+    <string name="home_notice_no_internet_title">Немає інтернету</string>
+    <string name="home_notice_no_internet_none">Перевірте кабель Ethernet або Wi-Fi. YouTube і Netflix не працюватимуть.</string>
+    <string name="home_notice_no_internet_ethernet">Кабель підключено, але інтернету немає. Перевірте роутер. YouTube і Netflix не працюватимуть.</string>
+    <string name="home_notice_no_internet_wifi">Wi-Fi підключено, але інтернету немає. Перевірте роутер. YouTube і Netflix не працюватимуть.</string>
+    <string name="home_notice_no_internet_other">Мережу підключено, але інтернету немає. Перевірте роутер. YouTube і Netflix не працюватимуть.</string>
+    <string name="home_notice_banner_hint">Мережа</string>
+    <string name="home_notice_usb_title">Знайдено флешку</string>
+    <string name="home_notice_open_media">Відкрити Медіа</string>
+    <string name="home_notice_later">Пізніше</string>
+    <plurals name="home_usb_videos">
+        <item quantity="one">%1$s відео</item>
+        <item quantity="few">%1$s відео</item>
+        <item quantity="many">%1$s відео</item>
+        <item quantity="other">%1$s відео</item>
+    </plurals>
+    <plurals name="home_usb_tracks">
+        <item quantity="one">%1$s трек</item>
+        <item quantity="few">%1$s треки</item>
+        <item quantity="many">%1$s треків</item>
+        <item quantity="other">%1$s треків</item>
+    </plurals>
+
+    <!-- Quick menu -->
+    <string name="home_quick_title">Швидке меню</string>
+    <string name="home_quick_free_memory">Звільнити памʼять</string>
+    <string name="home_quick_free_memory_a11y">Звільнити памʼять, приблизно %1$d МБ</string>
+    <string name="home_quick_estimate">~%1$d МБ</string>
+    <string name="home_quick_freed">Звільнено %1$d МБ</string>
+    <string name="home_quick_sleep">Сон</string>
+    <string name="home_quick_ps3_on">Увімкнути PS3</string>
+    <string name="home_quick_ps3_off">Вимкнути PS3</string>
+    <string name="home_quick_power">Живлення</string>
+    <string name="home_quick_power_a11y">Живлення, сон і перезавантаження</string>
+    <string name="home_quick_power_a11y_timer">Живлення, сон і перезавантаження, таймер сну: %1$s</string>
+    <string name="home_quick_settings">Налаштування</string>
+    <string name="home_quick_mode_advanced">Режим: Розширений</string>
+    <string name="home_quick_mode_simple">Режим: Простий</string>
+    <string name="home_quick_mode_a11y_to_simple">%1$s, повернутися в простий</string>
+    <string name="home_quick_mode_a11y_to_advanced">%1$s, змінити режим, потрібен PIN</string>
+    <string name="home_quick_memory_title">Памʼять</string>
+    <string name="home_quick_memory">%1$d / %2$d МБ</string>
+    <string name="home_quick_bg_none">У фоні нічого немає</string>
+    <string name="home_quick_bg_list">У фоні: %1$s</string>
+    <string name="home_quick_bg_more">У фоні: %1$s і ще %2$d</string>
+    <string name="home_quick_hint_close">закрити</string>
+    <string name="home_quick_hint_select">вибрати</string>
+
+    <!-- Power dialog -->
+    <string name="home_power_title">Вимкнення</string>
+    <string name="home_power_timer_title">Таймер сну</string>
+    <string name="home_power_timer_left">Приставка засне: %1$s.</string>
+    <string name="home_power_timer_idle">Звук вимкнеться, а приставка засне через вибраний час.</string>
+    <string name="home_power_timer_no_system">Без системної збірки лише вимкнеться звук і ввімкнеться заставка</string>
+    <string name="home_power_minutes">%1$d хв</string>
+    <string name="home_power_sleep_in_a11y">Заснути через %1$d хвилин</string>
+    <string name="home_power_timer_cancel">Вимкнути таймер</string>
+    <string name="home_power_timer_cancel_a11y">Вимкнути таймер сну</string>
+    <string name="home_power_back_to_power">Назад: до живлення</string>
+    <string name="home_power_back_cancel">Назад: скасувати</string>
+    <string name="home_power_restart_title">Перезавантажити приставку?</string>
+    <string name="home_power_restart_note">Усе закриється, увімкнення триває близько хвилини.</string>
+    <string name="home_power_cancel">Скасувати</string>
+    <string name="home_power_restart">Перезавантажити</string>
+    <string name="home_power_restart_now_a11y">Перезавантажити приставку зараз</string>
+    <string name="home_power_sleep">Сон</string>
+    <string name="home_power_sleep_sub">екран і ТВ вимкнуться</string>
+    <string name="home_power_restart_sub">≈ 1 хв</string>
+    <string name="home_power_timer_choices">30 / 60 / 90 хв</string>
+    <string name="home_power_card_unavailable_a11y">%1$s, недоступно: %2$s</string>
+
+    <!-- Status bar and units -->
+    <string name="home_status_free">ВІЛЬНО</string>
+    <string name="home_status_temp_a11y">Температура %1$s %2$s</string>
+    <string name="home_unit_mb">%1$d МБ</string>
+    <string name="home_unit_gb">%1$d,%2$d ГБ</string>
+    <string name="home_number_tenths">%1$d,%2$d</string>
+</resources>

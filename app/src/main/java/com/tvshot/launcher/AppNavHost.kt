@@ -30,6 +30,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.runtime.LaunchedEffect
 import com.tvshot.launcher.core.i18n.UiText
 import com.tvshot.launcher.core.data.AppGraph
+import com.tvshot.launcher.core.i18n.UiText
 import com.tvshot.launcher.core.data.settings.TileSizePreference
 import com.tvshot.launcher.core.data.settings.UiMode
 import com.tvshot.launcher.feature.settings.AppearanceEntry
@@ -616,8 +617,8 @@ private fun PinEntry(vm: LockViewModel, uiMode: UiMode, pop: () -> Unit, launchP
     val ui = PinUiState(
         entry = s.entry,
         mode = if (uiMode == UiMode.Advanced) LauncherModeUi.Advanced else LauncherModeUi.Simple,
-        title = flow?.let(PinFlowLogic::title) ?: "",
-        subtitle = flow?.let(PinFlowLogic::subtitle) ?: "",
+        title = flow?.let(PinFlowLogic::title) ?: UiText.Empty,
+        subtitle = flow?.let(PinFlowLogic::subtitle) ?: UiText.Empty,
         notice = flow?.let(PinFlowLogic::notice),
         showModes = flow?.purpose != PinPurpose.UnlockApp,
     )

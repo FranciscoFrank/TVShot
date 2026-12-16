@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Key names (the keys of the bottom hint bar) -->
+    <string name="input_key_ok_hold">OK hold</string>
+    <string name="input_key_enter_hold">Enter hold</string>
+    <string name="input_key_mouse_left">LMB</string>
+    <string name="input_key_mouse_right">RMB</string>
+    <string name="input_key_type">Type</string>
+
+    <!-- Hint labels -->
+    <string name="input_hint_back">back</string>
+    <string name="input_hint_open">open</string>
+    <string name="input_hint_launch">launch</string>
+    <string name="input_hint_actions">actions</string>
+    <string name="input_hint_menu">menu</string>
+    <string name="input_hint_toggle">toggle</string>
+    <string name="input_hint_choose">choose</string>
+    <string name="input_hint_apply">apply</string>
+    <string name="input_hint_buttons">buttons</string>
+    <string name="input_hint_press">press</string>
+    <string name="input_hint_close">close</string>
+    <string name="input_hint_enter_text">enter text</string>
+    <string name="input_hint_select">select</string>
+    <string name="input_hint_action_menu">action menu</string>
+    <string name="input_hint_scroll">scroll</string>
+    <string name="input_hint_wheel_scroll">wheel — scroll</string>
+    <string name="input_hint_navigate">navigate</string>
+    <string name="input_hint_types_text">types text</string>
+    <string name="input_hint_done">done</string>
+
+    <!-- Mouse connected toast -->
+    <string name="input_mouse_connected_title">Mouse connected</string>
+    <string name="input_mouse_connected_hint">cursor on · D-pad returns focus</string>
+    <string name="input_mouse_connected_a11y">%1$s, %2$s</string>
+</resources>

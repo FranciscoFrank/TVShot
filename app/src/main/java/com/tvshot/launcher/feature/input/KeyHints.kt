@@ -12,24 +12,25 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.tvshot.launcher.core.design.ThemeMode
 import com.tvshot.launcher.core.design.TvShotTheme
-import com.tvshot.launcher.core.design.KeyHint
+import com.tvshot.launcher.R
+import com.tvshot.launcher.core.i18n.UiText
 import com.tvshot.launcher.core.design.KeyHintsBar
 
 private val MouseHints = listOf(
-    KeyHint("ЛКМ", "відкрити"),
-    KeyHint("ПКМ", "меню дій"),
-    KeyHint("⇕", "коліщатко — гортати"),
-    KeyHint("Esc", "назад"),
+    HintSpec(UiText.res(R.string.input_key_mouse_left), UiText.res(R.string.input_hint_open)),
+    HintSpec(UiText.res(R.string.input_key_mouse_right), UiText.res(R.string.input_hint_action_menu)),
+    HintSpec(UiText.Raw("⇕"), UiText.res(R.string.input_hint_wheel_scroll)),
+    HintSpec(UiText.Raw("Esc"), UiText.res(R.string.input_hint_back)),
 )
 
 private val KeyboardHints = listOf(
-    KeyHint("← ↑ → ↓", "навігація"),
-    KeyHint("Enter", "відкрити"),
-    KeyHint("Esc", "назад"),
+    HintSpec(UiText.Raw("← ↑ → ↓"), UiText.res(R.string.input_hint_navigate)),
+    HintSpec(UiText.Raw("Enter"), UiText.res(R.string.input_hint_open)),
+    HintSpec(UiText.Raw("Esc"), UiText.res(R.string.input_hint_back)),
 )
 
 /** Підказки для режиму; для пульта порожньо (їх показує нижня панель LN-4). */
-fun hintsFor(mode: InputMode): List<KeyHint> = when (mode) {
+fun hintsFor(mode: InputMode): List<HintSpec> = when (mode) {
     InputMode.Mouse -> MouseHints
     InputMode.Keyboard -> KeyboardHints
     InputMode.Remote -> emptyList()
@@ -40,8 +41,8 @@ private fun KeyHintsPreviewBody(mode: ThemeMode) {
     TvShotTheme(mode = mode) {
         Box(Modifier.fillMaxSize().background(TvShotTheme.colors.bg), contentAlignment = Alignment.Center) {
             Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
-                KeyHintsBar(hintsFor(InputMode.Mouse))
-                KeyHintsBar(hintsFor(InputMode.Keyboard))
+                KeyHintsBar(hintsFor(InputMode.Mouse).toKeyHints())
+                KeyHintsBar(hintsFor(InputMode.Keyboard).toKeyHints())
             }
         }
     }

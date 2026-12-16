@@ -30,7 +30,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.annotation.StringRes
+import com.tvshot.launcher.R
 import com.tvshot.launcher.core.data.image.AppImageLoader
 import com.tvshot.launcher.core.data.pins.BuiltinId
 import com.tvshot.launcher.core.design.AppPlateContent
@@ -60,20 +63,20 @@ private object MenuSpec {
 @Immutable
 internal class MenuItemSpec(
     val action: TileAction,
-    val label: String,
+    @StringRes val label: Int,
     val icon: ImageVector,
     /** Клавіатурна підказка праворуч («OK», «◀ ▶», «↗»). */
     val hint: String? = null,
 )
 
 internal fun menuItem(action: TileAction): MenuItemSpec = when (action) {
-    TileAction.Open -> MenuItemSpec(action, "Відкрити", TvIcons.Play, "OK")
-    TileAction.Pin -> MenuItemSpec(action, "Закріпити в «Головному»", TvIcons.Pin)
-    TileAction.Unpin -> MenuItemSpec(action, "Відкріпити з «Головного»", TvIcons.Pin)
-    TileAction.Move -> MenuItemSpec(action, "Перемістити", TvIcons.Move, "◀ ▶")
-    TileAction.Hide -> MenuItemSpec(action, "Приховати", TvIcons.EyeOff)
-    TileAction.Info -> MenuItemSpec(action, "Про застосунок", TvIcons.Info, "↗")
-    TileAction.Uninstall -> MenuItemSpec(action, "Видалити", TvIcons.Trash)
+    TileAction.Open -> MenuItemSpec(action, R.string.home_menu_open, TvIcons.Play, "OK")
+    TileAction.Pin -> MenuItemSpec(action, R.string.home_menu_pin, TvIcons.Pin)
+    TileAction.Unpin -> MenuItemSpec(action, R.string.home_menu_unpin, TvIcons.Pin)
+    TileAction.Move -> MenuItemSpec(action, R.string.home_menu_move, TvIcons.Move, "◀ ▶")
+    TileAction.Hide -> MenuItemSpec(action, R.string.home_menu_hide, TvIcons.EyeOff)
+    TileAction.Info -> MenuItemSpec(action, R.string.home_menu_info, TvIcons.Info, "↗")
+    TileAction.Uninstall -> MenuItemSpec(action, R.string.home_menu_uninstall, TvIcons.Trash)
 }
 
 /**
@@ -137,24 +140,21 @@ internal fun ActionMenu(
                 MenuRow(item, onSelect, if (index == 0) first else null)
             }
         }
-        HintOverride(MenuHints)
+        val select = stringResource(R.string.home_menu_hint_select)
+        val close = stringResource(R.string.home_menu_hint_close)
+        HintOverride(remember(select, close) { listOf(KeyHint("OK", select), KeyHint("Back", close)) })
     }
 }
-
-private val MenuHints = listOf(KeyHint("OK", "вибрати"), KeyHint("Back", "закрити меню"))
 
 @Composable
 private fun MenuHeader(target: MenuTarget, isPinned: Boolean, loader: AppImageLoader) {
     val c = TvShotTheme.colors
     val t = TvShotTheme.typography
     val tile = target.tile
+    val inMain = stringResource(R.string.home_menu_in_main)
     val (title, subtitle) = when (tile) {
-        is HomeTile.App -> tile.entry.label to if (isPinned) "У «Головному»" else "Усі застосунки"
-        is HomeTile.Builtin -> when (tile.id) {
-            BuiltinId.Cast -> "Трансляція" to "У «Головному»"
-            BuiltinId.Media -> "Медіа" to "У «Головному»"
-            BuiltinId.Radio -> "Радіо" to "У «Головному»"
-        }
+        is HomeTile.App -> tile.entry.label to if (isPinned) inMain else stringResource(R.string.home_section_all_apps)
+        is HomeTile.Builtin -> stringResource(builtinTitleRes(tile.id)) to inMain
     }
     Row(
         modifier = Modifier.padding(start = 8.dp, end = 8.dp, top = 6.dp, bottom = TvShotTheme.spacing.l),
@@ -190,9 +190,10 @@ private fun MenuHeader(target: MenuTarget, isPinned: Boolean, loader: AppImageLo
 @Composable
 private fun MenuRow(item: MenuItemSpec, onSelect: (TileAction) -> Unit, requester: FocusRequester?) {
     val c = TvShotTheme.colors
+    val label = stringResource(item.label)
     TvFocusSurface(
         onClick = { onSelect(item.action) },
-        contentDescription = item.label,
+        contentDescription = label,
         modifier = Modifier.fillMaxWidth().height(MenuSpec.rowHeight),
         radius = MenuSpec.rowRadius,
         scale = 1f,
@@ -211,7 +212,7 @@ private fun MenuRow(item: MenuItemSpec, onSelect: (TileAction) -> Unit, requeste
         ) {
             TvIcon(item.icon, fg, size = 24.dp)
             TvText(
-                item.label,
+                label,
                 modifier = Modifier.weight(1f),
                 style = TvShotTheme.typography.title,
                 color = fg,

@@ -1,5 +1,7 @@
 package com.tvshot.launcher.feature.cast.miracast
 
+import com.tvshot.launcher.R
+import com.tvshot.launcher.core.i18n.UiText
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -41,11 +43,11 @@ class MiracastPrefsTest {
     @Test
     fun endNotesAreHuman() {
         assertEquals(
-            "Pixel 8 завершив трансляцію",
+            UiText.res(R.string.cast_end_stopped, UiText.Raw("Pixel 8")),
             MiracastLogic.endNote(MiracastEvent.Ended(pixel, MiracastEnd.Stopped, "notifyWfdError")),
         )
         assertEquals(
-            "Не вдалося підключити «Пристрій»",
+            UiText.res(R.string.cast_end_failed, UiText.res(R.string.cast_device_unknown)),
             MiracastLogic.endNote(MiracastEvent.Ended(null, MiracastEnd.Failed, "no ip")),
         )
     }

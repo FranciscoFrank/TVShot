@@ -1,6 +1,7 @@
 package com.tvshot.launcher.feature.cast
 
 import androidx.activity.compose.BackHandler
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -26,6 +27,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.tvshot.launcher.R
+import androidx.compose.ui.res.stringResource
+import com.tvshot.launcher.core.i18n.UiText
+import com.tvshot.launcher.core.i18n.asString
 import com.tvshot.launcher.core.design.ScreenHeader
 import com.tvshot.launcher.core.design.Radii
 import com.tvshot.launcher.core.design.SectionLabel
@@ -42,10 +47,10 @@ import com.tvshot.launcher.core.design.ScreenHeader
 /** Один спосіб трансляції: картка з трьома кроками (макет Cast). */
 @Immutable
 class CastPlatform(
-    val title: String,
-    val protocol: String,
+    val title: UiText,
+    val protocol: UiText,
     val icon: ImageVector,
-    val steps: List<String>,
+    val steps: List<UiText>,
 )
 
 @Immutable
@@ -54,21 +59,23 @@ class CastUiState(
     /** Назва приставки в мережі: її користувач шукає на телефоні чи ПК. */
     val deviceName: String,
     val platforms: List<CastPlatform>,
-    val footnote: String,
+    val footnote: UiText,
 )
 
 /** Підпис у пігулці: який приймач працює (стан сеансу система не повідомляє). */
-internal fun CastReceiver.statusLabel(): String = when (this) {
-    CastReceiver.AirScreen -> "Приймач: AirScreen"
-    CastReceiver.Miracast -> "Приймач: Miracast"
-    CastReceiver.None -> "Немає приймача"
+@StringRes
+internal fun CastReceiver.statusLabel(): Int = when (this) {
+    CastReceiver.AirScreen -> R.string.cast_status_airscreen
+    CastReceiver.Miracast -> R.string.cast_status_miracast
+    CastReceiver.None -> R.string.cast_status_none
 }
 
 /** Головна кнопка: запустити приймач або відкрити «Медіа», щоб встановити APK приймача. */
-internal fun CastReceiver.actionLabel(): String = when (this) {
-    CastReceiver.AirScreen -> "Відкрити AirScreen"
-    CastReceiver.Miracast -> "Увімкнути Miracast"
-    CastReceiver.None -> "Відкрити «Медіа»"
+@StringRes
+internal fun CastReceiver.actionLabel(): Int = when (this) {
+    CastReceiver.AirScreen -> R.string.cast_action_open_airscreen
+    CastReceiver.Miracast -> R.string.cast_action_enable_miracast
+    CastReceiver.None -> R.string.cast_action_open_media
 }
 
 /**
@@ -98,14 +105,14 @@ fun CastScreen(
             .padding(horizontal = sp.safeHorizontal, vertical = sp.safeVertical),
         verticalArrangement = Arrangement.spacedBy(sp.xxl),
     ) {
-        ScreenHeader(title = "Трансляція", onBack = onBack) {
-            StatusPill(state.receiver.statusLabel())
+        ScreenHeader(title = stringResource(R.string.cast_screen_title), onBack = onBack) {
+            StatusPill(stringResource(state.receiver.statusLabel()))
         }
-        DeviceBanner(state.deviceName, state.receiver.actionLabel(), onOpenReceiver, start)
+        DeviceBanner(state.deviceName, stringResource(state.receiver.actionLabel()), onOpenReceiver, start)
         Row(horizontalArrangement = Arrangement.spacedBy(28.dp), modifier = Modifier.fillMaxWidth()) {
             state.platforms.forEach { PlatformCard(it, Modifier.weight(1f)) }
         }
-        TvText(state.footnote, style = t.bodyS, color = c.textMuted)
+        TvText(state.footnote.asString(), style = t.bodyS, color = c.textMuted)
     }
 }
 
@@ -143,7 +150,7 @@ private fun DeviceBanner(
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(16.dp), modifier = Modifier.weight(1f)) {
-            SectionLabel("Назва приставки в мережі", color = c.onStrongMuted)
+            SectionLabel(stringResource(R.string.cast_banner_label), color = c.onStrongMuted)
             TvText(
                 deviceName,
                 style = t.displayL,
@@ -195,13 +202,13 @@ private fun PlatformCard(platform: CastPlatform, modifier: Modifier = Modifier) 
                 contentAlignment = Alignment.Center,
             ) { TvIcon(platform.icon, c.text, size = 28.dp) }
             Column(verticalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.stackGap)) {
-                TvText(platform.title, style = t.heading, maxLines = 1)
-                TvText(platform.protocol, style = t.meta, color = c.textMuted, maxLines = 1)
+                TvText(platform.title.asString(), style = t.heading, maxLines = 1)
+                TvText(platform.protocol.asString(), style = t.meta, color = c.textMuted, maxLines = 1)
             }
         }
         // Один пункт — це примітка («Потрібен AirScreen»), а не крок: без номера.
         if (platform.steps.size == 1) {
-            TvText(platform.steps[0], style = t.bodyM, color = c.textMuted)
+            TvText(platform.steps[0].asString(), style = t.bodyM, color = c.textMuted)
             return@Column
         }
         Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -212,7 +219,7 @@ private fun PlatformCard(platform: CastPlatform, modifier: Modifier = Modifier) 
                         contentAlignment = Alignment.Center,
                     ) { TvText("${i + 1}", style = t.metaStrong) }
                     TvText(
-                        step,
+                        step.asString(),
                         modifier = Modifier.weight(1f).padding(top = 3.dp),
                         style = t.bodyM,
                     )

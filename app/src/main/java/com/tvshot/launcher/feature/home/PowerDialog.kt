@@ -23,7 +23,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.tvshot.launcher.R
 import com.tvshot.launcher.core.design.RequestInitialFocus
 import com.tvshot.launcher.core.design.TvButton
 import com.tvshot.launcher.core.design.TvFocusSurface
@@ -74,39 +76,39 @@ fun PowerDialog(power: PowerControl, sleepTimer: SleepTimer, onDismiss: () -> Un
             verticalArrangement = Arrangement.spacedBy(24.dp),
         ) {
             if (timerStep) {
-                TvText("Таймер сну", style = t.headline)
+                TvText(stringResource(R.string.home_power_timer_title), style = t.headline)
                 TvText(
-                    timerLeft?.let { "Приставка засне: ${SleepTimerLogic.label(it)}." }
-                        ?: "Звук вимкнеться, а приставка засне через вибраний час.",
+                    timerLeft?.let { stringResource(R.string.home_power_timer_left, SleepTimerLogic.label(it)) }
+                        ?: stringResource(R.string.home_power_timer_idle),
                     style = t.body,
                     color = c.textMuted,
                 )
                 if (blocks[PowerAction.Sleep] != null) {
-                    TvText("Без системної збірки лише вимкнеться звук і ввімкнеться заставка", style = t.meta, color = c.textMuted)
+                    TvText(stringResource(R.string.home_power_timer_no_system), style = t.meta, color = c.textMuted)
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                     SleepTimerLogic.Choices.forEachIndexed { i, minutes ->
                         TvButton(
-                            "$minutes хв",
+                            stringResource(R.string.home_power_minutes, minutes),
                             onClick = { sleepTimer.start(minutes); timerStep = false },
                             primary = i == 0,
-                            contentDescription = "Заснути через $minutes хвилин",
+                            contentDescription = stringResource(R.string.home_power_sleep_in_a11y, minutes),
                             focusRequester = if (i == 0) first else null,
                         )
                     }
                     if (timerLeft != null) {
                         TvButton(
-                            "Вимкнути таймер",
+                            stringResource(R.string.home_power_timer_cancel),
                             onClick = { sleepTimer.cancel(); timerStep = false },
-                            contentDescription = "Вимкнути таймер сну",
+                            contentDescription = stringResource(R.string.home_power_timer_cancel_a11y),
                         )
                     }
                 }
-                TvText("Назад: до живлення", style = t.meta, color = c.textMuted)
+                TvText(stringResource(R.string.home_power_back_to_power), style = t.meta, color = c.textMuted)
             } else if (confirm) {
-                TvText("Перезавантажити приставку?", style = t.headline)
+                TvText(stringResource(R.string.home_power_restart_title), style = t.headline)
                 TvText(
-                    "Усе закриється, увімкнення триває близько хвилини.",
+                    stringResource(R.string.home_power_restart_note),
                     style = t.body,
                     color = c.textMuted,
                 )
@@ -114,42 +116,42 @@ fun PowerDialog(power: PowerControl, sleepTimer: SleepTimer, onDismiss: () -> Un
                     TvText(PowerLogic.note(PowerBlock.Failed), style = t.meta, color = c.error)
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                    TvButton("Скасувати", onClick = { confirm = false }, primary = true, focusRequester = first)
+                    TvButton(stringResource(R.string.home_power_cancel), onClick = { confirm = false }, primary = true, focusRequester = first)
                     TvButton(
-                        "Перезавантажити",
+                        stringResource(R.string.home_power_restart),
                         onClick = { if (!power.reboot()) failed = PowerAction.Restart },
-                        contentDescription = "Перезавантажити приставку зараз",
+                        contentDescription = stringResource(R.string.home_power_restart_now_a11y),
                     )
                 }
             } else {
-                TvText("Вимкнення", style = t.headline)
+                TvText(stringResource(R.string.home_power_title), style = t.headline)
                 Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                     PowerCard(
                         icon = ShellIcons.Moon,
-                        title = "Сон",
-                        subtitle = noteOr(blocks[PowerAction.Sleep], failed == PowerAction.Sleep, "екран і ТВ вимкнуться"),
+                        title = stringResource(R.string.home_power_sleep),
+                        subtitle = noteOr(blocks[PowerAction.Sleep], failed == PowerAction.Sleep, stringResource(R.string.home_power_sleep_sub)),
                         enabled = blocks[PowerAction.Sleep] == null,
                         requester = first,
                         modifier = Modifier.weight(1f),
                     ) { if (power.sleep()) onDismiss() else failed = PowerAction.Sleep }
                     PowerCard(
                         icon = ShellIcons.Restart,
-                        title = "Перезавантажити",
-                        subtitle = noteOr(blocks[PowerAction.Restart], false, "≈ 1 хв"),
+                        title = stringResource(R.string.home_power_restart),
+                        subtitle = noteOr(blocks[PowerAction.Restart], false, stringResource(R.string.home_power_restart_sub)),
                         enabled = blocks[PowerAction.Restart] == null,
                         requester = null,
                         modifier = Modifier.weight(1f),
                     ) { confirm = true }
                     PowerCard(
                         icon = ShellIcons.Timer,
-                        title = "Таймер сну",
-                        subtitle = timerLeft?.let(SleepTimerLogic::label) ?: "30 / 60 / 90 хв",
+                        title = stringResource(R.string.home_power_timer_title),
+                        subtitle = timerLeft?.let(SleepTimerLogic::label) ?: stringResource(R.string.home_power_timer_choices),
                         enabled = true,
                         requester = null,
                         modifier = Modifier.weight(1f),
                     ) { timerStep = true }
                 }
-                TvText("Назад: скасувати", style = t.meta, color = c.textMuted)
+                TvText(stringResource(R.string.home_power_back_cancel), style = t.meta, color = c.textMuted)
             }
         }
     }
@@ -174,7 +176,11 @@ private fun PowerCard(
     val c = TvShotTheme.colors
     TvFocusSurface(
         onClick = { if (enabled) onClick() },
-        contentDescription = if (enabled) "$title, $subtitle" else "$title, недоступно: $subtitle",
+        contentDescription = if (enabled) {
+            stringResource(R.string.home_power_card_a11y, title, subtitle)
+        } else {
+            stringResource(R.string.home_power_card_unavailable_a11y, title, subtitle)
+        },
         modifier = modifier,
         radius = 24.dp,
         scale = 1f,

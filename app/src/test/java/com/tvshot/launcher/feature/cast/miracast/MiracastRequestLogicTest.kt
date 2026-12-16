@@ -1,5 +1,7 @@
 package com.tvshot.launcher.feature.cast.miracast
 
+import com.tvshot.launcher.R
+import com.tvshot.launcher.core.i18n.UiText
 import com.tvshot.launcher.feature.cast.miracast.MiracastRequestLogic.Decision
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -17,9 +19,9 @@ class MiracastRequestLogicTest {
 
     @Test
     fun countdownIsMinutesAndSeconds() {
-        assertEquals("відхилю через 0:27", MiracastRequestLogic.countdown(27))
-        assertEquals("відхилю через 0:05", MiracastRequestLogic.countdown(5))
-        assertEquals("відхилю через 0:00", MiracastRequestLogic.countdown(-3))
+        assertEquals(UiText.res(R.string.cast_request_countdown, 0, 27), MiracastRequestLogic.countdown(27))
+        assertEquals(UiText.res(R.string.cast_request_countdown, 0, 5), MiracastRequestLogic.countdown(5))
+        assertEquals(UiText.res(R.string.cast_request_countdown, 0, 0), MiracastRequestLogic.countdown(-3))
     }
 
     @Test
@@ -35,10 +37,16 @@ class MiracastRequestLogicTest {
 
     @Test
     fun lostTextsAreHuman() {
-        assertEquals("Pixel 8 відключився", MiracastRequestLogic.lostTitle("Pixel 8", MiracastEnd.LinkLost))
-        assertEquals("Пристрій не підключився", MiracastRequestLogic.lostTitle(" ", MiracastEnd.Timeout))
         assertEquals(
-            "Сигнал 2,4 ГГц слабкий або трансляцію зупинили на телефоні",
+            UiText.res(R.string.cast_lost_title_disconnected, UiText.Raw("Pixel 8")),
+            MiracastRequestLogic.lostTitle("Pixel 8", MiracastEnd.LinkLost),
+        )
+        assertEquals(
+            UiText.res(R.string.cast_lost_title_not_connected, UiText.res(R.string.cast_device_unknown)),
+            MiracastRequestLogic.lostTitle(" ", MiracastEnd.Timeout),
+        )
+        assertEquals(
+            UiText.res(R.string.cast_lost_reason_link_lost),
             MiracastRequestLogic.lostReason(MiracastEnd.LinkLost),
         )
     }

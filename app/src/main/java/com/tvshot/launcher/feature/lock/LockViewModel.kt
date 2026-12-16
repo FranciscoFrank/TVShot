@@ -8,6 +8,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.tvshot.launcher.core.data.AppGraph
 import com.tvshot.launcher.core.data.lock.PinCheck
 import com.tvshot.launcher.core.data.settings.UiMode
+import com.tvshot.launcher.core.i18n.UiText
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -42,7 +43,7 @@ class LockViewModel(private val graph: AppGraph) : ViewModel() {
     private var pendingPackage: String? = null
 
     /** Починає потік; викликати перед відкриттям екрана PIN. */
-    fun begin(purpose: PinPurpose, note: String? = null) {
+    fun begin(purpose: PinPurpose, note: UiText? = null) {
         countdown?.cancel()
         _state.value = LockUiState()
         viewModelScope.launch {
@@ -52,7 +53,7 @@ class LockViewModel(private val graph: AppGraph) : ViewModel() {
     }
 
     /** PIN для запуску [packageName] (LN-15.1); [note] — чому запуск закрито (розклад). */
-    fun beginUnlock(packageName: String, note: String? = null) {
+    fun beginUnlock(packageName: String, note: UiText? = null) {
         pendingPackage = packageName
         begin(PinPurpose.UnlockApp, note)
     }

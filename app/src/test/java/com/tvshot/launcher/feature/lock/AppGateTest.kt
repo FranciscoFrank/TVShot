@@ -1,6 +1,9 @@
 package com.tvshot.launcher.feature.lock
 
+import com.tvshot.launcher.R
 import com.tvshot.launcher.core.data.lock.ParentalConfig
+import com.tvshot.launcher.core.i18n.UiText
+import com.tvshot.launcher.feature.settings.Weekday
 import java.time.LocalDateTime
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -36,7 +39,7 @@ class AppGateTest {
         val c = base.copy(scheduleEnabled = true) // Пн–Пт 16:00–20:00
         assertEquals(GateDecision.Allow, decide(c, at(0, 17)))
         assertEquals(
-            GateDecision.Unavailable("Недоступно зараз, доступ з 16:00"),
+            GateDecision.Unavailable(UiText.res(R.string.lock_gate_unavailable_from_time, "16:00")),
             decide(c, at(0, 9)),
         )
     }
@@ -44,14 +47,14 @@ class AppGateTest {
     @Test
     fun afterWindowPointsToNextDay() {
         val c = base.copy(scheduleEnabled = true)
-        assertEquals(GateDecision.Unavailable("Недоступно зараз, доступ з Вт, 16:00"), decide(c, at(0, 20)))
+        assertEquals(GateDecision.Unavailable(UiText.res(R.string.lock_gate_unavailable_from_day, UiText.Raw(Weekday.Tue.short), "16:00")), decide(c, at(0, 20)))
         // П'ятниця ввечері: наступний початок у понеділок.
-        assertEquals(GateDecision.Unavailable("Недоступно зараз, доступ з Пн, 16:00"), decide(c, at(4, 21)))
+        assertEquals(GateDecision.Unavailable(UiText.res(R.string.lock_gate_unavailable_from_day, UiText.Raw(Weekday.Mon.short), "16:00")), decide(c, at(4, 21)))
     }
 
     @Test
     fun noDaysSelectedHasNoTime() {
         val c = base.copy(scheduleEnabled = true, dayMask = 0)
-        assertEquals(GateDecision.Unavailable("Недоступно зараз"), decide(c, at(0, 17)))
+        assertEquals(GateDecision.Unavailable(UiText.res(R.string.lock_gate_unavailable)), decide(c, at(0, 17)))
     }
 }

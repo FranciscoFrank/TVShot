@@ -1,6 +1,7 @@
 package com.tvshot.launcher.feature.cast.miracast
 
 import androidx.compose.runtime.Immutable
+import com.tvshot.launcher.core.i18n.UiText
 
 /** Чи питати дозволу в незнайомого пристрою (макет Miracast: «Підтвердження»). */
 enum class MiracastConfirm { Ask, Never }
@@ -49,12 +50,12 @@ enum class MiracastReadiness {
 data class MiracastWaitingState(
     val readiness: MiracastReadiness,
     val deviceName: String,
-    val network: String,
+    val network: UiText,
     val prefs: MiracastPrefs,
     /** Чи встановлено AirScreen: тоді в картці iPhone є кнопка «Відкрити AirScreen». */
     val airScreenInstalled: Boolean,
     /** Остання подія приймача («Зв'язок завершено…»), показується під статистикою; `null` — нічого. */
-    val note: String? = null,
+    val note: UiText? = null,
 )
 
 /** Дії екрана очікування. */
