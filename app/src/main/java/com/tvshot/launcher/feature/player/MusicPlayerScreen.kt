@@ -1,5 +1,8 @@
 package com.tvshot.launcher.feature.player
 
+import com.tvshot.launcher.core.i18n.asString
+import com.tvshot.launcher.R
+import androidx.compose.ui.res.stringResource
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
@@ -94,8 +97,8 @@ fun MusicPlayerScreen(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(22.dp),
         ) {
-            IconButton(TvIcons.Back, "Назад", actions.onBack)
-            TvText(state.pathLabel, style = t.metaL, color = c.textMuted, maxLines = 1)
+            IconButton(TvIcons.Back, stringResource(R.string.player_back), actions.onBack)
+            TvText(state.pathLabel.asString(), style = t.metaL, color = c.textMuted, maxLines = 1)
         }
         Row(
             Modifier.weight(1f).fillMaxWidth(),
@@ -105,18 +108,18 @@ fun MusicPlayerScreen(
             if (cover != null) {
                 Image(
                     cover,
-                    contentDescription = "Обкладинка",
+                    contentDescription = stringResource(R.string.player_cover),
                     modifier = Modifier.size(CoverSize).clip(RoundedCornerShape(36.dp)),
                     contentScale = ContentScale.Crop,
                 )
             } else {
-                CoverPlaceholder(state.coverLabel)
+                CoverPlaceholder(state.coverLabel?.asString())
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(36.dp)) {
                 Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                     TvText(state.title, style = titleStyle, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    TvText(state.artist, style = artistStyle, color = c.textMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    TvText(state.techMeta, style = t.meta, color = c.textMuted, maxLines = 1)
+                    TvText(state.artist.asString(), style = artistStyle, color = c.textMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    TvText(state.techMeta.asString(), style = t.meta, color = c.textMuted, maxLines = 1)
                 }
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -127,7 +130,7 @@ fun MusicPlayerScreen(
                         positionMs = state.positionMs,
                         durationMs = state.durationMs,
                         onSeekTo = actions.onSeekTo,
-                        contentDescription = "Перемотування",
+                        contentDescription = stringResource(R.string.player_seek),
                         modifier = Modifier.weight(1f),
                         knobAlways = false,
                     )
@@ -136,28 +139,30 @@ fun MusicPlayerScreen(
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                     RoundControl(
                         PlayerIcons.Shuffle,
-                        if (state.shuffle) "Перемішати: увімкнено" else "Перемішати",
+                        stringResource(if (state.shuffle) R.string.player_shuffle_on else R.string.player_shuffle),
                         actions.onShuffle,
                         selected = state.shuffle,
                     )
-                    RoundControl(PlayerIcons.Previous, "Попередній", actions.onPrevious)
+                    RoundControl(PlayerIcons.Previous, stringResource(R.string.player_previous), actions.onPrevious)
                     RoundControl(
                         icon = if (state.playing) PlayerIcons.Pause else PlayerIcons.Play,
-                        contentDescription = if (state.playing) "Пауза" else "Відтворити",
+                        contentDescription = stringResource(if (state.playing) R.string.player_pause else R.string.player_play),
                         onClick = actions.onPlayPause,
                         primary = true,
                         size = 76.dp,
                         iconSize = 34.dp,
                         focusRequester = playRequester,
                     )
-                    RoundControl(PlayerIcons.Next, "Наступний", actions.onNext)
+                    RoundControl(PlayerIcons.Next, stringResource(R.string.player_next), actions.onNext)
                     RoundControl(
                         PlayerIcons.Repeat,
-                        when (state.repeat) {
-                            RepeatMode.Off -> "Повтор: вимкнено"
-                            RepeatMode.All -> "Повтор: усі треки"
-                            RepeatMode.One -> "Повтор: один трек"
-                        },
+                        stringResource(
+                            when (state.repeat) {
+                                RepeatMode.Off -> R.string.player_repeat_off
+                                RepeatMode.All -> R.string.player_repeat_all
+                                RepeatMode.One -> R.string.player_repeat_one
+                            },
+                        ),
                         actions.onRepeat,
                         selected = state.repeat != RepeatMode.Off,
                     )
@@ -179,7 +184,7 @@ private fun QueueSection(state: MusicPlayerUiState, actions: MusicPlayerActions)
     val currentId = state.queue.getOrNull(state.currentIndex)?.id
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         TvText(
-            "Далі в черзі",
+            stringResource(R.string.player_queue_next),
             style = TvShotTheme.typography.label,
             color = c.textMuted,
             uppercase = true,
@@ -222,11 +227,14 @@ private fun QueueRow(
     val title = remember(t, current) {
         if (current) t.bodyM.copy(fontWeight = FontWeight.Medium) else t.bodyM
     }
+    val withDuration = if (track.durationMs > 0L) {
+        stringResource(R.string.player_track_with_duration, track.title, formatTrackLength(track.durationMs))
+    } else {
+        track.title
+    }
     TvFocusSurface(
         onClick = onClick,
-        contentDescription = track.title +
-            (if (track.durationMs > 0L) ", ${formatTrackLength(track.durationMs)}" else "") +
-            (if (current) ", зараз грає" else ""),
+        contentDescription = if (current) stringResource(R.string.player_track_now_playing, withDuration) else withDuration,
         modifier = Modifier.fillMaxWidth().height(QueueRowHeight),
         radius = Radii.plate,
         scale = 1f,

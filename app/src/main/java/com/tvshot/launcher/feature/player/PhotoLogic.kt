@@ -1,5 +1,7 @@
 package com.tvshot.launcher.feature.player
 
+import com.tvshot.launcher.R
+import com.tvshot.launcher.core.i18n.UiText
 import java.util.Locale
 import kotlin.math.min
 
@@ -51,10 +53,10 @@ internal fun rotatedFitScale(viewW: Float, viewH: Float, bmpW: Int, bmpH: Int, q
 }
 
 /** Повідомлення, коли фото не відкрилося. */
-internal fun photoErrorMessage(extension: String): String =
+internal fun photoErrorMessage(extension: String): UiText =
     when (extension.lowercase(Locale.ROOT)) {
-        "heic", "heif" -> "Android 6 не відтворює цей формат (HEIC). Файл пропущено."
-        else -> "Файл пошкоджений або має непідтримуваний формат."
+        "heic", "heif" -> UiText.res(R.string.player_photo_error_heic)
+        else -> UiText.res(R.string.player_photo_error_generic)
     }
 
 /** Довідка для чипа інформації: рядок `4032×3024` лише коли розмір відомий. */

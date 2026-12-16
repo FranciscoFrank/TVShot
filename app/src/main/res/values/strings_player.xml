@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Video, music and photo players, PDF viewer, folder labels (LN-37.4). -->
+<resources>
+    <!-- Shared controls -->
+    <string name="player_back">Back</string>
+    <string name="player_play">Play</string>
+    <string name="player_pause">Pause</string>
+    <string name="player_previous">Previous</string>
+    <string name="player_next">Next</string>
+    <string name="player_next_track">Next track</string>
+    <string name="player_seek">Seek</string>
+    <string name="player_state_on">On</string>
+    <!-- %1$s position, %2$s duration -->
+    <string name="player_seek_state">%1$s of %2$s</string>
+    <string name="player_meta_join">%1$s · %2$s</string>
+    <string name="player_description_pair">%1$s, %2$s</string>
+    <string name="player_open_failed">Couldn\'t open this file</string>
+    <string name="player_unknown_artist">Unknown artist</string>
+
+    <!-- Video -->
+    <string name="player_video_description">Video. Press any button to show the controls</string>
+    <string name="player_resume_label">Resumed from</string>
+    <string name="player_resume_hint">◀◀ — from the start</string>
+    <string name="player_resume_description">Resumed from %1$s. Rewind to start over</string>
+    <string name="player_skip_back">Back 10 s</string>
+    <string name="player_skip_forward">Forward 10 s</string>
+    <string name="player_pill_audio">Audio</string>
+    <string name="player_pill_subtitles">Subtitles</string>
+    <string name="player_pill_speed">Speed</string>
+    <string name="player_pill_description">%1$s: %2$s</string>
+    <string name="player_subtitles_off">off</string>
+    <string name="player_track_fallback">Track %1$d</string>
+    <string name="player_ends_at">ends at %1$s</string>
+    <string name="player_speed_whole">%1$d×</string>
+    <string name="player_speed_decimal">%1$d.%2$s×</string>
+    <string name="player_sample_rate_whole">%1$d kHz</string>
+    <string name="player_sample_rate_tenths">%1$.1f kHz</string>
+    <string name="player_channels_other">%1$d ch</string>
+
+    <!-- Music -->
+    <string name="player_cover">Cover art</string>
+    <string name="player_cover_none">no cover</string>
+    <string name="player_shuffle">Shuffle</string>
+    <string name="player_shuffle_on">Shuffle: on</string>
+    <string name="player_repeat_off">Repeat: off</string>
+    <string name="player_repeat_all">Repeat: all tracks</string>
+    <string name="player_repeat_one">Repeat: one track</string>
+    <string name="player_queue_next">Up next</string>
+    <string name="player_track_with_duration">%1$s, %2$s</string>
+    <string name="player_track_now_playing">%1$s, now playing</string>
+    <!-- %1$d track number, %2$d tracks in the queue -->
+    <string name="player_track_number">%1$d of %2$d</string>
+    <string name="player_radio">Radio</string>
+
+    <!-- Photos -->
+    <string name="player_photo_description">Photo %1$s</string>
+    <string name="player_photo_thumb">Photo %1$d of %2$d</string>
+    <string name="player_slideshow">Slideshow</string>
+    <string name="player_slideshow_stop">Stop</string>
+    <string name="player_slideshow_stop_long">Stop slideshow</string>
+    <string name="player_slideshow_description">%1$s, interval %2$s</string>
+    <string name="player_seconds">%1$d s</string>
+    <string name="player_rotate">Rotate</string>
+    <string name="player_info">Info</string>
+    <string name="player_photo_heic">Android 6 can\'t play this format (HEIC)</string>
+    <string name="player_photo_error_title">Couldn\'t open the photo</string>
+    <string name="player_photo_error_heic">Android 6 can\'t play this format (HEIC). File skipped.</string>
+    <string name="player_photo_error_generic">The file is damaged or in an unsupported format.</string>
+
+    <!-- PDF -->
+    <string name="player_pdf_description">Presentation %1$s</string>
+    <string name="player_pdf_page">Page %1$d</string>
+    <string name="player_pdf_hint_turn">turn pages</string>
+    <string name="player_pdf_hint_next">next</string>
+    <string name="player_pdf_hint_exit">exit</string>
+    <string name="player_pdf_error_title">Couldn\'t open the PDF</string>
+    <string name="player_pdf_error_body">The file is damaged or password-protected. Save it again without a password.</string>
+
+    <!-- Playback errors -->
+    <string name="player_error_title">Couldn\'t play</string>
+    <string name="player_error_file_not_found">File not found. The drive may have been disconnected.</string>
+    <string name="player_error_no_access">No access to the file.</string>
+    <string name="player_error_cannot_decode">This device can\'t decode this video format.</string>
+    <string name="player_error_decoding">Decoding error. The file may be damaged.</string>
+    <string name="player_error_corrupt">The file is damaged or incomplete.</string>
+    <string name="player_error_unsupported">This file format is not supported.</string>
+    <string name="player_error_audio">Couldn\'t start the sound.</string>
+    <string name="player_error_generic">Couldn\'t play the file.</string>
+
+    <!-- Folder labels -->
+    <string name="player_folder_internal">Internal storage</string>
+    <string name="player_folder_usb">USB drive</string>
+    <string name="player_folder_all_photos">All photos</string>
+</resources>

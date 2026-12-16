@@ -1,23 +1,25 @@
 package com.tvshot.launcher.feature.player
 
 import androidx.compose.runtime.Immutable
+import com.tvshot.launcher.R
+import com.tvshot.launcher.core.i18n.UiText
 
 /** Накладка відеоплеєра (макет Video). Часи в мілісекундах, підписи готує ViewModel. */
 @Immutable
 data class VideoPlayerUiState(
     val title: String,
     /** `USB › Відео · 1080p · HEVC · 5.1`. */
-    val meta: String,
+    val meta: UiText,
     val positionMs: Long,
     val durationMs: Long,
     val playing: Boolean,
     /** Позиція, з якої продовжено перегляд; `null` = підказки немає. */
     val resumeFromMs: Long? = null,
     /** Готовий підпис `закінчиться о 10:31`, `null` = приховано. */
-    val endsAtLabel: String? = null,
-    val audioValue: String,
-    val subtitlesValue: String,
-    val speedValue: String,
+    val endsAtLabel: UiText? = null,
+    val audioValue: UiText,
+    val subtitlesValue: UiText,
+    val speedValue: UiText,
     val controlsVisible: Boolean = true,
 )
 
@@ -41,17 +43,18 @@ class VideoPlayerActions(
     }
 }
 
+// Демо-дані для превʼю: на справжній екран не потрапляють.
 fun fakeVideoPlayerState() = VideoPlayerUiState(
     title = "Відпустка 2025",
-    meta = "USB › Відео · 1080p · HEVC · 5.1",
+    meta = UiText.Raw("USB › Відео · 1080p · HEVC · 5.1"),
     positionMs = (34 * 60 + 12) * 1000L,
     durationMs = (3600 + 12 * 60 + 40) * 1000L,
     playing = true,
     resumeFromMs = (34 * 60 + 12) * 1000L,
-    endsAtLabel = "закінчиться о 10:31",
-    audioValue = "Українська · 5.1",
-    subtitlesValue = "вимк.",
-    speedValue = "1×",
+    endsAtLabel = UiText.res(R.string.player_ends_at, "10:31"),
+    audioValue = UiText.Raw("Українська · 5.1"),
+    subtitlesValue = UiText.res(R.string.player_subtitles_off),
+    speedValue = UiText.Raw("1×"),
 )
 
 enum class RepeatMode { Off, All, One }
@@ -69,11 +72,11 @@ data class QueueTrack(
 @Immutable
 data class MusicPlayerUiState(
     /** Хлібна крихта: `USB › Музика`. */
-    val pathLabel: String,
+    val pathLabel: UiText,
     val title: String,
-    val artist: String,
+    val artist: UiText,
     /** `FLAC · 44,1 кГц · 4 з 12`. */
-    val techMeta: String,
+    val techMeta: UiText,
     val positionMs: Long,
     val durationMs: Long,
     val playing: Boolean,
@@ -82,7 +85,7 @@ data class MusicPlayerUiState(
     val queue: List<QueueTrack>,
     val currentIndex: Int,
     /** Підпис на заглушці обкладинки; `null` = без підпису. */
-    val coverLabel: String? = "без обкладинки",
+    val coverLabel: UiText? = UiText.res(R.string.player_cover_none),
 )
 
 @Immutable
@@ -108,10 +111,10 @@ fun fakeMusicPlayerState(): MusicPlayerUiState {
         QueueTrack("t$n", if (n < 10) "0$n" else "$n", "Трек " + if (n < 10) "0$n" else "$n", s * 1000L)
     }
     return MusicPlayerUiState(
-        pathLabel = "USB › Музика",
+        pathLabel = UiText.Raw("USB › Музика"),
         title = "Трек 04",
-        artist = "Невідомий виконавець",
-        techMeta = "FLAC · 44,1 кГц · 4 з 12",
+        artist = UiText.res(R.string.player_unknown_artist),
+        techMeta = UiText.Raw("FLAC · 44,1 кГц · 4 з 12"),
         positionMs = (60 + 42) * 1000L,
         durationMs = (4 * 60 + 5) * 1000L,
         playing = true,
@@ -127,7 +130,7 @@ data class PhotoThumb(val id: String, val tone: Int)
 /** Перегляд фото (макет Photo). */
 @Immutable
 data class PhotoViewerUiState(
-    val albumTitle: String,
+    val albumTitle: UiText,
     val thumbs: List<PhotoThumb>,
     val index: Int,
     val width: Int,
@@ -152,7 +155,7 @@ class PhotoViewerActions(
 }
 
 fun fakePhotoViewerState() = PhotoViewerUiState(
-    albumTitle = "Фото Карпати",
+    albumTitle = UiText.Raw("Фото Карпати"),
     thumbs = List(48) { PhotoThumb("p${it + 1}", it % 5) },
     index = 11,
     width = 4032,
@@ -164,7 +167,7 @@ fun fakePhotoViewerState() = PhotoViewerUiState(
 data class MiniPlayerState(
     val title: String,
     /** `USB › Музика · FLAC`. */
-    val subtitle: String,
+    val subtitle: UiText,
     val positionMs: Long,
     val durationMs: Long,
     val playing: Boolean,
@@ -178,7 +181,7 @@ data class RadioNow(val mono: String, val station: String, val icyTitle: String?
 
 fun fakeMiniPlayerState() = MiniPlayerState(
     title = "Трек 04",
-    subtitle = "USB › Музика · FLAC",
+    subtitle = UiText.Raw("USB › Музика · FLAC"),
     positionMs = (60 + 42) * 1000L,
     durationMs = (4 * 60 + 5) * 1000L,
     playing = true,

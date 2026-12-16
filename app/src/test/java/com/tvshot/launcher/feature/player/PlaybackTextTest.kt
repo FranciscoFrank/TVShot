@@ -1,6 +1,8 @@
 package com.tvshot.launcher.feature.player
 
 import androidx.media3.common.PlaybackException
+import com.tvshot.launcher.R
+import com.tvshot.launcher.core.i18n.UiText
 import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
@@ -19,29 +21,32 @@ class PlaybackTextTest {
         assertEquals(null, codecLabel(null))
     }
 
+    private fun join(vararg parts: UiText): UiText = parts.reduce { a, b -> UiText.res(R.string.player_meta_join, a, b) }
+    private fun raw(vararg parts: String): UiText = join(*parts.map { UiText.Raw(it) }.toTypedArray())
+
     @Test fun channels() {
-        assertEquals("5.1", channelsLabel(6))
-        assertEquals("2.0", channelsLabel(2))
+        assertEquals(UiText.Raw("5.1"), channelsLabel(6))
+        assertEquals(UiText.Raw("2.0"), channelsLabel(2))
         assertEquals(null, channelsLabel(0))
-        assertEquals("3 к.", channelsLabel(3))
+        assertEquals(UiText.res(R.string.player_channels_other, 3), channelsLabel(3))
     }
 
-    @Test fun metaFull() = assertEquals("Відео · 1080p · HEVC · 5.1", videoMeta("Відео", 1080, "video/hevc", 6))
-    @Test fun metaSkipsUnknown() = assertEquals("Відео · H.264", videoMeta("Відео", 0, "video/avc", 0))
-    @Test fun metaEmpty() = assertEquals("", videoMeta(null, 0, null, 0))
+    @Test fun metaFull() = assertEquals(raw("Відео", "1080p", "HEVC", "5.1"), videoMeta(UiText.Raw("Відео"), 1080, "video/hevc", 6))
+    @Test fun metaSkipsUnknown() = assertEquals(raw("Відео", "H.264"), videoMeta(UiText.Raw("Відео"), 0, "video/avc", 0))
+    @Test fun metaEmpty() = assertEquals(UiText.Empty, videoMeta(null, 0, null, 0))
 
     @Test fun trackLabelUsesLanguageName() {
-        assertEquals("Українська", trackLabel("uk", 1, Locale("uk")))
+        assertEquals(UiText.Raw("Українська"), trackLabel("uk", 1, Locale("uk")))
     }
 
     @Test fun trackLabelFallsBackToNumber() {
-        assertEquals("Доріжка 2", trackLabel(null, 2, Locale("uk")))
-        assertEquals("Доріжка 3", trackLabel("und", 3, Locale("uk")))
+        assertEquals(UiText.res(R.string.player_track_fallback, 2), trackLabel(null, 2, Locale("uk")))
+        assertEquals(UiText.res(R.string.player_track_fallback, 3), trackLabel("und", 3, Locale("uk")))
     }
 
     @Test fun audioValueJoins() {
-        assertEquals("Українська · 5.1", audioValue("Українська", 6))
-        assertEquals("Доріжка 1", audioValue("Доріжка 1", 0))
+        assertEquals(raw("Українська", "5.1"), audioValue(UiText.Raw("Українська"), 6))
+        assertEquals(UiText.Raw("Доріжка 1"), audioValue(UiText.Raw("Доріжка 1"), 0))
     }
 
     @Test fun cycle() {
@@ -56,23 +61,28 @@ class PlaybackTextTest {
         val generic = playbackErrorMessage(PlaybackException.ERROR_CODE_UNSPECIFIED)
         assertNotEquals(missing, decoder)
         assertNotEquals(decoder, generic)
-        assertEquals("Не вдалося відтворити файл.", generic)
+        assertEquals(UiText.res(R.string.player_error_generic), generic)
     }
 
     @Test fun sampleRates() {
-        assertEquals("44,1 кГц", sampleRateLabel(44_100))
-        assertEquals("48 кГц", sampleRateLabel(48_000))
+        assertEquals(UiText.res(R.string.player_sample_rate_tenths, 44.1), sampleRateLabel(44_100))
+        assertEquals(UiText.res(R.string.player_sample_rate_whole, 48), sampleRateLabel(48_000))
         assertEquals(null, sampleRateLabel(0))
     }
 
     @Test fun audioMeta() {
-        assertEquals("FLAC · 44,1 кГц · 4 з 12", audioTechMeta("FLAC", 44_100, 4, 12))
-        assertEquals("MP3 · 1 з 3", audioTechMeta("MP3", 0, 1, 3))
-        assertEquals("2 з 5", audioTechMeta("", 0, 2, 5))
+        val number = { n: Int, total: Int -> UiText.res(R.string.player_track_number, n, total) }
+        assertEquals(
+            join(UiText.Raw("FLAC"), sampleRateLabel(44_100)!!, number(4, 12)),
+            audioTechMeta("FLAC", 44_100, 4, 12),
+        )
+        assertEquals(join(UiText.Raw("MP3"), number(1, 3)), audioTechMeta("MP3", 0, 1, 3))
+        assertEquals(number(2, 5), audioTechMeta("", 0, 2, 5))
     }
 
     @Test fun miniSubtitleUsesFolderAndCodec() {
-        assertEquals("Музика · FLAC", miniSubtitle("Музика", "FLAC · 44,1 кГц · 4 з 12"))
-        assertEquals("MP3", miniSubtitle("", "MP3 · 1 з 3"))
+        assertEquals(raw("Музика", "FLAC"), miniSubtitle(UiText.Raw("Музика"), "FLAC"))
+        assertEquals(UiText.Raw("MP3"), miniSubtitle(UiText.Empty, "MP3"))
+        assertEquals(UiText.Raw("Музика"), miniSubtitle(UiText.Raw("Музика"), ""))
     }
 }

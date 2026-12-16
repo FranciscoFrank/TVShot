@@ -1,5 +1,9 @@
 package com.tvshot.launcher.feature.player
 
+import com.tvshot.launcher.core.i18n.asString
+import com.tvshot.launcher.core.i18n.UiText
+import com.tvshot.launcher.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -65,8 +69,8 @@ internal fun PhotoViewerRoute(path: String, sort: EntrySort, graph: AppGraph, on
         }
     }
 
-    val folder = if (gallery) "Усі фото" else folderLabelOf(path)
-    val title = if (showFileName) session.entries.getOrNull(session.index)?.name.orEmpty() else folder
+    val folder = if (gallery) UiText.res(R.string.player_folder_all_photos) else folderLabelOf(path)
+    val title = if (showFileName) UiText.Raw(session.entries.getOrNull(session.index)?.name.orEmpty()) else folder
     val thumbs = remember(session.entries) { session.entries.mapIndexed { i, e -> PhotoThumb(e.path, i % 5) } }
     val state = remember(thumbs, session.index, image, slideshow, chrome, title) {
         PhotoViewerUiState(
@@ -125,8 +129,8 @@ internal fun PhotoViewerRoute(path: String, sort: EntrySort, graph: AppGraph, on
                 } else if (session.failed) {
                     Box(Modifier.fillMaxSize().padding(bottom = 160.dp), contentAlignment = Alignment.Center) {
                         PlayerErrorPanel(
-                            "Не вдалося відкрити фото",
-                            photoErrorMessage(File(session.entries.getOrNull(session.index)?.name.orEmpty()).extension),
+                            stringResource(R.string.player_photo_error_title),
+                            photoErrorMessage(File(session.entries.getOrNull(session.index)?.name.orEmpty()).extension).asString(),
                             onBack = null,
                         )
                     }

@@ -1,5 +1,7 @@
 package com.tvshot.launcher.feature.player
 
+import com.tvshot.launcher.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.focusable
@@ -70,13 +72,14 @@ internal fun RoundControl(
     focusRequester: FocusRequester? = null,
 ) {
     val c = TvShotTheme.colors
+    val onText = stringResource(R.string.player_state_on)
     TvFocusSurface(
         onClick = onClick,
         hint = com.tvshot.launcher.core.design.HintKind.Player,
         contentDescription = contentDescription,
         modifier = modifier
             .size(size)
-            .semantics { if (selected) stateDescription = "Увімкнено" },
+            .semantics { if (selected) stateDescription = onText },
         radius = size / 2,
         scale = ControlFocusScale,
         restColor = if (primary) c.strong else c.surfaceMuted,
@@ -103,7 +106,7 @@ internal fun PillControl(
     val t = TvShotTheme.typography
     TvFocusSurface(
         onClick = onClick,
-        contentDescription = "$label: $value",
+        contentDescription = stringResource(R.string.player_pill_description, label, value),
         hint = com.tvshot.launcher.core.design.HintKind.Player,
         modifier = modifier.height(56.dp),
         radius = PillRadius,
@@ -146,7 +149,7 @@ internal fun SeekBar(
     val duration by rememberUpdatedState(durationMs)
     val seek by rememberUpdatedState(onSeekTo)
     val fraction = fractionOf(positionMs, durationMs)
-    val state = "${formatClock(positionMs)} з ${formatClock(durationMs)}"
+    val state = stringResource(R.string.player_seek_state, formatClock(positionMs), formatClock(durationMs))
 
     Box(
         modifier = modifier
@@ -227,7 +230,7 @@ internal fun PlayerErrorPanel(
         TvText(message, style = t.bodyL, color = c.error)
         if (onBack != null) TvFocusSurface(
             onClick = onBack,
-            contentDescription = "Назад",
+            contentDescription = stringResource(R.string.player_back),
             modifier = Modifier.height(56.dp),
             radius = PillRadius,
             restColor = c.surface,
@@ -242,7 +245,7 @@ internal fun PlayerErrorPanel(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 TvIcon(TvIcons.Back, if (focused) c.onStrong else c.text, size = 22.dp)
-                TvText("Назад", style = t.bodyStrong, color = if (focused) c.onStrong else c.text, maxLines = 1)
+                TvText(stringResource(R.string.player_back), style = t.bodyStrong, color = if (focused) c.onStrong else c.text, maxLines = 1)
             }
         }
     }

@@ -1,5 +1,7 @@
 package com.tvshot.launcher.feature.player
 
+import com.tvshot.launcher.R
+import com.tvshot.launcher.core.i18n.UiText
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -37,14 +39,14 @@ class PlayerLogicTest {
         assertEquals(1.25f, nextSpeed(3f), 0f)
     }
     @Test fun speedLabel() {
-        assertEquals("1×", formatSpeed(1f))
-        assertEquals("1,25×", formatSpeed(1.25f))
-        assertEquals("0,5×", formatSpeed(0.5f))
+        assertEquals(UiText.res(R.string.player_speed_whole, 1), formatSpeed(1f))
+        assertEquals(UiText.res(R.string.player_speed_decimal, 1, "25"), formatSpeed(1.25f))
+        assertEquals(UiText.res(R.string.player_speed_decimal, 0, "5"), formatSpeed(0.5f))
     }
 
     @Test fun photoCounter() = assertEquals("12 / 48", formatPhotoCounter(11, 48))
     @Test fun resolution() = assertEquals("4032×3024", formatResolution(4032, 3024))
-    @Test fun interval() = assertEquals("5 с", formatSlideshowInterval(5))
+    @Test fun interval() = assertEquals(UiText.res(R.string.player_seconds, 5), formatSlideshowInterval(5))
     @Test fun wrapForward() = assertEquals(0, wrapIndex(47, 1, 48))
     @Test fun wrapBackward() = assertEquals(47, wrapIndex(0, -1, 48))
     @Test fun wrapEmpty() = assertEquals(0, wrapIndex(0, 1, 0))

@@ -1,5 +1,8 @@
 package com.tvshot.launcher.feature.player
 
+import com.tvshot.launcher.core.i18n.asString
+import com.tvshot.launcher.R
+import androidx.compose.ui.res.stringResource
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
@@ -83,6 +86,7 @@ fun PhotoViewerScreen(
             )
         } else {
             val catcher = remember { FocusRequester() }
+            val photoDescription = stringResource(R.string.player_photo_description, formatPhotoCounter(state.index, state.thumbs.size))
             RequestInitialFocus(catcher)
             Box(
                 Modifier
@@ -106,7 +110,7 @@ fun PhotoViewerScreen(
                         true
                     }
                     .focusable()
-                    .semantics { contentDescription = "Фото ${formatPhotoCounter(state.index, state.thumbs.size)}" },
+                    .semantics { contentDescription = photoDescription },
             )
         }
     }
@@ -118,16 +122,18 @@ private fun InfoChip(state: PhotoViewerUiState, modifier: Modifier = Modifier) {
     val t = TvShotTheme.typography
     val title = t.bodyStrong
     val meta = photoMeta(state.index, state.thumbs.size, state.width, state.height)
+    val album = state.albumTitle.asString()
+    val description = stringResource(R.string.player_description_pair, album, meta)
     Row(
         modifier = modifier
             .height(60.dp)
             .background(c.surface, RoundedCornerShape(Radii.cardLarge))
             .padding(horizontal = 24.dp)
-            .semantics(mergeDescendants = true) { contentDescription = "${state.albumTitle}, $meta" },
+            .semantics(mergeDescendants = true) { contentDescription = description },
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(18.dp),
     ) {
-        TvText(state.albumTitle, style = title, color = c.text, maxLines = 1)
+        TvText(album, style = title, color = c.text, maxLines = 1)
         TvText(meta, style = t.meta, color = c.textMuted, maxLines = 1)
     }
 }
@@ -141,6 +147,7 @@ private fun BottomBar(
 ) {
     val c = TvShotTheme.colors
     val t = TvShotTheme.typography
+    val interval = formatSlideshowInterval(state.slideshowSeconds).asString()
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -153,8 +160,11 @@ private fun BottomBar(
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             TvFocusSurface(
                 onClick = actions.onSlideshow,
-                contentDescription = (if (state.slideshowRunning) "Зупинити слайдшоу" else "Слайдшоу") +
-                    ", інтервал ${formatSlideshowInterval(state.slideshowSeconds)}",
+                contentDescription = stringResource(
+                    R.string.player_slideshow_description,
+                    stringResource(if (state.slideshowRunning) R.string.player_slideshow_stop_long else R.string.player_slideshow),
+                    interval,
+                ),
                 modifier = Modifier.height(60.dp),
                 radius = PillRadius,
                 scale = 1.08f,
@@ -171,16 +181,16 @@ private fun BottomBar(
                 ) {
                     TvIcon(if (state.slideshowRunning) PlayerIcons.Pause else PlayerIcons.Play, c.onStrong, size = 22.dp)
                     TvText(
-                        if (state.slideshowRunning) "Зупинити" else "Слайдшоу",
+                        stringResource(if (state.slideshowRunning) R.string.player_slideshow_stop else R.string.player_slideshow),
                         style = t.bodyStrong,
                         color = c.onStrong,
                         maxLines = 1,
                     )
-                    TvText(formatSlideshowInterval(state.slideshowSeconds), style = t.meta, color = c.onStrongMuted, maxLines = 1)
+                    TvText(interval, style = t.meta, color = c.onStrongMuted, maxLines = 1)
                 }
             }
-            RoundControl(PlayerIcons.Rotate, "Повернути", actions.onRotate)
-            RoundControl(TvIcons.Info, "Інформація", actions.onInfo)
+            RoundControl(PlayerIcons.Rotate, stringResource(R.string.player_rotate), actions.onRotate)
+            RoundControl(TvIcons.Info, stringResource(R.string.player_info), actions.onInfo)
         }
     }
 }
@@ -238,7 +248,7 @@ private fun PhotoThumbItem(
     val fill = remember(tone) { tone.copy(alpha = 0.85f) }
     TvFocusSurface(
         onClick = onClick,
-        contentDescription = "Фото $position з $total",
+        contentDescription = stringResource(R.string.player_photo_thumb, position, total),
         modifier = modifier.size(if (current) 150.dp else 132.dp, if (current) 96.dp else 84.dp),
         radius = if (current) 14.dp else 12.dp,
         scale = 1.08f,

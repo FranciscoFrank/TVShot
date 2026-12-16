@@ -16,7 +16,9 @@ import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.extractor.metadata.icy.IcyInfo
+import com.tvshot.launcher.R
 import com.tvshot.launcher.core.data.media.EntrySort
+import com.tvshot.launcher.core.i18n.UiText
 import com.tvshot.launcher.core.data.media.MediaBrowser
 import com.tvshot.launcher.core.data.media.MediaEntry
 import com.tvshot.launcher.core.data.media.MediaType
@@ -41,16 +43,18 @@ data class AudioSnapshot(
     val queue: List<QueueTrack>,
     val currentIndex: Int,
     val title: String,
-    val artist: String,
-    val techMeta: String,
-    val folder: String,
+    val artist: UiText,
+    val techMeta: UiText,
+    /** Кодек для підпису міні-плеєра (перша частина [techMeta]). */
+    val codec: String,
+    val folder: UiText,
     val positionMs: Long,
     val durationMs: Long,
     val playing: Boolean,
     val shuffle: Boolean,
     val repeat: RepeatMode,
     /** Готове повідомлення про помилку відтворення, `null` = усе гаразд. */
-    val error: String?,
+    val error: UiText?,
 )
 
 /**
@@ -66,7 +70,7 @@ class AudioPlayback(
     private val handler = Handler(Looper.getMainLooper())
     private var queuePaths: List<String> = emptyList()
     private var queue: List<QueueTrack> = emptyList()
-    private var error: String? = null
+    private var error: UiText? = null
 
     /** Станція, що грає зараз (LN-27); `null` = звичайна музична черга. Той самий плеєр і сесія. */
     private var radioStation: RadioStation? = null
@@ -135,7 +139,7 @@ class AudioPlayback(
         p.setMediaItem(
             MediaItem.Builder()
                 .setUri(station.url.toUri())
-                .setMediaMetadata(MediaMetadata.Builder().setTitle(station.name).setArtist("Радіо").build())
+                .setMediaMetadata(MediaMetadata.Builder().setTitle(station.name).setArtist(appContext.getString(R.string.player_radio)).build())
                 .build(),
         )
         p.prepare()
@@ -218,17 +222,14 @@ class AudioPlayback(
         val fileTitle = queue[index].title
         val dur = p.duration.takeIf { it != C.TIME_UNSET } ?: 0L
         val format = p.audioFormat
+        val codec = codecLabel(format?.sampleMimeType) ?: sourceName(queuePaths[index]).substringAfterLast('.', "").uppercase()
         return AudioSnapshot(
             queue = queue,
             currentIndex = index,
             title = meta.title?.toString()?.takeIf { it.isNotBlank() } ?: fileTitle,
-            artist = (meta.artist ?: meta.albumArtist)?.toString()?.takeIf { it.isNotBlank() } ?: "Невідомий виконавець",
-            techMeta = audioTechMeta(
-                codecLabel(format?.sampleMimeType) ?: sourceName(queuePaths[index]).substringAfterLast('.', "").uppercase(),
-                format?.sampleRate ?: 0,
-                index + 1,
-                queue.size,
-            ),
+            artist = (meta.artist ?: meta.albumArtist)?.toString()?.takeIf { it.isNotBlank() } ?.let(UiText::Raw) ?: UiText.res(R.string.player_unknown_artist),
+            techMeta = audioTechMeta(codec, format?.sampleRate ?: 0, index + 1, queue.size),
+            codec = codec,
             folder = sourceFolderLabel(queuePaths[index]),
             positionMs = p.currentPosition.coerceAtLeast(0L),
             durationMs = dur,
@@ -248,9 +249,10 @@ class AudioPlayback(
         queue = queue,
         currentIndex = 0,
         title = icyTitle ?: station.name,
-        artist = station.name,
-        techMeta = "MP3",
-        folder = "Радіо",
+        artist = UiText.Raw(station.name),
+        techMeta = UiText.Raw("MP3"),
+        codec = "MP3",
+        folder = UiText.res(R.string.player_radio),
         positionMs = 0L,
         durationMs = 0L,
         playing = error == null && p.playWhenReady,
@@ -265,7 +267,7 @@ class AudioPlayback(
             emit(
                 snapshot()?.let {
                     val radio = radioStation?.let { st -> RadioNow(st.mono, st.name, icyTitle) }
-                    MiniPlayerState(it.title, miniSubtitle(it.folder, it.techMeta), it.positionMs, it.durationMs, it.playing, radio)
+                    MiniPlayerState(it.title, miniSubtitle(it.folder, it.codec), it.positionMs, it.durationMs, it.playing, radio)
                 },
             )
             delay(MiniPollMs)
