@@ -16,6 +16,7 @@ import com.tvshot.launcher.core.data.weather.DataStoreWeatherStorage
 object LauncherReset {
     private val keys: List<Preferences.Key<*>> = listOf(
         *LauncherSettingsCodec.allKeys.toTypedArray(),
+        *MediaSettingsCodec.allKeys.toTypedArray(),
         PinnedStore.Key,
         HiddenAppsStore.Key,
         DataStoreWeatherStorage.K.name,

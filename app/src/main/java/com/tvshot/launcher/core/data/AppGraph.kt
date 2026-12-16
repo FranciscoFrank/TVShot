@@ -64,6 +64,8 @@ class AppGraph(context: Context) {
     val pinnedStore = PinnedStore(appContext.settingsDataStore)
     val hiddenAppsStore = HiddenAppsStore(appContext.settingsDataStore)
     val launcherSettings = LauncherSettings(appContext.settingsDataStore)
+    /** Налаштування медіа й плеєра (LN-33.6). */
+    val mediaSettings = com.tvshot.launcher.core.data.settings.MediaSettings(appContext.settingsDataStore)
     val onboardingStore = OnboardingStore(appContext.settingsDataStore)
     val autostartStore = AutostartStore(appContext.settingsDataStore)
     /** Скидання даних лаунчера (LN-20.2). */
