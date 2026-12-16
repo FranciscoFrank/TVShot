@@ -8,6 +8,8 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.annotation.StringRes
+import com.tvshot.launcher.R
 import com.tvshot.launcher.feature.settings.IdleClockContent
 import com.tvshot.launcher.feature.settings.IdleMode
 import kotlinx.coroutines.flow.Flow
@@ -15,22 +17,22 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 
 /** Як часто міняється фото на заставці. */
-enum class IdlePhotoInterval(val label: String, val seconds: Int) {
-    Seconds15("15 с", 15),
-    Seconds30("30 с", 30),
-    Minute1("1 хв", 60),
-    Minutes5("5 хв", 300),
+enum class IdlePhotoInterval(val label: String, @StringRes val labelRes: Int, val seconds: Int) {
+    Seconds15("15 с", R.string.idle_interval_15s, 15),
+    Seconds30("30 с", R.string.idle_interval_30s, 30),
+    Minute1("1 хв", R.string.idle_interval_1m, 60),
+    Minutes5("5 хв", R.string.idle_interval_5m, 300),
 }
 
 /**
  * Звідки фото: колекція поточного акценту (LN-12.5), папка на флешці (LN-12.7) власна папка
  * `TVShot/Заставка` з фото й відео (LN-12.17) чи векторні «Ілюстрації» (LN-12.8).
  */
-enum class IdlePhotoSource(val label: String) {
-    Accent("Під акцент"),
-    Usb("З флешки"),
-    Own("Моя заставка"),
-    Scenes("Ілюстрації"),
+enum class IdlePhotoSource(val label: String, @StringRes val labelRes: Int) {
+    Accent("Під акцент", R.string.idle_source_accent),
+    Usb("З флешки", R.string.idle_source_usb),
+    Own("Моя заставка", R.string.idle_source_own),
+    Scenes("Ілюстрації", R.string.idle_source_scenes),
 }
 
 /** Налаштування заставки (LN-12.4). Їх читають і екран налаштувань, і сама заставка. */

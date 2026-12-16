@@ -1,17 +1,20 @@
 package com.tvshot.launcher.feature.radio
 
+import androidx.annotation.StringRes
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
+import com.tvshot.launcher.R
+import com.tvshot.launcher.core.i18n.UiText
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
 /** Вкладки сторінки радіо (макет Radio): усі станції, обране, нещодавні. */
-enum class RadioTab(val label: String) {
-    All("Усі станції"),
-    Favorites("Обране"),
-    Recent("Нещодавні"),
+enum class RadioTab(@StringRes val label: Int) {
+    All(R.string.radio_tab_all),
+    Favorites(R.string.radio_tab_favorites),
+    Recent(R.string.radio_tab_recent),
 }
 
 /** Чиста логіка обраного й історії (LN-27.3): порядок, дублікати, ліміт, вибір станцій для вкладки. */
@@ -52,17 +55,21 @@ object RadioLists {
     }
 
     /** Порожній стан вкладки: заголовок і підказка, що робити. */
-    fun emptyTitle(tab: RadioTab): String = when (tab) {
-        RadioTab.All -> "Станцій немає"
-        RadioTab.Favorites -> "В обраному поки порожньо"
-        RadioTab.Recent -> "Ви ще нічого не слухали"
-    }
+    fun emptyTitle(tab: RadioTab): UiText = UiText.res(
+        when (tab) {
+            RadioTab.All -> R.string.radio_empty_all_title
+            RadioTab.Favorites -> R.string.radio_empty_favorites_title
+            RadioTab.Recent -> R.string.radio_empty_recent_title
+        },
+    )
 
-    fun emptyHint(tab: RadioTab): String = when (tab) {
-        RadioTab.All -> "Додайте станцію карткою «Додати станцію»."
-        RadioTab.Favorites -> "Довге OK на станції відкриває меню: «Додати в обране»."
-        RadioTab.Recent -> "Тут з'являться станції, які ви вмикали."
-    }
+    fun emptyHint(tab: RadioTab): UiText = UiText.res(
+        when (tab) {
+            RadioTab.All -> R.string.radio_empty_all_hint
+            RadioTab.Favorites -> R.string.radio_empty_favorites_hint
+            RadioTab.Recent -> R.string.radio_empty_recent_hint
+        },
+    )
 
     /** Підпис лічильника над смугою: «3 / 9», а коли поточної станції у вкладці немає, лише кількість. */
     fun counter(list: List<RadioStation>, currentSlug: String?): String {

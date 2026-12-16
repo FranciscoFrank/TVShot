@@ -4,7 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class ContinueFocusTest {
-    private fun item(id: String) = MediaItem(id, id, "", MediaKind.Video)
+    private fun item(id: String) = MediaItem(id, id, com.tvshot.launcher.core.i18n.UiText.Empty, MediaKind.Video)
 
     private fun state(continueIds: List<String>, ids: List<String>, focus: String?) =
         fakeMediaState().copy(continueItems = continueIds.map(::item), items = ids.map(::item), focusItemId = focus)

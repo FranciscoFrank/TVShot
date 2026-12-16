@@ -1,5 +1,8 @@
 package com.tvshot.launcher.feature.media
 
+import com.tvshot.launcher.R
+import com.tvshot.launcher.core.i18n.UiText
+
 /**
  * Мережеві джерела, перший етап LN-9.1: власного клієнта DLNA/SMB ще немає, тож блок «Мережа»
  * відкриває системний Медіацентр (`com.droidlogic.mediacenter`, вміє DLNA), якщо він є.
@@ -9,7 +12,7 @@ internal object NetworkSources {
     private const val APP_PREFIX = "app:"
 
     fun list(installed: Set<String>): List<NetworkSource> = buildList {
-        if (MEDIA_CENTER in installed) add(NetworkSource(APP_PREFIX + MEDIA_CENTER, "Медіацентр", "DLNA"))
+        if (MEDIA_CENTER in installed) add(NetworkSource(APP_PREFIX + MEDIA_CENTER, UiText.res(R.string.media_network_media_center), "DLNA"))
     }
 
     /** Пакет застосунку, який відкриває джерело, або `null`, якщо це не застосунок. */

@@ -1,5 +1,7 @@
 package com.tvshot.launcher.feature.media
 
+import com.tvshot.launcher.R
+import com.tvshot.launcher.core.i18n.UiText
 import com.tvshot.launcher.feature.player.PdfLogic
 import com.tvshot.launcher.core.data.media.EntrySort
 import com.tvshot.launcher.core.data.media.GallerySection
@@ -45,7 +47,7 @@ data class MediaModel(
     val listing: MediaListing = MediaListing.Idle,
     val permission: StoragePermissionState = StoragePermissionState.NotAsked,
     val focusTick: Int = 0,
-    val notice: String? = null,
+    val notice: UiText? = null,
     /** Позиції перегляду для смужок на картках відео (LN-10.3). */
     val positions: PositionBook = PositionBook.Empty,
     /** «Продовжити перегляд»: незавершені відео, файли яких на місці (LN-10.4). */
@@ -91,13 +93,14 @@ internal fun MediaEntry.toItem(positions: PositionBook = PositionBook.Empty, all
     val viewable = kind == MediaKind.File && PdfLogic.isPdf(name)
     if (kind == MediaKind.File && !allFiles && !viewable) return null
     val meta = when {
-        isDirectory -> "Папка"
-        allFiles || viewable -> FileOpenLogic.fileMeta(formatSize(sizeBytes), modifiedMs)
-        unsupported -> "Формат не підтримується"
-        else -> formatSize(sizeBytes)
+        isDirectory -> UiText.res(R.string.media_kind_folder)
+        allFiles || viewable -> sizeText(sizeBytes)
+        unsupported -> UiText.res(R.string.media_item_unsupported)
+        else -> sizeText(sizeBytes)
     }
+    val dateMs = if (!isDirectory && (allFiles || viewable)) modifiedMs else 0L
     val progress = if (kind == MediaKind.Video) positions.progressFor(path, sizeBytes, modifiedMs) else null
-    return MediaItem(id = path, name = name, meta = meta, kind = kind, progress = progress, unsupported = unsupported)
+    return MediaItem(id = path, name = name, meta = meta, kind = kind, metaDateMs = dateMs, progress = progress, unsupported = unsupported)
 }
 
 internal fun MediaModel.rootPathOf(sourceId: String?): String? = when (sourceId) {
@@ -117,9 +120,9 @@ internal fun MediaModel.galleryRoots(): List<File> = volumes.map { it.root } + l
 
 private fun volumeSource(v: StorageVolume, name: String) = MediaSource(
     id = v.id,
-    mono = if (v.kind == VolumeKind.Sd) "SD" else "USB",
+    mono = UiText.Raw(if (v.kind == VolumeKind.Sd) "SD" else "USB"),
     usb = v.kind == VolumeKind.Usb,
-    name = name,
+    name = UiText.Raw(name),
     meta = storageMeta(v.totalBytes, v.freeBytes),
     usedFraction = usedFraction(v.totalBytes, v.freeBytes),
     removable = true,
@@ -131,10 +134,10 @@ internal fun MediaModel.sources(): List<MediaSource> {
         val low = isLowSpace(it.freeBytes)
         out += MediaSource(
             id = INTERNAL_SOURCE_ID,
-            mono = "Вн",
+            mono = UiText.res(R.string.media_source_internal_mono),
             usb = false,
-            name = "Внутрішня памʼять",
-            meta = if (low) "Мало місця · ${formatSize(it.freeBytes)} вільно" else storageMeta(it.totalBytes, it.freeBytes),
+            name = UiText.res(R.string.media_source_internal),
+            meta = if (low) UiText.res(R.string.media_storage_low_meta, sizeText(it.freeBytes)) else storageMeta(it.totalBytes, it.freeBytes),
             usedFraction = usedFraction(it.totalBytes, it.freeBytes),
             lowSpace = low,
         )
@@ -142,10 +145,10 @@ internal fun MediaModel.sources(): List<MediaSource> {
     if (out.isNotEmpty()) {
         out += MediaSource(
             id = GALLERY_SOURCE_ID,
-            mono = "",
+            mono = UiText.Empty,
             usb = false,
-            name = "Усі фото",
-            meta = "з усіх носіїв · за датою",
+            name = UiText.res(R.string.media_source_gallery),
+            meta = UiText.res(R.string.media_source_gallery_meta),
             gallery = true,
         )
     }
@@ -158,7 +161,7 @@ fun buildMediaUiState(m: MediaModel): MediaUiState {
     val root = m.rootPathOf(m.nav.sourceId)
     val gallery = m.nav.sourceId == GALLERY_SOURCE_ID
     val breadcrumbs = if (selected == null || root == null || m.nav.path == null) {
-        listOf("Накопичувачі")
+        listOf(UiText.res(R.string.media_breadcrumb_sources))
     } else if (gallery) {
         listOf(selected.name)
     } else {
@@ -166,12 +169,12 @@ fun buildMediaUiState(m: MediaModel): MediaUiState {
     }
     var items = emptyList<MediaItem>()
     var sections = emptyList<GalleryUiSection>()
-    var warning: String? = m.notice
-    var emptyText = "Тут порожньо"
+    var warning: UiText? = m.notice
+    var emptyText = UiText.res(R.string.media_empty_default)
     val content = when {
         m.permission != StoragePermissionState.Granted -> MediaContent.NeedsPermission
         selected == null -> {
-            emptyText = if (sources.isEmpty()) "Накопичувачів немає: вставте USB чи SD" else "Оберіть накопичувач ліворуч"
+            emptyText = UiText.res(if (sources.isEmpty()) R.string.media_empty_no_sources else R.string.media_empty_pick_source)
             MediaContent.NoSource
         }
         else -> when (val l = m.listing) {
@@ -181,20 +184,20 @@ fun buildMediaUiState(m: MediaModel): MediaUiState {
                 val shown = sortEntries(filterEntries(l.entries, m.filter.toTypeFilter()), m.sort.toEntrySort())
                 items = shown.mapNotNull { it.toItem(m.positions, allFiles = m.filter == MediaFilter.Files) }
                 if (items.isEmpty()) {
-                    if (m.filter != MediaFilter.All && l.entries.any { it.toItem(allFiles = true) != null }) emptyText = "Немає файлів цього типу"
+                    if (m.filter != MediaFilter.All && l.entries.any { it.toItem(allFiles = true) != null }) emptyText = UiText.res(R.string.media_empty_no_type)
                     MediaContent.Empty
                 } else MediaContent.Items
             }
             is MediaListing.Gallery -> {
                 sections = l.sections.map { s -> GalleryUiSection(s.year, s.month, s.photos.mapNotNull { it.toItem() }) }
                 items = sections.flatMap { it.items }
-                emptyText = "Фото не знайдено"
+                emptyText = UiText.res(R.string.media_empty_no_photos)
                 if (items.isEmpty()) MediaContent.Empty else MediaContent.Items
             }
         }
     }
     if (warning == null && selected?.lowSpace == true) {
-        warning = "Мало вільного місця: ${selected.meta.substringAfter("· ")}"
+        warning = UiText.res(R.string.media_warning_low_space, sizeText(m.internal?.freeBytes ?: 0L))
     }
     // Рядок «Продовжити» лише в корені накопичувача і там, де видно відео.
     val atRoot = root != null && m.nav.path == root && !gallery
@@ -212,8 +215,8 @@ fun buildMediaUiState(m: MediaModel): MediaUiState {
         filter = m.filter,
         breadcrumbs = breadcrumbs,
         summary = when {
-            content != MediaContent.Items -> ""
-            gallery -> "${items.size} фото · за датою зйомки"
+            content != MediaContent.Items -> UiText.Empty
+            gallery -> UiText.plural(R.plurals.media_gallery_summary, items.size)
             else -> itemsSummary(items.size, m.sort)
         },
         items = items,

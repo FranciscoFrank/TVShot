@@ -1,5 +1,6 @@
 package com.tvshot.launcher.feature.idle
 
+import com.tvshot.launcher.core.i18n.UiText
 import android.graphics.Bitmap
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
@@ -72,7 +73,7 @@ class IdleSlideshow(private val browser: MediaBrowser) {
     suspend fun run(
         folder: String,
         intervalMs: Long,
-        source: String? = null,
+        source: UiText? = null,
         collection: Boolean = false,
         blurRadius: Int = 0,
         withVideos: Boolean = false,
@@ -156,7 +157,7 @@ class IdleSlideshow(private val browser: MediaBrowser) {
                     delay(intervalMs)
                     continue
                 }
-                val attribution = IdleAttribution(title = spec.name, source = IdlePhotoSource.Scenes.label, index = idx, total = IdleScenes.all.size)
+                val attribution = IdleAttribution(title = spec.name, source = UiText.res(IdlePhotoSource.Scenes.labelRes), index = idx, total = IdleScenes.all.size)
                 show(SlideshowFrame(bmp, attribution))
                 delay(CROSSFADE_RELEASE_MS)
                 retirePrevious()

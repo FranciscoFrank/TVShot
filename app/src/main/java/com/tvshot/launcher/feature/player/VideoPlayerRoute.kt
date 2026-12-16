@@ -21,6 +21,7 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -34,6 +35,8 @@ import com.tvshot.launcher.feature.island.rememberIslandState
 import com.tvshot.launcher.core.design.ThemeMode
 import com.tvshot.launcher.core.design.TvShotTheme
 import com.tvshot.launcher.core.design.TvText
+import com.tvshot.launcher.R
+import com.tvshot.launcher.core.i18n.asString
 import kotlinx.coroutines.delay
 
 /** Через скільки секунд бездіяльності під час відтворення накладка ховається. */
@@ -93,7 +96,7 @@ internal fun VideoPlayerRoute(path: String, sort: EntrySort, graph: AppGraph, on
     val error = playback.error
     if (error != null) {
         Box(Modifier.fillMaxSize().background(c.idleBg), contentAlignment = Alignment.Center) {
-            PlayerErrorPanel("Не вдалося відтворити", error, onBack)
+            PlayerErrorPanel(stringResource(R.string.player_error_title), error.asString(), onBack)
         }
         return
     }

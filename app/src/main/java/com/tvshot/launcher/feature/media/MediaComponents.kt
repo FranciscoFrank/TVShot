@@ -31,6 +31,11 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import com.tvshot.launcher.R
+import com.tvshot.launcher.core.i18n.UiText
+import com.tvshot.launcher.core.i18n.asString
+import com.tvshot.launcher.core.i18n.rememberDateNames
 import com.tvshot.launcher.core.data.media.MediaThumbnails
 import com.tvshot.launcher.core.data.media.MediaType
 import androidx.compose.ui.Alignment
@@ -67,9 +72,11 @@ internal fun SourceCard(
     val c = TvShotTheme.colors
     val t = TvShotTheme.typography
     val monoStyle = t.metaStrong
+    val name = source.name.asString()
+    val meta = source.meta.asString()
     TvFocusSurface(
         onClick = onClick,
-        contentDescription = "${source.name}, ${source.meta}" + if (selected) ", відкрито" else "",
+        contentDescription = stringResource(if (selected) R.string.media_source_description_open else R.string.media_description_pair, name, meta),
         modifier = modifier.fillMaxWidth(),
         radius = Radii.tileSmall,
         restColor = if (selected) c.strong else c.surface,
@@ -89,14 +96,14 @@ internal fun SourceCard(
             ) {
                 if (source.usb) TvIcon(TvIcons.Usb, if (on) c.onStrong else c.text, size = 26.dp)
                 else if (source.gallery) TvIcon(MediaIcons.Photo, if (on) c.onStrong else c.text, size = 26.dp)
-                else TvText(source.mono, style = monoStyle, color = if (on) c.onStrong else c.text, maxLines = 1)
+                else TvText(source.mono.asString(), style = monoStyle, color = if (on) c.onStrong else c.text, maxLines = 1)
             }
             Column(
                 Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.stackGap),
             ) {
-                TvText(source.name, style = t.title, color = if (on) c.onStrong else c.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                TvText(source.meta, style = t.meta, color = if (on) c.onStrongMuted else c.textMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                TvText(name, style = t.title, color = if (on) c.onStrong else c.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                TvText(meta, style = t.meta, color = if (on) c.onStrongMuted else c.textMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 if (source.usedFraction != null) {
                     ProgressTrack(
                         fraction = source.usedFraction,
@@ -114,9 +121,10 @@ internal fun SourceCard(
 internal fun EjectButton(onClick: () -> Unit, modifier: Modifier = Modifier, focusRequester: FocusRequester? = null) {
     val c = TvShotTheme.colors
     val t = TvShotTheme.typography
+    val title = stringResource(EjectHelp.TITLE)
     TvFocusSurface(
         onClick = onClick,
-        contentDescription = EjectHelp.TITLE,
+        contentDescription = title,
         modifier = modifier.fillMaxWidth().height(56.dp),
         radius = Radii.chip,
         restColor = Color.Transparent,
@@ -127,16 +135,25 @@ internal fun EjectButton(onClick: () -> Unit, modifier: Modifier = Modifier, foc
     ) { focused ->
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             TvIcon(TvIcons.Usb, if (focused) c.onStrong else c.text, size = 18.dp)
-            TvText(EjectHelp.TITLE, style = t.bodyStrong, color = if (focused) c.onStrong else c.text, maxLines = 1)
+            TvText(title, style = t.bodyStrong, color = if (focused) c.onStrong else c.text, maxLines = 1)
         }
     }
 }
+
+/** Той самий діалог для екранів, що передають готову назву тому (налаштування сховища); нове використання: з [UiText]. */
+@Composable
+internal fun EjectDialog(
+    sourceName: String,
+    onOpenSettings: () -> Unit,
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
+) = EjectDialog(UiText.Raw(sourceName), onOpenSettings, onDismiss, modifier)
 
 /** Пояснення «Безпечного вилучення»: `scrim`, панель, дві кнопки; фокус не виходить за панель. */
 @Composable
 @OptIn(ExperimentalComposeUiApi::class)
 internal fun EjectDialog(
-    sourceName: String,
+    sourceName: UiText,
     onOpenSettings: () -> Unit,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
@@ -157,11 +174,11 @@ internal fun EjectDialog(
                 .focusGroup(),
             verticalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.xl),
         ) {
-            TvText(EjectHelp.TITLE, style = t.title)
-            TvText(EjectHelp.body(sourceName), style = t.body, color = c.textMuted)
+            TvText(stringResource(EjectHelp.TITLE), style = t.title)
+            TvText(EjectHelp.body(sourceName).asString(), style = t.body, color = c.textMuted)
             Row(horizontalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.m)) {
-                TvButton(text = "Відкрити налаштування", onClick = onOpenSettings, primary = true, focusRequester = first)
-                TvButton(text = "Скасувати", onClick = onDismiss)
+                TvButton(text = stringResource(R.string.media_eject_open_settings), onClick = onOpenSettings, primary = true, focusRequester = first)
+                TvButton(text = stringResource(R.string.media_cancel), onClick = onDismiss)
             }
         }
     }
@@ -176,9 +193,10 @@ internal fun NetworkRow(
 ) {
     val c = TvShotTheme.colors
     val t = TvShotTheme.typography
+    val name = source.name.asString()
     TvFocusSurface(
         onClick = onClick,
-        contentDescription = "${source.name}, ${source.protocol}",
+        contentDescription = stringResource(R.string.media_description_pair, name, source.protocol),
         modifier = modifier.fillMaxWidth().height(56.dp),
         radius = Radii.chip,
         restBorder = null,
@@ -190,7 +208,7 @@ internal fun NetworkRow(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            TvText(source.name, style = t.body, color = if (focused) c.onStrong else c.text, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+            TvText(name, style = t.body, color = if (focused) c.onStrong else c.text, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
             TvText(source.protocol, style = t.meta, color = if (focused) c.onStrongMuted else c.textMuted, maxLines = 1)
         }
     }
@@ -202,9 +220,10 @@ internal fun AddNetworkButton(onClick: () -> Unit, modifier: Modifier = Modifier
     val c = TvShotTheme.colors
     val t = TvShotTheme.typography
     val label = t.bodyStrong
+    val title = stringResource(R.string.media_network_add)
     TvFocusSurface(
         onClick = onClick,
-        contentDescription = "Додати мережеву папку",
+        contentDescription = title,
         modifier = modifier.fillMaxWidth().height(56.dp),
         radius = Radii.chip,
         restColor = Color.Transparent,
@@ -214,7 +233,7 @@ internal fun AddNetworkButton(onClick: () -> Unit, modifier: Modifier = Modifier
     ) { focused ->
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             TvIcon(TvIcons.Plus, if (focused) c.onStrong else c.text, size = 18.dp)
-            TvText("Додати мережеву папку", style = label, color = if (focused) c.onStrong else c.text, maxLines = 1)
+            TvText(title, style = label, color = if (focused) c.onStrong else c.text, maxLines = 1)
         }
     }
 }
@@ -236,23 +255,35 @@ internal fun MediaCard(
 ) {
     val thumb = rememberCardThumbnail(item, thumbnails)
     // Метадані лише на справжньому екрані (там є мініатюри), не в превʼю.
-    val meta = rememberCardDetails(item, enabled = thumbnails != null) ?: item.meta
+    val details = rememberCardDetails(item, enabled = thumbnails != null)
+    var meta = (details ?: item.meta).asString()
+    // Дата зміни (фільтр «Файли»): у підписі з метаданих лише для фото, як і раніше.
+    if (item.metaDateMs > 0L && (details == null || item.kind == MediaKind.Photo)) {
+        val date = FileOpenLogic.modifiedLabel(item.metaDateMs, rememberDateNames())
+        if (date != null) meta = stringResource(R.string.media_meta_join2, meta, date)
+    }
     val c = TvShotTheme.colors
     val t = TvShotTheme.typography
     val nameStyle = t.bodyStrong
     val placeholder = remember(c) { c.soft.copy(alpha = 0.55f) }
-    val kindLabel = when (item.kind) {
-        MediaKind.Folder -> "Папка"
-        MediaKind.Video -> "Відео"
-        MediaKind.Audio -> "Музика"
-        MediaKind.Photo -> "Фото"
-        MediaKind.File -> if (FileOpenLogic.isApk(item.name)) "Застосунок" else "Файл"
+    val kindLabel = stringResource(
+        when (item.kind) {
+            MediaKind.Folder -> R.string.media_kind_folder
+            MediaKind.Video -> R.string.media_kind_video
+            MediaKind.Audio -> R.string.media_kind_music
+            MediaKind.Photo -> R.string.media_kind_photo
+            MediaKind.File -> if (FileOpenLogic.isApk(item.name)) R.string.media_kind_app else R.string.media_kind_file
+        },
+    )
+    val description = if (item.progress != null) {
+        stringResource(R.string.media_card_description_progress, kindLabel, item.name, meta, (item.progress * 100).toInt())
+    } else {
+        stringResource(R.string.media_card_description, kindLabel, item.name, meta)
     }
     TvFocusSurface(
         onClick = onClick,
         onLongClick = onLongClick,
-        contentDescription = "$kindLabel ${item.name}, $meta" +
-            if (item.progress != null) ", переглянуто ${(item.progress * 100).toInt()}%" else "",
+        contentDescription = description,
         hint = com.tvshot.launcher.core.design.HintKind.MediaCard,
         modifier = modifier.fillMaxWidth().height(236.dp),
         radius = Radii.tileSmall,
@@ -318,7 +349,7 @@ internal fun MediaCard(
 
 /** Хлібні крихти: сегменти `meta` через `›` (`soft`), останній — `text` жирніше. Не фокусуються. */
 @Composable
-internal fun Breadcrumbs(segments: List<String>, modifier: Modifier = Modifier) {
+internal fun Breadcrumbs(segments: List<UiText>, modifier: Modifier = Modifier) {
     val c = TvShotTheme.colors
     val t = TvShotTheme.typography
     val base = t.metaL
@@ -332,7 +363,7 @@ internal fun Breadcrumbs(segments: List<String>, modifier: Modifier = Modifier) 
             val isLast = i == segments.lastIndex
             if (i > 0) TvText("›", style = base, color = c.soft)
             TvText(
-                s,
+                s.asString(),
                 style = if (isLast) last else base,
                 color = if (isLast) c.text else c.textMuted,
                 maxLines = 1,
@@ -353,7 +384,7 @@ internal fun rememberMediaThumbnails(): MediaThumbnails {
 
 /** Метадані картки (LN-9.5) або `null`, поки читаються чи коли їх немає: тоді лишається розмір. */
 @Composable
-private fun rememberCardDetails(item: MediaItem, enabled: Boolean): String? {
+private fun rememberCardDetails(item: MediaItem, enabled: Boolean): UiText? {
     if (!enabled || item.unsupported || item.kind == MediaKind.Folder || item.kind == MediaKind.File) return null
     val details by produceState(MediaDetails.cached(item.id), item.id) {
         if (value == null) value = MediaDetails.load(item.id, item.kind, item.meta)

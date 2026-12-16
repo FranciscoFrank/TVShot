@@ -21,7 +21,9 @@ import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.SeekParameters
+import com.tvshot.launcher.R
 import com.tvshot.launcher.core.data.media.EntrySort
+import com.tvshot.launcher.core.i18n.UiText
 import com.tvshot.launcher.core.data.media.MediaBrowser
 import com.tvshot.launcher.core.data.media.MediaEntry
 import com.tvshot.launcher.core.data.media.MediaType
@@ -31,6 +33,7 @@ import com.tvshot.launcher.core.data.media.PositionPolicy
 import com.tvshot.launcher.core.data.media.siblingsOfType
 import java.io.File
 import java.time.LocalTime
+import java.util.Locale
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -63,7 +66,7 @@ internal class VideoPlayback(
     var ui by mutableStateOf(initialState(initialPath))
         private set
     /** Готове повідомлення про помилку (для панелі з `error`), `null` = усе гаразд. */
-    var error: String? by mutableStateOf(null)
+    var error: UiText? by mutableStateOf(null)
         private set
     /** Поточний рядок субтитрів, `null` = немає. */
     var cue: String? by mutableStateOf(null)
@@ -231,7 +234,7 @@ internal class VideoPlayback(
         val pos = p.currentPosition.coerceAtLeast(0L)
         val ends = if (dur > 0 && p.playWhenReady) {
             val now = LocalTime.now()
-            "закінчиться о " + formatEndTime(now.hour * 60 + now.minute, ((dur - pos) / speed).toLong())
+            UiText.res(R.string.player_ends_at, formatEndTime(now.hour * 60 + now.minute, ((dur - pos) / speed).toLong()))
         } else null
         ui = ui.copy(
             positionMs = pos,
@@ -399,9 +402,9 @@ internal class VideoPlayback(
             val folder = sourceFolderLabel(path)
             ui = ui.copy(
                 meta = videoMeta(folder, videoHeight, videoMime, audioChannels),
-                audioValue = if (audio == null) "—" else audioValue(trackLabel(audio.language, audioIdx + 1), audioChannels),
-                subtitlesValue = if (textIdx < 0) "вимк." else {
-                    trackLabel(textGroups[textIdx].getTrackFormat(0).language, textIdx + 1)
+                audioValue = if (audio == null) UiText.Raw("—") else audioValue(trackLabel(audio.language, audioIdx + 1, uiLocale()), audioChannels),
+                subtitlesValue = if (textIdx < 0) UiText.res(R.string.player_subtitles_off) else {
+                    trackLabel(textGroups[textIdx].getTrackFormat(0).language, textIdx + 1, uiLocale())
                 },
             )
         }
@@ -409,12 +412,16 @@ internal class VideoPlayback(
 
     private fun initialState(p: String) = VideoPlayerUiState(
         title = titleFromFileName(sourceName(p)),
-        meta = "",
+        meta = UiText.Empty,
         positionMs = 0L,
         durationMs = 0L,
         playing = true,
-        audioValue = "—",
-        subtitlesValue = "вимк.",
+        audioValue = UiText.Raw("—"),
+        subtitlesValue = UiText.res(R.string.player_subtitles_off),
         speedValue = formatSpeed(1f),
     )
+
+    /** Мова інтерфейсу для назв мов доріжок. */
+    @Suppress("DEPRECATION") // Configuration.locales is API 24+.
+    private fun uiLocale(): Locale = context.resources.configuration.locale ?: Locale.getDefault()
 }

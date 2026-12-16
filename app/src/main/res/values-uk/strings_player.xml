@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Відео-, музичний і фотоплеєри, перегляд PDF, підписи папок (LN-37.4). -->
+<resources>
+    <!-- Спільні елементи керування -->
+    <string name="player_back">Назад</string>
+    <string name="player_play">Відтворити</string>
+    <string name="player_pause">Пауза</string>
+    <string name="player_previous">Попередній</string>
+    <string name="player_next">Наступний</string>
+    <string name="player_next_track">Наступний трек</string>
+    <string name="player_seek">Перемотування</string>
+    <string name="player_state_on">Увімкнено</string>
+    <string name="player_seek_state">%1$s з %2$s</string>
+    <string name="player_meta_join">%1$s · %2$s</string>
+    <string name="player_description_pair">%1$s, %2$s</string>
+    <string name="player_open_failed">Цей файл не вдалося відкрити</string>
+    <string name="player_unknown_artist">Невідомий виконавець</string>
+
+    <!-- Відео -->
+    <string name="player_video_description">Відео. Натисніть будь-яку кнопку, щоб показати керування</string>
+    <string name="player_resume_label">Продовжено з</string>
+    <string name="player_resume_hint">◀◀ — спочатку</string>
+    <string name="player_resume_description">Продовжено з %1$s. Перемотайте назад, щоб почати спочатку</string>
+    <string name="player_skip_back">Назад 10 с</string>
+    <string name="player_skip_forward">Вперед 10 с</string>
+    <string name="player_pill_audio">Звук</string>
+    <string name="player_pill_subtitles">Субтитри</string>
+    <string name="player_pill_speed">Швидкість</string>
+    <string name="player_pill_description">%1$s: %2$s</string>
+    <string name="player_subtitles_off">вимк.</string>
+    <string name="player_track_fallback">Доріжка %1$d</string>
+    <string name="player_ends_at">закінчиться о %1$s</string>
+    <string name="player_speed_whole">%1$d×</string>
+    <string name="player_speed_decimal">%1$d,%2$s×</string>
+    <string name="player_sample_rate_whole">%1$d кГц</string>
+    <string name="player_sample_rate_tenths">%1$.1f кГц</string>
+    <string name="player_channels_other">%1$d к.</string>
+
+    <!-- Музика -->
+    <string name="player_cover">Обкладинка</string>
+    <string name="player_cover_none">без обкладинки</string>
+    <string name="player_shuffle">Перемішати</string>
+    <string name="player_shuffle_on">Перемішати: увімкнено</string>
+    <string name="player_repeat_off">Повтор: вимкнено</string>
+    <string name="player_repeat_all">Повтор: усі треки</string>
+    <string name="player_repeat_one">Повтор: один трек</string>
+    <string name="player_queue_next">Далі в черзі</string>
+    <string name="player_track_with_duration">%1$s, %2$s</string>
+    <string name="player_track_now_playing">%1$s, зараз грає</string>
+    <string name="player_track_number">%1$d з %2$d</string>
+    <string name="player_radio">Радіо</string>
+
+    <!-- Фото -->
+    <string name="player_photo_description">Фото %1$s</string>
+    <string name="player_photo_thumb">Фото %1$d з %2$d</string>
+    <string name="player_slideshow">Слайдшоу</string>
+    <string name="player_slideshow_stop">Зупинити</string>
+    <string name="player_slideshow_stop_long">Зупинити слайдшоу</string>
+    <string name="player_slideshow_description">%1$s, інтервал %2$s</string>
+    <string name="player_seconds">%1$d с</string>
+    <string name="player_rotate">Повернути</string>
+    <string name="player_info">Інформація</string>
+    <string name="player_photo_heic">Android 6 не відтворює цей формат (HEIC)</string>
+    <string name="player_photo_error_title">Не вдалося відкрити фото</string>
+    <string name="player_photo_error_heic">Android 6 не відтворює цей формат (HEIC). Файл пропущено.</string>
+    <string name="player_photo_error_generic">Файл пошкоджений або має непідтримуваний формат.</string>
+
+    <!-- PDF -->
+    <string name="player_pdf_description">Презентація %1$s</string>
+    <string name="player_pdf_page">Сторінка %1$d</string>
+    <string name="player_pdf_hint_turn">гортати</string>
+    <string name="player_pdf_hint_next">далі</string>
+    <string name="player_pdf_hint_exit">вийти</string>
+    <string name="player_pdf_error_title">Не вдалося відкрити PDF</string>
+    <string name="player_pdf_error_body">Файл пошкоджений або захищений паролем. Збережіть його ще раз без пароля.</string>
+
+    <!-- Помилки відтворення -->
+    <string name="player_error_title">Не вдалося відтворити</string>
+    <string name="player_error_file_not_found">Файл не знайдено. Можливо, накопичувач відʼєднано.</string>
+    <string name="player_error_no_access">Немає доступу до файлу.</string>
+    <string name="player_error_cannot_decode">Приставка не може декодувати цей формат відео.</string>
+    <string name="player_error_decoding">Помилка під час декодування. Файл може бути пошкоджений.</string>
+    <string name="player_error_corrupt">Файл пошкоджений або неповний.</string>
+    <string name="player_error_unsupported">Цей формат файлу не підтримується.</string>
+    <string name="player_error_audio">Не вдалося запустити звук.</string>
+    <string name="player_error_generic">Не вдалося відтворити файл.</string>
+
+    <!-- Підписи папок -->
+    <string name="player_folder_internal">Внутрішня пам\'ять</string>
+    <string name="player_folder_usb">USB-накопичувач</string>
+    <string name="player_folder_all_photos">Усі фото</string>
+</resources>

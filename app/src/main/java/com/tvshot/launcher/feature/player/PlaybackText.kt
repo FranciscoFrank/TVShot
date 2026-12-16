@@ -1,6 +1,8 @@
 package com.tvshot.launcher.feature.player
 
 import androidx.media3.common.PlaybackException
+import com.tvshot.launcher.R
+import com.tvshot.launcher.core.i18n.UiText
 import java.util.Locale
 
 /** Підписи плеєра, що готуються з даних Media3 (чисті функції без залежності від Android). */
@@ -35,34 +37,43 @@ internal fun codecLabel(mime: String?): String? = when (mime) {
 }
 
 /** `2.0`, `5.1`, `7.1`; невідома чи нульова кількість каналів дає `null`. */
-internal fun channelsLabel(channels: Int): String? = when {
+internal fun channelsLabel(channels: Int): UiText? = when {
     channels <= 0 -> null
-    channels == 1 -> "1.0"
-    channels == 2 -> "2.0"
-    channels == 6 -> "5.1"
-    channels == 8 -> "7.1"
-    else -> "$channels к."
+    channels == 1 -> UiText.Raw("1.0")
+    channels == 2 -> UiText.Raw("2.0")
+    channels == 6 -> UiText.Raw("5.1")
+    channels == 8 -> UiText.Raw("7.1")
+    else -> UiText.res(R.string.player_channels_other, channels)
 }
 
-/** Рядок метаданих відео: `Відео · 1080p · HEVC · 5.1`; невідомі частини пропускаються. */
-internal fun videoMeta(folder: String?, height: Int, videoMime: String?, channels: Int): String =
-    listOfNotNull(
-        folder?.takeIf { it.isNotBlank() },
-        if (height > 0) "${height}p" else null,
-        codecLabel(videoMime),
-        channelsLabel(channels),
-    ).joinToString(" · ")
+/** З'єднує частини підпису через « · »; порожні й `null` пропускаються, нічого — `null`. */
+internal fun joinMeta(vararg parts: UiText?): UiText? =
+    parts.filterNotNull().filterNot { it is UiText.Raw && it.value.isBlank() }
+        .reduceOrNull { acc, next -> UiText.res(R.string.player_meta_join, acc, next) }
 
-/** Підпис доріжки: мова (українською), інакше `Доріжка N`. [number] з 1. */
-internal fun trackLabel(language: String?, number: Int, displayLocale: Locale = Locale("uk")): String {
+/** Рядок метаданих відео: `Відео · 1080p · HEVC · 5.1`; невідомі частини пропускаються. */
+internal fun videoMeta(folder: UiText?, height: Int, videoMime: String?, channels: Int): UiText =
+    joinMeta(
+        folder,
+        if (height > 0) UiText.Raw("${height}p") else null,
+        codecLabel(videoMime)?.let(UiText::Raw),
+        channelsLabel(channels),
+    ) ?: UiText.Empty
+
+/**
+ * Підпис доріжки: мова мовою інтерфейсу ([displayLocale]), інакше `Доріжка N`. [number] з 1.
+ * Назва мови береться з даних доріжки в момент події, тож мова інтерфейсу — та, що була тоді.
+ */
+internal fun trackLabel(language: String?, number: Int, displayLocale: Locale): UiText {
     val lang = language?.takeIf { it.isNotBlank() && it != "und" }
     val name = lang?.let { Locale(it).getDisplayLanguage(displayLocale) }?.takeIf { it.isNotBlank() && it != lang }
-    return (name ?: "Доріжка $number").replaceFirstChar { it.uppercase(displayLocale) }
+    return if (name != null) UiText.Raw(name.replaceFirstChar { it.uppercase(displayLocale) })
+    else UiText.res(R.string.player_track_fallback, number)
 }
 
 /** Значення пігулки «Звук»: `Українська · 5.1`. */
-internal fun audioValue(label: String, channels: Int): String =
-    listOfNotNull(label, channelsLabel(channels)).joinToString(" · ")
+internal fun audioValue(label: UiText, channels: Int): UiText =
+    joinMeta(label, channelsLabel(channels)) ?: label
 
 /** Індекс наступного варіанта по колу; для субтитрів позиція 0 = «вимк.». */
 internal fun cycleIndex(current: Int, count: Int): Int = if (count <= 0) 0 else (current + 1) % count
@@ -71,41 +82,39 @@ internal fun cycleIndex(current: Int, count: Int): Int = if (count <= 0) 0 else 
 internal const val RESTART_THRESHOLD_MS = 5_000L
 
 /** Дружнє повідомлення про помилку за кодом [PlaybackException]. */
-internal fun playbackErrorMessage(errorCode: Int): String = when (errorCode) {
-    PlaybackException.ERROR_CODE_IO_FILE_NOT_FOUND ->
-        "Файл не знайдено. Можливо, накопичувач відʼєднано."
-    PlaybackException.ERROR_CODE_IO_NO_PERMISSION ->
-        "Немає доступу до файлу."
-    PlaybackException.ERROR_CODE_DECODER_INIT_FAILED,
-    PlaybackException.ERROR_CODE_DECODING_FORMAT_EXCEEDS_CAPABILITIES,
-    PlaybackException.ERROR_CODE_DECODING_FORMAT_UNSUPPORTED ->
-        "Приставка не може декодувати цей формат відео."
-    PlaybackException.ERROR_CODE_DECODING_FAILED ->
-        "Помилка під час декодування. Файл може бути пошкоджений."
-    PlaybackException.ERROR_CODE_PARSING_CONTAINER_MALFORMED,
-    PlaybackException.ERROR_CODE_PARSING_MANIFEST_MALFORMED ->
-        "Файл пошкоджений або неповний."
-    PlaybackException.ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED,
-    PlaybackException.ERROR_CODE_PARSING_MANIFEST_UNSUPPORTED ->
-        "Цей формат файлу не підтримується."
-    PlaybackException.ERROR_CODE_AUDIO_TRACK_INIT_FAILED,
-    PlaybackException.ERROR_CODE_AUDIO_TRACK_WRITE_FAILED ->
-        "Не вдалося запустити звук."
-    else -> "Не вдалося відтворити файл."
-}
+internal fun playbackErrorMessage(errorCode: Int): UiText = UiText.res(
+    when (errorCode) {
+        PlaybackException.ERROR_CODE_IO_FILE_NOT_FOUND -> R.string.player_error_file_not_found
+        PlaybackException.ERROR_CODE_IO_NO_PERMISSION -> R.string.player_error_no_access
+        PlaybackException.ERROR_CODE_DECODER_INIT_FAILED,
+        PlaybackException.ERROR_CODE_DECODING_FORMAT_EXCEEDS_CAPABILITIES,
+        PlaybackException.ERROR_CODE_DECODING_FORMAT_UNSUPPORTED -> R.string.player_error_cannot_decode
+        PlaybackException.ERROR_CODE_DECODING_FAILED -> R.string.player_error_decoding
+        PlaybackException.ERROR_CODE_PARSING_CONTAINER_MALFORMED,
+        PlaybackException.ERROR_CODE_PARSING_MANIFEST_MALFORMED -> R.string.player_error_corrupt
+        PlaybackException.ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED,
+        PlaybackException.ERROR_CODE_PARSING_MANIFEST_UNSUPPORTED -> R.string.player_error_unsupported
+        PlaybackException.ERROR_CODE_AUDIO_TRACK_INIT_FAILED,
+        PlaybackException.ERROR_CODE_AUDIO_TRACK_WRITE_FAILED -> R.string.player_error_audio
+        else -> R.string.player_error_generic
+    },
+)
 
 /** `44,1 кГц`, `48 кГц`; невідома частота дає `null`. */
-internal fun sampleRateLabel(hz: Int): String? {
-    if (hz <= 0) return null
-    val khz = hz / 1000.0
-    val text = if (hz % 1000 == 0) (hz / 1000).toString() else "%.1f".format(Locale.ROOT, khz).replace('.', ',')
-    return "$text кГц"
+internal fun sampleRateLabel(hz: Int): UiText? = when {
+    hz <= 0 -> null
+    hz % 1000 == 0 -> UiText.res(R.string.player_sample_rate_whole, hz / 1000)
+    else -> UiText.res(R.string.player_sample_rate_tenths, hz / 1000.0)
 }
 
 /** `FLAC · 44,1 кГц · 4 з 12`. */
-internal fun audioTechMeta(codec: String, sampleRateHz: Int, number: Int, total: Int): String =
-    listOfNotNull(codec.takeIf { it.isNotBlank() }, sampleRateLabel(sampleRateHz), "$number з $total").joinToString(" · ")
+internal fun audioTechMeta(codec: String, sampleRateHz: Int, number: Int, total: Int): UiText =
+    joinMeta(
+        codec.takeIf { it.isNotBlank() }?.let(UiText::Raw),
+        sampleRateLabel(sampleRateHz),
+        UiText.res(R.string.player_track_number, number, total),
+    )!!
 
-/** Підпис міні-плеєра: `Музика · FLAC`; кодек береться з першої частини [techMeta]. */
-internal fun miniSubtitle(folder: String, techMeta: String): String =
-    listOf(folder, techMeta.substringBefore(" · ")).filter { it.isNotBlank() }.joinToString(" · ")
+/** Підпис міні-плеєра: `Музика · FLAC`; кодек — перша частина підпису треку. */
+internal fun miniSubtitle(folder: UiText, codec: String): UiText =
+    joinMeta(folder, codec.takeIf { it.isNotBlank() }?.let(UiText::Raw)) ?: UiText.Empty

@@ -1,5 +1,7 @@
 package com.tvshot.launcher.feature.player
 
+import com.tvshot.launcher.R
+import androidx.annotation.StringRes
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -90,14 +92,14 @@ class PhotoActivity : ComponentActivity() {
             is ExternalPhoto.File -> path = r.path
             is ExternalPhoto.Content -> lifecycleScope.launch {
                 val copy = withContext(Dispatchers.IO) { copyToCache(Uri.parse(r.uri)) }
-                if (copy == null) fail("Цей файл не вдалося відкрити") else path = copy.absolutePath
+                if (copy == null) fail(R.string.player_open_failed) else path = copy.absolutePath
             }
-            ExternalPhoto.Unsupported -> fail("Android 6 не відтворює цей формат (HEIC)")
-            null -> fail("Цей файл не вдалося відкрити")
+            ExternalPhoto.Unsupported -> fail(R.string.player_photo_heic)
+            null -> fail(R.string.player_open_failed)
         }
     }
 
-    private fun fail(message: String) {
+    private fun fail(@StringRes message: Int) {
         Toast.makeText(this, message, Toast.LENGTH_LONG).show()
         finish()
     }

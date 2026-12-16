@@ -1,13 +1,15 @@
 package com.tvshot.launcher.feature.media
 
+import com.tvshot.launcher.R
+import com.tvshot.launcher.core.i18n.UiText
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
+
 import org.junit.Test
 
 class EjectHelpTest {
     private fun src(id: String, removable: Boolean, usb: Boolean = true) =
-        MediaSource(id, "X", usb, id, "", removable = removable)
+        MediaSource(id, UiText.Raw("X"), usb, UiText.Raw(id), UiText.Empty, removable = removable)
 
     @Test fun actionDependsOnKind() {
         assertEquals("android.settings.INTERNAL_STORAGE_SETTINGS", EjectHelp.settingsAction(usb = true))
@@ -26,9 +28,8 @@ class EjectHelpTest {
 
     @Test fun noRemovableMeansNoTarget() = assertNull(EjectHelp.target(listOf(src("int", false)), "int"))
 
-    @Test fun bodyMentionsSourceAndLimitation() {
-        val body = EjectHelp.body("USB-накопичувач")
-        assertTrue(body.contains("USB-накопичувач"))
-        assertTrue(body.contains("не може"))
+    @Test fun bodyNamesTheSource() {
+        val name = UiText.Raw("USB-накопичувач")
+        assertEquals(UiText.res(R.string.media_eject_body, name), EjectHelp.body(name))
     }
 }

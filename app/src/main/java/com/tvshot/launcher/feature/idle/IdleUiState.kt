@@ -1,6 +1,7 @@
 package com.tvshot.launcher.feature.idle
 
 import androidx.compose.runtime.Immutable
+import com.tvshot.launcher.core.i18n.UiText
 
 @Immutable
 data class IdleWeather(val temperature: String, val condition: String)
@@ -12,7 +13,7 @@ data class IdleWeather(val temperature: String, val condition: String)
 @Immutable
 data class IdleNowPlaying(
     val title: String,
-    val details: String,
+    val details: UiText,
     val radio: IdleRadio? = null,
     val positionMs: Long = 0L,
     val durationMs: Long = 0L,
@@ -31,7 +32,7 @@ data class IdleRadio(val mono: String, val station: String, val icyTitle: String
 data class IdleAttribution(
     val author: String? = null,
     val title: String? = null,
-    val source: String? = null,
+    val source: UiText? = null,
     val index: Int = 0,
     val total: Int = 0,
 )
@@ -78,7 +79,7 @@ fun fakeIdleState() = IdleUiState(
     time = "09:52",
     date = "Четвер · 3 грудня",
     weather = IdleWeather("+2 °C", "хмарно"),
-    nowPlaying = IdleNowPlaying("Трек 04", "USB › Музика · FLAC", positionMs = 102_000L, durationMs = 245_000L),
+    nowPlaying = IdleNowPlaying("Трек 04", UiText.Raw("USB › Музика · FLAC"), positionMs = 102_000L, durationMs = 245_000L),
     shift = BurnInShift.offsetFor(3),
 )
 
@@ -86,11 +87,11 @@ fun fakeIdlePhotoState() = IdlePhotoUiState(
     time = "09:52",
     date = "Четвер · 3 грудня",
     weather = IdleWeather("+2 °C", "хмарно"),
-    attribution = IdleAttribution(author = "Mathilde Ro", source = "Unsplash · Олива", index = 11, total = 48),
+    attribution = IdleAttribution(author = "Mathilde Ro", source = UiText.Raw("Unsplash · Олива"), index = 11, total = 48),
     shift = BurnInShift.offsetFor(3),
     nowPlaying = IdleNowPlaying(
         title = "Хіт FM",
-        details = "Радіо · MP3",
+        details = UiText.Raw("Радіо · MP3"),
         radio = IdleRadio("ХІТ", "Хіт FM", "Океан Ельзи — Обійми"),
     ),
 )

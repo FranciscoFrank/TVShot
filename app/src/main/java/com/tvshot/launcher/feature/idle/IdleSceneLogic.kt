@@ -1,6 +1,8 @@
 package com.tvshot.launcher.feature.idle
 
 import androidx.compose.runtime.Immutable
+import com.tvshot.launcher.R
+import com.tvshot.launcher.core.i18n.UiText
 import com.tvshot.launcher.core.data.media.MediaEntry
 import com.tvshot.launcher.core.data.media.MediaType
 import com.tvshot.launcher.core.i18n.DateNames
@@ -52,6 +54,13 @@ object IdleSceneLogic {
             .sortedBy { it.name.lowercase(Locale.ROOT) }
 
     /** «1 файл», «3 файли», «12 файлів», «порожньо». */
+    fun filesText(count: Int): UiText =
+        if (count <= 0) UiText.res(R.string.idle_files_empty) else UiText.plural(R.plurals.idle_files_count, count, count)
+
+    /**
+     * Той самий підпис готовим українським рядком, для екрана налаштувань, який ще не на ресурсах
+     * (LN-37.4). Нове використання: [filesText].
+     */
     fun filesLabel(count: Int): String {
         if (count <= 0) return "порожньо"
         val mod100 = count % 100
@@ -70,7 +79,14 @@ object IdleSceneLogic {
 
     fun nextIndex(index: Int, size: Int): Int = if (size <= 0) 0 else (index + 1) % size
 
-    /** Назва папки для рядка налаштувань: корінь тому — «USB-накопичувач», інакше ім'я папки. */
+    /** Назва папки для заставки: корінь тому — «USB-накопичувач», інакше ім'я папки; порожня = `null`. */
+    fun folderText(path: String?): UiText? =
+        com.tvshot.launcher.feature.player.folderLabel(path).takeIf { it != UiText.Empty }
+
+    /**
+     * Та сама назва готовим українським рядком, для екрана налаштувань, який ще не на ресурсах
+     * (LN-37.4). Нове використання: [folderText].
+     */
     fun folderLabel(path: String?): String? =
-        com.tvshot.launcher.feature.player.folderLabel(path).takeIf { it.isNotEmpty() }
+        com.tvshot.launcher.feature.player.legacyFolderLabel(path).takeIf { it.isNotEmpty() }
 }

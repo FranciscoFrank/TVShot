@@ -1,5 +1,7 @@
 package com.tvshot.launcher.feature.player
 
+import com.tvshot.launcher.R
+import com.tvshot.launcher.core.i18n.UiText
 import kotlin.math.abs
 
 /** Чиста логіка плеєрів: формат часу, математика перемотування, швидкість (без UI). */
@@ -56,9 +58,12 @@ internal fun nextSpeed(current: Float): Float {
 }
 
 /** `1×`, `1,25×`, `0,5×`. */
-internal fun formatSpeed(speed: Float): String {
+internal fun formatSpeed(speed: Float): UiText {
     val raw = speed.toString().removeSuffix(".0")
-    return raw.replace('.', ',') + "×"
+    val whole = raw.substringBefore('.').toInt()
+    val fraction = raw.substringAfter('.', "")
+    return if (fraction.isEmpty()) UiText.res(R.string.player_speed_whole, whole)
+    else UiText.res(R.string.player_speed_decimal, whole, fraction)
 }
 
 /** `12 / 48`. */
@@ -68,7 +73,7 @@ internal fun formatPhotoCounter(index: Int, total: Int): String = "${index + 1} 
 internal fun formatResolution(width: Int, height: Int): String = "${width}×${height}"
 
 /** `5 с`. */
-internal fun formatSlideshowInterval(seconds: Int): String = "$seconds с"
+internal fun formatSlideshowInterval(seconds: Int): UiText = UiText.res(R.string.player_seconds, seconds)
 
 /** Індекс сусіднього фото з переходом по колу (слайдшоу). */
 internal fun wrapIndex(index: Int, delta: Int, size: Int): Int =

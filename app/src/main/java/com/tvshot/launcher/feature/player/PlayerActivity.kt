@@ -1,5 +1,6 @@
 package com.tvshot.launcher.feature.player
 
+import com.tvshot.launcher.R
 import android.content.Intent
 import android.os.Bundle
 import android.view.MotionEvent
@@ -86,7 +87,7 @@ class PlayerActivity : ComponentActivity() {
         val uri = intent.data
         val resolved = ExternalMedia.resolve(uri?.scheme, uri?.path, uri?.toString(), intent.type)
         if (resolved == null) {
-            Toast.makeText(this, "Цей файл не вдалося відкрити", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, R.string.player_open_failed, Toast.LENGTH_LONG).show()
             finish()
             return false
         }

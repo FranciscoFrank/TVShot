@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- LN-37.4: заставка. -->
+<resources>
+    <string name="idle_clock_description">Заставка з годинником. Натисніть будь-яку кнопку, щоб повернутися</string>
+    <string name="idle_photo_description">Заставка з фото. Натисніть будь-яку кнопку, щоб повернутися</string>
+    <string name="idle_dismiss_hint">будь-яка кнопка — повернутися</string>
+    <string name="idle_status_radio_live">Радіо · наживо</string>
+    <string name="idle_status_playing">Зараз грає</string>
+    <string name="idle_photo_label">Фото</string>
+    <string name="idle_description_radio">Радіо: %1$s</string>
+    <string name="idle_description_music">Грає: %1$s</string>
+    <string name="idle_description_live">наживо</string>
+    <string name="idle_description_progress">%1$s з %2$s</string>
+    <string name="idle_description_join">%1$s, %2$s</string>
+    <string name="idle_description_photo_by">Фото: %1$s</string>
+    <string name="idle_description_counter">%1$d з %2$d</string>
+    <string name="idle_source_unsplash">Unsplash · %1$s</string>
+    <string name="idle_source_accent">Під акцент</string>
+    <string name="idle_source_usb">З флешки</string>
+    <string name="idle_source_own">Моя заставка</string>
+    <string name="idle_source_scenes">Ілюстрації</string>
+    <string name="idle_interval_15s">15 с</string>
+    <string name="idle_interval_30s">30 с</string>
+    <string name="idle_interval_1m">1 хв</string>
+    <string name="idle_interval_5m">5 хв</string>
+    <string name="idle_files_empty">порожньо</string>
+    <plurals name="idle_files_count">
+        <item quantity="one">%d файл</item>
+        <item quantity="few">%d файли</item>
+        <item quantity="many">%d файлів</item>
+        <item quantity="other">%d файлів</item>
+    </plurals>
+</resources>

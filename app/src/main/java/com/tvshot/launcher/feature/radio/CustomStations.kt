@@ -4,6 +4,8 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
+import com.tvshot.launcher.R
+import com.tvshot.launcher.core.i18n.UiText
 import java.net.HttpURLConnection
 import java.net.URL
 import kotlinx.coroutines.flow.Flow
@@ -12,7 +14,7 @@ import kotlinx.coroutines.flow.map
 /** Результат перевірки ключа станції (LN-27.5). */
 sealed interface StationKeyResult {
     data class Valid(val key: String) : StationKeyResult
-    data class Invalid(val message: String) : StationKeyResult
+    data class Invalid(val message: UiText) : StationKeyResult
 }
 
 /** Чиста логіка власних станцій: перевірка ключа, монограма, збереження списком. */
@@ -27,12 +29,12 @@ object CustomStations {
     fun validate(raw: String, existing: List<RadioStation>): StationKeyResult {
         val key = raw.trim().removePrefix("https://").removePrefix("http://")
             .removePrefix("tavr.tvstitch.com/").trimEnd('/')
-        if (key.isEmpty()) return StationKeyResult.Invalid("Введіть ключ станції, наприклад HitFM.")
+        if (key.isEmpty()) return StationKeyResult.Invalid(UiText.res(R.string.radio_key_empty))
         if (!keyRegex.matches(key)) {
-            return StationKeyResult.Invalid("Ключ: 2–40 символів, лише латинські літери, цифри, «-» і «_».")
+            return StationKeyResult.Invalid(UiText.res(R.string.radio_key_format))
         }
         if (existing.any { it.slug.equals(key, ignoreCase = true) }) {
-            return StationKeyResult.Invalid("Ця станція вже є в списку.")
+            return StationKeyResult.Invalid(UiText.res(R.string.radio_key_duplicate))
         }
         return StationKeyResult.Valid(key)
     }
@@ -43,7 +45,8 @@ object CustomStations {
         return letters.take(2).let { it.take(1).uppercase() + it.drop(1).lowercase() }
     }
 
-    fun station(key: String) = RadioStation(key, key, monogram(key), "моя станція", custom = true)
+    /** Жанр порожній: підпис «моя станція» дає [stationGenre] за прапорцем `custom`. */
+    fun station(key: String) = RadioStation(key, key, monogram(key), "", custom = true)
 
     /** Зберігається ключами через `\n`; зайве й дублікати відкидаються при читанні. */
     fun encode(stations: List<RadioStation>): String = stations.joinToString("\n") { it.slug }
@@ -83,16 +86,16 @@ class CustomStationsStore(private val dataStore: DataStore<Preferences>) {
 }
 
 /** Пробний запит до потоку (викликати на IO): `null` = відповідає як аудіо, інакше текст помилки. */
-fun probeStation(key: String, timeoutMs: Int = 5_000): String? {
+fun probeStation(key: String, timeoutMs: Int = 5_000): UiText? {
     val conn = URL(RadioStation.STREAM_BASE + key).openConnection() as HttpURLConnection
     return try {
         conn.connectTimeout = timeoutMs
         conn.readTimeout = timeoutMs
         conn.setRequestProperty("Icy-MetaData", "1")
         if (CustomStations.isAudioResponse(conn.responseCode, conn.contentType)) null
-        else "Така станція не відповідає як радіо. Перевірте ключ."
+        else UiText.res(R.string.radio_probe_not_radio)
     } catch (_: java.io.IOException) {
-        "Не вдалося з'єднатися зі станцією. Перевірте інтернет і ключ."
+        UiText.res(R.string.radio_probe_unreachable)
     } finally {
         conn.disconnect()
     }

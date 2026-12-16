@@ -18,9 +18,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRestorer
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.tvshot.launcher.R
 import com.tvshot.launcher.core.design.ProgressTrack
+import com.tvshot.launcher.core.i18n.asString
 import com.tvshot.launcher.core.design.Radii
 import com.tvshot.launcher.core.design.TvIcon
 import com.tvshot.launcher.core.design.TvShotTheme
@@ -61,7 +64,7 @@ fun MiniPlayer(
         }
         Column(Modifier.width(300.dp), verticalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.stackGap)) {
             TvText(state.title, style = title, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            TvText(state.subtitle, style = t.meta, color = c.textMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            TvText(state.subtitle.asString(), style = t.meta, color = c.textMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         TvText(formatClock(state.positionMs), style = t.meta, color = c.text)
         ProgressTrack(
@@ -73,7 +76,7 @@ fun MiniPlayer(
         TvText(formatClock(state.durationMs), style = t.meta, color = c.textMuted)
         RoundControl(
             icon = if (state.playing) PlayerIcons.Pause else PlayerIcons.Play,
-            contentDescription = if (state.playing) "Пауза" else "Відтворити",
+            contentDescription = stringResource(if (state.playing) R.string.player_pause else R.string.player_play),
             onClick = onPlayPause,
             primary = true,
             size = 52.dp,
@@ -82,7 +85,7 @@ fun MiniPlayer(
         )
         RoundControl(
             icon = PlayerIcons.Next,
-            contentDescription = "Наступний трек",
+            contentDescription = stringResource(R.string.player_next_track),
             onClick = onNext,
             size = 52.dp,
             iconSize = 22.dp,

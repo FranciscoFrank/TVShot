@@ -1,5 +1,7 @@
 package com.tvshot.launcher.feature.player
 
+import com.tvshot.launcher.R
+import com.tvshot.launcher.core.i18n.UiText
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -50,8 +52,8 @@ class PhotoLogicTest {
     }
 
     @Test fun errorMessageMentionsHeic() {
-        assertTrue(photoErrorMessage("HEIC").contains("HEIC"))
-        assertFalse(photoErrorMessage("jpg").contains("HEIC"))
+        assertEquals(UiText.res(R.string.player_photo_error_heic), photoErrorMessage("HEIC"))
+        assertEquals(UiText.res(R.string.player_photo_error_generic), photoErrorMessage("jpg"))
     }
 
     @Test fun metaOmitsUnknownResolution() {

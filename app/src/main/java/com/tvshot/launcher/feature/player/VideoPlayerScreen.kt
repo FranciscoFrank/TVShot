@@ -1,5 +1,8 @@
 package com.tvshot.launcher.feature.player
 
+import com.tvshot.launcher.core.i18n.asString
+import com.tvshot.launcher.R
+import androidx.compose.ui.res.stringResource
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
@@ -77,6 +80,7 @@ fun VideoPlayerScreen(
             )
         } else {
             val catcher = remember { FocusRequester() }
+            val controlsHint = stringResource(R.string.player_video_description)
             RequestInitialFocus(catcher)
             Box(
                 Modifier
@@ -95,7 +99,7 @@ fun VideoPlayerScreen(
                         true
                     }
                     .focusable()
-                    .semantics { contentDescription = "Відео. Натисніть будь-яку кнопку, щоб показати керування" },
+                    .semantics { contentDescription = controlsHint },
             )
         }
     }
@@ -106,23 +110,24 @@ private fun ResumeChip(resumeFromMs: Long, modifier: Modifier = Modifier) {
     val c = TvShotTheme.colors
     val t = TvShotTheme.typography
     val strong = TvShotTheme.typography.metaStrong
+    val description = stringResource(R.string.player_resume_description, formatClock(resumeFromMs))
     Row(
         modifier = modifier
             .height(60.dp)
             .background(c.surface, RoundedCornerShape(Radii.cardLarge))
             .padding(start = 18.dp, end = 24.dp)
             .semantics(mergeDescendants = true) {
-                contentDescription = "Продовжено з ${formatClock(resumeFromMs)}. Перемотайте назад, щоб почати спочатку"
+                contentDescription = description
             },
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         TvIcon(PlayerIcons.Back10, c.text, size = 24.dp)
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            TvText("Продовжено з", style = t.body, color = c.text)
+            TvText(stringResource(R.string.player_resume_label), style = t.body, color = c.text)
             TvText(formatClock(resumeFromMs), style = strong, color = c.text)
         }
-        TvText("◀◀ — спочатку", style = t.meta, color = c.textMuted)
+        TvText(stringResource(R.string.player_resume_hint), style = t.meta, color = c.textMuted)
     }
 }
 
@@ -150,10 +155,10 @@ private fun ControlPanel(
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 TvText(state.title, style = t.titleL, maxLines = 1)
-                TvText(state.meta, style = t.meta, color = c.textMuted, maxLines = 1)
+                TvText(state.meta.asString(), style = t.meta, color = c.textMuted, maxLines = 1)
             }
             if (state.endsAtLabel != null) {
-                TvText(state.endsAtLabel, style = t.meta, color = c.textMuted, maxLines = 1)
+                TvText(state.endsAtLabel.asString(), style = t.meta, color = c.textMuted, maxLines = 1)
             }
         }
         Row(
@@ -166,7 +171,7 @@ private fun ControlPanel(
                 positionMs = state.positionMs,
                 durationMs = state.durationMs,
                 onSeekTo = actions.onSeekTo,
-                contentDescription = "Перемотування",
+                contentDescription = stringResource(R.string.player_seek),
                 modifier = Modifier.weight(1f),
             )
             TvText(formatClock(state.durationMs), style = t.meta, color = c.textMuted)
@@ -177,24 +182,24 @@ private fun ControlPanel(
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                RoundControl(PlayerIcons.Previous, "Попередній", actions.onPrevious)
-                RoundControl(PlayerIcons.Back10, "Назад 10 с", actions.onSkipBack)
+                RoundControl(PlayerIcons.Previous, stringResource(R.string.player_previous), actions.onPrevious)
+                RoundControl(PlayerIcons.Back10, stringResource(R.string.player_skip_back), actions.onSkipBack)
                 RoundControl(
                     icon = if (state.playing) PlayerIcons.Pause else PlayerIcons.Play,
-                    contentDescription = if (state.playing) "Пауза" else "Відтворити",
+                    contentDescription = stringResource(if (state.playing) R.string.player_pause else R.string.player_play),
                     onClick = actions.onPlayPause,
                     primary = true,
                     size = 76.dp,
                     iconSize = 34.dp,
                     focusRequester = playRequester,
                 )
-                RoundControl(PlayerIcons.Forward10, "Вперед 10 с", actions.onSkipForward)
-                RoundControl(PlayerIcons.Next, "Наступний", actions.onNext)
+                RoundControl(PlayerIcons.Forward10, stringResource(R.string.player_skip_forward), actions.onSkipForward)
+                RoundControl(PlayerIcons.Next, stringResource(R.string.player_next), actions.onNext)
             }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                PillControl(PlayerIcons.Volume, "Звук", state.audioValue, actions.onAudio)
-                PillControl(PlayerIcons.Subtitles, "Субтитри", state.subtitlesValue, actions.onSubtitles)
-                PillControl(PlayerIcons.Speed, "Швидкість", state.speedValue, actions.onSpeed)
+                PillControl(PlayerIcons.Volume, stringResource(R.string.player_pill_audio), state.audioValue.asString(), actions.onAudio)
+                PillControl(PlayerIcons.Subtitles, stringResource(R.string.player_pill_subtitles), state.subtitlesValue.asString(), actions.onSubtitles)
+                PillControl(PlayerIcons.Speed, stringResource(R.string.player_pill_speed), state.speedValue.asString(), actions.onSpeed)
             }
         }
     }

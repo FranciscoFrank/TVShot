@@ -2,6 +2,7 @@ package com.tvshot.launcher.feature.player
 
 import com.tvshot.launcher.core.data.media.MediaClassifier
 import com.tvshot.launcher.core.data.media.MediaType
+import com.tvshot.launcher.core.i18n.UiText
 import java.net.URLDecoder
 
 /** Який плеєр відкриває зовнішній `VIEW` і з яким джерелом. */
@@ -68,9 +69,9 @@ internal fun sourceName(source: String): String {
 }
 
 /** Підпис «папки» для потоку: хост `http(s)`; для `content://` порожньо. */
-internal fun sourceFolderLabel(source: String): String {
+internal fun sourceFolderLabel(source: String): UiText {
     if (!isUriSource(source)) return folderLabelOf(source)
     val scheme = source.substringBefore("://").lowercase()
-    if (scheme != "http" && scheme != "https") return ""
-    return source.substringAfter("://").substringBefore('/').substringBefore('?').substringAfter('@')
+    if (scheme != "http" && scheme != "https") return UiText.Empty
+    return UiText.Raw(source.substringAfter("://").substringBefore('/').substringBefore('?').substringAfter('@'))
 }

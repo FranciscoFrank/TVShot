@@ -22,7 +22,10 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.tvshot.launcher.R
+import com.tvshot.launcher.core.i18n.asString
 import com.tvshot.launcher.core.design.ProgressTrack
 import com.tvshot.launcher.core.design.Radii
 import com.tvshot.launcher.core.design.TvIcon
@@ -55,7 +58,7 @@ internal fun NowPlayingCard(
 ) {
     val t = TvShotTheme.typography
     val radio = playing.radio
-    val description = IdleOverlayText.description(playing)
+    val description = IdleOverlayText.description(playing).asString()
     Column(
         modifier = modifier
             .widthIn(min = 520.dp, max = 720.dp)
@@ -75,14 +78,14 @@ internal fun NowPlayingCard(
             Column(Modifier.weight(1f, fill = false), verticalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.stackGap)) {
                 TvText(IdleOverlayText.title(playing), style = t.headline, color = p.primary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 IdleOverlayText.secondary(playing)?.let {
-                    TvText(it, style = t.bodyL, color = p.secondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    TvText(it.asString(), style = t.bodyL, color = p.secondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
         }
         Spacer(Modifier.height(IdleCardGap))
         when (val status = IdleOverlayText.status(playing)) {
-            PlayingStatus.Live -> StatusLabel("Радіо · наживо", p, labelStyle, dot = true)
-            PlayingStatus.Playing -> StatusLabel("Зараз грає", p, labelStyle, dot = false)
+            PlayingStatus.Live -> StatusLabel(stringResource(R.string.idle_status_radio_live), p, labelStyle, dot = true)
+            PlayingStatus.Playing -> StatusLabel(stringResource(R.string.idle_status_playing), p, labelStyle, dot = false)
             is PlayingStatus.Progress -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(20.dp)) {
                 ProgressTrack(status.fraction, Modifier.weight(1f), trackColor = p.separator, fillColor = p.accent)
                 TvText(status.text, style = labelStyle, color = p.secondary, maxLines = 1)
@@ -110,7 +113,7 @@ internal fun AttributionChip(attribution: IdleAttribution, p: IdlePalette, modif
     val t = TvShotTheme.typography
     val counter = IdleOverlayText.counter(attribution)
     val headline = attribution.author ?: attribution.title
-    val description = IdleOverlayText.description(attribution)
+    val description = IdleOverlayText.description(attribution).asString()
     Row(
         modifier = modifier
             .heightIn(min = 56.dp)
@@ -122,13 +125,13 @@ internal fun AttributionChip(attribution: IdleAttribution, p: IdlePalette, modif
     ) {
         if (headline != null) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.stackGap)) {
-                if (attribution.author != null) TvText("Фото", style = t.label, color = p.accent, uppercase = true, maxLines = 1)
+                if (attribution.author != null) TvText(stringResource(R.string.idle_photo_label), style = t.label, color = p.accent, uppercase = true, maxLines = 1)
                 TvText(headline, style = t.titleM, color = p.primary, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 480.dp))
             }
         }
         if (attribution.source != null) {
             if (headline != null) Box(Modifier.width(2.dp).height(22.dp).background(p.separator))
-            TvText(attribution.source, style = t.meta, color = p.secondary, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 360.dp))
+            TvText(attribution.source.asString(), style = t.meta, color = p.secondary, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 360.dp))
         }
         if (counter != null) {
             TvText(

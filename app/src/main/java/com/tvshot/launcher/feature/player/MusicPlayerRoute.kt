@@ -13,12 +13,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import com.tvshot.launcher.core.data.media.EntrySort
 import com.tvshot.launcher.core.data.AppGraph
+import com.tvshot.launcher.R
 import com.tvshot.launcher.core.design.TvShotTheme
+import com.tvshot.launcher.core.i18n.UiText
+import com.tvshot.launcher.core.i18n.asString
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
@@ -61,7 +65,7 @@ internal fun MusicPlayerRoute(path: String, sort: EntrySort, graph: AppGraph, on
     val error = snap?.error
     if (error != null) {
         Box(Modifier.fillMaxSize().background(TvShotTheme.colors.bg), contentAlignment = Alignment.Center) {
-            PlayerErrorPanel("Не вдалося відтворити", error, onBack)
+            PlayerErrorPanel(stringResource(R.string.player_error_title), error.asString(), onBack)
         }
         return
     }
@@ -93,8 +97,8 @@ private fun loadingState(path: String): MusicPlayerUiState {
     return MusicPlayerUiState(
         pathLabel = sourceFolderLabel(path),
         title = titleFromFileName(sourceName(path)),
-        artist = "",
-        techMeta = "",
+        artist = UiText.Empty,
+        techMeta = UiText.Empty,
         positionMs = 0L,
         durationMs = 0L,
         playing = false,

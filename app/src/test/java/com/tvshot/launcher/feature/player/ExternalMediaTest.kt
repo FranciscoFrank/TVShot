@@ -68,7 +68,7 @@ class ExternalMediaTest {
 
     @Test
     fun sourceFolderLabels() {
-        assertEquals("192.168.0.5:8200", sourceFolderLabel("http://192.168.0.5:8200/x/y.mkv"))
-        assertEquals("", sourceFolderLabel("content://media/external/video/1"))
+        assertEquals(com.tvshot.launcher.core.i18n.UiText.Raw("192.168.0.5:8200"), sourceFolderLabel("http://192.168.0.5:8200/x/y.mkv"))
+        assertEquals(com.tvshot.launcher.core.i18n.UiText.Empty, sourceFolderLabel("content://media/external/video/1"))
     }
 }

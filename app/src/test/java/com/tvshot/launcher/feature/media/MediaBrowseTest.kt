@@ -1,6 +1,8 @@
 package com.tvshot.launcher.feature.media
 
+import com.tvshot.launcher.R
 import com.tvshot.launcher.core.data.media.MediaEntry
+import com.tvshot.launcher.core.i18n.UiText
 import com.tvshot.launcher.core.data.media.MediaType
 import com.tvshot.launcher.core.data.media.PlaybackRecord
 import com.tvshot.launcher.core.data.media.PositionBook
@@ -65,19 +67,20 @@ class MediaBrowseTest {
         assertEquals(MediaContent.Items, ui.content)
         assertEquals(listOf("Фільми", "v.mkv"), ui.items.map { it.name })
         assertEquals(MediaKind.Folder, ui.items[0].kind)
-        assertEquals("2 КБ", ui.items[1].meta)
+        assertEquals(sizeText(2048), ui.items[1].meta)
+        assertEquals(UiText.res(R.string.media_kind_folder), ui.items[0].meta)
     }
 
     @Test fun heicIsMarkedUnsupported() {
         val ui = buildMediaUiState(model(MediaListing.Loaded(listOf(entry("p.heic", type = MediaType.Photo, unsupported = true)))))
         assertTrue(ui.items.single().unsupported)
-        assertEquals("Формат не підтримується", ui.items.single().meta)
+        assertEquals(UiText.res(R.string.media_item_unsupported), ui.items.single().meta)
     }
 
     @Test fun filterEmptyMessage() {
         val ui = buildMediaUiState(model(MediaListing.Loaded(listOf(entry("v.mkv", type = MediaType.Video))), MediaFilter.Music))
         assertEquals(MediaContent.Empty, ui.content)
-        assertEquals("Немає файлів цього типу", ui.emptyText)
+        assertEquals(UiText.res(R.string.media_empty_no_type), ui.emptyText)
     }
 
     @Test fun statesLoadingErrorPermission() {
@@ -101,7 +104,7 @@ class MediaBrowseTest {
         val ui = buildMediaUiState(m)
         assertTrue(ui.sources.single { !it.gallery }.lowSpace)
         assertTrue(ui.sources.last().gallery)
-        assertTrue(ui.warning!!.startsWith("Мало вільного місця"))
+        assertEquals(UiText.res(R.string.media_warning_low_space, sizeText(400L shl 20)), ui.warning)
         val ok = buildMediaUiState(m.copy(internal = internal.copy(freeBytes = 2L shl 30)))
         assertFalse(ok.sources.single { !it.gallery }.lowSpace)
         assertNull(ok.warning)
@@ -111,7 +114,10 @@ class MediaBrowseTest {
         val ui = buildMediaUiState(
             model(MediaListing.Loaded(emptyList()), MediaFilter.Video).copy(nav = MediaNavState("usb", "$root/Фільми")),
         )
-        assertEquals(listOf("USB-накопичувач", "Фільми", "Відео"), ui.breadcrumbs)
+        assertEquals(
+            listOf(UiText.Raw("USB-накопичувач"), UiText.Raw("Фільми"), UiText.res(R.string.media_filter_video)),
+            ui.breadcrumbs,
+        )
     }
 
     @Test fun sortCyclesThroughAllOrders() {

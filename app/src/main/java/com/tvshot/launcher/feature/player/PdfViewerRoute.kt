@@ -1,5 +1,7 @@
 package com.tvshot.launcher.feature.player
 
+import com.tvshot.launcher.R
+import androidx.compose.ui.res.stringResource
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.graphics.pdf.PdfRenderer
@@ -55,7 +57,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
 private const val PlateHideMs = 3_500L
-private val PdfHints = listOf(KeyHint("← →", "гортати"), KeyHint("OK", "далі"), KeyHint("Back", "вийти"))
 
 /**
  * Відкритий PDF: [PdfRenderer] не потокобезпечний, тож усе (відкриття, рендер, закриття) йде
@@ -166,6 +167,13 @@ internal fun PdfViewerRoute(path: String, onBack: () -> Unit) {
     val name = remember(path) { File(path).name }
     val focus = remember { FocusRequester() }
     RequestInitialFocus(focus)
+    val hintTurn = stringResource(R.string.player_pdf_hint_turn)
+    val hintNext = stringResource(R.string.player_pdf_hint_next)
+    val hintExit = stringResource(R.string.player_pdf_hint_exit)
+    val hints = remember(hintTurn, hintNext, hintExit) {
+        listOf(KeyHint("← →", hintTurn), KeyHint("OK", hintNext), KeyHint("Back", hintExit))
+    }
+    val description = stringResource(R.string.player_pdf_description, name)
 
     Box(
         Modifier
@@ -173,7 +181,7 @@ internal fun PdfViewerRoute(path: String, onBack: () -> Unit) {
             .background(c.idleBg)
             .focusRequester(focus)
             .focusable()
-            .semantics { contentDescription = "Презентація $name" }
+            .semantics { contentDescription = description }
             .onKeyEvent { e ->
                 if (e.type != KeyEventType.KeyDown || count <= 0) return@onKeyEvent false
                 val delta = when (e.key) {
@@ -191,15 +199,15 @@ internal fun PdfViewerRoute(path: String, onBack: () -> Unit) {
         val shown = page
         if (failed) {
             PlayerErrorPanel(
-                "Не вдалося відкрити PDF",
-                "Файл пошкоджений або захищений паролем. Збережіть його ще раз без пароля.",
+                stringResource(R.string.player_pdf_error_title),
+                stringResource(R.string.player_pdf_error_body),
                 onBack = onBack,
             )
         } else if (shown != null) {
             val bitmap = remember(shown) { shown.second.asImageBitmap() }
             Image(
                 bitmap = bitmap,
-                contentDescription = "Сторінка ${shown.first + 1}",
+                contentDescription = stringResource(R.string.player_pdf_page, shown.first + 1),
                 contentScale = ContentScale.Fit,
                 modifier = Modifier.fillMaxSize(),
             )
@@ -222,7 +230,7 @@ internal fun PdfViewerRoute(path: String, onBack: () -> Unit) {
             ) {
                 TvText(PdfLogic.pageLabel(index, count), style = t.metric, color = c.text, maxLines = 1)
                 TvText(name, style = t.meta, color = c.textMuted, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 640.dp))
-                KeyHintRow(PdfHints)
+                KeyHintRow(hints)
             }
         }
     }
