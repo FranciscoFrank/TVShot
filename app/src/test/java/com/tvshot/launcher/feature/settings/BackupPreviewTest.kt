@@ -1,5 +1,6 @@
 package com.tvshot.launcher.feature.settings
 
+import com.tvshot.launcher.core.i18n.TestDateNames
 import com.tvshot.launcher.core.data.backup.AlertsSection
 import com.tvshot.launcher.core.data.backup.AppearanceSection
 import com.tvshot.launcher.core.data.backup.BackupDocument
@@ -85,6 +86,6 @@ class BackupPreviewTest {
     @Test
     fun dateLabel_usesGenitiveMonth() {
         val millis = java.time.LocalDateTime.of(2026, 12, 5, 9, 7).atZone(java.time.ZoneOffset.UTC).toInstant().toEpochMilli()
-        assertEquals("5 грудня, 09:07", backupDateLabel(millis, java.time.ZoneOffset.UTC))
+        assertEquals("5 грудня, 09:07", backupDateLabel(millis, TestDateNames.uk, java.time.ZoneOffset.UTC))
     }
 }

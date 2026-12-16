@@ -38,6 +38,7 @@ import com.tvshot.launcher.core.design.TvIcons
 import com.tvshot.launcher.core.design.TvShotTheme
 import com.tvshot.launcher.core.design.TvText
 import com.tvshot.launcher.core.design.tryFocus
+import com.tvshot.launcher.core.i18n.rememberDateNames
 import com.tvshot.launcher.core.system.ClockFormat
 import com.tvshot.launcher.core.system.DateLangControl
 import com.tvshot.launcher.core.system.DateLangLogic
@@ -104,6 +105,7 @@ internal fun SysDateLangScreen(
     }
 
     val locale = LocalLocale.current.platformLocale
+    val dateNames = rememberDateNames()
     val language = DateLangLogic.languageOf(locale.language)
     val autoTime = refresh.let { control.autoTime }
     val zoneId = refresh.let { control.timeZoneId }
@@ -120,7 +122,7 @@ internal fun SysDateLangScreen(
                 PreviewCard {
                     TvText(ClockFormat.time(now, hour24 = true, seconds = false), style = TvShotTheme.typography.clock)
                     TvText(
-                        "${ClockFormat.date(now, DateFormatChoice.Long)} ${now.year}".replaceFirstChar { it.uppercase() },
+                        dateNames.capitalize("${ClockFormat.date(now.toLocalDate(), DateFormatChoice.Long, dateNames)} ${now.year}"),
                         style = TvShotTheme.typography.bodyM,
                         color = TvShotTheme.colors.textMuted,
                     )
@@ -188,7 +190,7 @@ internal fun SysDateLangScreen(
             SysLinkValueRow(
                 title = "Дата й час вручну",
                 subtitle = if (autoTime) "вимкніть «Час з мережі», щоб змінити" else null,
-                value = DateLangLogic.manualLabel(now),
+                value = DateLangLogic.manualLabel(now, dateNames),
                 needsSignature = !control.canSetTime,
                 chevron = control.canSetTime,
                 onClick = {

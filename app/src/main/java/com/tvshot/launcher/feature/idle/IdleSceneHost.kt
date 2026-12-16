@@ -33,6 +33,7 @@ import com.tvshot.launcher.core.design.ThemeMode
 import com.tvshot.launcher.core.design.TvShotTheme
 import com.tvshot.launcher.core.design.label
 import com.tvshot.launcher.core.design.tvShotColors
+import com.tvshot.launcher.core.i18n.rememberDateNames
 import com.tvshot.launcher.feature.player.MiniPlayerState
 import com.tvshot.launcher.feature.settings.IdleMode
 import com.tvshot.launcher.feature.weather.WeatherDisplay
@@ -111,8 +112,9 @@ fun IdleSceneHost(graph: AppGraph, onDismiss: () -> Unit, modifier: Modifier = M
 
     val frame = slideshow.current
     val plan = IdleSceneLogic.plan(settings.mode, settings.clockContent, hasPhoto = wantsPhoto && (frame != null || slideshow.video != null))
+    val dateNames = rememberDateNames()
     val time = IdleSceneLogic.time(now, settings.seconds)
-    val date = if (plan.showDate) IdleSceneLogic.date(now) else ""
+    val date = if (plan.showDate) IdleSceneLogic.date(now, dateNames) else ""
     val actions = remember(onDismiss) { IdleActions(onDismiss) }
     val island by rememberIslandState(graph)
     Box(Modifier.fillMaxSize()) {

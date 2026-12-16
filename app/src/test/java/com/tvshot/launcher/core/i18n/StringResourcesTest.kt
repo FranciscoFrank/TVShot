@@ -15,13 +15,24 @@ import org.w3c.dom.Element
  */
 class StringResourcesTest {
 
-    private val english = Catalog.read(File("src/main/res/values/strings.xml"))
-    private val ukrainian = Catalog.read(File("src/main/res/values-uk/strings.xml"))
+    private val english = Catalog.readFolder(File("src/main/res/values"))
+    private val ukrainian = Catalog.readFolder(File("src/main/res/values-uk"))
 
     @Test
     fun ukrainianHasEveryTranslatableKeyAndNoOthers() {
         assertEquals(sorted(english.translatable.keys), sorted(ukrainian.strings.keys))
         assertEquals(sorted(english.plurals.keys), sorted(ukrainian.plurals.keys))
+    }
+
+    @Test
+    fun arraysHaveTheSameKeysAndLengths() {
+        assertEquals(english.arrays.mapValues { it.value.size }, ukrainian.arrays.mapValues { it.value.size })
+    }
+
+    @Test
+    fun everyResourceFileHasBothLanguages() {
+        val names = { dir: String -> File(dir).listFiles().orEmpty().map { it.name }.filter { Catalog.isStrings(it) }.toSet() }
+        assertEquals(names("src/main/res/values"), names("src/main/res/values-uk"))
     }
 
     @Test
@@ -58,7 +69,8 @@ class StringResourcesTest {
 
     @Test
     fun noEmptyValues() {
-        val empty = (english.strings + ukrainian.strings).filterValues { it.isBlank() }.keys
+        val empty = (english.strings + ukrainian.strings).filterValues { it.isBlank() }.keys +
+            (english.arrays + ukrainian.arrays).filterValues { items -> items.any { it.isBlank() } }.keys
         assertTrue("empty strings: $empty", empty.isEmpty())
     }
 
@@ -95,11 +107,30 @@ private class Catalog(
     val strings: Map<String, String>,
     val untranslatable: Set<String>,
     val plurals: Map<String, Map<String, String>>,
+    val arrays: Map<String, List<String>> = emptyMap(),
 ) {
     val translatable: Map<String, String> get() = strings - untranslatable
 
     companion object {
         private val Argument = Regex("""%(?:(\d+\$))?[-#+ 0,(]*\d*(?:\.\d+)?([a-zA-Z%])""")
+
+        /** `strings.xml` and the per-feature `strings_<feature>.xml` files of one folder, merged. */
+        fun readFolder(dir: File): Catalog {
+            val files = dir.listFiles().orEmpty().filter { isStrings(it.name) }.sortedBy { it.name }
+            assertTrue("no strings in ${dir.absolutePath}", files.isNotEmpty())
+            val parts = files.map(::read)
+            val keys = parts.flatMap { it.strings.keys + it.plurals.keys + it.arrays.keys }
+            val duplicates = keys.groupingBy { it }.eachCount().filterValues { it > 1 }.keys
+            assertTrue("keys defined twice in ${dir.name}: $duplicates", duplicates.isEmpty())
+            return Catalog(
+                parts.fold(emptyMap()) { acc, c -> acc + c.strings },
+                parts.flatMap { it.untranslatable }.toSet(),
+                parts.fold(emptyMap()) { acc, c -> acc + c.plurals },
+                parts.fold(emptyMap()) { acc, c -> acc + c.arrays },
+            )
+        }
+
+        fun isStrings(name: String) = name == "strings.xml" || (name.startsWith("strings_") && name.endsWith(".xml"))
 
         fun read(file: File): Catalog {
             assertTrue("missing ${file.absolutePath}", file.isFile)
@@ -127,13 +158,23 @@ private class Catalog(
                     item.getAttribute("quantity") to item.textContent
                 }
             }
-            return Catalog(strings, untranslatable, plurals)
+            val arrays = LinkedHashMap<String, List<String>>()
+            val arrayNodes = doc.getElementsByTagName("string-array")
+            for (i in 0 until arrayNodes.length) {
+                val e = arrayNodes.item(i) as Element
+                val items = e.getElementsByTagName("item")
+                arrays[e.getAttribute("name")] = (0 until items.length).map { items.item(it).textContent }
+            }
+            return Catalog(strings, untranslatable, plurals, arrays)
         }
 
-        /** Format arguments in order, `%%` excluded: `1$s`, `d`… */
+        /**
+         * Format arguments, `%%` excluded: `1$s`, `d`… Sorted, since a translation may reorder numbered
+         * arguments («16 грудня» against "December 16"); unnumbered ones are only allowed alone.
+         */
         fun arguments(value: String): List<String> =
             Argument.findAll(value).filter { it.groupValues[2] != "%" }
-                .map { it.groupValues[1] + it.groupValues[2] }.toList()
+                .map { it.groupValues[1] + it.groupValues[2] }.toList().sorted()
 
         /** More than one argument, and not all of them numbered. */
         fun needsPositions(value: String): Boolean {

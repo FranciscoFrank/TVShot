@@ -1,5 +1,6 @@
 package com.tvshot.launcher.core.data.media
 
+import com.tvshot.launcher.core.i18n.TestDateNames
 import java.time.LocalDateTime
 import java.time.ZoneOffset
 import org.junit.Assert.assertEquals
@@ -29,7 +30,7 @@ class GalleryLogicTest {
             listOf(photo("a", at(2026, 11, 2)), photo("b", at(2026, 12, 1)), photo("c", at(2026, 12, 20)), photo("d", at(2025, 1, 5))),
             utc,
         )
-        assertEquals(listOf("Грудень 2026", "Листопад 2026", "Січень 2025"), sections.map { it.label })
+        assertEquals(listOf("Грудень 2026", "Листопад 2026", "Січень 2025"), sections.map { TestDateNames.uk.monthYear(it.month, it.year) })
         assertEquals(listOf("c", "b"), sections.first().photos.map { it.name })
     }
 

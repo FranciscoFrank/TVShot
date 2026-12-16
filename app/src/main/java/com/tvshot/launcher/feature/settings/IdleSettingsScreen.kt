@@ -39,6 +39,7 @@ import com.tvshot.launcher.core.system.IdleTimeout
 import com.tvshot.launcher.core.design.TvText
 import com.tvshot.launcher.core.design.neutralColors
 import com.tvshot.launcher.core.design.tvShotColors
+import com.tvshot.launcher.core.i18n.rememberDateNames
 
 private val idleModeOptions = IdleMode.entries.map { it.label }
 private val idleClockOptions = IdleClockContent.entries.map { it.label }
@@ -247,6 +248,7 @@ private fun IdlePreviewPanel(state: IdleUiState) {
         state.sample,
         showDate = IdlePreviewLogic.showsDate(state.clockContent),
         temperature = state.sampleTemperature.takeIf { state.weather },
+        names = rememberDateNames(),
     )
     Box(
         Modifier

@@ -1,5 +1,6 @@
 package com.tvshot.launcher.feature.settings
 
+import com.tvshot.launcher.core.i18n.TestDateNames
 import com.tvshot.launcher.core.system.ClockContent
 import com.tvshot.launcher.core.system.DateFormatChoice
 import org.junit.Assert.assertEquals
@@ -27,9 +28,9 @@ class ClockPreviewTest {
 
     @Test
     fun date_formatsMatchMockup() {
-        assertEquals("Четвер · 3 грудня", ClockPreviewFormatter.date(m, DateFormatChoice.Long))
-        assertEquals("Чт, 3 груд.", ClockPreviewFormatter.date(m, DateFormatChoice.Short))
-        assertEquals("03.12", ClockPreviewFormatter.date(m, DateFormatChoice.Numeric))
+        assertEquals("Четвер · 3 грудня", ClockPreviewFormatter.date(m, DateFormatChoice.Long, TestDateNames.uk))
+        assertEquals("Чт, 3 груд.", ClockPreviewFormatter.date(m, DateFormatChoice.Short, TestDateNames.uk))
+        assertEquals("03.12", ClockPreviewFormatter.date(m, DateFormatChoice.Numeric, TestDateNames.uk))
     }
 
     @Test
@@ -42,9 +43,9 @@ class ClockPreviewTest {
 
     @Test
     fun idleCaption_matchesMockup() {
-        assertEquals("ЧТ · 3 ГРУДНЯ · +2 °C", ClockPreviewFormatter.idleCaption(m, true, "+2 °C"))
-        assertEquals("+2 °C", ClockPreviewFormatter.idleCaption(m, false, "+2 °C"))
-        assertEquals("", ClockPreviewFormatter.idleCaption(m, false, null))
+        assertEquals("ЧТ · 3 ГРУДНЯ · +2 °C", ClockPreviewFormatter.idleCaption(m, true, "+2 °C", TestDateNames.uk))
+        assertEquals("+2 °C", ClockPreviewFormatter.idleCaption(m, false, "+2 °C", TestDateNames.uk))
+        assertEquals("", ClockPreviewFormatter.idleCaption(m, false, null, TestDateNames.uk))
     }
 
     @Test

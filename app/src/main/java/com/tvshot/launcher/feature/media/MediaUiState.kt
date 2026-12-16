@@ -76,7 +76,7 @@ data class MediaUiState(
 )
 
 @Immutable
-data class GalleryUiSection(val label: String, val items: List<MediaItem>)
+data class GalleryUiSection(val year: Int, val month: Int, val items: List<MediaItem>)
 
 /** Дії екрана; лямбди стабільні, ідентифікатори замість об'єктів. */
 @Immutable

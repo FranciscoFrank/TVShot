@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Day and month names and date layouts (LN-37.3), read by core/i18n/DateNames. Order: weekdays
+  Monday first, months January first. Patterns use positional arguments so each language can
+  reorder the parts; see the comment on each pattern.
+-->
+<resources>
+    <string-array name="date_weekdays">
+        <item>Monday</item>
+        <item>Tuesday</item>
+        <item>Wednesday</item>
+        <item>Thursday</item>
+        <item>Friday</item>
+        <item>Saturday</item>
+        <item>Sunday</item>
+    </string-array>
+    <string-array name="date_weekdays_short">
+        <item>Mon</item>
+        <item>Tue</item>
+        <item>Wed</item>
+        <item>Thu</item>
+        <item>Fri</item>
+        <item>Sat</item>
+        <item>Sun</item>
+    </string-array>
+    <!-- The month as it reads next to a day number ("December 16"). -->
+    <string-array name="date_months_in_date">
+        <item>January</item>
+        <item>February</item>
+        <item>March</item>
+        <item>April</item>
+        <item>May</item>
+        <item>June</item>
+        <item>July</item>
+        <item>August</item>
+        <item>September</item>
+        <item>October</item>
+        <item>November</item>
+        <item>December</item>
+    </string-array>
+    <string-array name="date_months_short">
+        <item>Jan</item>
+        <item>Feb</item>
+        <item>Mar</item>
+        <item>Apr</item>
+        <item>May</item>
+        <item>Jun</item>
+        <item>Jul</item>
+        <item>Aug</item>
+        <item>Sep</item>
+        <item>Oct</item>
+        <item>Nov</item>
+        <item>Dec</item>
+    </string-array>
+    <!-- The month on its own, as a gallery heading ("December 2026"). -->
+    <string-array name="date_months_standalone">
+        <item>January</item>
+        <item>February</item>
+        <item>March</item>
+        <item>April</item>
+        <item>May</item>
+        <item>June</item>
+        <item>July</item>
+        <item>August</item>
+        <item>September</item>
+        <item>October</item>
+        <item>November</item>
+        <item>December</item>
+    </string-array>
+    <!-- Clock date. %1$s weekday, %2$d day, %3$s month: "Wednesday · December 16". -->
+    <string name="date_long">%1$s · %3$s %2$d</string>
+    <!-- %1$s short weekday, %2$d day, %3$s short month: "Wed, Dec 16". -->
+    <string name="date_short">%1$s, %3$s %2$d</string>
+    <!-- %1$d day, %2$d month: "12/16". -->
+    <string name="date_numeric">%2$02d/%1$02d</string>
+    <!-- %1$d day, %2$d month, %3$d year: "12/16/2026". -->
+    <string name="date_full_numeric">%2$02d/%1$02d/%3$d</string>
+    <!-- %1$s month, %2$d year: "December 2026". -->
+    <string name="date_month_year">%1$s %2$d</string>
+    <!-- %1$d day, %2$s month, %3$s time: "December 5, 10:30". -->
+    <string name="date_day_month_time">%2$s %1$d, %3$s</string>
+</resources>

@@ -49,6 +49,7 @@ import com.tvshot.launcher.core.design.ThemeMode
 import com.tvshot.launcher.core.design.TvShotTheme
 import com.tvshot.launcher.core.design.TvText
 import com.tvshot.launcher.core.design.VerticalDivider
+import com.tvshot.launcher.core.i18n.rememberDateNames
 import com.tvshot.launcher.feature.player.MiniPlayer
 
 private val FilterLabels: List<String> = MediaFilter.entries.map { it.label }
@@ -250,6 +251,7 @@ private fun ItemGrid(
     val target = continueFocusTarget(state)
     val targetId = state.items.firstOrNull { it.id == state.focusItemId }?.id ?: state.items.first().id
     val continueItems = state.continueItems
+    val dateNames = rememberDateNames()
     EdgeFocusScroll(margin = GridMargin) {
         LazyVerticalGrid(
             columns = GridCells.Fixed(GridColumns),
@@ -284,7 +286,7 @@ private fun ItemGrid(
             if (state.gallerySections.isNotEmpty()) {
                 // Галерея: заголовок місяця на всю ширину, далі його фото (LN-28.2).
                 state.gallerySections.forEachIndexed { i, section ->
-                    item(key = "g:$i", span = { GridItemSpan(maxLineSpan) }) { GridSectionLabel(section.label) }
+                    item(key = "g:$i", span = { GridItemSpan(maxLineSpan) }) { GridSectionLabel(dateNames.monthYear(section.month, section.year)) }
                     items(section.items, key = { it.id }) { fileCard(it) }
                 }
             } else {

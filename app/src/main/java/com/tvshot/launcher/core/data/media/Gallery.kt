@@ -12,7 +12,7 @@ import java.time.format.DateTimeParseException
 data class GalleryPhoto(val entry: MediaEntry, val takenMs: Long)
 
 /** Група «Грудень 2026»: фото від нових до старих. */
-data class GallerySection(val label: String, val photos: List<MediaEntry>)
+data class GallerySection(val year: Int, val month: Int, val photos: List<MediaEntry>)
 
 /** Чиста логіка галереї «Усі фото» (LN-28.2): що обходити, як читати дату, як групувати. */
 object GalleryLogic {
@@ -21,10 +21,6 @@ object GalleryLogic {
     /** Більше фото в пам'яті не тримаємо: сітка й так ледача, але індекс живе на час екрана. */
     const val MAX_PHOTOS = 3000
 
-    private val months = listOf(
-        "Січень", "Лютий", "Березень", "Квітень", "Травень", "Червень",
-        "Липень", "Серпень", "Вересень", "Жовтень", "Листопад", "Грудень",
-    )
     private val exifFormat = DateTimeFormatter.ofPattern("yyyy:MM:dd HH:mm:ss")
 
     /** Службові й приховані папки, де фото користувача не буває (кеші застосунків, корзини). */
@@ -41,13 +37,11 @@ object GalleryLogic {
         }
     }
 
-    fun monthLabel(year: Int, month: Int): String = "${months[month - 1]} $year"
-
     /** Групи за місяцем зйомки, від найновіших; усередині групи теж від нових до старих. */
     fun sections(photos: List<GalleryPhoto>, zone: ZoneId): List<GallerySection> =
         photos.sortedByDescending { it.takenMs }
             .groupBy { p -> Instant.ofEpochMilli(p.takenMs).atZone(zone).let { it.year * 100 + it.monthValue } }
-            .map { (ym, list) -> GallerySection(monthLabel(ym / 100, ym % 100), list.map { it.entry }) }
+            .map { (ym, list) -> GallerySection(ym / 100, ym % 100, list.map { it.entry }) }
 }
 
 /**

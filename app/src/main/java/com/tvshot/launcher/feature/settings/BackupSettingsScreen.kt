@@ -37,11 +37,13 @@ import com.tvshot.launcher.core.design.TvFocusSurface
 import com.tvshot.launcher.core.design.TvIcon
 import com.tvshot.launcher.core.design.TvShotTheme
 import com.tvshot.launcher.core.design.TvText
+import com.tvshot.launcher.core.i18n.rememberDateNames
 import java.time.LocalDateTime
 
 /** Файл копії на флешці для імпорту. */
 @Immutable
-data class BackupFile(val id: String, val name: String, val dateLabel: String, val selected: Boolean)
+/** [modifiedMillis] — час зміни файлу; підпис дати будує екран мовою інтерфейсу ([backupDateLabel]). */
+data class BackupFile(val id: String, val name: String, val modifiedMillis: Long, val selected: Boolean)
 
 /** «Резервна копія» (LN-16): експорт на USB, імпорт із переглядом змін. */
 @Immutable
@@ -243,10 +245,12 @@ private fun MessageBanner(text: String, isError: Boolean) {
 @Composable
 private fun BackupFileRow(file: BackupFile, focusRequester: FocusRequester, onClick: () -> Unit) {
     val c = TvShotTheme.colors
+    val dateNames = rememberDateNames()
+    val dateLabel = remember(file.modifiedMillis, dateNames) { backupDateLabel(file.modifiedMillis, dateNames) }
     val t = TvShotTheme.typography
     SelectableRow(
         onClick = onClick,
-        contentDescription = "${file.name}, ${file.dateLabel}${if (file.selected) ", вибрано" else ""}",
+        contentDescription = "${file.name}, $dateLabel${if (file.selected) ", вибрано" else ""}",
         modifier = Modifier.semantics { stateDescription = if (file.selected) "Вибрано" else "" },
         minHeight = 76,
         role = Role.RadioButton,
@@ -256,7 +260,7 @@ private fun BackupFileRow(file: BackupFile, focusRequester: FocusRequester, onCl
             TvIcon(SectionIcons.File, c.text, size = 24.dp)
             Column(verticalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.stackGap)) {
                 TvText(file.name, style = t.titleS, maxLines = 1)
-                TvText(file.dateLabel, style = t.bodyXS, color = c.textMuted)
+                TvText(dateLabel, style = t.bodyXS, color = c.textMuted)
             }
         }
         if (file.selected) TvText("вибрано", style = t.metaS, color = c.textMuted)
@@ -292,8 +296,8 @@ fun fakeBackupState() = BackupUiState(
     included = listOf("«Головне» і порядок", "приховані", "тема й акцент", "місто погоди", "режим"),
     pinNote = "PIN у копію не потрапляє: на новій приставці його задають заново.",
     files = listOf(
-        BackupFile("2026-11-20", "tvshot-backup-20261120-1015.json", "20 листопада", selected = true),
-        BackupFile("2026-10-02", "tvshot-backup-20261002-0830.json", "2 жовтня", selected = false),
+        BackupFile("2026-11-20", "tvshot-backup-20261120-1015.json", previewMillis(2026, 11, 20), selected = true),
+        BackupFile("2026-10-02", "tvshot-backup-20261002-0830.json", previewMillis(2026, 10, 2), selected = false),
     ),
     changes = BackupDiff.summary(
         listOf(
@@ -330,3 +334,6 @@ private fun BackupLightPreview() {
 private fun BackupDarkPreview() {
     TvShotTheme(mode = ThemeMode.Dark) { BackupSettingsDemo() }
 }
+
+private fun previewMillis(year: Int, month: Int, day: Int): Long =
+    LocalDateTime.of(year, month, day, 10, 15).atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()

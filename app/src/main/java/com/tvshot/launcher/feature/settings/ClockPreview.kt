@@ -2,7 +2,9 @@ package com.tvshot.launcher.feature.settings
 
 import androidx.compose.runtime.Immutable
 import com.tvshot.launcher.core.design.Accent
+import com.tvshot.launcher.core.i18n.DateNames
 import com.tvshot.launcher.core.system.ClockContent
+import com.tvshot.launcher.core.system.ClockFormat
 import com.tvshot.launcher.core.system.DateFormatChoice
 
 /** Момент для живого перегляду (без `java.time`: це лише статичний зразок). */
@@ -20,17 +22,6 @@ data class PreviewMoment(
 
 /** Чисте форматування для перегляду годинника в налаштуваннях. */
 object ClockPreviewFormatter {
-    private val weekdays = listOf("Понеділок", "Вівторок", "Середа", "Четвер", "Пʼятниця", "Субота", "Неділя")
-    private val weekdaysShort = listOf("Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Нд")
-    private val monthsGenitive = listOf(
-        "січня", "лютого", "березня", "квітня", "травня", "червня",
-        "липня", "серпня", "вересня", "жовтня", "листопада", "грудня",
-    )
-    private val monthsShort = listOf(
-        "січ.", "лют.", "бер.", "квіт.", "трав.", "черв.",
-        "лип.", "серп.", "вер.", "жовт.", "лист.", "груд.",
-    )
-
     fun time(m: PreviewMoment, hour24: Boolean, seconds: Boolean): String {
         val h = if (hour24) m.hour else ((m.hour + 11) % 12) + 1
         val hh = if (hour24) h.toString().padStart(2, '0') else h.toString()
@@ -39,16 +30,9 @@ object ClockPreviewFormatter {
         return if (hour24) withSeconds else withSeconds + if (m.hour < 12) " AM" else " PM"
     }
 
-    fun date(m: PreviewMoment, format: DateFormatChoice): String {
-        val wd = (m.dayOfWeek - 1).coerceIn(0, 6)
-        val mo = (m.month - 1).coerceIn(0, 11)
-        return when (format) {
-            DateFormatChoice.Long -> "${weekdays[wd]} · ${m.day} ${monthsGenitive[mo]}"
-            DateFormatChoice.Short -> "${weekdaysShort[wd]}, ${m.day} ${monthsShort[mo]}"
-            DateFormatChoice.Numeric ->
-                "${m.day.toString().padStart(2, '0')}.${(mo + 1).toString().padStart(2, '0')}"
-        }
-    }
+    /** «Четвер · 3 грудня» / «Чт, 3 груд.» / «03.12» мовою [names]. */
+    fun date(m: PreviewMoment, format: DateFormatChoice, names: DateNames): String =
+        names.capitalize(ClockFormat.date(m.dayOfWeek, m.day, m.month, format, names))
 
     fun showsTime(content: ClockContent): Boolean = content != ClockContent.DateOnly
 
@@ -87,14 +71,10 @@ object IdlePreviewLogic {
 }
 
 /** Підпис під годинником у перегляді заставки: «ЧТ · 3 ГРУДНЯ · +2 °C». */
-fun ClockPreviewFormatter.idleCaption(m: PreviewMoment, showDate: Boolean, temperature: String?): String {
+fun ClockPreviewFormatter.idleCaption(m: PreviewMoment, showDate: Boolean, temperature: String?, names: DateNames): String {
     val parts = buildList {
-        if (showDate) {
-            val shortDay = date(m, DateFormatChoice.Short).substringBefore(',')
-            val longDate = date(m, DateFormatChoice.Long).substringAfter(" · ")
-            add("$shortDay · $longDate")
-        }
+        if (showDate) add(names.long(m.dayOfWeek, m.day, m.month, shortWeekday = true))
         if (temperature != null) add(temperature)
     }
-    return parts.joinToString(" · ").uppercase()
+    return names.upper(parts.joinToString(" · "))
 }

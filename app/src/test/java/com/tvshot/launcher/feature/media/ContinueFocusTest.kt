@@ -41,8 +41,8 @@ class ContinueFocusTest {
 
     @Test
     fun galleryIndexCountsMonthHeaders() {
-        val june = GalleryUiSection("Червень 2026", listOf("j1", "j2").map(::item))
-        val may = GalleryUiSection("Травень 2026", (1..6).map { item("m$it") })
+        val june = GalleryUiSection(2026, 6, listOf("j1", "j2").map(::item))
+        val may = GalleryUiSection(2026, 5, (1..6).map { item("m$it") })
         val base = fakeMediaState().copy(gallerySections = listOf(june, may))
         // Перший ряд групи: гортаємо до заголовка місяця.
         assertEquals(0, focusGridIndex(base.copy(focusItemId = "j2")))

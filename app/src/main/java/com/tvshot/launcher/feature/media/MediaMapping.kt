@@ -186,7 +186,7 @@ fun buildMediaUiState(m: MediaModel): MediaUiState {
                 } else MediaContent.Items
             }
             is MediaListing.Gallery -> {
-                sections = l.sections.map { s -> GalleryUiSection(s.label, s.photos.mapNotNull { it.toItem() }) }
+                sections = l.sections.map { s -> GalleryUiSection(s.year, s.month, s.photos.mapNotNull { it.toItem() }) }
                 items = sections.flatMap { it.items }
                 emptyText = "Фото не знайдено"
                 if (items.isEmpty()) MediaContent.Empty else MediaContent.Items

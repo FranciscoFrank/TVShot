@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
@@ -27,10 +28,11 @@ import com.tvshot.launcher.core.design.ThemeMode
 import com.tvshot.launcher.core.design.TvIcon
 import com.tvshot.launcher.core.design.TvShotTheme
 import com.tvshot.launcher.core.design.TvText
+import com.tvshot.launcher.core.i18n.rememberDateNames
+import com.tvshot.launcher.core.system.ClockFormat
 
 private val contentOptions = ClockContent.entries.map { it.label }
 private val hourOptions = listOf("24 год", "12 год")
-private val dateOptions = DateFormatChoice.entries.map { it.label }
 internal val clockTabs = listOf("Головний екран", "Заставка")
 
 /** «Годинник і заставка → Головний екран» (макет ClockSettings, LN-7.6). */
@@ -40,6 +42,8 @@ fun ClockSettingsScreen(
     actions: ClockSettingsActions,
     modifier: Modifier = Modifier,
 ) {
+    val names = rememberDateNames()
+    val dateOptions = remember(names) { DateFormatChoice.entries.map { ClockFormat.sample(it, names) } }
     SettingsScaffold(
         header = state.header,
         selectedSectionId = SettingsSections.CLOCK,
@@ -133,7 +137,8 @@ private fun ClockPreviewPanel(state: ClockUiState) {
     val t = TvShotTheme.typography
     val showTime = ClockPreviewFormatter.showsTime(state.content)
     val showDate = ClockPreviewFormatter.showsDate(state.content)
-    val caption = ClockPreviewFormatter.date(state.sample, state.dateFormat).uppercase()
+    val names = rememberDateNames()
+    val caption = names.upper(ClockPreviewFormatter.date(state.sample, state.dateFormat, names))
     Column(
         modifier = Modifier
             .fillMaxWidth()

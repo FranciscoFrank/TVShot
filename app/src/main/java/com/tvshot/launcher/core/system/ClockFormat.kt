@@ -1,5 +1,7 @@
 package com.tvshot.launcher.core.system
 
+import com.tvshot.launcher.core.i18n.DateNames
+import java.time.LocalDate
 import java.time.LocalDateTime
 
 /** Рядки годинника: час і дата у верхньому регістрі, як у макеті («ЧЕТВЕР · 3 ГРУДНЯ»). Порожній рядок = не показувати. */
@@ -17,11 +19,8 @@ enum class ClockContent(val label: String) {
     DateOnly("Лише дата"),
 }
 
-enum class DateFormatChoice(val label: String) {
-    Long("Четвер · 3 грудня"),
-    Short("Чт, 3 груд."),
-    Numeric("03.12"),
-}
+/** Вигляд дати; підпис у налаштуваннях — зразок цієї дати мовою інтерфейсу ([ClockFormat.sample]). */
+enum class DateFormatChoice { Long, Short, Numeric }
 
 /** Параметри годинника головного екрана (LN-7.6). Типові збігаються з виглядом до появи налаштувань. */
 data class ClockOptions(
@@ -32,24 +31,15 @@ data class ClockOptions(
 )
 
 object ClockFormat {
-    // Власні масиви, щоб не залежати від локальних даних пристрою (Android 6, ICU 2015).
-    private val weekdays = listOf("понеділок", "вівторок", "середа", "четвер", "п’ятниця", "субота", "неділя")
-    private val weekdaysShort = listOf("пн", "вт", "ср", "чт", "пт", "сб", "нд")
-    private val months = listOf(
-        "січня", "лютого", "березня", "квітня", "травня", "червня",
-        "липня", "серпня", "вересня", "жовтня", "листопада", "грудня",
-    )
-    private val monthsShort = listOf(
-        "січ.", "лют.", "бер.", "квіт.", "трав.", "черв.",
-        "лип.", "серп.", "вер.", "жовт.", "лист.", "груд.",
-    )
+    /** Дата для зразків у налаштуваннях: четвер, 3 грудня. */
+    val SampleDate: LocalDate = LocalDate.of(2026, 12, 3)
 
-    fun format(now: LocalDateTime, options: ClockOptions = ClockOptions()): ClockText {
+    fun format(now: LocalDateTime, names: DateNames, options: ClockOptions = ClockOptions()): ClockText {
         val showTime = options.content != ClockContent.DateOnly
         val showDate = options.content != ClockContent.TimeOnly
         return ClockText(
             time = if (showTime) time(now, options.hour24, options.seconds) else "",
-            date = if (showDate) date(now, options.dateFormat).uppercase() else "",
+            date = if (showDate) names.upper(date(now.toLocalDate(), options.dateFormat, names)) else "",
             headerTime = time(now, options.hour24, seconds = false),
         )
     }
@@ -62,13 +52,19 @@ object ClockFormat {
         return if (hour24) base else base + if (now.hour < 12) " AM" else " PM"
     }
 
-    fun date(now: LocalDateTime, format: DateFormatChoice): String {
-        val wd = now.dayOfWeek.value - 1
-        val mo = now.monthValue - 1
-        return when (format) {
-            DateFormatChoice.Long -> "${weekdays[wd]} · ${now.dayOfMonth} ${months[mo]}"
-            DateFormatChoice.Short -> "${weekdaysShort[wd]}, ${now.dayOfMonth} ${monthsShort[mo]}"
-            DateFormatChoice.Numeric -> "%02d.%02d".format(now.dayOfMonth, now.monthValue)
+    /** «середа · 16 грудня» / «ср, 16 груд.» / «16.12» мовою [names], без зміни регістру. */
+    fun date(date: LocalDate, format: DateFormatChoice, names: DateNames): String =
+        date(date.dayOfWeek.value, date.dayOfMonth, date.monthValue, format, names)
+
+    /** [dayOfWeek]: 1 = понеділок … 7 = неділя; [month]: 1..12. */
+    fun date(dayOfWeek: Int, day: Int, month: Int, format: DateFormatChoice, names: DateNames): String =
+        when (format) {
+            DateFormatChoice.Long -> names.long(dayOfWeek, day, month)
+            DateFormatChoice.Short -> names.short(dayOfWeek, day, month)
+            DateFormatChoice.Numeric -> names.numeric(day, month)
         }
-    }
+
+    /** Підпис варіанта в налаштуваннях: «Четвер · 3 грудня», «Чт, 3 груд.», «03.12». */
+    fun sample(format: DateFormatChoice, names: DateNames): String =
+        names.capitalize(date(SampleDate, format, names))
 }

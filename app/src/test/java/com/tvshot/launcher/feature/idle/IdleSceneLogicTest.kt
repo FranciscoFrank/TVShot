@@ -1,5 +1,6 @@
 package com.tvshot.launcher.feature.idle
 
+import com.tvshot.launcher.core.i18n.TestDateNames
 import com.tvshot.launcher.core.data.media.MediaEntry
 import com.tvshot.launcher.core.data.media.MediaType
 import com.tvshot.launcher.feature.settings.IdleClockContent
@@ -46,7 +47,7 @@ class IdleSceneLogicTest {
         val t = LocalDateTime.of(2026, 12, 3, 9, 5, 7)
         assertEquals("09:05", IdleSceneLogic.time(t, seconds = false))
         assertEquals("09:05:07", IdleSceneLogic.time(t, seconds = true))
-        assertEquals("ЧЕТВЕР · 3 ГРУДНЯ", IdleSceneLogic.date(t))
+        assertEquals("ЧЕТВЕР · 3 ГРУДНЯ", IdleSceneLogic.date(t, TestDateNames.uk))
     }
 
     @Test

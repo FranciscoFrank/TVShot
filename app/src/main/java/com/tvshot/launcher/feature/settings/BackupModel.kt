@@ -1,6 +1,8 @@
 package com.tvshot.launcher.feature.settings
 
 import androidx.compose.runtime.Immutable
+import com.tvshot.launcher.core.i18n.DateNames
+import com.tvshot.launcher.core.system.ClockFormat
 
 /** Один рядок попереднього перегляду імпорту (LN-16.2): що зміниться й як. */
 @Immutable
@@ -58,12 +60,8 @@ sealed interface ExportStatus {
 @Immutable
 data class BackupMessage(val text: String, val isError: Boolean)
 
-/** «5 грудня, 10:30» для списку файлів (без `java.text`, щоб не залежати від локалі пристрою). */
-fun backupDateLabel(millis: Long, zone: java.time.ZoneId = java.time.ZoneId.systemDefault()): String {
+/** «5 грудня, 10:30» ("December 5, 10:30") для списку файлів мовою [names]. */
+fun backupDateLabel(millis: Long, names: DateNames, zone: java.time.ZoneId = java.time.ZoneId.systemDefault()): String {
     val t = java.time.Instant.ofEpochMilli(millis).atZone(zone)
-    val months = listOf(
-        "січня", "лютого", "березня", "квітня", "травня", "червня",
-        "липня", "серпня", "вересня", "жовтня", "листопада", "грудня",
-    )
-    return "%d %s, %02d:%02d".format(t.dayOfMonth, months[t.monthValue - 1], t.hour, t.minute)
+    return names.dayMonthTime(t.dayOfMonth, t.monthValue, ClockFormat.time(t.toLocalDateTime(), hour24 = true, seconds = false))
 }

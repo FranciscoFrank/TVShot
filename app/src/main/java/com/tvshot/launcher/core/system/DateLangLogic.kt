@@ -1,5 +1,6 @@
 package com.tvshot.launcher.core.system
 
+import com.tvshot.launcher.core.i18n.DateNames
 import java.time.LocalDateTime
 import java.time.ZoneId
 import java.util.Locale
@@ -128,9 +129,9 @@ object DateLangLogic {
         }
     }
 
-    /** «03.12.2026 · 09:52» для рядка ручної дати. */
-    fun manualLabel(t: LocalDateTime): String =
-        "%02d.%02d.%d · %02d:%02d".format(t.dayOfMonth, t.monthValue, t.year, t.hour, t.minute)
+    /** «03.12.2026 · 09:52» (англійською «12/03/2026 · 09:52») для рядка ручної дати. */
+    fun manualLabel(t: LocalDateTime, names: DateNames): String =
+        names.fullNumeric(t.dayOfMonth, t.monthValue, t.year) + " · " + ClockFormat.time(t, hour24 = true, seconds = false)
 
     /** Рік у допустимих межах; поза ними зміна ігнорується. */
     fun yearInRange(parts: DateTimeParts): Boolean = parts.year in MIN_YEAR..MAX_YEAR

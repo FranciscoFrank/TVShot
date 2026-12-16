@@ -3,7 +3,9 @@ package com.tvshot.launcher.feature.idle
 import androidx.compose.runtime.Immutable
 import com.tvshot.launcher.core.data.media.MediaEntry
 import com.tvshot.launcher.core.data.media.MediaType
+import com.tvshot.launcher.core.i18n.DateNames
 import com.tvshot.launcher.core.system.ClockFormat
+import com.tvshot.launcher.core.system.DateFormatChoice
 import com.tvshot.launcher.feature.settings.IdleClockContent
 import com.tvshot.launcher.feature.settings.IdleMode
 import java.time.LocalDateTime
@@ -34,9 +36,10 @@ object IdleSceneLogic {
 
     fun time(now: LocalDateTime, seconds: Boolean): String =
         if (seconds) String.format(Locale.ROOT, "%02d:%02d:%02d", now.hour, now.minute, now.second)
-        else ClockFormat.format(now).time
+        else ClockFormat.time(now, hour24 = true, seconds = false)
 
-    fun date(now: LocalDateTime): String = ClockFormat.format(now).date
+    fun date(now: LocalDateTime, names: DateNames): String =
+        names.upper(ClockFormat.date(now.toLocalDate(), DateFormatChoice.Long, names))
 
     /** Придатні для показу фото папки: без підпапок і форматів, яких Android 6 не декодує, за назвою. */
     fun photos(entries: List<MediaEntry>): List<MediaEntry> =

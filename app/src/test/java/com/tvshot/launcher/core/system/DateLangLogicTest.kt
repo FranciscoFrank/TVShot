@@ -1,5 +1,6 @@
 package com.tvshot.launcher.core.system
 
+import com.tvshot.launcher.core.i18n.TestDateNames
 import java.time.LocalDateTime
 import java.time.ZoneId
 import org.junit.Assert.assertEquals
@@ -33,7 +34,7 @@ class DateLangLogicTest {
         val t = LocalDateTime.of(2026, 12, 3, 9, 52)
         assertEquals("1\u00A0234,5 · 03.12.2026", DateLangLogic.numberDateSample(DateLangLogic.Language.Ukrainian, t))
         assertEquals("1,234.5 · 12/03/2026", DateLangLogic.numberDateSample(DateLangLogic.Language.English, t))
-        assertEquals("03.12.2026 · 09:52", DateLangLogic.manualLabel(t))
+        assertEquals("03.12.2026 · 09:52", DateLangLogic.manualLabel(t, TestDateNames.uk))
     }
 
     @Test fun monthShiftClampsDay() {

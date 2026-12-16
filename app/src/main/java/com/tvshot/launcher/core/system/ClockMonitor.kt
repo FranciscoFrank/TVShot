@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import androidx.core.content.ContextCompat
+import com.tvshot.launcher.core.i18n.DateNames
 import java.time.LocalDateTime
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -24,7 +25,9 @@ class ClockMonitor(context: Context) {
     private val appContext = context.applicationContext
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var options = ClockOptions()
-    private val _text = MutableStateFlow(ClockFormat.format(LocalDateTime.now(), options))
+    private var names = DateNames.from(appContext.resources)
+    private var namesLocale = locale()
+    private val _text = MutableStateFlow(ClockFormat.format(LocalDateTime.now(), names, options))
     val text: StateFlow<ClockText> = _text.asStateFlow()
     private var receiver: BroadcastReceiver? = null
     private var secondsJob: Job? = null
@@ -62,8 +65,21 @@ class ClockMonitor(context: Context) {
     }
 
     private fun refresh() {
-        _text.value = ClockFormat.format(LocalDateTime.now(), options)
+        _text.value = ClockFormat.format(LocalDateTime.now(), currentNames(), options)
     }
+
+    /** Назви днів і місяців: перечитуються, лише коли змінилася мова системи. */
+    private fun currentNames(): DateNames {
+        val locale = locale()
+        if (locale != namesLocale) {
+            names = DateNames.from(appContext.resources)
+            namesLocale = locale
+        }
+        return names
+    }
+
+    @Suppress("DEPRECATION") // Configuration.locales is API 24+.
+    private fun locale() = appContext.resources.configuration.locale
 
     private fun updateSecondsTicker() {
         secondsJob?.cancel()

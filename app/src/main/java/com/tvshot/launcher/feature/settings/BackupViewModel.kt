@@ -73,7 +73,7 @@ class BackupViewModel(private val graph: AppGraph) : ViewModel() {
             status = if (l.status == ExportStatus.Idle && !src.hasUsb && src.tree == null) ExportStatus.NoUsb else l.status,
             folder = src.tree?.let { treeLabel(DocumentsContract.getTreeDocumentId(it.toUri())) },
             hasUsb = src.hasUsb,
-            files = src.files.map { BackupFile(it.id, it.name, backupDateLabel(it.modifiedMillis), it.id == l.selectedId) },
+            files = src.files.map { BackupFile(it.id, it.name, it.modifiedMillis, it.id == l.selectedId) },
             changes = l.changes,
             message = l.message,
             pickRequested = l.pickRequested,
