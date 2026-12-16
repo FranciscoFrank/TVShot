@@ -15,7 +15,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusProperties
+import com.tvshot.launcher.R
 import com.tvshot.launcher.core.data.AppGraph
+import com.tvshot.launcher.core.i18n.UiText
 import com.tvshot.launcher.feature.lock.PinActions
 import com.tvshot.launcher.feature.lock.PinEntryLogic
 import com.tvshot.launcher.feature.lock.PinEntryState
@@ -85,6 +87,6 @@ internal fun PinGate(
             .focusProperties { onExit = { cancelFocusChange() } }
             .focusGroup(),
     ) {
-        PinScreen(PinUiState(entry = entry, title = "Введіть PIN", subtitle = subtitle, showModes = false), actions)
+        PinScreen(PinUiState(entry = entry, title = UiText.res(R.string.lock_pin_title_verify), subtitle = UiText.Raw(subtitle), showModes = false), actions)
     }
 }

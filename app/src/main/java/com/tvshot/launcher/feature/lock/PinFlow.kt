@@ -1,7 +1,9 @@
 package com.tvshot.launcher.feature.lock
 
 import androidx.compose.runtime.Immutable
+import com.tvshot.launcher.R
 import com.tvshot.launcher.core.data.lock.PinCheck
+import com.tvshot.launcher.core.i18n.UiText
 
 /** Навіщо відкрито екран PIN. */
 enum class PinPurpose {
@@ -26,7 +28,7 @@ data class PinFlowState(
     /** Підтвердження не збіглося з першим уведенням. */
     val mismatch: Boolean = false,
     /** Підпис замість типового (напр. «Недоступно зараз, доступ з 16:00»). */
-    val note: String? = null,
+    val note: UiText? = null,
 )
 
 /** Що робити після введення всіх цифр. */
@@ -38,7 +40,7 @@ sealed interface PinFlowAction {
 
 /** Чиста логіка послідовності «перевірити → новий → підтвердити». */
 object PinFlowLogic {
-    fun initial(purpose: PinPurpose, pinIsSet: Boolean, note: String? = null) =
+    fun initial(purpose: PinPurpose, pinIsSet: Boolean, note: UiText? = null) =
         PinFlowState(purpose, if (pinIsSet) PinStep.Verify else PinStep.New, note = note)
 
     fun onSubmitted(state: PinFlowState, digits: String): PinFlowAction = when (state.step) {
@@ -53,26 +55,27 @@ object PinFlowLogic {
     fun afterVerified(state: PinFlowState): PinFlowState? =
         if (state.purpose == PinPurpose.Change) state.copy(step = PinStep.New) else null
 
-    fun title(state: PinFlowState): String = when (state.step) {
-        PinStep.Verify -> "Введіть PIN"
-        PinStep.New -> "Придумайте PIN"
-        PinStep.Confirm -> "Повторіть PIN"
+    fun title(state: PinFlowState): UiText = when (state.step) {
+        PinStep.Verify -> UiText.res(R.string.lock_pin_title_verify)
+        PinStep.New -> UiText.res(R.string.lock_pin_title_new)
+        PinStep.Confirm -> UiText.res(R.string.lock_pin_title_confirm)
     }
 
-    fun subtitle(state: PinFlowState): String = when (state.step) {
+    fun subtitle(state: PinFlowState): UiText = when (state.step) {
         PinStep.Verify -> when (state.purpose) {
-            PinPurpose.Change -> "поточний PIN"
-            PinPurpose.UnlockApp -> state.note ?: "щоб відкрити застосунок"
-            PinPurpose.EnterAdvanced -> "щоб увімкнути «Розширений» режим"
+            PinPurpose.Change -> UiText.res(R.string.lock_pin_sub_current)
+            PinPurpose.UnlockApp -> state.note ?: UiText.res(R.string.lock_pin_sub_open_app)
+            PinPurpose.EnterAdvanced -> UiText.res(R.string.lock_pin_sub_enter_advanced)
         }
         PinStep.New ->
-            if (state.purpose == PinPurpose.Change) "новий PIN із 4 цифр" else "PIN із 4 цифр для «Розширеного» режиму"
-        PinStep.Confirm -> "ще раз, для підтвердження"
+            if (state.purpose == PinPurpose.Change) UiText.res(R.string.lock_pin_sub_new_change)
+            else UiText.res(R.string.lock_pin_sub_new_advanced)
+        PinStep.Confirm -> UiText.res(R.string.lock_pin_sub_confirm)
     }
 
     /** Повідомлення про помилку, яке не належить до лічильника спроб. */
-    fun notice(state: PinFlowState): String? =
-        if (state.mismatch) "PIN не збігається. Спробуйте ще раз" else null
+    fun notice(state: PinFlowState): UiText? =
+        if (state.mismatch) UiText.res(R.string.lock_pin_mismatch) else null
 
     /** Переносить відповідь [PinStore.verify][com.tvshot.launcher.core.data.lock.PinStore.verify] у стан введення. */
     fun applyCheck(entry: PinEntryState, check: PinCheck): PinEntryState = when (check) {

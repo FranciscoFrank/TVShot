@@ -1,6 +1,8 @@
 package com.tvshot.launcher.feature.lock
 
 import androidx.compose.runtime.Immutable
+import com.tvshot.launcher.R
+import com.tvshot.launcher.core.i18n.UiText
 
 enum class LauncherModeUi { Simple, Advanced }
 
@@ -12,10 +14,10 @@ enum class LauncherModeUi { Simple, Advanced }
 data class PinUiState(
     val entry: PinEntryState = PinEntryState(),
     val mode: LauncherModeUi = LauncherModeUi.Simple,
-    val title: String = "Введіть PIN",
-    val subtitle: String = "щоб увімкнути «Розширений» режим",
+    val title: UiText = UiText.res(R.string.lock_pin_title_verify),
+    val subtitle: UiText = UiText.res(R.string.lock_pin_sub_enter_advanced),
     /** Помилка поза лічильником спроб (напр. PIN не збігається); показується кольором `error`. */
-    val notice: String? = null,
+    val notice: UiText? = null,
     /** `false` для запиту PIN на застосунок (LN-15): без карток режимів, лише клавіатура. */
     val showModes: Boolean = true,
 )

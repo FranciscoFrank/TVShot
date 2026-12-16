@@ -50,6 +50,10 @@ import com.tvshot.launcher.core.design.TvIcons
 import com.tvshot.launcher.core.design.TvShotTheme
 import com.tvshot.launcher.core.design.TvText
 import com.tvshot.launcher.core.design.VerticalDivider
+import com.tvshot.launcher.R
+import com.tvshot.launcher.core.i18n.UiText
+import com.tvshot.launcher.core.i18n.asString
+import androidx.compose.ui.res.stringResource
 
 /**
  * «Режим лаунчера» з введенням PIN (Pin.dc.html, LN-3.3). Ліворуч картки режимів, праворуч
@@ -81,7 +85,10 @@ fun PinScreen(state: PinUiState, actions: PinActions, modifier: Modifier = Modif
             .padding(horizontal = sp.safeHorizontal, vertical = sp.safeVertical),
         verticalArrangement = Arrangement.spacedBy(sp.xxl),
     ) {
-        ScreenHeader(title = if (state.showModes) "Режим лаунчера" else "Застосунок під PIN", onBack = actions.onBack)
+        ScreenHeader(
+            title = stringResource(if (state.showModes) R.string.lock_pin_screen_title_modes else R.string.lock_pin_screen_title_app),
+            onBack = actions.onBack,
+        )
         Row(
             Modifier.weight(1f).fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
@@ -90,16 +97,15 @@ fun PinScreen(state: PinUiState, actions: PinActions, modifier: Modifier = Modif
             if (state.showModes) Column(Modifier.weight(1f).widthIn(max = 720.dp), verticalArrangement = Arrangement.spacedBy(24.dp)) {
                 ModeCard(
                     icon = TvIcons.Home,
-                    name = "Простий",
-                    description = "Тільки застосунки, медіа й трансляція. Нічого не можна випадково зламати — для всієї родини.",
+                    name = stringResource(R.string.lock_mode_simple_name),
+                    description = stringResource(R.string.lock_mode_simple_desc),
                     current = state.mode == LauncherModeUi.Simple,
                     showPinBadge = false,
                 )
                 ModeCard(
                     icon = LockIcons.Sliders,
-                    name = "Розширений",
-                    description = "Рядок стану, редагування «Головного», приховані застосунки, технічні налаштування. " +
-                        "Повертається в «Простий» сам через 10 хв без дій.",
+                    name = stringResource(R.string.lock_mode_advanced_name),
+                    description = stringResource(R.string.lock_mode_advanced_desc),
                     current = state.mode == LauncherModeUi.Advanced,
                     showPinBadge = true,
                 )
@@ -124,13 +130,14 @@ private fun ModeCard(
     val descStyle = t.bodyM
     val badgeStyle = t.metaS
     val shape = RoundedCornerShape(Radii.card)
+    val a11y = if (current) stringResource(R.string.lock_mode_current_a11y, name) else name
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .background(c.surface, shape)
             .border(2.dp, if (current) c.strong else c.outline, shape)
             .semantics(mergeDescendants = true) {
-                contentDescription = if (current) "$name, увімкнено зараз" else name
+                contentDescription = a11y
             }
             .padding(28.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -150,7 +157,7 @@ private fun ModeCard(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     TvIcon(if (current) TvIcons.Check else TvIcons.Lock, fg, size = 16.dp)
-                    TvText(if (current) "зараз" else "PIN", style = badgeStyle, color = fg, maxLines = 1)
+                    TvText(stringResource(if (current) R.string.lock_mode_badge_current else R.string.lock_mode_badge_pin), style = badgeStyle, color = fg, maxLines = 1)
                 }
             }
         }
@@ -170,8 +177,8 @@ private fun PinPad(state: PinUiState, actions: PinActions, modifier: Modifier = 
 
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(34.dp)) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            TvText(state.title, style = titleStyle, maxLines = 1)
-            TvText(state.subtitle, style = subStyle, color = c.textMuted, maxLines = 1)
+            TvText(state.title.asString(), style = titleStyle, maxLines = 1)
+            TvText(state.subtitle.asString(), style = subStyle, color = c.textMuted, maxLines = 1)
         }
         PinDots(
             length = entry.length,
@@ -204,7 +211,7 @@ private fun PinPad(state: PinUiState, actions: PinActions, modifier: Modifier = 
                 }
             }
         }
-        TvText("можна набирати й цифрами пульта", style = t.metaS, color = c.textMuted, maxLines = 1)
+        TvText(stringResource(R.string.lock_pin_hint_remote_digits), style = t.metaS, color = c.textMuted, maxLines = 1)
     }
 }
 
@@ -221,8 +228,8 @@ private fun PinKey(key: PadKey, actions: PinActions, modifier: Modifier, focusRe
     val keyStyle = t.clockM
     val (description, onClick) = when (key) {
         is PadKey.Digit -> key.value.toString() to { actions.onDigit(key.value) }
-        PadKey.Backspace -> "Стерти" to actions.onBackspace
-        PadKey.Confirm -> "Підтвердити" to actions.onConfirm
+        PadKey.Backspace -> stringResource(R.string.lock_pin_key_backspace) to actions.onBackspace
+        PadKey.Confirm -> stringResource(R.string.lock_pin_key_confirm) to actions.onConfirm
     }
     TvFocusSurface(
         onClick = onClick,
@@ -262,10 +269,11 @@ private fun PinDots(length: Int, filled: Int, wrong: Boolean, shakeKey: Int) {
         }
     }
     val width = (length * 22 + (length - 1) * 22).dp
+    val a11y = stringResource(R.string.lock_pin_dots_a11y, filled, length)
     Spacer(
         Modifier
             .size(width, 22.dp)
-            .semantics { contentDescription = "Введено $filled з $length цифр" }
+            .semantics { contentDescription = a11y }
             .graphicsLayer { translationX = shake.value.dp.toPx() }
             .drawBehind {
                 val d = 22.dp.toPx()
@@ -289,13 +297,13 @@ private fun PinDots(length: Int, filled: Int, wrong: Boolean, shakeKey: Int) {
 
 /** Рядок повідомлення зарезервовано завжди, щоб клавіатура не стрибала при помилці. */
 @Composable
-private fun PinMessage(entry: PinEntryState, notice: String?) {
+private fun PinMessage(entry: PinEntryState, notice: UiText?) {
     val c = TvShotTheme.colors
     val t = TvShotTheme.typography
     val text = when {
-        notice != null -> notice
-        entry.phase == PinPhase.LockedOut -> "Забагато спроб. Спробуйте через ${entry.lockoutSeconds} с"
-        entry.wrongPin -> "Невірний PIN. Залишилось спроб: ${entry.remainingAttempts}"
+        notice != null -> notice.asString()
+        entry.phase == PinPhase.LockedOut -> stringResource(R.string.lock_pin_locked, entry.lockoutSeconds)
+        entry.wrongPin -> stringResource(R.string.lock_pin_wrong, entry.remainingAttempts)
         else -> null
     }
     Box(Modifier.heightIn(min = 28.dp), contentAlignment = Alignment.Center) {

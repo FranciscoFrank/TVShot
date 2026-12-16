@@ -1,6 +1,8 @@
 package com.tvshot.launcher.feature.lock
 
+import com.tvshot.launcher.R
 import com.tvshot.launcher.core.data.lock.PinCheck
+import com.tvshot.launcher.core.i18n.UiText
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -26,7 +28,7 @@ class PinFlowLogicTest {
         val s2 = (PinFlowLogic.onSubmitted(s1, "4321") as PinFlowAction.Next).state
         assertEquals(PinStep.New, s2.step)
         assertNull(s2.firstEntry)
-        assertEquals("PIN не збігається. Спробуйте ще раз", PinFlowLogic.notice(s2))
+        assertEquals(UiText.res(R.string.lock_pin_mismatch), PinFlowLogic.notice(s2))
     }
 
     @Test
@@ -56,10 +58,11 @@ class PinFlowLogicTest {
 
     @Test
     fun unlockAppVerifiesOnlyAndShowsNote() {
-        val s = PinFlowLogic.initial(PinPurpose.UnlockApp, true, "Недоступно зараз, доступ з 16:00")
+        val note = UiText.res(R.string.lock_gate_unavailable_from_time, "16:00")
+        val s = PinFlowLogic.initial(PinPurpose.UnlockApp, true, note)
         assertEquals(PinStep.Verify, s.step)
-        assertEquals("Недоступно зараз, доступ з 16:00", PinFlowLogic.subtitle(s))
+        assertEquals(note, PinFlowLogic.subtitle(s))
         assertNull(PinFlowLogic.afterVerified(s))
-        assertEquals("щоб відкрити застосунок", PinFlowLogic.subtitle(PinFlowLogic.initial(PinPurpose.UnlockApp, true)))
+        assertEquals(UiText.res(R.string.lock_pin_sub_open_app), PinFlowLogic.subtitle(PinFlowLogic.initial(PinPurpose.UnlockApp, true)))
     }
 }

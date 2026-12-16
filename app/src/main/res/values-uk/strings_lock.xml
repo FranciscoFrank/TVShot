@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- App gate (schedule) -->
+    <string name="lock_gate_unavailable">Недоступно зараз</string>
+    <string name="lock_gate_unavailable_from_time">Недоступно зараз, доступ з %1$s</string>
+    <string name="lock_gate_unavailable_from_day">Недоступно зараз, доступ з %1$s, %2$s</string>
+
+    <!-- PIN flow -->
+    <string name="lock_pin_title_verify">Введіть PIN</string>
+    <string name="lock_pin_title_new">Придумайте PIN</string>
+    <string name="lock_pin_title_confirm">Повторіть PIN</string>
+    <string name="lock_pin_sub_current">поточний PIN</string>
+    <string name="lock_pin_sub_open_app">щоб відкрити застосунок</string>
+    <string name="lock_pin_sub_enter_advanced">щоб увімкнути «Розширений» режим</string>
+    <string name="lock_pin_sub_new_change">новий PIN із 4 цифр</string>
+    <string name="lock_pin_sub_new_advanced">PIN із 4 цифр для «Розширеного» режиму</string>
+    <string name="lock_pin_sub_confirm">ще раз, для підтвердження</string>
+    <string name="lock_pin_mismatch">PIN не збігається. Спробуйте ще раз</string>
+
+    <!-- PIN screen -->
+    <string name="lock_pin_screen_title_modes">Режим лаунчера</string>
+    <string name="lock_pin_screen_title_app">Застосунок під PIN</string>
+    <string name="lock_mode_simple_name">Простий</string>
+    <string name="lock_mode_simple_desc">Тільки застосунки, медіа й трансляція. Нічого не можна випадково зламати — для всієї родини.</string>
+    <string name="lock_mode_advanced_name">Розширений</string>
+    <string name="lock_mode_advanced_desc">Рядок стану, редагування «Головного», приховані застосунки, технічні налаштування. Повертається в «Простий» сам через 10 хв без дій.</string>
+    <string name="lock_mode_current_a11y">%1$s, увімкнено зараз</string>
+    <string name="lock_mode_badge_current">зараз</string>
+    <string name="lock_mode_badge_pin">PIN</string>
+    <string name="lock_pin_hint_remote_digits">можна набирати й цифрами пульта</string>
+    <string name="lock_pin_key_backspace">Стерти</string>
+    <string name="lock_pin_key_confirm">Підтвердити</string>
+    <string name="lock_pin_dots_a11y">Введено %1$d з %2$d цифр</string>
+    <string name="lock_pin_locked">Забагато спроб. Спробуйте через %1$d с</string>
+    <string name="lock_pin_wrong">Невірний PIN. Залишилось спроб: %1$d</string>
+</resources>
