@@ -84,7 +84,7 @@ data class IdleUiState(
     /** «Хакі · 16 фото»: колекція поточного акценту (LN-12.5). */
     val collectionLabel: UiText,
     /** Назва вибраної папки з фото; `null` = не вибрано. */
-    val folderLabel: String?,
+    val folderLabel: UiText?,
     val clockContent: IdleClockContent,
     val seconds: Boolean,
     val weather: Boolean,
@@ -225,7 +225,7 @@ fun fakeIdleState() = IdleUiState(
     timeoutWritable = true,
     photoSource = IdlePhotoSource.Accent,
     collectionLabel = UiText.plural(R.plurals.settings_idle_collection_label_count, 21, UiText.res(Accent.Olive.labelRes()), 21),
-    folderLabel = "Карпати",
+    folderLabel = UiText.Raw("Карпати"),
     clockContent = IdleClockContent.TimeAndDate,
     seconds = false,
     weather = true,

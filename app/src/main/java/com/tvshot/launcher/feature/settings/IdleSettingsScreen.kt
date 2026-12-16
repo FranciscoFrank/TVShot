@@ -57,9 +57,9 @@ fun IdleSettingsScreen(
 ) {
     val idleModeOptions = IdleMode.entries.map { stringResource(it.label) }
     val idleClockOptions = IdleClockContent.entries.map { stringResource(it.label) }
-    val idleSourceOptions = IdlePhotoSource.entries.map { it.label }
+    val idleSourceOptions = IdlePhotoSource.entries.map { stringResource(it.labelRes) }
     val idleTimeoutOptions = IdleTimeout.entries.map { it.label }
-    val idleIntervalOptions = IdlePhotoInterval.entries.map { it.label }
+    val idleIntervalOptions = IdlePhotoInterval.entries.map { stringResource(it.labelRes) }
     val folderRequester = remember { FocusRequester() }
     val collectionRequester = remember { FocusRequester() }
     val photo = IdlePreviewLogic.photoSettingsVisible(state.mode)
@@ -161,7 +161,7 @@ fun IdleSettingsScreen(
                     item(key = "folder") {
                         SettingValueRow(
                             title = stringResource(R.string.settings_idle_usb_folder),
-                            value = state.folderLabel ?: stringResource(R.string.settings_idle_usb_folder_none),
+                            value = state.folderLabel?.asString() ?: stringResource(R.string.settings_idle_usb_folder_none),
                             subtitle = stringResource(R.string.settings_idle_usb_folder_hint),
                             onClick = actions.onPickFolder,
                             focusRequester = folderRequester,

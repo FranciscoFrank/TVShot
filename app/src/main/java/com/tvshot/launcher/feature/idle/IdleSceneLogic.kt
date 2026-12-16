@@ -57,23 +57,6 @@ object IdleSceneLogic {
     fun filesText(count: Int): UiText =
         if (count <= 0) UiText.res(R.string.idle_files_empty) else UiText.plural(R.plurals.idle_files_count, count, count)
 
-    /**
-     * Той самий підпис готовим українським рядком, для екрана налаштувань, який ще не на ресурсах
-     * (LN-37.4). Нове використання: [filesText].
-     */
-    fun filesLabel(count: Int): String {
-        if (count <= 0) return "порожньо"
-        val mod100 = count % 100
-        val mod10 = count % 10
-        val word = when {
-            mod100 in 11..14 -> "файлів"
-            mod10 == 1 -> "файл"
-            mod10 in 2..4 -> "файли"
-            else -> "файлів"
-        }
-        return "$count $word"
-    }
-
     /** Широкі кадри заповнюють екран із обрізанням, вузькі (портрет, 4:3) вписуються без втрат. */
     fun cropsToFill(width: Int, height: Int): Boolean = height > 0 && width.toFloat() / height >= 1.5f
 
@@ -83,10 +66,4 @@ object IdleSceneLogic {
     fun folderText(path: String?): UiText? =
         com.tvshot.launcher.feature.player.folderLabel(path).takeIf { it != UiText.Empty }
 
-    /**
-     * Та сама назва готовим українським рядком, для екрана налаштувань, який ще не на ресурсах
-     * (LN-37.4). Нове використання: [folderText].
-     */
-    fun folderLabel(path: String?): String? =
-        com.tvshot.launcher.feature.player.legacyFolderLabel(path).takeIf { it.isNotEmpty() }
 }

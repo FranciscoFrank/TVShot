@@ -1,5 +1,6 @@
 package com.tvshot.launcher.feature.idle
 
+import com.tvshot.launcher.core.i18n.UkText
 import com.tvshot.launcher.R
 import com.tvshot.launcher.core.i18n.UiText
 import com.tvshot.launcher.core.i18n.TestDateNames
@@ -78,10 +79,10 @@ class IdleSceneLogicTest {
 
     @Test
     fun folderLabel() {
-        assertEquals("Photos", IdleSceneLogic.folderLabel("/storage/AB12/Photos/"))
-        assertEquals("USB-накопичувач", IdleSceneLogic.folderLabel("/storage/E830D36D30D3416C"))
-        assertNull(IdleSceneLogic.folderLabel(null))
-        assertNull(IdleSceneLogic.folderLabel("/"))
+        assertEquals("Photos", UkText.of(IdleSceneLogic.folderText("/storage/AB12/Photos/")))
+        assertEquals("USB-накопичувач", UkText.of(IdleSceneLogic.folderText("/storage/E830D36D30D3416C")))
+        assertNull(IdleSceneLogic.folderText(null))
+        assertNull(IdleSceneLogic.folderText("/"))
     }
 
     @Test
@@ -100,14 +101,14 @@ class IdleSceneLogicTest {
 
     @Test
     fun legacyFilesLabelUsesUkrainianPlurals() {
-        assertEquals("порожньо", IdleSceneLogic.filesLabel(0))
-        assertEquals("1 файл", IdleSceneLogic.filesLabel(1))
-        assertEquals("3 файли", IdleSceneLogic.filesLabel(3))
-        assertEquals("5 файлів", IdleSceneLogic.filesLabel(5))
-        assertEquals("11 файлів", IdleSceneLogic.filesLabel(11))
-        assertEquals("21 файл", IdleSceneLogic.filesLabel(21))
-        assertEquals("22 файли", IdleSceneLogic.filesLabel(22))
-        assertEquals("112 файлів", IdleSceneLogic.filesLabel(112))
+        assertEquals("порожньо", UkText.uk(IdleSceneLogic.filesText(0)))
+        assertEquals("1 файл", UkText.uk(IdleSceneLogic.filesText(1)))
+        assertEquals("3 файли", UkText.uk(IdleSceneLogic.filesText(3)))
+        assertEquals("5 файлів", UkText.uk(IdleSceneLogic.filesText(5)))
+        assertEquals("11 файлів", UkText.uk(IdleSceneLogic.filesText(11)))
+        assertEquals("21 файл", UkText.uk(IdleSceneLogic.filesText(21)))
+        assertEquals("22 файли", UkText.uk(IdleSceneLogic.filesText(22)))
+        assertEquals("112 файлів", UkText.uk(IdleSceneLogic.filesText(112)))
     }
 
     @Test

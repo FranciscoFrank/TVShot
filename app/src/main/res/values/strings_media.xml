@@ -43,6 +43,8 @@
     <string name="media_unit_tb">TB</string>
     <string name="media_size_whole">%1$d %2$s</string>
     <string name="media_size_tenths">%1$d.%2$d %3$s</string>
+    <!-- %1$d whole part, %2$d tenths, no unit: "18.7" in "18.7 of 32 GB free". -->
+    <string name="media_size_number_tenths">%1$d.%2$d</string>
     <string name="media_storage_meta">%1$s · %2$s free</string>
     <string name="media_storage_low_meta">Low space · %1$s free</string>
     <string name="media_warning_low_space">Low on space: %1$s free</string>

@@ -62,7 +62,7 @@ import com.tvshot.launcher.core.system.PackageSizeReader
 import com.tvshot.launcher.core.system.StockAppsControl
 import com.tvshot.launcher.core.system.SystemCapabilities
 import com.tvshot.launcher.feature.media.DialogPanel
-import com.tvshot.launcher.feature.media.formatSize
+import com.tvshot.launcher.feature.media.sizeText
 import com.tvshot.launcher.feature.settings.AndroidSettingsLinks
 import com.tvshot.launcher.feature.settings.SectionList
 import com.tvshot.launcher.feature.settings.SelectableRow
@@ -272,7 +272,7 @@ internal fun AppsPage(
                         row = row,
                         entry = entries[row.packageName],
                         graph = graph,
-                        sizeText = AppsLogic.rowSize(sizes[row.packageName], row.packageName in failed, row.apkBytes),
+                        sizeText = AppsLogic.rowSize(sizes[row.packageName], row.packageName in failed, row.apkBytes).asString(),
                         onFocused = { selectedPackage = row.packageName },
                         onClick = { perform(row, if (row.hasLauncher && row.enabled && !parental.isLocked(row.packageName)) AppAction.Open else AppAction.Permissions) },
                         focusRequester = if (index == 0) first else null,
@@ -422,7 +422,7 @@ private fun AppDetailsCard(
                 )
             }
         }
-        AppsLogic.sizeLines(size, sizeFailed, row.apkBytes).forEach { (k, v) -> SysKeyValue(k.asString(), v, divider = false) }
+        AppsLogic.sizeLines(size, sizeFailed, row.apkBytes).forEach { (k, v) -> SysKeyValue(k.asString(), v.asString(), divider = false) }
         Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(top = 4.dp)) {
             actions.chunked(2).forEach { pair ->
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -527,7 +527,7 @@ private fun ConfirmUninstallDialog(row: AppRow, sizeBytes: Long?, onConfirm: () 
     DialogPanel {
         Column(verticalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.stackGap)) {
             TvText(stringResource(R.string.system_apps_uninstall_title, row.label), style = t.title, maxLines = 2)
-            if (sizeBytes != null) TvText(stringResource(R.string.system_apps_uninstall_size, formatSize(sizeBytes)), style = t.meta, color = c.textMuted)
+            if (sizeBytes != null) TvText(stringResource(R.string.system_apps_uninstall_size, sizeText(sizeBytes).asString()), style = t.meta, color = c.textMuted)
         }
         TvText(
             stringResource(R.string.system_apps_uninstall_text),

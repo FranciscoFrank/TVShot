@@ -1,5 +1,6 @@
 package com.tvshot.launcher.feature.player
 
+import com.tvshot.launcher.core.i18n.UkText
 import com.tvshot.launcher.R
 import com.tvshot.launcher.core.i18n.UiText
 import org.junit.Assert.assertEquals
@@ -22,10 +23,9 @@ class FolderLabelTest {
     fun emptyPathGivesEmptyLabel() = assertEquals(UiText.Empty, folderLabel(null as String?))
 
     @Test
-    fun legacyLabelKeepsUkrainianText() {
-        assertEquals("USB-накопичувач", legacyFolderLabel("/storage/E830D36D30D3416C"))
-        assertEquals("Внутрішня пам'ять", legacyFolderLabel("/storage/emulated/0"))
-        assertEquals("Музика", legacyFolderLabel("/storage/E830D36D30D3416C/Музика"))
-        assertEquals("", legacyFolderLabel(null))
+    fun labelsResolveInUkrainian() {
+        assertEquals("USB-накопичувач", UkText.uk(folderLabel("/storage/E830D36D30D3416C")))
+        assertEquals("Музика", UkText.uk(folderLabel("/storage/E830D36D30D3416C/Музика")))
+        assertEquals(UiText.res(R.string.player_folder_internal), folderLabel("/storage/emulated/0"))
     }
 }

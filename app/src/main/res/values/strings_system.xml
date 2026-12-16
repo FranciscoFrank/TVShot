@@ -300,4 +300,6 @@
     <string name="system_storage_cancel">Cancel</string>
     <string name="system_storage_continue">Continue</string>
     <string name="system_storage_continue_desc">Continue to formatting “%1$s”</string>
+    <!-- Size of the APK alone when the system gives no package size: "≈ 12 MB". -->
+    <string name="system_apps_size_approx">≈ %1$s</string>
 </resources>

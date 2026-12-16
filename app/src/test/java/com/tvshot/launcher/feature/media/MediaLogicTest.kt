@@ -55,12 +55,14 @@ class MediaLogicTest {
         storageMeta(32 * gib, (18.7 * gib).toLong()),
     )
 
-    // The plain-string shim still serves the settings screens until they move to resources.
-    @Test fun legacyStringSize() {
-        assertEquals("18,7 ГБ", formatSize((18.7 * gib).toLong()))
-        assertEquals("32 ГБ", formatSize(32 * gib))
-        assertEquals("12 Б", formatSize(12))
-        assertEquals("—", formatSize(-1))
+    @Test fun sizeTextInBothLanguages() {
+        assertEquals("18,7 ГБ", UkText.uk(sizeText((18.7 * gib).toLong())))
+        assertEquals("18.7 GB", UkText.en(sizeText((18.7 * gib).toLong())))
+        assertEquals("32 ГБ", UkText.uk(sizeText(32 * gib)))
+        assertEquals("12 Б", UkText.uk(sizeText(12)))
+        assertEquals("—", UkText.uk(sizeText(-1)))
+        assertEquals("18,7", UkText.uk(sizeNumberText((18.7 * gib).toLong())))
+        assertEquals(sizeUnitIndex(32 * gib), sizeUnitIndex((18.7 * gib).toLong()))
     }
     @Test fun usedShare() = assertEquals(0.5f, usedFraction(100, 50), 0.0001f)
     @Test fun usedUnknown() = assertEquals(0f, usedFraction(0, 0), 0f)

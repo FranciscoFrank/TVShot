@@ -63,7 +63,7 @@ import com.tvshot.launcher.core.system.storage.volumeDisplayNames
 import com.tvshot.launcher.feature.media.DialogPanel
 import com.tvshot.launcher.feature.media.EjectDialog
 import com.tvshot.launcher.feature.media.EjectHelp
-import com.tvshot.launcher.feature.media.formatSize
+import com.tvshot.launcher.feature.media.sizeText
 import com.tvshot.launcher.feature.settings.AndroidSettingsLinks
 import com.tvshot.launcher.feature.settings.OutlinedCard
 import com.tvshot.launcher.feature.settings.SectionList
@@ -346,7 +346,7 @@ private fun Legend(category: StorageCategory, b: StorageBreakdown, color: Color)
                 .then(if (category == StorageCategory.Free) Modifier.border(1.dp, c.outline, CircleShape) else Modifier),
         )
         TvText(stringResource(category.label), style = t.bodyXS, maxLines = 1)
-        TvText(formatSize(b.bytes(category)), style = t.metaS, color = c.textMuted, maxLines = 1)
+        TvText(sizeText(b.bytes(category)).asString(), style = t.metaS, color = c.textMuted, maxLines = 1)
     }
 }
 
@@ -402,19 +402,19 @@ private fun LargestRow(item: LargestItem, onClick: () -> Unit) {
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
                 TvText(item.title.asString(), style = t.body, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
-                TvText(formatSize(item.bytes), style = t.metaS)
+                TvText(sizeText(item.bytes).asString(), style = t.metaS)
             }
         }
         return
     }
     SelectableRow(
         onClick = onClick,
-        contentDescription = stringResource(R.string.system_storage_largest_desc, item.title.asString(), formatSize(item.bytes), action),
+        contentDescription = stringResource(R.string.system_storage_largest_desc, item.title.asString(), sizeText(item.bytes).asString(), action),
         minHeight = 68,
     ) { _ ->
         TvText(item.title.asString(), style = t.body, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(18.dp)) {
-            TvText(formatSize(item.bytes), style = t.metaS)
+            TvText(sizeText(item.bytes).asString(), style = t.metaS)
             TvText(action, style = t.bodyStrong, color = c.textMuted)
         }
     }

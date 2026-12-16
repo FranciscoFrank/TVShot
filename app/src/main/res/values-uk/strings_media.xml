@@ -46,6 +46,7 @@
     <string name="media_unit_tb">ТБ</string>
     <string name="media_size_whole">%1$d %2$s</string>
     <string name="media_size_tenths">%1$d,%2$d %3$s</string>
+    <string name="media_size_number_tenths">%1$d,%2$d</string>
     <string name="media_storage_meta">%1$s · %2$s вільно</string>
     <string name="media_storage_low_meta">Мало місця · %1$s вільно</string>
     <string name="media_warning_low_space">Мало вільного місця: %1$s вільно</string>

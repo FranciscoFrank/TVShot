@@ -6,7 +6,9 @@ import com.tvshot.launcher.R
 import com.tvshot.launcher.core.i18n.UiText
 import com.tvshot.launcher.core.system.PackageSize
 import com.tvshot.launcher.core.system.storage.LargeFile
-import com.tvshot.launcher.feature.media.formatSize
+import com.tvshot.launcher.feature.media.sizeNumberText
+import com.tvshot.launcher.feature.media.sizeText
+import com.tvshot.launcher.feature.media.sizeUnitIndex
 
 /** Категорії внутрішньої пам'яті з макета SysStorage. */
 enum class StorageCategory(@StringRes val label: Int) {
@@ -87,9 +89,8 @@ object StorageLogic {
 
     /** «2,3 з 4,6 ГБ вільно»; одиниця вільного місця опускається, якщо збігається із загальною (макет). */
     fun freeSummary(totalBytes: Long, freeBytes: Long): UiText {
-        val total = formatSize(totalBytes)
-        val unit = total.substringAfterLast(' ')
-        val free = formatSize(freeBytes).removeSuffix(" $unit")
+        val total = sizeText(totalBytes)
+        val free = if (sizeUnitIndex(freeBytes) == sizeUnitIndex(totalBytes)) sizeNumberText(freeBytes) else sizeText(freeBytes)
         return UiText.res(R.string.system_storage_free_summary, free, total)
     }
 
@@ -134,7 +135,7 @@ object StorageLogic {
     /** «Менше 500 МБ — гальма» стає застереженням, лише коли місця справді мало. */
     fun hintTitle(freeBytes: Long, lowThresholdBytes: Long): UiText =
         if (freeBytes in 0 until lowThresholdBytes) {
-            UiText.res(R.string.system_storage_hint_low, formatSize(freeBytes))
+            UiText.res(R.string.system_storage_hint_low, sizeText(freeBytes))
         } else {
             UiText.res(R.string.system_storage_hint_title)
         }

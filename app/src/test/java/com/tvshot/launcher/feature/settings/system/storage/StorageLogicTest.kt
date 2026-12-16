@@ -1,5 +1,6 @@
 package com.tvshot.launcher.feature.settings.system.storage
 
+import com.tvshot.launcher.core.i18n.UkText
 import com.tvshot.launcher.R
 import com.tvshot.launcher.core.i18n.UiText
 import com.tvshot.launcher.core.system.PackageSize
@@ -50,11 +51,10 @@ class StorageLogicTest {
 
     @Test
     fun `free summary uses decimal comma`() {
-        // The numbers come from formatSize (decimal comma, unit dropped from the free part).
-        assertEquals(
-            UiText.res(R.string.system_storage_free_summary, "2,3", "4,6 ГБ"),
-            StorageLogic.freeSummary((4.6 * gb).toLong(), (2.3 * gb).toLong()),
-        )
+        // Decimal comma in Ukrainian; the unit is dropped from the free part when both share it.
+        assertEquals("2,3 з 4,6 ГБ вільно", UkText.uk(StorageLogic.freeSummary((4.6 * gb).toLong(), (2.3 * gb).toLong())))
+        assertEquals("2.3 of 4.6 GB free", UkText.en(StorageLogic.freeSummary((4.6 * gb).toLong(), (2.3 * gb).toLong())))
+        assertEquals("512 МБ з 4,6 ГБ вільно", UkText.uk(StorageLogic.freeSummary((4.6 * gb).toLong(), 512L shl 20)))
     }
 
     private val pkgs = listOf(
@@ -104,6 +104,6 @@ class StorageLogicTest {
     @Test
     fun `hint warns only when space is low`() {
         assertEquals(UiText.res(R.string.system_storage_hint_title), StorageLogic.hintTitle(2 * gb, 500 * mb))
-        assertEquals(UiText.res(R.string.system_storage_hint_low, "120 МБ"), StorageLogic.hintTitle(120 * mb, 500 * mb))
+        assertEquals("Місця мало: 120 МБ", UkText.of(StorageLogic.hintTitle(120 * mb, 500 * mb)))
     }
 }

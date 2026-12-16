@@ -1,5 +1,6 @@
 package com.tvshot.launcher.feature.settings.system.apps
 
+import com.tvshot.launcher.core.i18n.UkText
 import com.tvshot.launcher.R
 import com.tvshot.launcher.core.i18n.UiText
 import com.tvshot.launcher.core.system.PackageSize
@@ -139,19 +140,19 @@ class AppsLogicTest {
     @Test
     fun `size text pending failed and loaded`() {
         val size = PackageSize(codeBytes = 86L * 1024 * 1024, dataBytes = 210L * 1024 * 1024, cacheBytes = 120L * 1024 * 1024)
-        assertEquals("416 МБ", AppsLogic.rowSize(size, false, 0))
-        assertEquals("…", AppsLogic.rowSize(null, false, 0))
-        assertEquals("—", AppsLogic.rowSize(null, true, 0))
-        assertEquals("≈ 1 МБ", AppsLogic.rowSize(null, true, 1_048_576))
+        assertEquals("416 МБ", UkText.uk(AppsLogic.rowSize(size, false, 0)))
+        assertEquals("…", UkText.uk(AppsLogic.rowSize(null, false, 0)))
+        assertEquals("—", UkText.uk(AppsLogic.rowSize(null, true, 0)))
+        assertEquals("≈ 1 МБ", UkText.uk(AppsLogic.rowSize(null, true, 1_048_576)))
         assertEquals(
             listOf(
                 UiText.res(R.string.system_apps_size_app) to "86 МБ",
                 UiText.res(R.string.system_apps_size_data) to "210 МБ",
                 UiText.res(R.string.system_apps_size_cache) to "120 МБ",
             ),
-            AppsLogic.sizeLines(size, false, 0),
+            AppsLogic.sizeLines(size, false, 0).map { (k, v) -> k to UkText.uk(v) },
         )
-        assertEquals("—", AppsLogic.sizeLines(null, true, 0)[1].second)
+        assertEquals("—", UkText.uk(AppsLogic.sizeLines(null, true, 0)[1].second))
     }
 
     @Test

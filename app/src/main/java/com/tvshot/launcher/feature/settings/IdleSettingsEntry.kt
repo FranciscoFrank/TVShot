@@ -61,7 +61,7 @@ internal fun IdleSettingsState.toUi(
         timeoutWritable = timeout.writable,
         photoSource = photoSource,
         collectionLabel = collectionLabel(accent, collectionCount),
-        folderLabel = IdleSceneLogic.folderLabel(photoFolder),
+        folderLabel = IdleSceneLogic.folderText(photoFolder),
         clockContent = clockContent,
         seconds = seconds,
         weather = weather,
@@ -164,7 +164,7 @@ internal fun IdleSettingsEntry(
             value = if (dir == null) {
                 UiText.res(R.string.settings_idle_own_not_created)
             } else {
-                UiText.Raw(IdleSceneLogic.filesLabel(IdleSceneLogic.slides(graph.mediaBrowser.list(dir)).size))
+                IdleSceneLogic.filesText(IdleSceneLogic.slides(graph.mediaBrowser.list(dir)).size)
             }
         }
         val state = saved.toUi(SettingsHeaderState(clockText), LocalDateTime.now(), accent, stringResource(accent.labelRes()), count, timeout, ownLabel)

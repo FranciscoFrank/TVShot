@@ -21,15 +21,6 @@ internal fun folderLabel(dirPath: String?): UiText {
     }
 }
 
-/**
- * Той самий підпис готовим українським рядком, для екранів налаштувань, які ще не на ресурсах
- * (LN-37.4). Нове використання: [folderLabel].
- */
-internal fun legacyFolderLabel(dirPath: String?): String = when (val label = folderLabel(dirPath)) {
-    is UiText.Raw -> label.value
-    is UiText.Res -> if (label.id == R.string.player_folder_internal) "Внутрішня пам'ять" else "USB-накопичувач"
-    is UiText.Plural -> ""
-}
 
 internal fun folderLabel(dir: File?): UiText = folderLabel(dir?.path)
 

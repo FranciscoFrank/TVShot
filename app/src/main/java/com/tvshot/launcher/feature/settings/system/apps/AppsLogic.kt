@@ -6,7 +6,7 @@ import com.tvshot.launcher.R
 import com.tvshot.launcher.core.i18n.UiText
 import com.tvshot.launcher.core.system.PackageSize
 import com.tvshot.launcher.core.system.StockApps
-import com.tvshot.launcher.feature.media.formatSize
+import com.tvshot.launcher.feature.media.sizeText
 import com.tvshot.launcher.feature.settings.system.dotJoin
 import java.text.Collator
 import java.util.Locale
@@ -178,21 +178,23 @@ object AppsLogic {
      * Розмір у рядку списку: сума код + дані + кеш; поки не пораховано «…»; якщо система розмір
      * не віддала (немає `GET_PACKAGE_SIZE`), то лише APK з префіксом «≈»; інакше «—».
      */
-    fun rowSize(size: PackageSize?, failed: Boolean, apkBytes: Long): String = when {
-        size != null -> formatSize(size.totalBytes)
-        failed && apkBytes > 0 -> "≈ ${formatSize(apkBytes)}"
-        failed -> UNKNOWN
-        else -> PENDING
+    fun rowSize(size: PackageSize?, failed: Boolean, apkBytes: Long): UiText = when {
+        size != null -> sizeText(size.totalBytes)
+        failed && apkBytes > 0 -> approx(apkBytes)
+        failed -> UiText.Raw(UNKNOWN)
+        else -> UiText.Raw(PENDING)
     }
 
+    private fun approx(bytes: Long) = UiText.res(R.string.system_apps_size_approx, sizeText(bytes))
+
     /** Рядки правої колонки «Застосунок / Дані / Кеш» (ключ — значення). */
-    fun sizeLines(size: PackageSize?, failed: Boolean, apkBytes: Long): List<Pair<UiText, String>> {
-        val missing = if (failed) UNKNOWN else PENDING
-        val code = size?.let { formatSize(it.codeBytes) } ?: if (failed && apkBytes > 0) "≈ ${formatSize(apkBytes)}" else missing
+    fun sizeLines(size: PackageSize?, failed: Boolean, apkBytes: Long): List<Pair<UiText, UiText>> {
+        val missing = UiText.Raw(if (failed) UNKNOWN else PENDING)
+        val code = size?.let { sizeText(it.codeBytes) } ?: if (failed && apkBytes > 0) approx(apkBytes) else missing
         return listOf(
             UiText.res(R.string.system_apps_size_app) to code,
-            UiText.res(R.string.system_apps_size_data) to (size?.let { formatSize(it.dataBytes) } ?: missing),
-            UiText.res(R.string.system_apps_size_cache) to (size?.let { formatSize(it.cacheBytes) } ?: missing),
+            UiText.res(R.string.system_apps_size_data) to (size?.let { sizeText(it.dataBytes) } ?: missing),
+            UiText.res(R.string.system_apps_size_cache) to (size?.let { sizeText(it.cacheBytes) } ?: missing),
         )
     }
 }

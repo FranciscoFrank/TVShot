@@ -93,17 +93,16 @@ internal fun sizeText(bytes: Long): UiText {
     else UiText.res(R.string.media_size_tenths, p.whole, p.tenth, unit)
 }
 
-/**
- * Той самий підпис готовим українським рядком, для екранів налаштувань, які ще не на ресурсах
- * (LN-37.4). Нове використання: [sizeText].
- */
-internal fun formatSize(bytes: Long): String {
-    if (bytes < 0) return "—"
-    val units = listOf("Б", "КБ", "МБ", "ГБ", "ТБ")
+/** Лише число розміру без одиниці («18,7»), для «2,3 з 4,6 ГБ вільно». */
+internal fun sizeNumberText(bytes: Long): UiText {
+    if (bytes < 0) return UiText.Raw("—")
     val p = sizeParts(bytes)
-    val number = if (p.tenth < 0) p.whole.toString() else "${p.whole},${p.tenth}"
-    return "$number ${units[p.unit]}"
+    return if (p.tenth < 0) UiText.Raw(p.whole.toString())
+    else UiText.res(R.string.media_size_number_tenths, p.whole, p.tenth)
 }
+
+/** Індекс одиниці (Б, КБ, МБ…), у якій [sizeText] покаже [bytes]. */
+internal fun sizeUnitIndex(bytes: Long): Int = sizeParts(bytes.coerceAtLeast(0)).unit
 
 /** `32 ГБ · 18,7 ГБ вільно`. */
 internal fun storageMeta(totalBytes: Long, freeBytes: Long): UiText =
