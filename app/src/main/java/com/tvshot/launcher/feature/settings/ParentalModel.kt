@@ -17,18 +17,10 @@ enum class Weekday(@StringRes val shortRes: Int) {
     Sat(R.string.settings_weekday_sat),
     Sun(R.string.settings_weekday_sun);
 
-    /**
-     * Українська коротка назва для коду, що ще збирає рядок без `Context` (`AppGate`, LN-37.4 lock).
-     * Тимчасовий місток: після переходу споживача на [shortRes] прибрати.
-     */
-    val short: String get() = LEGACY_SHORT[ordinal]
-
     val previous: Weekday get() = entries[(ordinal + 6) % 7]
 
     companion object {
         fun of(day: DayOfWeek): Weekday = entries[day.value - 1]
-
-        private val LEGACY_SHORT = listOf("Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Нд")
     }
 }
 

@@ -40,7 +40,6 @@ object AppGate {
         if (next == null) return UiText.res(R.string.lock_gate_unavailable)
         val time = AccessSchedule.formatMinutes(next.hour * 60 + next.minute)
         if (next.toLocalDate() == now.toLocalDate()) return UiText.res(R.string.lock_gate_unavailable_from_time, time)
-        // Weekday.short is a settings type (Ukrainian text until the settings migration).
-        return UiText.res(R.string.lock_gate_unavailable_from_day, UiText.Raw(Weekday.of(next.dayOfWeek).short), time)
+        return UiText.res(R.string.lock_gate_unavailable_from_day, UiText.res(Weekday.of(next.dayOfWeek).shortRes), time)
     }
 }

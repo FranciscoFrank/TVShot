@@ -47,9 +47,9 @@ class AppGateTest {
     @Test
     fun afterWindowPointsToNextDay() {
         val c = base.copy(scheduleEnabled = true)
-        assertEquals(GateDecision.Unavailable(UiText.res(R.string.lock_gate_unavailable_from_day, UiText.Raw(Weekday.Tue.short), "16:00")), decide(c, at(0, 20)))
+        assertEquals(GateDecision.Unavailable(UiText.res(R.string.lock_gate_unavailable_from_day, UiText.res(Weekday.Tue.shortRes), "16:00")), decide(c, at(0, 20)))
         // П'ятниця ввечері: наступний початок у понеділок.
-        assertEquals(GateDecision.Unavailable(UiText.res(R.string.lock_gate_unavailable_from_day, UiText.Raw(Weekday.Mon.short), "16:00")), decide(c, at(4, 21)))
+        assertEquals(GateDecision.Unavailable(UiText.res(R.string.lock_gate_unavailable_from_day, UiText.res(Weekday.Mon.shortRes), "16:00")), decide(c, at(4, 21)))
     }
 
     @Test

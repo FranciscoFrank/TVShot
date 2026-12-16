@@ -30,7 +30,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.runtime.LaunchedEffect
 import com.tvshot.launcher.core.i18n.UiText
 import com.tvshot.launcher.core.data.AppGraph
-import com.tvshot.launcher.core.i18n.UiText
 import com.tvshot.launcher.core.data.settings.TileSizePreference
 import com.tvshot.launcher.core.data.settings.UiMode
 import com.tvshot.launcher.feature.settings.AppearanceEntry
