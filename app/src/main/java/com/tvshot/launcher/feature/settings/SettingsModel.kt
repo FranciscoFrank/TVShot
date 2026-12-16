@@ -81,7 +81,12 @@ object SettingsSections {
 
 /** Пункт блоку Android: власна сторінка лаунчера (назва, підзаголовок) і Intent-action TvSettings як запасний перехід. */
 @Immutable
-class AndroidSettingItem(val id: String, val title: String, val action: String, val subtitle: String = "")
+class AndroidSettingItem(
+    val id: String,
+    @StringRes val titleRes: Int,
+    val action: String,
+    @StringRes val subtitleRes: Int,
+)
 
 /** Чиста логіка Intent-переходів у системні налаштування (без `Context`, тестується в JVM). */
 object AndroidSettingsLinks {
@@ -102,14 +107,14 @@ object AndroidSettingsLinks {
 
     /** Порядок, назви й підзаголовки з макетів Sys*: два стовпці по чотири. */
     val items: List<AndroidSettingItem> = listOf(
-        AndroidSettingItem(NETWORK, "Мережа", "android.settings.WIFI_SETTINGS", "Як приставка підключається до інтернету."),
-        AndroidSettingItem(DISPLAY, "Екран", "android.settings.DISPLAY_SETTINGS", "Роздільна здатність, HDR і HDMI-CEC."),
-        AndroidSettingItem(SOUND, "Звук", "android.settings.SOUND_SETTINGS", "Гучність і куди йде звук."),
-        AndroidSettingItem(APPS, "Застосунки", "android.settings.APPLICATION_SETTINGS", "Встановлені застосунки, їхній розмір і дозволи."),
-        AndroidSettingItem(STORAGE, "Сховище", "android.settings.INTERNAL_STORAGE_SETTINGS", "Що займає місце і як його звільнити."),
-        AndroidSettingItem(DATE_LANG, "Дата і мова", "android.settings.DATE_SETTINGS", "Мова системи, час і розкладки клавіатури."),
-        AndroidSettingItem(SECURITY, "Безпека", "android.settings.SECURITY_SETTINGS", "Звідки ставити застосунки і хто що може."),
-        AndroidSettingItem(ABOUT, "Про пристрій", "android.settings.DEVICE_INFO_SETTINGS", "Назва, перезавантаження і скидання."),
+        AndroidSettingItem(NETWORK, R.string.settings_android_network_title, "android.settings.WIFI_SETTINGS", R.string.settings_android_network_subtitle),
+        AndroidSettingItem(DISPLAY, R.string.settings_android_display_title, "android.settings.DISPLAY_SETTINGS", R.string.settings_android_display_subtitle),
+        AndroidSettingItem(SOUND, R.string.settings_android_sound_title, "android.settings.SOUND_SETTINGS", R.string.settings_android_sound_subtitle),
+        AndroidSettingItem(APPS, R.string.settings_android_apps_title, "android.settings.APPLICATION_SETTINGS", R.string.settings_android_apps_subtitle),
+        AndroidSettingItem(STORAGE, R.string.settings_android_storage_title, "android.settings.INTERNAL_STORAGE_SETTINGS", R.string.settings_android_storage_subtitle),
+        AndroidSettingItem(DATE_LANG, R.string.settings_android_date_title, "android.settings.DATE_SETTINGS", R.string.settings_android_date_subtitle),
+        AndroidSettingItem(SECURITY, R.string.settings_android_security_title, "android.settings.SECURITY_SETTINGS", R.string.settings_android_security_subtitle),
+        AndroidSettingItem(ABOUT, R.string.settings_android_about_title, "android.settings.DEVICE_INFO_SETTINGS", R.string.settings_android_about_subtitle),
     )
 
     fun find(id: String): AndroidSettingItem = items.first { it.id == id }
@@ -125,30 +130,34 @@ object AndroidSettingsLinks {
         if (canHandle(action)) action else FALLBACK_ACTION
 }
 
-fun AnimationMode.hint(): String = when (this) {
-    AnimationMode.Full -> "Масштаб, тінь і переходи"
-    AnimationMode.Light -> "Легкі — тільки фокус і переходи"
-    AnimationMode.Off -> "Без анімацій, фокус показує кільце"
+fun AnimationMode.hint(): UiText = UiText.res(
+    when (this) {
+        AnimationMode.Full -> R.string.settings_animation_hint_full
+        AnimationMode.Light -> R.string.settings_animation_hint_light
+        AnimationMode.Off -> R.string.settings_animation_hint_off
+    },
+)
+
+enum class ThemeChoice(@StringRes val label: Int) {
+    Light(R.string.settings_theme_light),
+    Dark(R.string.settings_theme_dark),
+    Auto(R.string.settings_theme_auto),
 }
 
-enum class ThemeChoice(val label: String) {
-    Light("Світла"),
-    Dark("Темна"),
-    Auto("Авто"),
+enum class TileSize(@StringRes val label: Int, @StringRes val hint: Int) {
+    Compact(R.string.settings_tiles_compact, R.string.settings_tiles_compact_hint),
+    Regular(R.string.settings_tiles_regular, R.string.settings_tiles_regular_hint),
 }
 
-enum class TileSize(val label: String, val hint: String) {
-    Compact("Компактні", "10 застосунків у рядку"),
-    Regular("Звичайні", "8 застосунків у рядку"),
+/** ÐÑÐ´Ð¿Ð¸Ñ Ð²Ð¸Ð±Ð¾ÑÑ Â«ÐÐºÐ¾Ð½ÐºÐ¸ Ð·Ð°ÑÑÐ¾ÑÑÐ½ÐºÑÐ²Â» (LN-30). */
+fun AppIconStyle.label(): UiText = when (this) {
+    AppIconStyle.Original -> UiText.res(R.string.settings_icon_style_original)
+    AppIconStyle.TvShot -> UiText.Raw("TV-Shot")
 }
 
-/** Підпис вибору «Іконки застосунків» (LN-30). */
-fun AppIconStyle.label(): String = when (this) {
-    AppIconStyle.Original -> "Оригінальні"
-    AppIconStyle.TvShot -> "TV-Shot"
-}
-
-fun AppIconStyle.hint(): String = when (this) {
-    AppIconStyle.Original -> "Такі, як їх зробив автор застосунку"
-    AppIconStyle.TvShot -> "Єдиний стиль: однотонні значки на підкладці"
-}
+fun AppIconStyle.hint(): UiText = UiText.res(
+    when (this) {
+        AppIconStyle.Original -> R.string.settings_icon_style_original_hint
+        AppIconStyle.TvShot -> R.string.settings_icon_style_tvshot_hint
+    },
+)

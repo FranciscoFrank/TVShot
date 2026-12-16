@@ -1,6 +1,8 @@
 package com.tvshot.launcher.feature.settings
 
 import androidx.compose.foundation.background
+import com.tvshot.launcher.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -72,11 +74,11 @@ fun IdleFolderPickerScreen(
             .padding(horizontal = sp.safeHorizontal, vertical = sp.safeVertical),
         verticalArrangement = Arrangement.spacedBy(sp.m),
     ) {
-        ScreenHeader(title = "Папка з фото", onBack = actions.onBack, backIcon = SettingsIcons.ChevronLeft) {
+        ScreenHeader(title = stringResource(R.string.settings_folder_picker_title), onBack = actions.onBack, backIcon = SettingsIcons.ChevronLeft) {
             TvText(clockText, style = TvShotTheme.typography.clockM, maxLines = 1)
         }
         TvText(
-            state.currentLabel ?: state.currentPath ?: "Оберіть накопичувач",
+            state.currentLabel ?: state.currentPath ?: stringResource(R.string.settings_folder_picker_choose_volume),
             style = TvShotTheme.typography.meta,
             color = c.textMuted,
             maxLines = 1,
@@ -87,10 +89,10 @@ fun IdleFolderPickerScreen(
             RequestInitialFocus(first)
             when {
                 state.needsPermission -> Message(
-                    "Щоб побачити флешку, дозвольте застосунку читати накопичувачі.",
-                    "Дозволити доступ", actions.onGrantPermission, first,
+                    stringResource(R.string.settings_folder_picker_permission_message),
+                    stringResource(R.string.settings_folder_picker_permission_button), actions.onGrantPermission, first,
                 )
-                state.loading -> TvText("Читаю…", style = TvShotTheme.typography.body, color = c.textMuted)
+                state.loading -> TvText(stringResource(R.string.settings_folder_picker_loading), style = TvShotTheme.typography.body, color = c.textMuted)
                 else -> FolderList(state, actions, first)
             }
         }
@@ -111,7 +113,7 @@ private fun FolderList(state: FolderPickerState, actions: FolderPickerActions, f
     if (state.rows.isEmpty() && atVolumes) {
         // Фокус: єдина дія — повернутись; кнопка «Назад» у шапці вже доступна.
         TvText(
-            "Накопичувачів не знайдено. Підключіть флешку або SD-картку.",
+            stringResource(R.string.settings_folder_picker_no_volumes),
             style = TvShotTheme.typography.body,
             color = TvShotTheme.colors.textMuted,
         )
@@ -126,7 +128,7 @@ private fun FolderList(state: FolderPickerState, actions: FolderPickerActions, f
         if (!atVolumes) {
             item(key = "choose") {
                 SettingRow(
-                    title = "Обрати цю папку",
+                    title = stringResource(R.string.settings_folder_picker_choose_this),
                     onClick = actions.onChoose,
                     focusRequester = if (focusRow == null) first else null,
                     trailing = { _ -> TvIcon(TvIcons.Check, TvShotTheme.colors.text, size = 28.dp) },
@@ -144,7 +146,7 @@ private fun FolderList(state: FolderPickerState, actions: FolderPickerActions, f
         }
         if (!atVolumes && state.rows.isEmpty()) {
             item(key = "empty") {
-                TvText("Підпапок немає", style = TvShotTheme.typography.body, color = TvShotTheme.colors.textMuted)
+                TvText(stringResource(R.string.settings_folder_picker_empty), style = TvShotTheme.typography.body, color = TvShotTheme.colors.textMuted)
             }
         }
     }

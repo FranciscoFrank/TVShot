@@ -1,6 +1,8 @@
 package com.tvshot.launcher.core.system
 
 import com.tvshot.launcher.feature.settings.StockAppRow
+import com.tvshot.launcher.core.i18n.UiText
+import com.tvshot.launcher.R
 import com.tvshot.launcher.feature.settings.stockSubtitle
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -32,7 +34,10 @@ class StockAppsTest {
     @Test
     fun subtitleShowsState() {
         val app = StockApps.catalog.first()
-        assertEquals("немає на приставці", stockSubtitle(StockAppRow(app, StockAppState.Missing, false)))
-        assertTrue(stockSubtitle(StockAppRow(app, StockAppState.Disabled, true)).startsWith("вимкнено"))
+        assertEquals(UiText.res(R.string.settings_stock_missing), stockSubtitle(StockAppRow(app, StockAppState.Missing, false)))
+        assertEquals(
+            UiText.res(R.string.settings_stock_disabled_replaced_by, app.replacement),
+            stockSubtitle(StockAppRow(app, StockAppState.Disabled, true)),
+        )
     }
 }

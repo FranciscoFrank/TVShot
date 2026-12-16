@@ -1,5 +1,7 @@
 package com.tvshot.launcher.feature.settings
 
+import androidx.compose.ui.res.stringResource
+import com.tvshot.launcher.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -148,14 +150,14 @@ internal fun StepperRow(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.m),
         ) {
-            StepButton("−", "$title: раніше", onMinus)
+            StepButton("−", stringResource(R.string.settings_stepper_earlier, title), onMinus)
             TvText(
                 value,
                 modifier = Modifier.width(88.dp),
                 style = TvShotTheme.typography.metric,
                 color = TvShotTheme.colors.text,
             )
-            StepButton("+", "$title: пізніше", onPlus)
+            StepButton("+", stringResource(R.string.settings_stepper_later, title), onPlus)
         }
     }
 }

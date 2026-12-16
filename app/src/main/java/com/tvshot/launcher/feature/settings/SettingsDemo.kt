@@ -117,7 +117,7 @@ internal fun AppearanceEntry(
     val base = fakeSettingsState()
     val state = base.copy(
         header = SettingsHeaderState(clockText),
-        device = device ?: base.device.copy(specs = emptyList()),
+        device = device ?: base.device.copy(specs = emptyList(), adbHint = ""),
     ).withSettings(saved).copy(cpuTunable = cpuTunable)
     val actions = remember(vm, nav, onOnboarding) {
         SettingsActions(

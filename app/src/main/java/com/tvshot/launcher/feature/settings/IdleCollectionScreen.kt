@@ -1,6 +1,8 @@
 package com.tvshot.launcher.feature.settings
 
 import android.graphics.Bitmap
+import com.tvshot.launcher.R
+import androidx.compose.ui.res.stringResource
 import android.graphics.BitmapFactory
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
@@ -97,15 +99,15 @@ fun IdleCollectionScreen(
                 TvText(clockText, style = TvShotTheme.typography.clockM, maxLines = 1)
             }
             TvText(
-                "Фото з Unsplash під акцент теми. Зміниш акцент — зміниться й добірка.",
+                stringResource(R.string.settings_collection_intro),
                 style = TvShotTheme.typography.meta,
                 color = c.textMuted,
                 maxLines = 1,
             )
             when {
-                photos == null -> TvText("Читаю…", style = TvShotTheme.typography.body, color = c.textMuted)
+                photos == null -> TvText(stringResource(R.string.settings_collection_loading), style = TvShotTheme.typography.body, color = c.textMuted)
                 photos.isEmpty() -> TvText(
-                    "Фото цієї колекції ще не завантажено на приставку.",
+                    stringResource(R.string.settings_collection_empty),
                     style = TvShotTheme.typography.body,
                     color = c.textMuted,
                 )
@@ -173,7 +175,7 @@ private fun PhotoCard(photo: CollectionPhoto, focusRequester: FocusRequester?, o
     val author = photo.author ?: "Unsplash"
     TvFocusSurface(
         onClick = onClick,
-        contentDescription = "Фото: $author",
+        contentDescription = stringResource(R.string.settings_collection_photo_description, author),
         radius = Radii.tileSmall,
         scale = Focus.MEDIA_CARD_SCALE,
         focusRequester = focusRequester,
@@ -217,8 +219,11 @@ private fun CollectionPhotoView(
     val photo = photos[index]
     val author = photo.author ?: "Unsplash"
     val requester = remember { FocusRequester() }
+    val viewerDescription = stringResource(R.string.settings_collection_viewer_description, author, index + 1, photos.size)
     RequestInitialFocus(requester)
-    HintOverride(ViewerHints)
+    val hintBrowse = stringResource(R.string.settings_collection_hint_browse)
+    val hintBack = stringResource(R.string.settings_collection_hint_back)
+    HintOverride(remember(hintBrowse, hintBack) { listOf(KeyHint("◀ ▶", hintBrowse), KeyHint("Back", hintBack)) })
     Box(
         modifier
             .fillMaxSize()
@@ -236,7 +241,7 @@ private fun CollectionPhotoView(
                     else -> false
                 }
             }
-            .semantics { contentDescription = "Фото: $author, ${index + 1} з ${photos.size}" }
+            .semantics { contentDescription = viewerDescription }
             .focusable(),
     ) {
         val image = rememberFullPhoto(photo.path)
@@ -244,7 +249,7 @@ private fun CollectionPhotoView(
             Image(it, contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
         }
         TvText(
-            "Фото: $author · Unsplash · ${index + 1} / ${photos.size}",
+            stringResource(R.string.settings_collection_viewer_caption, author, index + 1, photos.size),
             modifier = Modifier
                 .align(Alignment.BottomEnd)
                 .padding(end = 72.dp, bottom = 72.dp)
@@ -262,8 +267,6 @@ internal fun collectionStep(index: Int, size: Int, forward: Boolean): Int {
     if (size <= 0) return 0
     return if (forward) (index + 1) % size else (index - 1 + size) % size
 }
-
-private val ViewerHints = listOf(KeyHint("◀ ▶", "гортати"), KeyHint("Back", "до колекції"))
 
 /** Фото під екран 1080p через [PhotoDecoder] (з IO); звільняється, щойно шлях змінився. */
 @Composable

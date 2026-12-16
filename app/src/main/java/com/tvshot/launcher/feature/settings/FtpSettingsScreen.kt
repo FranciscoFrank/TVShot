@@ -1,6 +1,10 @@
 package com.tvshot.launcher.feature.settings
 
 import androidx.compose.foundation.background
+import com.tvshot.launcher.core.i18n.asString
+import com.tvshot.launcher.core.i18n.UiText
+import com.tvshot.launcher.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -41,8 +45,8 @@ import androidx.compose.ui.semantics.stateDescription
 @Immutable
 data class FtpConnection(
     val ip: String,
-    val client: String,
-    val duration: String,
+    val client: UiText,
+    val duration: UiText,
     val transferName: String?,
     val progress: Float?,
 )
@@ -54,18 +58,18 @@ data class FtpUiState(
     val enabled: Boolean,
     /** Поточна хвилина доби: для підпису «вимкнеться сам о …». */
     val nowMinutes: Int,
-    val address: String,
+    val address: UiText,
     val login: String,
     val password: String,
     val root: FtpRoot,
     val readOnly: Boolean,
     val autoOff: FtpAutoOff,
     val connections: List<FtpConnection>,
-    val freeSpace: String,
+    val freeSpace: UiText,
     /** Помилка запуску (порт зайнятий) замість рядка стану. */
     val error: String? = null,
     /** Підпис під вибором папки: чому флешка недоступна чи лише для читання. */
-    val rootNote: String? = null,
+    val rootNote: UiText? = null,
     /** FTPS увімкнено (LN-18.5). */
     val tls: Boolean = false,
     /** SHA-256 відбиток сертифіката `AB:CD:…`; `null`, доки сертифіката немає. */
@@ -83,15 +87,14 @@ class FtpActions(
     val onAutoOff: (FtpAutoOff) -> Unit,
 )
 
-private val rootOptions = FtpRoot.entries.map { it.label }
-private val autoOffOptions = FtpAutoOff.entries.map { it.label }
-
 @Composable
 fun FtpSettingsScreen(
     state: FtpUiState,
     actions: FtpActions,
     modifier: Modifier = Modifier,
 ) {
+    val rootOptions = FtpRoot.entries.map { stringResource(it.label) }
+    val autoOffOptions = FtpAutoOff.entries.map { stringResource(it.label) }
     SettingsScaffold(
         header = state.header,
         selectedSectionId = SettingsSections.FTP,
@@ -104,13 +107,14 @@ fun FtpSettingsScreen(
     ) { first ->
         SectionList(Modifier.weight(1f)) {
             item(key = "enabled") {
-                val status = state.error ?: ftpStatusText(state.enabled, state.autoOff, state.nowMinutes)
+                val status = state.error ?: ftpStatusText(state.enabled, state.autoOff, state.nowMinutes).asString()
+                val stateText = stringResource(if (state.enabled) R.string.settings_state_on else R.string.settings_state_off)
                 SettingRow(
-                    title = "FTP-сервер",
+                    title = stringResource(R.string.settings_section_ftp_title),
                     subtitle = status,
-                    contentDescription = "FTP-сервер: $status",
+                    contentDescription = stringResource(R.string.settings_ftp_description, status),
                     onClick = { actions.onEnabled(!state.enabled) },
-                    modifier = Modifier.semantics { stateDescription = if (state.enabled) "Увімкнено" else "Вимкнено" },
+                    modifier = Modifier.semantics { stateDescription = stateText },
                     role = Role.Switch,
                     focusRequester = first,
                     trailing = { _ -> ToggleSwitch(state.enabled) },
@@ -121,8 +125,8 @@ fun FtpSettingsScreen(
             }
             item(key = "root") {
                 SegmentedSettingRow(
-                    title = "Папка",
-                    subtitle = state.rootNote ?: "що бачить компʼютер",
+                    title = stringResource(R.string.settings_ftp_root),
+                    subtitle = state.rootNote?.asString() ?: stringResource(R.string.settings_ftp_root_hint),
                     options = rootOptions,
                     selectedIndex = state.root.ordinal,
                     onSelect = { actions.onRoot(FtpRoot.entries[it]) },
@@ -130,23 +134,23 @@ fun FtpSettingsScreen(
             }
             item(key = "readonly") {
                 SettingToggleRow(
-                    title = "Лише читання",
-                    subtitle = "компʼютер зможе тільки копіювати з приставки",
+                    title = stringResource(R.string.settings_ftp_read_only),
+                    subtitle = stringResource(R.string.settings_ftp_read_only_hint),
                     checked = state.readOnly,
                     onCheckedChange = actions.onReadOnly,
                 )
             }
             item(key = "tls") {
                 SettingToggleRow(
-                    title = "Шифрування (FTPS)",
-                    subtitle = if (state.tls) "увімкнено: вхід лише через TLS" else "потрібен клієнт із «явним FTP через TLS»",
+                    title = stringResource(R.string.settings_ftp_tls),
+                    subtitle = stringResource(if (state.tls) R.string.settings_ftp_tls_on else R.string.settings_ftp_tls_off),
                     checked = state.tls,
                     onCheckedChange = actions.onTls,
                 )
             }
             item(key = "autooff") {
                 SegmentedSettingRow(
-                    title = "Вимикати автоматично",
+                    title = stringResource(R.string.settings_ftp_auto_off),
                     options = autoOffOptions,
                     selectedIndex = state.autoOff.ordinal,
                     onSelect = { actions.onAutoOff(FtpAutoOff.entries[it]) },
@@ -162,17 +166,17 @@ private fun EncryptionHint(tls: Boolean, fingerprint: String?) {
     val c = TvShotTheme.colors
     if (!tls || fingerprint == null) {
         HintCard(
-            title = "Тільки вдома",
+            title = stringResource(R.string.settings_ftp_hint_plain_title),
             paragraphs = listOf(
-                "Звичайний FTP передає пароль і файли без шифрування. Користуйтеся ним лише вдома, у довіреній мережі, і не відкривайте порт 2121 у роутері.",
-                "Щоб зашифрувати зʼєднання, увімкніть «Шифрування (FTPS)».",
+                stringResource(R.string.settings_ftp_hint_plain_warning),
+                stringResource(R.string.settings_ftp_hint_plain_advice),
             ),
         )
         return
     }
     HintCard(
-        title = "Зʼєднання зашифроване",
-        paragraphs = listOf("Клієнт покаже сертифікат приставки. Довіряйте йому, лише якщо відбиток SHA-256 збігається:"),
+        title = stringResource(R.string.settings_ftp_hint_tls_title),
+        paragraphs = listOf(stringResource(R.string.settings_ftp_hint_tls_body)),
         footer = {
             for (line in fingerprintLines(fingerprint)) {
                 TvText(line, style = TvShotTheme.typography.metaS, color = c.onStrong, maxLines = 1)
@@ -193,16 +197,16 @@ private fun AddressCard(state: FtpUiState, onNewPassword: () -> Unit) {
             .padding(horizontal = 28.dp, vertical = 26.dp),
         verticalArrangement = Arrangement.spacedBy(20.dp),
     ) {
-        SectionLabel("Адреса для компʼютера", color = c.onStrongMuted)
-        TvText(state.address, style = t.headline, color = c.onStrong, maxLines = 1)
+        SectionLabel(stringResource(R.string.settings_ftp_address_label), color = c.onStrongMuted)
+        TvText(state.address.asString(), style = t.headline, color = c.onStrong, maxLines = 1)
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             Row(horizontalArrangement = Arrangement.spacedBy(36.dp)) {
-                Credential("Логін", state.login)
-                Credential("Пароль", state.password)
+                Credential(stringResource(R.string.settings_ftp_login), state.login)
+                Credential(stringResource(R.string.settings_ftp_password), state.password)
             }
             NewPasswordButton(onNewPassword)
         }
@@ -228,7 +232,7 @@ private fun NewPasswordButton(onClick: () -> Unit) {
     val c = TvShotTheme.colors
     TvFocusSurface(
         onClick = onClick,
-        contentDescription = "Новий пароль",
+        contentDescription = stringResource(R.string.settings_ftp_new_password),
         modifier = Modifier.height(48.dp),
         radius = Radii.plate,
         scale = 1f,
@@ -246,14 +250,14 @@ private fun NewPasswordButton(onClick: () -> Unit) {
         ) {
             val fg = if (focused) c.strong else c.onStrong
             TvIcon(SectionIcons.Key, fg, size = 20.dp)
-            TvText("Новий пароль", style = TvShotTheme.typography.bodyS, color = fg, maxLines = 1)
+            TvText(stringResource(R.string.settings_ftp_new_password), style = TvShotTheme.typography.bodyS, color = fg, maxLines = 1)
         }
     }
 }
 
 /** «Підключено зараз»: статична картка правої колонки. */
 @Composable
-private fun ConnectionsCard(connections: List<FtpConnection>, freeSpace: String, enabled: Boolean) {
+private fun ConnectionsCard(connections: List<FtpConnection>, freeSpace: UiText, enabled: Boolean) {
     val c = TvShotTheme.colors
     val t = TvShotTheme.typography
     OutlinedCard(radius = 24) {
@@ -261,10 +265,10 @@ private fun ConnectionsCard(connections: List<FtpConnection>, freeSpace: String,
             modifier = Modifier.padding(horizontal = 26.dp, vertical = 24.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            SectionLabel("Підключено зараз", color = c.textMuted)
+            SectionLabel(stringResource(R.string.settings_ftp_connected_label), color = c.textMuted)
             if (!enabled || connections.isEmpty()) {
                 TvText(
-                    if (enabled) "Немає підключень" else "Сервер вимкнено",
+                    stringResource(if (enabled) R.string.settings_ftp_no_connections else R.string.settings_ftp_server_off),
                     style = t.bodyS,
                     color = c.textMuted,
                 )
@@ -274,7 +278,7 @@ private fun ConnectionsCard(connections: List<FtpConnection>, freeSpace: String,
                     TvIcon(TvIcons.Laptop, c.text, size = 26.dp)
                     Column(verticalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.stackGap)) {
                         TvText(conn.ip, style = t.titleS.copy(fontWeight = FontWeight.SemiBold), maxLines = 1)
-                        TvText("${conn.client} · ${conn.duration}", style = t.bodyXS, color = c.textMuted, maxLines = 1)
+                        TvText(stringResource(R.string.settings_ftp_connection_line, conn.client.asString(), conn.duration.asString()), style = t.bodyXS, color = c.textMuted, maxLines = 1)
                     }
                 }
                 if (conn.transferName != null) {
@@ -285,7 +289,7 @@ private fun ConnectionsCard(connections: List<FtpConnection>, freeSpace: String,
                     if (conn.progress != null) ProgressBar(conn.progress)
                 }
             }
-            TvText("вільно на приставці: $freeSpace", style = t.bodyXS, color = c.textMuted)
+            TvText(stringResource(R.string.settings_ftp_free_space, freeSpace.asString()), style = t.bodyXS, color = c.textMuted)
         }
     }
 }
@@ -297,16 +301,16 @@ fun fakeFtpState() = FtpUiState(
     header = SettingsHeaderState("09:52"),
     enabled = true,
     nowMinutes = 9 * 60 + 52,
-    address = "ftp://192.168.0.241:2121",
+    address = UiText.Raw("ftp://192.168.0.241:2121"),
     login = "tvshot",
     password = "7K4Q-9MZP",
     root = FtpRoot.Media,
     readOnly = false,
     autoOff = FtpAutoOff.ThreeHours,
     connections = listOf(
-        FtpConnection("192.168.0.249", "Провідник Windows", "2 хв", "↑ Відпустка 2025.mkv", 0.42f),
+        FtpConnection("192.168.0.249", UiText.Raw("Windows Explorer"), ftpDuration(2 * 60_000L), "↑ Vacation 2025.mkv", 0.42f),
     ),
-    freeSpace = "2,4 ГБ",
+    freeSpace = ftpFreeSpace(2_400_000_000L),
 )
 
 private const val FAKE_FINGERPRINT = "3A:7F:C2:19:B4:0D:E8:55:61:9C:A3:D0:4E:12:F7:8B:25:6A:C9:01:DE:34:BB:70:98:4F:E1:2C:A6:5D:83:F0"

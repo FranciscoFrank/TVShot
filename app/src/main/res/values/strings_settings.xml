@@ -1,0 +1,363 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Settings screens (LN-37.4). Conventions: docs/I18N.md. -->
+<resources>
+    <!-- Android block: item titles and subtitles -->
+    <string name="settings_android_network_title">Network</string>
+    <string name="settings_android_network_subtitle">How the box connects to the internet.</string>
+    <string name="settings_android_display_title">Display</string>
+    <string name="settings_android_display_subtitle">Resolution, HDR and HDMI-CEC.</string>
+    <string name="settings_android_sound_title">Sound</string>
+    <string name="settings_android_sound_subtitle">Volume and where the audio goes.</string>
+    <string name="settings_android_apps_title">Apps</string>
+    <string name="settings_android_apps_subtitle">Installed apps, their size and permissions.</string>
+    <string name="settings_android_storage_title">Storage</string>
+    <string name="settings_android_storage_subtitle">What takes up space and how to free it.</string>
+    <string name="settings_android_date_title">Date and language</string>
+    <string name="settings_android_date_subtitle">System language, time and keyboard layouts.</string>
+    <string name="settings_android_security_title">Security</string>
+    <string name="settings_android_security_subtitle">Where apps can be installed from and who can do what.</string>
+    <string name="settings_android_about_title">About device</string>
+    <string name="settings_android_about_subtitle">Name, restart and reset.</string>
+
+    <!-- Appearance -->
+    <string name="settings_animation_hint_full">Scale, shadow and transitions</string>
+    <string name="settings_animation_hint_light">Light: focus and transitions only</string>
+    <string name="settings_animation_hint_off">No animations, focus shows a ring</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_dark">Dark</string>
+    <string name="settings_theme_auto">Auto</string>
+    <string name="settings_tiles_compact">Compact</string>
+    <string name="settings_tiles_compact_hint">10 apps per row</string>
+    <string name="settings_tiles_regular">Regular</string>
+    <string name="settings_tiles_regular_hint">8 apps per row</string>
+    <string name="settings_icon_style_original">Original</string>
+    <string name="settings_icon_style_original_hint">As the app\'s author made them</string>
+    <string name="settings_icon_style_tvshot_hint">One style: single-color icons on a backing</string>
+    <string name="settings_appearance_animations">Animations</string>
+    <string name="settings_appearance_accent">Accent color</string>
+    <string name="settings_appearance_theme">Theme</string>
+    <string name="settings_appearance_theme_hint">or automatic by time of day</string>
+    <string name="settings_appearance_tiles">Tile size</string>
+    <string name="settings_appearance_icons">App icons</string>
+    <string name="settings_appearance_monograms">Monograms for other apps</string>
+    <string name="settings_appearance_monograms_hint">two letters instead of another app\'s icon</string>
+    <string name="settings_appearance_clock24">24-hour clock</string>
+    <string name="settings_appearance_clock24_hint">09:52 · date under the clock</string>
+    <string name="settings_appearance_patterns">Background patterns</string>
+    <string name="settings_appearance_patterns_hint">Static, no live wallpapers</string>
+    <string name="settings_appearance_seasonal">Seasonal decor</string>
+    <string name="settings_appearance_seasonal_hint">Snow in winter, pumpkins at Halloween, seashells in summer</string>
+    <string name="settings_appearance_hints">Show hints</string>
+    <string name="settings_appearance_hints_hint">buttons at the bottom of the screen; always on in Simple mode</string>
+    <string name="settings_appearance_statusbar">Status bar at the bottom</string>
+    <string name="settings_appearance_statusbar_hint">CPU · RAM · storage · temperature</string>
+    <string name="settings_appearance_fastcpu">Fast CPU response</string>
+    <string name="settings_appearance_fastcpu_hint">smoother focus · cores stay awake</string>
+    <string name="settings_appearance_wizard">First-run wizard</string>
+    <string name="settings_appearance_wizard_hint">show again</string>
+    <string name="settings_appearance_wizard_description">Show the first-run wizard</string>
+    <string name="settings_device_title">About device</string>
+    <string name="settings_adb_title">Network ADB</string>
+    <string name="settings_adb_description_on">Network ADB: on. Open developer options</string>
+    <string name="settings_adb_description_off">Network ADB: off. Open developer options</string>
+
+    <!-- Shared components -->
+    <string name="settings_row_selected">%1$s, selected</string>
+    <string name="settings_state_on">On</string>
+    <string name="settings_state_off">Off</string>
+    <string name="settings_preview_label">Preview</string>
+    <string name="settings_stepper_earlier">%1$s: earlier</string>
+    <string name="settings_stepper_later">%1$s: later</string>
+
+    <!-- Clock tabs and the Home tab -->
+    <string name="settings_clock_tab_home">Home screen</string>
+    <string name="settings_clock_tab_idle">Screensaver</string>
+    <string name="settings_clock_hint_title">Calmer without seconds</string>
+    <string name="settings_clock_hint_body">The clock updates once a minute. Seconds are only useful for a kitchen timer.</string>
+    <string name="settings_clock_content">What to show</string>
+    <string name="settings_clock_hour_format">Time format</string>
+    <string name="settings_clock_hour24">24 h</string>
+    <string name="settings_clock_hour12">12 h</string>
+    <string name="settings_clock_seconds">Seconds</string>
+    <string name="settings_clock_seconds_hint">updates every second, a bit more work</string>
+    <string name="settings_clock_date_format">Date format</string>
+    <string name="settings_clock_weather">Weather next to the clock</string>
+    <string name="settings_clock_weather_hint">city: Home screen › Weather</string>
+    <string name="settings_clock_city">Weather city</string>
+    <string name="settings_clock_city_hint">pick from a list or search</string>
+
+    <!-- Screensaver -->
+    <string name="settings_idle_mode_clock">Clock</string>
+    <string name="settings_idle_mode_photo">Photo</string>
+    <string name="settings_idle_mode_photo_clock">Photo + clock</string>
+    <string name="settings_idle_clock_time_date">Time and date</string>
+    <string name="settings_idle_clock_time_only">Time only</string>
+    <string name="settings_idle_clock_none">No clock</string>
+    <string name="settings_idle_hint_accent_title">Photos to match the accent</string>
+    <string name="settings_idle_hint_usb_title">\"Tint\" = match the accent</string>
+    <string name="settings_idle_hint_own_title">My screensaver</string>
+    <string name="settings_idle_hint_scenes_title">Illustrations</string>
+    <string name="settings_idle_hint_accent_body">The set is picked to match the theme accent: change the accent and the set changes too.</string>
+    <string name="settings_idle_hint_usb_body">Photos from the drive are slightly tinted in the theme colors.</string>
+    <string name="settings_idle_hint_scenes_body">Calm drawings of hills, waves and rings in the theme and accent colors. Drawn on the spot, they barely use memory.</string>
+    <string name="settings_idle_hint_own_body_folder">Put photos and videos in the %1$s folder in internal storage: through the launcher\'s FTP server or from a drive.</string>
+    <string name="settings_idle_hint_own_body_playback">Videos play to the end without sound; photos change at the chosen interval.</string>
+    <string name="settings_idle_system_link">Which screensaver: a system setting ↗</string>
+    <string name="settings_idle_mode">What to show</string>
+    <string name="settings_idle_timeout">Start after</string>
+    <string name="settings_idle_timeout_hint">of inactivity</string>
+    <string name="settings_idle_timeout_system">changed in system settings ↗</string>
+    <string name="settings_idle_interval">Change photo</string>
+    <string name="settings_idle_source">Photo source</string>
+    <string name="settings_idle_collection">Collection</string>
+    <string name="settings_idle_collection_hint">photos and authors · matches the theme accent</string>
+    <string name="settings_idle_own_folder">Folder</string>
+    <string name="settings_idle_own_folder_hint">internal storage › %1$s · OK = rescan</string>
+    <string name="settings_idle_own_not_created">folder not created</string>
+    <string name="settings_idle_usb_folder">Photo folder</string>
+    <string name="settings_idle_usb_folder_none">Not selected</string>
+    <string name="settings_idle_usb_folder_hint">on a drive or SD card</string>
+    <string name="settings_idle_clock">Clock</string>
+    <string name="settings_idle_seconds">Seconds</string>
+    <string name="settings_idle_weather">Weather</string>
+    <string name="settings_idle_music">Music</string>
+    <string name="settings_idle_tint">Tint</string>
+    <string name="settings_idle_blur">Blur</string>
+    <string name="settings_idle_blur_off">off</string>
+    <string name="settings_idle_blur_hint">◄ ► strength, all the way left = off</string>
+    <string name="settings_idle_collection_label_empty">%1$s · no photos uploaded</string>
+    <plurals name="settings_idle_collection_label_count">
+        <item quantity="one">%1$s · %2$d photo</item>
+        <item quantity="other">%1$s · %2$d photos</item>
+    </plurals>
+
+    <!-- Screensaver collection -->
+    <string name="settings_collection_title">Collection “%1$s”</string>
+    <string name="settings_collection_intro">Unsplash photos to match the theme accent. Change the accent and the set changes too.</string>
+    <string name="settings_collection_loading">Reading…</string>
+    <string name="settings_collection_empty">This collection\'s photos haven\'t been uploaded to the box yet.</string>
+    <string name="settings_collection_photo_description">Photo: %1$s</string>
+    <string name="settings_collection_viewer_description">Photo: %1$s, %2$d of %3$d</string>
+    <string name="settings_collection_viewer_caption">Photo: %1$s · Unsplash · %2$d / %3$d</string>
+    <string name="settings_collection_hint_browse">browse</string>
+    <string name="settings_collection_hint_back">to collection</string>
+
+    <!-- Screensaver folder picker -->
+    <string name="settings_folder_picker_title">Photo folder</string>
+    <string name="settings_folder_picker_choose_volume">Choose a drive</string>
+    <string name="settings_folder_picker_permission_message">To see the drive, allow the app to read storage.</string>
+    <string name="settings_folder_picker_permission_button">Allow access</string>
+    <string name="settings_folder_picker_loading">Reading…</string>
+    <string name="settings_folder_picker_no_volumes">No drives found. Plug in a flash drive or SD card.</string>
+    <string name="settings_folder_picker_choose_this">Choose this folder</string>
+    <string name="settings_folder_picker_empty">No subfolders</string>
+
+    <!-- Home screen settings -->
+    <string name="settings_home_builtin_cast">Casting</string>
+    <string name="settings_home_builtin_media">Media</string>
+    <string name="settings_home_builtin_radio">Radio</string>
+    <string name="settings_home_hint_title">Autostart</string>
+    <string name="settings_home_hint_after_boot">After the box turns on, the launcher opens the chosen app by itself.</string>
+    <string name="settings_home_hint_delay">The delay gives the system and network time to come up.</string>
+    <string name="settings_home_hidden">Hidden apps</string>
+    <string name="settings_home_hidden_hint">open</string>
+    <string name="settings_home_restore">Bring back the “%1$s” tile</string>
+    <string name="settings_home_restore_hint">to Home</string>
+    <string name="settings_home_restore_description">Bring the %1$s tile back to the home screen</string>
+    <string name="settings_home_autostart_label">Autostart after power on</string>
+    <string name="settings_home_app">App</string>
+    <string name="settings_home_launcher_only">Launcher only</string>
+    <string name="settings_home_app_description">Autostart app: %1$s</string>
+    <string name="settings_home_app_description_none">Autostart app: launcher only</string>
+    <string name="settings_home_delay">Delay</string>
+    <string name="settings_home_delay_hint">after the system boots</string>
+    <string name="settings_home_reset_label">Reset</string>
+    <string name="settings_home_reset">Reset launcher settings</string>
+    <string name="settings_home_reset_confirm">Restore the default theme, pinned and hidden apps, city and autostart? The PIN is kept.</string>
+    <string name="settings_home_reset_cancel">Cancel</string>
+    <string name="settings_home_reset_do">Reset</string>
+
+    <!-- Hidden apps -->
+    <string name="settings_hidden_back">Back</string>
+    <string name="settings_hidden_breadcrumb">Home screen ›</string>
+    <string name="settings_hidden_intro">Apps turned off here don\'t appear on the home screen but work as usual.</string>
+    <string name="settings_hidden_hint_title">Nothing is deleted</string>
+    <string name="settings_hidden_hint_tile">Hiding only removes the tile.</string>
+    <string name="settings_hidden_hint_restore">You can bring an app back here at any time.</string>
+    <string name="settings_hidden_show_description">Show %1$s on the home screen</string>
+    <string name="settings_hidden_row_state">hidden</string>
+    <string name="settings_hidden_show">Show</string>
+    <string name="settings_hidden_empty_title">No hidden apps</string>
+    <string name="settings_hidden_empty_body">To hide an app, hold OK on its tile and choose “Hide”.</string>
+    <string name="settings_hidden_counter_label">Hidden</string>
+    <plurals name="settings_hidden_counter_total">
+        <item quantity="one">of %d app</item>
+        <item quantity="other">of %d apps</item>
+    </plurals>
+
+    <!-- Island settings -->
+    <string name="settings_island_alerts">Air raid alerts</string>
+    <string name="settings_island_alerts_off">off</string>
+    <string name="settings_island_ecoflow">EcoFlow power station</string>
+    <string name="settings_island_ecoflow_serial">station %1$s</string>
+    <string name="settings_island_ecoflow_none">not connected</string>
+    <string name="settings_island_hint_what">A badge on the right of the home screen. It expands by itself when something happens: an alert, a power outage, the station running low.</string>
+    <string name="settings_island_hint_remote">To open it with the remote, press → on the last tile of a row.</string>
+
+    <!-- Stock apps -->
+    <string name="settings_stock_missing">not on the box</string>
+    <string name="settings_stock_replaced_by">replaced by: %1$s</string>
+    <string name="settings_stock_disabled_replaced_by">off · replaced by: %1$s</string>
+    <string name="settings_stock_hint_reversible">Reversible</string>
+    <string name="settings_stock_hint_needs_system">Needs the system build</string>
+    <string name="settings_stock_hint_data_kept">A disabled app disappears from the lists, but its data stays.</string>
+    <string name="settings_stock_hint_restore">Bring it back with the same switch. The fallback launcher and system settings are not shown here.</string>
+    <string name="settings_stock_hint_signed_only">Only a build with the platform signature can disable apps.</string>
+    <string name="settings_stock_hint_read_only">The state is visible here, but it can\'t be changed.</string>
+    <string name="settings_stock_loading">Reading…</string>
+
+    <!-- Backup -->
+    <string name="settings_backup_transition">%1$s → %2$s</string>
+    <plurals name="settings_backup_apps_added">
+        <item quantity="one">+%d app</item>
+        <item quantity="other">+%d apps</item>
+    </plurals>
+    <plurals name="settings_backup_apps_removed">
+        <item quantity="one">−%d app</item>
+        <item quantity="other">−%d apps</item>
+    </plurals>
+    <string name="settings_backup_included_pinned">“Home” and its order</string>
+    <string name="settings_backup_included_hidden">hidden apps</string>
+    <string name="settings_backup_included_theme">theme and accent</string>
+    <string name="settings_backup_included_city">weather city</string>
+    <string name="settings_backup_included_mode">mode</string>
+    <string name="settings_backup_change_theme">Theme</string>
+    <string name="settings_backup_change_accent">Accent</string>
+    <string name="settings_backup_change_animations">Animations</string>
+    <string name="settings_backup_change_patterns">Background patterns</string>
+    <string name="settings_backup_change_pinned">“Home”</string>
+    <string name="settings_backup_change_city">Weather city</string>
+    <string name="settings_backup_city_none">not selected</string>
+    <string name="settings_backup_change_weather">Weather</string>
+    <string name="settings_backup_change_degrees">Degrees</string>
+    <string name="settings_backup_change_alerts">Air raid alerts</string>
+    <string name="settings_backup_change_alert_region">Alert region</string>
+    <string name="settings_backup_alert_region_other">different</string>
+    <string name="settings_backup_change_calm_siren">Siren when calm</string>
+    <string name="settings_backup_change_hidden">Hidden apps</string>
+    <string name="settings_backup_off">off</string>
+    <string name="settings_backup_on">on</string>
+    <string name="settings_backup_list_other_order">different set or order</string>
+    <string name="settings_backup_list_other">different set</string>
+    <string name="settings_backup_error_tree_access">Couldn\'t remember access to the folder. Try choosing it again.</string>
+    <string name="settings_backup_message_invalid">This file doesn\'t look like a TV-Shot backup or is damaged.</string>
+    <string name="settings_backup_message_too_new">The backup was made by a newer version of TV-Shot (schema %1$d). Update the launcher to restore it.</string>
+    <string name="settings_backup_message_same">Nothing in this backup differs from the current settings.</string>
+    <string name="settings_backup_message_restored">Settings restored.</string>
+    <string name="settings_backup_target_pick">USB: choose a folder</string>
+    <string name="settings_backup_export_path">%1$s / %2$s</string>
+    <string name="settings_backup_pin_note">The PIN is not saved in the backup: set it again on a new box.</string>
+    <string name="settings_backup_hint_title">Before importing</string>
+    <string name="settings_backup_hint_preview">You\'ll see exactly what will change and can cancel.</string>
+    <string name="settings_backup_hint_skipped">Apps that aren\'t on this box are skipped.</string>
+    <string name="settings_backup_other_folder">Another folder on the drive</string>
+    <string name="settings_backup_restore_title">Restore from USB</string>
+    <string name="settings_backup_no_files_usb">No backups found. If the backup is in another folder, pick it with the “Another folder on the drive” button.</string>
+    <string name="settings_backup_no_files_no_usb">No backups found. Plug in the drive with the TV-Shot backup.</string>
+    <string name="settings_backup_apply">Apply</string>
+    <string name="settings_backup_cancel">Cancel</string>
+    <string name="settings_backup_export_description">Save to USB: %1$s</string>
+    <string name="settings_backup_export_title">Save to USB</string>
+    <string name="settings_backup_status_no_usb">No drive connected: the backup will be saved to the Download folder.</string>
+    <string name="settings_backup_status_picking">Pick a folder on the drive in the system window.</string>
+    <string name="settings_backup_status_exporting">Saving…</string>
+    <string name="settings_backup_status_done">Saved: %1$s / %2$s</string>
+    <string name="settings_backup_file_state_selected">Selected</string>
+    <string name="settings_backup_file_description">%1$s, %2$s</string>
+    <string name="settings_backup_file_description_selected">%1$s, %2$s, selected</string>
+    <string name="settings_backup_file_label_selected">selected</string>
+    <string name="settings_backup_changes_label">What will change</string>
+
+    <!-- FTP server -->
+    <string name="settings_ftp_auto_off_1h">1 h</string>
+    <string name="settings_ftp_auto_off_3h">3 h</string>
+    <string name="settings_ftp_auto_off_never">never</string>
+    <string name="settings_ftp_root_media">Box media</string>
+    <string name="settings_ftp_root_usb">USB drive</string>
+    <string name="settings_ftp_status_off">off</string>
+    <string name="settings_ftp_status_on_manual">on · no auto-off</string>
+    <string name="settings_ftp_status_on_until">on · turns off by itself at %1$s</string>
+    <string name="settings_ftp_duration_now">just now</string>
+    <string name="settings_ftp_duration_minutes">%1$d min</string>
+    <string name="settings_ftp_duration_hours">%1$d h %2$d min</string>
+    <string name="settings_ftp_free_gb">%1$.1f GB</string>
+    <string name="settings_ftp_free_mb">%1$d MB</string>
+    <string name="settings_ftp_root_note_usb_missing">drive not found</string>
+    <string name="settings_ftp_root_note_unavailable">folder unavailable</string>
+    <string name="settings_ftp_root_note_usb_read_only">writing to the drive is unavailable: read only</string>
+    <string name="settings_ftp_root_note_read_only">writing is unavailable: read only</string>
+    <string name="settings_ftp_address_none">no network</string>
+    <string name="settings_ftp_client">FTP client</string>
+    <string name="settings_ftp_description">FTP server: %1$s</string>
+    <string name="settings_ftp_root">Folder</string>
+    <string name="settings_ftp_root_hint">what the computer sees</string>
+    <string name="settings_ftp_read_only">Read only</string>
+    <string name="settings_ftp_read_only_hint">the computer can only copy files from the box</string>
+    <string name="settings_ftp_tls">Encryption (FTPS)</string>
+    <string name="settings_ftp_tls_on">on: sign-in only over TLS</string>
+    <string name="settings_ftp_tls_off">needs a client with “explicit FTP over TLS”</string>
+    <string name="settings_ftp_auto_off">Turn off automatically</string>
+    <string name="settings_ftp_hint_plain_title">Home use only</string>
+    <string name="settings_ftp_hint_plain_warning">Plain FTP sends the password and files unencrypted. Use it only at home, on a trusted network, and don\'t open port 2121 on the router.</string>
+    <string name="settings_ftp_hint_plain_advice">To encrypt the connection, turn on “Encryption (FTPS)”.</string>
+    <string name="settings_ftp_hint_tls_title">Connection is encrypted</string>
+    <string name="settings_ftp_hint_tls_body">The client will show the box\'s certificate. Trust it only if the SHA-256 fingerprint matches:</string>
+    <string name="settings_ftp_address_label">Address for the computer</string>
+    <string name="settings_ftp_login">Login</string>
+    <string name="settings_ftp_password">Password</string>
+    <string name="settings_ftp_new_password">New password</string>
+    <string name="settings_ftp_connected_label">Connected now</string>
+    <string name="settings_ftp_no_connections">No connections</string>
+    <string name="settings_ftp_server_off">Server is off</string>
+    <string name="settings_ftp_free_space">free on the box: %1$s</string>
+    <string name="settings_ftp_connection_line">%1$s · %2$s</string>
+
+    <!-- Parental control -->
+    <string name="settings_weekday_mon">Mon</string>
+    <string name="settings_weekday_tue">Tue</string>
+    <string name="settings_weekday_wed">Wed</string>
+    <string name="settings_weekday_thu">Thu</string>
+    <string name="settings_weekday_fri">Fri</string>
+    <string name="settings_weekday_sat">Sat</string>
+    <string name="settings_weekday_sun">Sun</string>
+    <string name="settings_parental_days_none">no days</string>
+    <string name="settings_parental_days_all">every day</string>
+    <string name="settings_parental_days_range">%1$s–%2$s</string>
+    <string name="settings_parental_days_join">%1$s, %2$s</string>
+    <string name="settings_parental_hint_title">A convenience, not a lock</string>
+    <string name="settings_parental_hint_accidental">The PIN stops accidental launches from the launcher\'s home screen.</string>
+    <string name="settings_parental_hint_bypass">It\'s not protection against workarounds: an app can be opened through Android system settings, another launcher or ADB.</string>
+    <string name="settings_parental_hint_schedule">One schedule for all apps under PIN. Outside it launching is closed, but the PIN opens it.</string>
+    <string name="settings_parental_mode">Launcher mode</string>
+    <string name="settings_parental_mode_advanced">Advanced</string>
+    <string name="settings_parental_mode_simple">Simple</string>
+    <string name="settings_parental_status_on">on</string>
+    <string name="settings_parental_status_off">off</string>
+    <string name="settings_parental_simple_note_on">Parental control is on. Settings can be changed in Advanced mode.</string>
+    <string name="settings_parental_simple_note_off">Parental control is off. Settings can be changed in Advanced mode.</string>
+    <string name="settings_parental_pin">PIN</string>
+    <string name="settings_parental_pin_change">change</string>
+    <string name="settings_parental_apps_label">Apps under PIN</string>
+    <string name="settings_parental_schedule_label">Schedule</string>
+    <string name="settings_parental_allowed_time">Allowed time</string>
+    <string name="settings_parental_allowed_time_on">outside it a PIN is needed</string>
+    <string name="settings_parental_allowed_time_off">off: always PIN</string>
+    <string name="settings_parental_start">Starts</string>
+    <string name="settings_parental_end">Ends</string>
+    <string name="settings_parental_midnight">The window crosses midnight: the days show the start.</string>
+    <string name="settings_parental_app_locked">under PIN</string>
+    <string name="settings_parental_app_free">free</string>
+    <string name="settings_parental_app_description">%1$s: %2$s</string>
+    <string name="settings_parental_day_allowed">%1$s, allowed</string>
+    <string name="settings_parental_day_blocked">%1$s, not allowed</string>
+</resources>

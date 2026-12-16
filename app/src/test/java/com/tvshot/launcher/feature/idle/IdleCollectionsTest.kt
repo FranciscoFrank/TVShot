@@ -1,6 +1,9 @@
 package com.tvshot.launcher.feature.idle
 
 import com.tvshot.launcher.core.design.Accent
+import com.tvshot.launcher.core.design.label
+import com.tvshot.launcher.core.i18n.UiText
+import com.tvshot.launcher.R
 import com.tvshot.launcher.feature.settings.collectionLabel
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -40,8 +43,11 @@ class IdleCollectionsTest {
 
     @Test
     fun collectionLabelShowsCountOrMissingPhotos() {
-        assertEquals("Хакі · 16 фото", collectionLabel(Accent.Khaki, 16))
-        assertEquals("Мох · фото не завантажено", collectionLabel(Accent.Moss, 0))
-        assertEquals("Олива", collectionLabel(Accent.Olive, null))
+        assertEquals(
+            UiText.plural(R.plurals.settings_idle_collection_label_count, 16, Accent.Khaki.label(), 16),
+            collectionLabel(Accent.Khaki, 16),
+        )
+        assertEquals(UiText.res(R.string.settings_idle_collection_label_empty, Accent.Moss.label()), collectionLabel(Accent.Moss, 0))
+        assertEquals(UiText.Raw(Accent.Olive.label()), collectionLabel(Accent.Olive, null))
     }
 }

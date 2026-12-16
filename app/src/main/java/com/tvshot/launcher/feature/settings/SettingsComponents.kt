@@ -122,7 +122,7 @@ internal fun SettingsScaffold(
     val visible = remember(sections, mode) { ModeVisibility.sections(mode, sections) }
     val androidItem = selectedAndroidId?.let { id -> androidItems.firstOrNull { it.id == id } }
     val section = if (androidItem != null) {
-        SettingsSection(androidItem.id, UiText.Raw(androidItem.title), UiText.Raw(androidItem.subtitle))
+        SettingsSection(androidItem.id, UiText.res(androidItem.titleRes), UiText.res(androidItem.subtitleRes))
     } else {
         SettingsSections.find(selectedSectionId, visible)
     }
@@ -340,7 +340,7 @@ private fun AndroidBlock(
                     for (item in pair) {
                         val selected = item.id == selectedId
                         AndroidChip(
-                            item.title,
+                            stringResource(item.titleRes),
                             { onItem(item) },
                             Modifier.weight(1f),
                             selected = selected,
@@ -527,7 +527,7 @@ private fun AccentChip(accent: Accent, selected: Boolean, onClick: () -> Unit) {
     val swatch = accentColors(c.mode, accent).strong
     TvFocusSurface(
         onClick = onClick,
-        contentDescription = "${accent.label()}${if (selected) ", вибрано" else ""}",
+        contentDescription = if (selected) stringResource(R.string.settings_row_selected, accent.label()) else accent.label(),
         modifier = Modifier.height(48.dp),
         radius = Radii.panel,
         scale = 1f,
@@ -566,12 +566,14 @@ internal fun CompactToggleCard(
     modifier: Modifier = Modifier,
 ) {
     val c = TvShotTheme.colors
+    val onText = stringResource(R.string.settings_state_on)
+    val offText = stringResource(R.string.settings_state_off)
     TvFocusSurface(
         onClick = { onCheckedChange(!checked) },
         contentDescription = title,
         modifier = modifier
             .height(86.dp)
-            .semantics { stateDescription = if (checked) "Увімкнено" else "Вимкнено" },
+            .semantics { stateDescription = if (checked) onText else offText },
         radius = Radii.settingRow,
         scale = 1f,
         focusedColor = c.surface,
@@ -604,7 +606,7 @@ internal fun PreviewCard(modifier: Modifier = Modifier, content: @Composable Col
             .padding(TvShotTheme.spacing.xl),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        SectionLabel("Перегляд", color = c.textMuted)
+        SectionLabel(stringResource(R.string.settings_preview_label), color = c.textMuted)
         content()
     }
 }

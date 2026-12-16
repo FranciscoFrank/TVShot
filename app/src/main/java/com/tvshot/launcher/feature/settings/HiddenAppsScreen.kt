@@ -1,6 +1,9 @@
 package com.tvshot.launcher.feature.settings
 
 import androidx.activity.compose.BackHandler
+import com.tvshot.launcher.R
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -135,11 +138,11 @@ internal fun HiddenAppsScreen(
             ) {
                 IconButton(
                     icon = TvIcons.Back,
-                    contentDescription = "Назад",
+                    contentDescription = stringResource(R.string.settings_hidden_back),
                     onClick = onBack,
                     focusRequester = backRequester,
                 )
-                TvText("Приховані застосунки", style = t.titleL, maxLines = 1)
+                TvText(stringResource(R.string.settings_home_hidden), style = t.titleL, maxLines = 1)
             }
             Row(modifier = Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(sp.xxl)) {
                 Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -147,9 +150,9 @@ internal fun HiddenAppsScreen(
                         modifier = Modifier.padding(start = 4.dp, end = 4.dp, bottom = sp.l),
                         verticalArrangement = Arrangement.spacedBy(sp.m),
                     ) {
-                        TvText("Головний екран ›", style = t.meta, color = c.textMuted)
+                        TvText(stringResource(R.string.settings_hidden_breadcrumb), style = t.meta, color = c.textMuted)
                         TvText(
-                            "Вимкнені тут не показуються на головному екрані, але працюють як звичайно.",
+                            stringResource(R.string.settings_hidden_intro),
                             style = t.body,
                             color = c.textMuted,
                         )
@@ -179,10 +182,10 @@ internal fun HiddenAppsScreen(
                 }
                 Column(modifier = Modifier.width(400.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
                     HintCard(
-                        title = "Нічого не видаляється",
+                        title = stringResource(R.string.settings_hidden_hint_title),
                         paragraphs = listOf(
-                            "Приховування лише прибирає плитку.",
-                            "Повернути застосунок можна тут у будь-який момент.",
+                            stringResource(R.string.settings_hidden_hint_tile),
+                            stringResource(R.string.settings_hidden_hint_restore),
                         ),
                     )
                     CounterCard(hidden.size, totalApps)
@@ -198,7 +201,7 @@ private fun HiddenRow(app: AppEntry, loader: AppImageLoader, requester: FocusReq
     val t = TvShotTheme.typography
     TvFocusSurface(
         onClick = onShow,
-        contentDescription = "Показати ${app.label} на головному екрані",
+        contentDescription = stringResource(R.string.settings_hidden_show_description, app.label),
         modifier = Modifier.fillMaxWidth().heightIn(min = 76.dp),
         radius = Radii.settingRow,
         scale = 1.02f,
@@ -237,7 +240,7 @@ private fun HiddenRow(app: AppEntry, loader: AppImageLoader, requester: FocusReq
                 horizontalArrangement = Arrangement.spacedBy(20.dp),
             ) {
                 TvText(
-                    "приховано",
+                    stringResource(R.string.settings_hidden_row_state),
                     style = t.meta,
                     color = if (focused) c.onStrongMuted else c.textMuted,
                     maxLines = 1,
@@ -248,7 +251,7 @@ private fun HiddenRow(app: AppEntry, loader: AppImageLoader, requester: FocusReq
                         .padding(horizontal = 22.dp, vertical = TvShotTheme.spacing.s),
                 ) {
                     TvText(
-                        "Показати",
+                        stringResource(R.string.settings_hidden_show),
                         style = t.body,
                         color = if (focused) c.onStrong else c.text,
                         maxLines = 1,
@@ -271,9 +274,9 @@ private fun EmptyState() {
             .padding(horizontal = 26.dp, vertical = 28.dp),
         verticalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.stackGap),
     ) {
-        TvText("Немає прихованих застосунків", style = t.title)
+        TvText(stringResource(R.string.settings_hidden_empty_title), style = t.title)
         TvText(
-            "Щоб приховати застосунок, утримуйте OK на його плитці й виберіть «Приховати».",
+            stringResource(R.string.settings_hidden_empty_body),
             style = t.body,
             color = c.textMuted,
         )
@@ -293,9 +296,9 @@ private fun CounterCard(hidden: Int, total: Int) {
             .padding(horizontal = 28.dp, vertical = 24.dp),
         verticalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.m),
     ) {
-        TvText("Приховано", style = t.meta, color = c.textMuted, uppercase = true)
+        TvText(stringResource(R.string.settings_hidden_counter_label), style = t.meta, color = c.textMuted, uppercase = true)
         TvText(hidden.toString(), style = t.clock)
-        TvText("з $total застосунків", style = t.body, color = c.textMuted)
+        TvText(pluralStringResource(R.plurals.settings_hidden_counter_total, total, total), style = t.body, color = c.textMuted)
     }
 }
 

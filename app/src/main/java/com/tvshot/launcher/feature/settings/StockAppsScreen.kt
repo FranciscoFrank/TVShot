@@ -1,6 +1,10 @@
 package com.tvshot.launcher.feature.settings
 
 import androidx.compose.runtime.Composable
+import com.tvshot.launcher.core.i18n.asString
+import com.tvshot.launcher.core.i18n.UiText
+import com.tvshot.launcher.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -38,10 +42,10 @@ data class StockAppsUiState(
 )
 
 /** Підпис рядка: чим замінено і поточний стан. Чиста логіка. */
-internal fun stockSubtitle(row: StockAppRow): String = when (row.state) {
-    StockAppState.Missing -> "немає на приставці"
-    StockAppState.Enabled -> "замінює: ${row.app.replacement}"
-    StockAppState.Disabled -> "вимкнено · замінює: ${row.app.replacement}"
+internal fun stockSubtitle(row: StockAppRow): UiText = when (row.state) {
+    StockAppState.Missing -> UiText.res(R.string.settings_stock_missing)
+    StockAppState.Enabled -> UiText.res(R.string.settings_stock_replaced_by, row.app.replacement)
+    StockAppState.Disabled -> UiText.res(R.string.settings_stock_disabled_replaced_by, row.app.replacement)
 }
 
 /**
@@ -63,16 +67,16 @@ fun StockAppsScreen(
         modifier = modifier,
         aside = {
             HintCard(
-                title = if (state.permitted) "Оборотно" else "Потрібна збірка system",
+                title = stringResource(if (state.permitted) R.string.settings_stock_hint_reversible else R.string.settings_stock_hint_needs_system),
                 paragraphs = if (state.permitted) {
                     listOf(
-                        "Вимкнений застосунок зникає зі списків, але його дані лишаються.",
-                        "Повернути — тим самим перемикачем. Запасний лаунчер і системні налаштування тут не показуються.",
+                        stringResource(R.string.settings_stock_hint_data_kept),
+                        stringResource(R.string.settings_stock_hint_restore),
                     )
                 } else {
                     listOf(
-                        "Вимикати застосунки може лише збірка з платформним підписом.",
-                        "Тут видно стан, але змінити його не можна.",
+                        stringResource(R.string.settings_stock_hint_signed_only),
+                        stringResource(R.string.settings_stock_hint_read_only),
                     )
                 },
             )
@@ -80,7 +84,7 @@ fun StockAppsScreen(
     ) { first ->
         val rows = state.rows
         if (rows == null) {
-            TvText("Читаю…", style = TvShotTheme.typography.body, color = TvShotTheme.colors.textMuted)
+            TvText(stringResource(R.string.settings_stock_loading), style = TvShotTheme.typography.body, color = TvShotTheme.colors.textMuted)
             return@SettingsScaffold
         }
         SectionList(Modifier.weight(1f)) {
@@ -90,7 +94,7 @@ fun StockAppsScreen(
                         title = row.app.label,
                         checked = row.state == StockAppState.Enabled,
                         onCheckedChange = { if (row.canToggle) onToggle(row.app.pkg, it) },
-                        subtitle = stockSubtitle(row),
+                        subtitle = stockSubtitle(row).asString(),
                         focusRequester = if (i == 0) first else null,
                     )
                 }

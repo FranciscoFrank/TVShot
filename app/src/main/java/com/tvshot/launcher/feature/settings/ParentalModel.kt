@@ -1,17 +1,34 @@
 package com.tvshot.launcher.feature.settings
 
 import androidx.compose.runtime.Immutable
+import com.tvshot.launcher.core.i18n.UiText
+import com.tvshot.launcher.R
+import androidx.annotation.StringRes
 import java.time.DayOfWeek
 import java.time.LocalDateTime
 
 /** Дні тижня розкладу: порядок як у макеті (Пн … Нд), індекс 0..6. */
-enum class Weekday(val short: String) {
-    Mon("Пн"), Tue("Вт"), Wed("Ср"), Thu("Чт"), Fri("Пт"), Sat("Сб"), Sun("Нд");
+enum class Weekday(@StringRes val shortRes: Int) {
+    Mon(R.string.settings_weekday_mon),
+    Tue(R.string.settings_weekday_tue),
+    Wed(R.string.settings_weekday_wed),
+    Thu(R.string.settings_weekday_thu),
+    Fri(R.string.settings_weekday_fri),
+    Sat(R.string.settings_weekday_sat),
+    Sun(R.string.settings_weekday_sun);
+
+    /**
+     * Українська коротка назва для коду, що ще збирає рядок без `Context` (`AppGate`, LN-37.4 lock).
+     * Тимчасовий місток: після переходу споживача на [shortRes] прибрати.
+     */
+    val short: String get() = LEGACY_SHORT[ordinal]
 
     val previous: Weekday get() = entries[(ordinal + 6) % 7]
 
     companion object {
         fun of(day: DayOfWeek): Weekday = entries[day.value - 1]
+
+        private val LEGACY_SHORT = listOf("Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Нд")
     }
 }
 
@@ -82,14 +99,16 @@ data class AccessSchedule(
     }
 
     /** Короткий підсумок днів: «щодня», «Пн–Пт», «Сб, Нд», «без днів». */
-    fun daysLabel(): String {
+    fun daysLabel(): UiText {
         val days = Weekday.entries.filter { hasDay(it) }
         return when {
-            days.isEmpty() -> "без днів"
-            days.size == 7 -> "щодня"
+            days.isEmpty() -> UiText.res(R.string.settings_parental_days_none)
+            days.size == 7 -> UiText.res(R.string.settings_parental_days_all)
             days.size > 2 && days.last().ordinal - days.first().ordinal == days.size - 1 ->
-                "${days.first().short}–${days.last().short}"
-            else -> days.joinToString(", ") { it.short }
+                UiText.res(R.string.settings_parental_days_range, UiText.res(days.first().shortRes), UiText.res(days.last().shortRes))
+            // «Сб, Нд»: список збирається вкладеними форматами, роздільник лишається в ресурсі.
+            else -> days.map { UiText.res(it.shortRes) }
+                .reduceRight { day, rest -> UiText.res(R.string.settings_parental_days_join, day, rest) }
         }
     }
 

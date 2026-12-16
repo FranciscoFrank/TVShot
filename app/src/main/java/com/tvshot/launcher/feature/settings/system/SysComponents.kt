@@ -117,7 +117,7 @@ internal fun SysOpenInAndroidRow(
     val c = TvShotTheme.colors
     SettingRow(
         title = "Відкрити в налаштуваннях Android",
-        subtitle = "системний екран «${AndroidSettingsLinks.find(androidId).title}»",
+        subtitle = "системний екран «${androidx.compose.ui.res.stringResource(AndroidSettingsLinks.find(androidId).titleRes)}»",
         onClick = { open(AndroidSettingsLinks.find(androidId).action) },
         modifier = modifier.height(88.dp),
         focusRequester = focusRequester,

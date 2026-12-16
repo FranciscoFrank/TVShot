@@ -1,6 +1,8 @@
 package com.tvshot.launcher.feature.settings
 
 import com.tvshot.launcher.core.i18n.TestDateNames
+import com.tvshot.launcher.core.i18n.UiText
+import com.tvshot.launcher.R
 import com.tvshot.launcher.core.data.backup.AlertsSection
 import com.tvshot.launcher.core.data.backup.AppearanceSection
 import com.tvshot.launcher.core.data.backup.BackupDocument
@@ -11,6 +13,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class BackupPreviewTest {
+    private fun text(id: Int) = UiText.res(id)
+    private fun transition(from: Int, to: Int) = UiText.res(R.string.settings_backup_transition, text(from), text(to))
     private val current = BackupDocument(
         schemaVersion = 1,
         appearance = AppearanceSection("Light", "Olive", "Light", true, "Simple"),
@@ -28,15 +32,15 @@ class BackupPreviewTest {
     fun alerts_turnOnAndCalmDot() {
         val cur = current.copy(alerts = AlertsSection(false, null, null, true))
         val c = BackupPreview.build(cur, cur.copy(alerts = AlertsSection(true, "12", null, false))).associate { it.title to it.value }
-        assertEquals("вимкнено → увімкнено", c["Тривоги"])
-        assertEquals("увімкнено → вимкнено", c["Сирена в спокої"])
+        assertEquals(transition(R.string.settings_backup_off, R.string.settings_backup_on), c[text(R.string.settings_backup_change_alerts)])
+        assertEquals(transition(R.string.settings_backup_on, R.string.settings_backup_off), c[text(R.string.settings_backup_change_calm_siren)])
     }
 
     @Test
     fun alerts_otherRegion() {
         val cur = current.copy(alerts = AlertsSection(true, "12", null, true))
         val c = BackupPreview.build(cur, cur.copy(alerts = AlertsSection(true, "7", null, true))).associate { it.title to it.value }
-        assertEquals("інший", c["Регіон тривог"])
+        assertEquals(text(R.string.settings_backup_alert_region_other), c[text(R.string.settings_backup_change_alert_region)])
         assertEquals(1, c.size)
     }
 
@@ -53,22 +57,22 @@ class BackupPreviewTest {
             hiddenApps = listOf("h1", "h2", "h3", "h4", "h5"),
         )
         val c = BackupPreview.build(current, incoming).associate { it.title to it.value }
-        assertEquals("Світла → Темна", c["Тема"])
-        assertEquals("+3 застосунки", c["«Головне»"])
-        assertEquals("2 → 5", c["Приховані застосунки"])
+        assertEquals(transition(R.string.settings_theme_light, R.string.settings_theme_dark), c[text(R.string.settings_backup_change_theme)])
+        assertEquals(UiText.plural(R.plurals.settings_backup_apps_added, 3), c[text(R.string.settings_backup_change_pinned)])
+        assertEquals(UiText.res(R.string.settings_backup_transition, 2, 5), c[text(R.string.settings_backup_change_hidden)])
         assertEquals(3, c.size)
     }
 
     @Test
     fun reorderedPins_reported() {
         val c = BackupPreview.build(current, current.copy(pinned = listOf("b", "a")))
-        assertEquals("інший склад чи порядок", c.single().value)
+        assertEquals(text(R.string.settings_backup_list_other_order), c.single().value)
     }
 
     @Test
     fun swappedHidden_reported() {
         val c = BackupPreview.build(current, current.copy(hiddenApps = listOf("h1", "zz")))
-        assertEquals("інший склад", c.single().value)
+        assertEquals(text(R.string.settings_backup_list_other), c.single().value)
     }
 
     @Test
@@ -78,8 +82,8 @@ class BackupPreviewTest {
             weather = WeatherSection(CitySection("Львів", "", 1.0, 2.0), enabled = null, fahrenheit = true),
         )
         val c = BackupPreview.build(current, incoming).associate { it.title to it.value }
-        assertEquals("Київ → Львів", c["Місто погоди"])
-        assertEquals("°C → °F", c["Градуси"])
+        assertEquals(UiText.res(R.string.settings_backup_transition, UiText.Raw("Київ"), UiText.Raw("Львів")), c[text(R.string.settings_backup_change_city)])
+        assertEquals(UiText.res(R.string.settings_backup_transition, UiText.Raw("°C"), UiText.Raw("°F")), c[text(R.string.settings_backup_change_degrees)])
         assertEquals(2, c.size)
     }
 
