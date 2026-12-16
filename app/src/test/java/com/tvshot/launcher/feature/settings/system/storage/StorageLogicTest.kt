@@ -1,5 +1,7 @@
 package com.tvshot.launcher.feature.settings.system.storage
 
+import com.tvshot.launcher.R
+import com.tvshot.launcher.core.i18n.UiText
 import com.tvshot.launcher.core.system.PackageSize
 import com.tvshot.launcher.core.system.storage.LargeFile
 import org.junit.Assert.assertEquals
@@ -48,7 +50,11 @@ class StorageLogicTest {
 
     @Test
     fun `free summary uses decimal comma`() {
-        assertEquals("2,3 з 4,6 ГБ вільно", StorageLogic.freeSummary((4.6 * gb).toLong(), (2.3 * gb).toLong()))
+        // The numbers come from formatSize (decimal comma, unit dropped from the free part).
+        assertEquals(
+            UiText.res(R.string.system_storage_free_summary, "2,3", "4,6 ГБ"),
+            StorageLogic.freeSummary((4.6 * gb).toLong(), (2.3 * gb).toLong()),
+        )
     }
 
     private val pkgs = listOf(
@@ -71,7 +77,10 @@ class StorageLogicTest {
     fun `largest merges caches data and files by size`() {
         val files = listOf(LargeFile("/s/Відпустка.mkv", "Відпустка.mkv", 1100 * mb))
         val items = StorageLogic.largest(pkgs, sizes, files)
-        assertEquals(listOf("Відпустка.mkv", "Дані Data", "Кеш Data"), items.map { it.title })
+        assertEquals(
+            listOf(UiText.Raw("Відпустка.mkv"), UiText.res(R.string.system_storage_largest_data, "Data"), UiText.res(R.string.system_storage_largest_cache, "Data")),
+            items.map { it.title },
+        )
         assertEquals(LargestKind.File, items[0].kind)
         assertEquals("a.data", items[1].packageName)
     }
@@ -81,19 +90,20 @@ class StorageLogicTest {
         val many = (1..10).map { LargeFile("/f$it", "f$it", (100L + it) * mb) }
         assertEquals(3, StorageLogic.largest(emptyList(), emptyMap(), many, limit = 3).size)
         assertTrue(StorageLogic.largest(pkgs, sizes, emptyList(), excludePackages = setOf("a.data")).isEmpty())
-        assertEquals("f10", StorageLogic.largest(emptyList(), emptyMap(), many).first().title)
+        assertEquals(UiText.Raw("f10"), StorageLogic.largest(emptyList(), emptyMap(), many).first().title)
     }
 
     @Test
     fun `action labels`() {
-        assertEquals("Очистити", StorageLogic.actionLabel(LargestItem(LargestKind.Cache, "x", 1, "p")))
-        assertEquals("Відкрити", StorageLogic.actionLabel(LargestItem(LargestKind.Data, "x", 1, "p")))
-        assertNull(StorageLogic.actionLabel(LargestItem(LargestKind.File, "x", 1)))
+        val x = UiText.Raw("x")
+        assertEquals(UiText.res(R.string.system_storage_action_clear), StorageLogic.actionLabel(LargestItem(LargestKind.Cache, x, 1, "p")))
+        assertEquals(UiText.res(R.string.system_storage_action_open), StorageLogic.actionLabel(LargestItem(LargestKind.Data, x, 1, "p")))
+        assertNull(StorageLogic.actionLabel(LargestItem(LargestKind.File, x, 1)))
     }
 
     @Test
     fun `hint warns only when space is low`() {
-        assertEquals("Менше 500 МБ — гальма", StorageLogic.hintTitle(2 * gb, 500 * mb))
-        assertEquals("Місця мало: 120 МБ", StorageLogic.hintTitle(120 * mb, 500 * mb))
+        assertEquals(UiText.res(R.string.system_storage_hint_title), StorageLogic.hintTitle(2 * gb, 500 * mb))
+        assertEquals(UiText.res(R.string.system_storage_hint_low, "120 МБ"), StorageLogic.hintTitle(120 * mb, 500 * mb))
     }
 }

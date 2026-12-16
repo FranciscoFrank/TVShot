@@ -14,7 +14,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.tvshot.launcher.R
 import com.tvshot.launcher.core.design.HorizontalDivider
 import com.tvshot.launcher.core.design.SectionLabel
 import com.tvshot.launcher.core.design.SettingRow
@@ -56,7 +58,7 @@ internal fun SysPageScaffold(
 /** Дрібна нефокусована мітка «системний підпис» біля пунктів, які змінюються лише в збірці `system`. */
 @Composable
 internal fun SystemSignatureChip(modifier: Modifier = Modifier) {
-    StaticChip("системний підпис", modifier)
+    StaticChip(stringResource(R.string.system_signature_chip), modifier)
 }
 
 /** Рядок «ключ — значення» (ключ приглушений, значення моноширинне), [divider] — лінія зверху. */
@@ -116,8 +118,8 @@ internal fun SysOpenInAndroidRow(
 ) {
     val c = TvShotTheme.colors
     SettingRow(
-        title = "Відкрити в налаштуваннях Android",
-        subtitle = "системний екран «${AndroidSettingsLinks.find(androidId).title}»",
+        title = stringResource(R.string.system_open_android_title),
+        subtitle = stringResource(R.string.system_open_android_subtitle, AndroidSettingsLinks.find(androidId).title),
         onClick = { open(AndroidSettingsLinks.find(androidId).action) },
         modifier = modifier.height(88.dp),
         focusRequester = focusRequester,

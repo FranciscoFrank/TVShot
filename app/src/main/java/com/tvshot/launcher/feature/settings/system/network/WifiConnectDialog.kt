@@ -37,7 +37,12 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.tvshot.launcher.R
+import com.tvshot.launcher.core.i18n.UiText
+import com.tvshot.launcher.core.i18n.asString
+import com.tvshot.launcher.feature.settings.system.dotJoin
 import com.tvshot.launcher.core.design.Chip
 import com.tvshot.launcher.core.design.Radii
 import com.tvshot.launcher.core.design.RequestInitialFocus
@@ -51,7 +56,7 @@ import com.tvshot.launcher.feature.media.DialogPanel
 sealed interface WifiConnectState {
     data object Idle : WifiConnectState
     data object Connecting : WifiConnectState
-    data class Error(val message: String) : WifiConnectState
+    data class Error(val message: UiText) : WifiConnectState
 }
 
 /**
@@ -80,12 +85,12 @@ internal fun WifiConnectDialog(
     DialogPanel {
         TvText(network.ssid, style = t.title, maxLines = 1)
         TvText(
-            "${network.securityText} · ${NetworkLogic.signalWord(network.level)}",
+            dotJoin(listOf(network.securityText, NetworkLogic.signalWord(network.level))).asString(),
             style = t.meta,
             color = c.textMuted,
         )
         if (network.security == WifiSecurity.Enterprise) {
-            TvText("Корпоративні мережі приставка тут не підтримує: відкрийте налаштування Android.", style = t.bodyS, color = c.error)
+            TvText(stringResource(R.string.system_network_dialog_enterprise), style = t.bodyS, color = c.error)
         } else if (needsPassword) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.m)) {
                 PasswordField(
@@ -98,27 +103,27 @@ internal fun WifiConnectDialog(
                     modifier = Modifier.weight(1f),
                 )
                 Chip(
-                    text = if (shown) "сховати" else "показати",
+                    text = stringResource(if (shown) R.string.system_network_dialog_hide else R.string.system_network_dialog_show),
                     selected = shown,
                     onClick = { shown = !shown },
-                    contentDescription = if (shown) "Сховати пароль" else "Показати пароль",
+                    contentDescription = stringResource(if (shown) R.string.system_network_dialog_hide_desc else R.string.system_network_dialog_show_desc),
                 )
             }
-            TvText("ОК на полі відкриває клавіатуру", style = t.meta, color = c.textMuted)
+            TvText(stringResource(R.string.system_network_dialog_keyboard_hint), style = t.meta, color = c.textMuted)
         }
         when (state) {
-            WifiConnectState.Connecting -> TvText("Підключення…", style = t.bodyS, color = c.textMuted)
-            is WifiConnectState.Error -> TvText(state.message, style = t.bodyS, color = c.error)
+            WifiConnectState.Connecting -> TvText(stringResource(R.string.system_network_dialog_connecting), style = t.bodyS, color = c.textMuted)
+            is WifiConnectState.Error -> TvText(state.message.asString(), style = t.bodyS, color = c.error)
             WifiConnectState.Idle -> Unit
         }
         Row(horizontalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.m)) {
-            TvButton(text = "Скасувати", onClick = { if (!busy) onDismiss() })
+            TvButton(text = stringResource(R.string.system_network_dialog_cancel), onClick = { if (!busy) onDismiss() })
             if (network.security != WifiSecurity.Enterprise) {
                 TvButton(
-                    text = "Підключити",
+                    text = stringResource(R.string.system_network_dialog_connect),
                     onClick = { if (canSubmit) onConnect(value.text) },
                     primary = true,
-                    contentDescription = "Підключити до «${network.ssid}»",
+                    contentDescription = stringResource(R.string.system_network_dialog_connect_desc, network.ssid),
                     focusRequester = confirm,
                 )
             }
@@ -140,6 +145,7 @@ private fun PasswordField(
     val c = TvShotTheme.colors
     var focused by remember { mutableStateOf(false) }
     val keyboard = LocalSoftwareKeyboardController.current
+    val passwordDesc = stringResource(R.string.system_network_dialog_password_desc)
     val shape = RoundedCornerShape(Radii.settingRow)
     Row(
         modifier
@@ -173,7 +179,7 @@ private fun PasswordField(
                 .typeTarget(requester)
                 .focusRequester(requester)
                 .onFocusChanged { focused = it.isFocused }
-                .semantics { contentDescription = "Пароль Wi-Fi" },
+                .semantics { contentDescription = passwordDesc },
         )
     }
 }

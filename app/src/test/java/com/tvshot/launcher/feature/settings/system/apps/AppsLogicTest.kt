@@ -1,5 +1,7 @@
 package com.tvshot.launcher.feature.settings.system.apps
 
+import com.tvshot.launcher.R
+import com.tvshot.launcher.core.i18n.UiText
 import com.tvshot.launcher.core.system.PackageSize
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -50,7 +52,10 @@ class AppsLogicTest {
         assertEquals(2, counts[AppFilter.Installed])
         assertEquals(2, counts[AppFilter.System])
         assertEquals(1, counts[AppFilter.Disabled])
-        assertEquals("Усі · 4", AppsLogic.chipLabel(AppFilter.All, counts))
+        assertEquals(
+            UiText.res(R.string.system_apps_chip_label, UiText.res(R.string.system_apps_filter_all), 4),
+            AppsLogic.chipLabel(AppFilter.All, counts),
+        )
     }
 
     @Test
@@ -117,13 +122,18 @@ class AppsLogicTest {
     @Test
     fun `run state text`() {
         val r = row("a")
-        assertEquals("працює", AppsLogic.runState(r, running = true, canSeeAllProcesses = false))
-        assertEquals("не працює", AppsLogic.runState(r, running = false, canSeeAllProcesses = true))
+        val running = UiText.res(R.string.system_apps_state_running)
+        assertEquals(running, AppsLogic.runState(r, running = true, canSeeAllProcesses = false))
+        assertEquals(UiText.res(R.string.system_apps_state_not_running), AppsLogic.runState(r, running = false, canSeeAllProcesses = true))
         assertNull(AppsLogic.runState(r, running = false, canSeeAllProcesses = false))
-        assertEquals("зупинено", AppsLogic.runState(row("a", stopped = true), false, false))
-        assertEquals("вимкнено", AppsLogic.runState(row("a", enabled = false), true, true))
-        assertEquals("версія 1.0 · працює", AppsLogic.subtitle(r, "працює"))
-        assertEquals("версія невідома", AppsLogic.subtitle(r.copy(versionName = null), null))
+        assertEquals(UiText.res(R.string.system_apps_state_stopped), AppsLogic.runState(row("a", stopped = true), false, false))
+        assertEquals(UiText.res(R.string.system_apps_state_disabled), AppsLogic.runState(row("a", enabled = false), true, true))
+        assertEquals(
+            UiText.res(R.string.system_join_2, UiText.res(R.string.system_apps_version, "1.0"), running),
+            AppsLogic.subtitle(r, running),
+        )
+        assertEquals(UiText.res(R.string.system_apps_version, "1.0"), AppsLogic.subtitle(r, null))
+        assertEquals(UiText.res(R.string.system_apps_version_unknown), AppsLogic.subtitle(r.copy(versionName = null), null))
     }
 
     @Test
@@ -134,7 +144,11 @@ class AppsLogicTest {
         assertEquals("—", AppsLogic.rowSize(null, true, 0))
         assertEquals("≈ 1 МБ", AppsLogic.rowSize(null, true, 1_048_576))
         assertEquals(
-            listOf("Застосунок" to "86 МБ", "Дані" to "210 МБ", "Кеш" to "120 МБ"),
+            listOf(
+                UiText.res(R.string.system_apps_size_app) to "86 МБ",
+                UiText.res(R.string.system_apps_size_data) to "210 МБ",
+                UiText.res(R.string.system_apps_size_cache) to "120 МБ",
+            ),
             AppsLogic.sizeLines(size, false, 0),
         )
         assertEquals("—", AppsLogic.sizeLines(null, true, 0)[1].second)
@@ -142,8 +156,8 @@ class AppsLogicTest {
 
     @Test
     fun `tag prefers disabled over system`() {
-        assertEquals("вимкнено", AppsLogic.tag(row("a", system = true, enabled = false)))
-        assertEquals("системний", AppsLogic.tag(row("a", system = true)))
+        assertEquals(UiText.res(R.string.system_apps_state_disabled), AppsLogic.tag(row("a", system = true, enabled = false)))
+        assertEquals(UiText.res(R.string.system_apps_tag_system), AppsLogic.tag(row("a", system = true)))
         assertNull(AppsLogic.tag(row("a")))
     }
 }

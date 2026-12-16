@@ -25,7 +25,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.tvshot.launcher.R
 import com.tvshot.launcher.core.data.AppGraph
 import com.tvshot.launcher.core.data.settings.UiMode
 import com.tvshot.launcher.core.design.HintCard
@@ -91,23 +93,23 @@ internal fun SysSoundScreen(
         nav = nav,
         aside = {
             SysInfoCard(
-                label = "Вихід",
+                label = stringResource(R.string.system_sound_info_label),
                 lines = buildList {
-                    snapshot?.devices?.let { add("Пристрій" to it) }
-                    add("Формат" to AudioOutputLogic.modeLabel(snapshot?.mode))
-                    AudioOutputLogic.sampleRate(snapshot?.sampleRateHz)?.let { add("Частота" to it) }
-                    AudioOutputLogic.capsLabel(snapshot?.caps.orEmpty())?.let { add("Телевізор приймає" to it) }
+                    snapshot?.devices?.let { add(stringResource(R.string.system_sound_info_device) to it) }
+                    add(stringResource(R.string.system_sound_info_format) to AudioOutputLogic.modeLabel(snapshot?.mode))
+                    AudioOutputLogic.sampleRate(snapshot?.sampleRateHz)?.let { add(stringResource(R.string.system_sound_info_rate) to it) }
+                    AudioOutputLogic.capsLabel(snapshot?.caps.orEmpty())?.let { add(stringResource(R.string.system_sound_info_tv_accepts) to it) }
                 },
             )
             HintCard(
-                title = "Немає звуку?",
-                paragraphs = listOf("Спершу перевірте гучність на телевізорі, потім — «Аудіовихід: PCM»."),
+                title = stringResource(R.string.system_sound_hint_title),
+                paragraphs = listOf(stringResource(R.string.system_sound_hint_body)),
             )
         },
     ) { first ->
         SliderSettingRow(
-            title = "Гучність",
-            subtitle = "◀ ▶ — змінити",
+            title = stringResource(R.string.system_sound_volume_title),
+            subtitle = stringResource(R.string.system_sound_volume_hint),
             value = volume,
             range = 0..max.coerceAtLeast(1),
             valueLabel = "${AudioOutputLogic.percent(volume, max)}%",
@@ -116,9 +118,9 @@ internal fun SysSoundScreen(
         )
         if (canChange) {
             SegmentedSettingRow(
-                title = "Аудіовихід",
-                subtitle = "пряма передача — Dolby / DTS на ресивер",
-                options = listOf("PCM", "Пряма"),
+                title = stringResource(R.string.system_sound_output_title),
+                subtitle = stringResource(R.string.system_sound_output_hint),
+                options = listOf("PCM", stringResource(R.string.system_sound_output_direct)),
                 selectedIndex = AudioOutputLogic.segmentOf(snapshot?.mode),
                 onSelect = { i ->
                     val target = if (i == 0) DigitalOutput.Pcm else DigitalOutput.Hdmi
@@ -130,15 +132,15 @@ internal fun SysSoundScreen(
                 },
             )
             if (failed) {
-                TvText("Не вдалося змінити: система відмовила", style = TvShotTheme.typography.meta, color = TvShotTheme.colors.error)
+                TvText(stringResource(R.string.system_sound_output_failed), style = TvShotTheme.typography.meta, color = TvShotTheme.colors.error)
             }
         } else {
             val c = TvShotTheme.colors
             val value = AudioOutputLogic.modeLabel(snapshot?.mode)
             SettingRow(
-                title = "Аудіовихід",
-                subtitle = "змінюється в налаштуваннях Android",
-                contentDescription = "Аудіовихід: $value. Відкрити налаштування Android",
+                title = stringResource(R.string.system_sound_output_title),
+                subtitle = stringResource(R.string.system_sound_output_android_hint),
+                contentDescription = stringResource(R.string.system_sound_output_android_desc, value),
                 onClick = { openAndroidSetting(AndroidSettingsLinks.find(AndroidSettingsLinks.SOUND).action) },
                 trailing = { _ ->
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -150,12 +152,12 @@ internal fun SysSoundScreen(
             )
         }
         FocusWithinRow {
-            RowTitle("Перевірити звук", null)
+            RowTitle(stringResource(R.string.system_sound_test_title), null)
             TvButton(
-                text = "Відтворити",
+                text = stringResource(R.string.system_sound_test_play),
                 onClick = { scope.launch { playTestTone() } },
                 leadingIcon = TvIcons.Play,
-                contentDescription = "Відтворити тестовий звук",
+                contentDescription = stringResource(R.string.system_sound_test_play_desc),
             )
         }
     }

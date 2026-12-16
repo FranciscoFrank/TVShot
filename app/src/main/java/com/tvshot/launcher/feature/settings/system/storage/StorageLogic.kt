@@ -1,17 +1,20 @@
 package com.tvshot.launcher.feature.settings.system.storage
 
+import androidx.annotation.StringRes
 import androidx.compose.runtime.Immutable
+import com.tvshot.launcher.R
+import com.tvshot.launcher.core.i18n.UiText
 import com.tvshot.launcher.core.system.PackageSize
 import com.tvshot.launcher.core.system.storage.LargeFile
 import com.tvshot.launcher.feature.media.formatSize
 
 /** Категорії внутрішньої пам'яті з макета SysStorage. */
-enum class StorageCategory(val label: String) {
-    Apps("Застосунки"),
-    Cache("Кеш"),
-    Media("Медіа"),
-    System("Система"),
-    Free("Вільно"),
+enum class StorageCategory(@StringRes val label: Int) {
+    Apps(R.string.system_storage_category_apps),
+    Cache(R.string.system_storage_category_cache),
+    Media(R.string.system_storage_category_media),
+    System(R.string.system_storage_category_system),
+    Free(R.string.system_storage_category_free),
 }
 
 /** Розбивка розділу `/data` за категоріями, байти. [system] — залишок. */
@@ -43,7 +46,7 @@ enum class LargestKind { Cache, Data, File }
 @Immutable
 data class LargestItem(
     val kind: LargestKind,
-    val title: String,
+    val title: UiText,
     val bytes: Long,
     /** Для [LargestKind.Cache] і [LargestKind.Data]. */
     val packageName: String? = null,
@@ -83,11 +86,11 @@ object StorageLogic {
     }
 
     /** «2,3 з 4,6 ГБ вільно»; одиниця вільного місця опускається, якщо збігається із загальною (макет). */
-    fun freeSummary(totalBytes: Long, freeBytes: Long): String {
+    fun freeSummary(totalBytes: Long, freeBytes: Long): UiText {
         val total = formatSize(totalBytes)
         val unit = total.substringAfterLast(' ')
         val free = formatSize(freeBytes).removeSuffix(" $unit")
-        return "$free з $total вільно"
+        return UiText.res(R.string.system_storage_free_summary, free, total)
     }
 
     /** Байти, які пакети займають на розділі даних: дані + код (лише якщо APK у `/data`). */
@@ -114,21 +117,25 @@ object StorageLogic {
         for (p in packages) {
             if (p.packageName in excludePackages) continue
             val s = sizes[p.packageName] ?: continue
-            if (s.cacheBytes >= minAppBytes) items += LargestItem(LargestKind.Cache, "Кеш ${p.label}", s.cacheBytes, p.packageName)
-            if (s.dataBytes >= minAppBytes) items += LargestItem(LargestKind.Data, "Дані ${p.label}", s.dataBytes, p.packageName)
+            if (s.cacheBytes >= minAppBytes) items += LargestItem(LargestKind.Cache, UiText.res(R.string.system_storage_largest_cache, p.label), s.cacheBytes, p.packageName)
+            if (s.dataBytes >= minAppBytes) items += LargestItem(LargestKind.Data, UiText.res(R.string.system_storage_largest_data, p.label), s.dataBytes, p.packageName)
         }
-        files.forEach { items += LargestItem(LargestKind.File, it.name, it.bytes) }
+        files.forEach { items += LargestItem(LargestKind.File, UiText.Raw(it.name), it.bytes) }
         return items.sortedByDescending { it.bytes }.take(limit)
     }
 
     /** Підпис кнопки в рядку; `null` = рядок лише інформація (файл). */
-    fun actionLabel(item: LargestItem): String? = when (item.kind) {
-        LargestKind.Cache -> "Очистити"
-        LargestKind.Data -> "Відкрити"
+    fun actionLabel(item: LargestItem): UiText? = when (item.kind) {
+        LargestKind.Cache -> UiText.res(R.string.system_storage_action_clear)
+        LargestKind.Data -> UiText.res(R.string.system_storage_action_open)
         LargestKind.File -> null
     }
 
     /** «Менше 500 МБ — гальма» стає застереженням, лише коли місця справді мало. */
-    fun hintTitle(freeBytes: Long, lowThresholdBytes: Long): String =
-        if (freeBytes in 0 until lowThresholdBytes) "Місця мало: ${formatSize(freeBytes)}" else "Менше 500 МБ — гальма"
+    fun hintTitle(freeBytes: Long, lowThresholdBytes: Long): UiText =
+        if (freeBytes in 0 until lowThresholdBytes) {
+            UiText.res(R.string.system_storage_hint_low, formatSize(freeBytes))
+        } else {
+            UiText.res(R.string.system_storage_hint_title)
+        }
 }

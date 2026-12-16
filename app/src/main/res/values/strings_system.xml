@@ -1,0 +1,303 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  English strings of the Android system pages in Settings (LN-37.4). Keys: system_<page>_<element>.
+-->
+<resources>
+    <!-- Shared by the system pages -->
+    <string name="system_join_2">%1$s · %2$s</string>
+    <string name="system_join_3">%1$s · %2$s · %3$s</string>
+    <string name="system_signature_chip">system signature</string>
+    <string name="system_open_android_title">Open in Android settings</string>
+    <!-- %1$s is the name of the Android settings page. -->
+    <string name="system_open_android_subtitle">system screen “%1$s”</string>
+
+    <!-- Network -->
+    <string name="system_network_security_open">open</string>
+    <string name="system_network_signal_excellent">excellent signal</string>
+    <string name="system_network_signal_good">good signal</string>
+    <string name="system_network_signal_weak">weak signal</string>
+    <string name="system_network_signal_very_weak">very weak signal</string>
+    <string name="system_network_wifi_connected_security">connected · %1$s</string>
+    <string name="system_network_wifi_saved">saved</string>
+    <string name="system_network_latency_ms">%1$d ms</string>
+    <string name="system_network_dns_auto">automatic · %1$s</string>
+    <string name="system_network_dns_auto_more">automatic · %1$s +%2$d</string>
+    <string name="system_network_ethernet_connected">Ethernet · connected</string>
+    <string name="system_network_ethernet_disconnected">Ethernet · cable unplugged</string>
+    <string name="system_network_no_address">no address</string>
+    <string name="system_network_status_wifi">Connected to Wi-Fi</string>
+    <string name="system_network_status_wifi_named">Connected to %1$s</string>
+    <string name="system_network_diag_label">Diagnostics</string>
+    <string name="system_network_diag_internet">Internet</string>
+    <string name="system_network_diag_checking">checking…</string>
+    <string name="system_network_diag_online">online</string>
+    <string name="system_network_diag_offline">offline</string>
+    <!-- %1$s is the host that is pinged. -->
+    <string name="system_network_diag_ping">Ping to %1$s</string>
+    <string name="system_network_diag_running">Checking…</string>
+    <string name="system_network_diag_again">Check again</string>
+    <string name="system_network_diag_again_desc">Check the connection again</string>
+    <string name="system_network_cable_title">A cable is more reliable</string>
+    <string name="system_network_cable_body">The box\'s Wi-Fi works on 2.4 GHz only. For 4K and long movies, Ethernet is better.</string>
+    <string name="system_network_ethernet_desc">Ethernet. The address type, DHCP or static, is changed in Android settings</string>
+    <string name="system_network_ethernet_chip">DHCP or static: in Android settings</string>
+    <string name="system_network_wifi_toggle_hint">SSV6051 · 2.4 GHz only</string>
+    <string name="system_network_permission_title">Allow network search</string>
+    <string name="system_network_permission_hint">Android 6 shows the Wi-Fi list only with the location permission</string>
+    <string name="system_network_scanning">Looking for networks…</string>
+    <string name="system_network_error_failed">Could not connect. Check the password.</string>
+    <string name="system_network_error_unavailable">The system did not allow changing the network.</string>
+    <!-- Spoken description of a network row: name, status, signal. -->
+    <string name="system_network_wifi_row_desc">%1$s, %2$s, %3$s</string>
+    <string name="system_network_dialog_enterprise">The box does not support enterprise networks here: open Android settings.</string>
+    <string name="system_network_dialog_hide">hide</string>
+    <string name="system_network_dialog_show">show</string>
+    <string name="system_network_dialog_hide_desc">Hide password</string>
+    <string name="system_network_dialog_show_desc">Show password</string>
+    <string name="system_network_dialog_keyboard_hint">OK on the field opens the keyboard</string>
+    <string name="system_network_dialog_connecting">Connecting…</string>
+    <string name="system_network_dialog_cancel">Cancel</string>
+    <string name="system_network_dialog_connect">Connect</string>
+    <string name="system_network_dialog_connect_desc">Connect to “%1$s”</string>
+    <string name="system_network_dialog_password_desc">Wi-Fi password</string>
+
+    <!-- Display -->
+    <!-- %1$s is the resolution (1080p), %2$d the refresh rate. -->
+    <string name="system_display_mode_title">%1$s · %2$d Hz</string>
+    <string name="system_display_confirm_text">We will switch back to the previous mode in %1$d s</string>
+    <string name="system_display_info_label">Now</string>
+    <string name="system_display_info_mode">Mode</string>
+    <string name="system_display_info_tv_disconnected">TV not connected</string>
+    <string name="system_display_info_tv">TV</string>
+    <string name="system_display_info_supports">Supports</string>
+    <string name="system_display_info_up_to">up to %1$s</string>
+    <string name="system_display_safe_title">Safe change</string>
+    <string name="system_display_safe_body">After a new resolution you get %1$d s to confirm; otherwise we switch back.</string>
+    <string name="system_display_res_label">Resolution and refresh rate</string>
+    <string name="system_display_error_rejected">The system did not accept the mode %1$s.</string>
+    <string name="system_display_res_title">Resolution</string>
+    <string name="system_display_res_hint">changed in Android settings</string>
+    <string name="system_display_cec_title">TV remote controls the box</string>
+    <string name="system_display_cec_on">on</string>
+    <string name="system_display_cec_off">off</string>
+    <string name="system_display_cec_hint">HDMI-CEC, changed in Android settings</string>
+    <string name="system_display_chip_desc">Resolution %1$s</string>
+    <string name="system_display_confirm_title">Keep %1$s?</string>
+    <string name="system_display_confirm_keep">Keep</string>
+    <string name="system_display_confirm_revert">Revert</string>
+
+    <!-- Sound -->
+    <string name="system_sound_info_label">Output</string>
+    <string name="system_sound_info_device">Device</string>
+    <string name="system_sound_info_format">Format</string>
+    <string name="system_sound_info_rate">Sample rate</string>
+    <string name="system_sound_info_tv_accepts">TV accepts</string>
+    <string name="system_sound_hint_title">No sound?</string>
+    <string name="system_sound_hint_body">First check the volume on the TV, then try “Audio output: PCM”.</string>
+    <string name="system_sound_volume_title">Volume</string>
+    <string name="system_sound_volume_hint">◀ ▶ to change</string>
+    <string name="system_sound_output_title">Audio output</string>
+    <string name="system_sound_output_hint">passthrough: Dolby / DTS to the receiver</string>
+    <string name="system_sound_output_direct">Passthrough</string>
+    <string name="system_sound_output_failed">Could not change it: the system refused</string>
+    <string name="system_sound_output_android_hint">changed in Android settings</string>
+    <!-- %1$s is the current output format. -->
+    <string name="system_sound_output_android_desc">Audio output: %1$s. Open Android settings</string>
+    <string name="system_sound_test_title">Test the sound</string>
+    <string name="system_sound_test_play">Play</string>
+    <string name="system_sound_test_play_desc">Play a test sound</string>
+
+    <!-- Security -->
+    <string name="system_security_firmware_label">Firmware</string>
+    <string name="system_security_patch">Security patch</string>
+    <string name="system_security_unknown">unknown</string>
+    <string name="system_security_build">Build</string>
+    <string name="system_security_no_updates">There will be no updates from the manufacturer. Do not install apps from unknown sites and do not leave ADB open outside your home.</string>
+    <string name="system_security_usb_install_title">Install from USB</string>
+    <string name="system_security_usb_install_hint">allow APKs from outside Google Play</string>
+    <string name="system_security_on">On</string>
+    <string name="system_security_off">Off</string>
+    <string name="system_security_pin_title">Launcher PIN</string>
+    <string name="system_security_pin_hint_set">modes and parental control</string>
+    <string name="system_security_pin_hint_unset">not set: modes and parental control</string>
+    <string name="system_security_pin_desc_set">Launcher PIN is set. Change it</string>
+    <string name="system_security_pin_desc_unset">Launcher PIN is not set. Set it</string>
+    <string name="system_security_pin_change">Change</string>
+    <string name="system_security_pin_set">Set</string>
+    <string name="system_security_permissions_title">App permissions</string>
+    <string name="system_security_permissions_hint">how many apps have access</string>
+    <string name="system_security_adb_title">Network ADB</string>
+    <string name="system_security_adb_hint">for development · auto-off in developer options</string>
+    <string name="system_security_adb_port">Port %1$d</string>
+    <string name="system_security_adb_usb_only">USB only</string>
+
+    <!-- Date & language -->
+    <string name="system_datelang_layout_title">Switching the keyboard layout</string>
+    <string name="system_datelang_layout_body">On a keyboard: Ctrl + Space.</string>
+    <string name="system_datelang_language_title">Interface language</string>
+    <string name="system_datelang_language_hint">of the whole system, not just the launcher</string>
+    <string name="system_datelang_language_android_hint">changed in Android settings</string>
+    <string name="system_datelang_error_language">Could not change the language: the system refused</string>
+    <string name="system_datelang_zone_title">Time zone</string>
+    <string name="system_datelang_zone_auto_hint">currently set by the network</string>
+    <string name="system_datelang_auto_time_title">Network time</string>
+    <string name="system_datelang_auto_time_hint">accurate time automatically</string>
+    <string name="system_datelang_on">On</string>
+    <string name="system_datelang_off">Off</string>
+    <string name="system_datelang_manual_title">Set date and time manually</string>
+    <string name="system_datelang_manual_hint">turn off “Network time” to change</string>
+    <string name="system_datelang_keyboards_title">Keyboard layouts</string>
+    <string name="system_datelang_error_zone">Could not change the time zone: the system refused</string>
+    <string name="system_datelang_error_time">Could not set the time: the system refused</string>
+    <!-- Spoken description of the selected city in the time zone list; %1$s is the city. -->
+    <string name="system_datelang_zone_selected">%1$s, selected</string>
+    <string name="system_datelang_zone_back">Back: close</string>
+    <string name="system_datelang_year">Year</string>
+    <string name="system_datelang_month">Month</string>
+    <string name="system_datelang_day">Day</string>
+    <string name="system_datelang_hours">Hours</string>
+    <string name="system_datelang_minutes">Minutes</string>
+    <string name="system_datelang_save">Save</string>
+    <string name="system_datelang_cancel">Cancel</string>
+    <string name="system_datelang_manual_back">Back: close without changes</string>
+
+    <!-- About -->
+    <string name="system_about_name_error_empty">The name cannot be empty</string>
+    <string name="system_about_name_error_long">No longer than %1$d characters</string>
+    <string name="system_about_name_error_chars">Invalid characters</string>
+    <string name="system_about_firmware_label">Firmware</string>
+    <string name="system_about_build_date">Built on</string>
+    <string name="system_about_version">Version</string>
+    <string name="system_about_vendor">From the manufacturer</string>
+    <string name="system_about_vendor_no_updates">no updates</string>
+    <string name="system_about_name_title">Network name</string>
+    <string name="system_about_name_hint">how phones and PCs see the box</string>
+    <string name="system_about_reboot_title">Restart</string>
+    <string name="system_about_reboot_hint">takes about a minute</string>
+    <string name="system_about_reset_launcher_title">Reset launcher settings</string>
+    <string name="system_about_reset_launcher_hint">apps and files stay</string>
+    <string name="system_about_reset_button">Reset</string>
+    <string name="system_about_factory_title">Factory reset</string>
+    <string name="system_about_factory_hint_pin">erases everything · PIN required</string>
+    <string name="system_about_factory_hint">erases everything</string>
+    <string name="system_about_factory_all">Erase all</string>
+    <string name="system_about_next">Next</string>
+    <string name="system_about_next_pin">Next: PIN</string>
+    <string name="system_about_error_rename">Could not change the name: the system refused</string>
+    <string name="system_about_reboot_dialog_title">Restart the box?</string>
+    <string name="system_about_reboot_dialog_text">Everything will close; starting up takes about a minute.</string>
+    <string name="system_about_reset_launcher_dialog_title">Reset launcher settings?</string>
+    <string name="system_about_reset_launcher_dialog_text">The default look, pinned and hidden apps, weather city and autostart will be restored. Apps and files stay, and so does the PIN.</string>
+    <string name="system_about_reset_launcher_done">Launcher settings were reset</string>
+    <string name="system_about_factory_dialog_title">Factory reset?</string>
+    <string name="system_about_factory_dialog_text_direct">A USB drive is not affected.</string>
+    <string name="system_about_factory_dialog_text_via_android">A USB drive is not affected. Next, the system reset screen opens: it needs one more confirmation.</string>
+    <string name="system_about_factory_detail_apps">all apps and accounts</string>
+    <string name="system_about_factory_detail_settings">Android and TV-Shot settings</string>
+    <string name="system_about_factory_detail_files">files in the box\'s storage</string>
+    <string name="system_about_error_factory">Could not start the reset: the system refused</string>
+    <!-- Spoken description of a button in a row or dialog: %1$s is the title, %2$s the button. -->
+    <string name="system_about_action_desc">%1$s: %2$s</string>
+    <string name="system_about_dialog_will_erase">Will be erased</string>
+    <string name="system_about_cancel">Cancel</string>
+    <string name="system_about_dialog_back">Back: cancel</string>
+    <string name="system_about_name_field_desc">Box name</string>
+    <string name="system_about_name_dialog_hint">How phones and PCs see the box. OK on the field opens the keyboard</string>
+    <string name="system_about_save">Save</string>
+    <string name="system_about_pin_prompt">Enter the PIN to confirm</string>
+    <string name="system_about_pin_progress">%1$d of %2$d digits entered</string>
+    <string name="system_about_pin_locked">Too many attempts. Try again in %1$d s</string>
+    <string name="system_about_pin_wrong">Wrong PIN. Attempts left: %1$d</string>
+    <string name="system_about_pin_erase">Delete</string>
+
+    <!-- Apps -->
+    <string name="system_apps_filter_all">All</string>
+    <string name="system_apps_filter_installed">Installed</string>
+    <string name="system_apps_filter_system">System</string>
+    <string name="system_apps_filter_disabled">Disabled</string>
+    <string name="system_apps_action_open">Open</string>
+    <string name="system_apps_action_stop">Stop</string>
+    <string name="system_apps_action_clear_cache">Clear cache</string>
+    <string name="system_apps_action_clear_data">Clear data</string>
+    <string name="system_apps_action_permissions">Permissions</string>
+    <string name="system_apps_action_disable">Disable</string>
+    <string name="system_apps_action_enable">Enable</string>
+    <string name="system_apps_action_uninstall">Uninstall</string>
+    <string name="system_apps_state_disabled">disabled</string>
+    <string name="system_apps_state_running">running</string>
+    <string name="system_apps_state_stopped">stopped</string>
+    <string name="system_apps_state_not_running">not running</string>
+    <string name="system_apps_version">version %1$s</string>
+    <string name="system_apps_version_unknown">version unknown</string>
+    <string name="system_apps_tag_system">system</string>
+    <!-- A filter chip: %1$s is the filter name, %2$d the number of apps. -->
+    <string name="system_apps_chip_label">%1$s · %2$d</string>
+    <string name="system_apps_size_app">App</string>
+    <string name="system_apps_size_data">Data</string>
+    <string name="system_apps_size_cache">Cache</string>
+    <string name="system_apps_pin_title">Enter PIN</string>
+    <string name="system_apps_pin_subtitle">to clear the data of “%1$s”</string>
+    <string name="system_apps_toast_failed">Failed: %1$s</string>
+    <string name="system_apps_toast_stopped">Stopped: %1$s</string>
+    <string name="system_apps_toast_cache_cleared">Cache cleared: %1$s</string>
+    <string name="system_apps_toast_enabled">Enabled: %1$s</string>
+    <string name="system_apps_toast_disabled">Disabled: %1$s</string>
+    <string name="system_apps_toast_data_cleared">Data cleared: %1$s</string>
+    <string name="system_apps_loading">Reading the app list…</string>
+    <string name="system_apps_filter_desc">Filter: %1$s, %2$d</string>
+    <string name="system_apps_empty">Nothing in this list.</string>
+    <!-- Spoken description of a list row: name, size[, tag]. -->
+    <string name="system_apps_row_desc">%1$s, %2$s</string>
+    <string name="system_apps_row_desc_tag">%1$s, %2$s, %3$s</string>
+    <string name="system_apps_routed_note">Buttons such as “Stop” or “Clear” open the app screen in Android when there is no system signature.</string>
+    <string name="system_apps_uninstall_desc">Uninstall %1$s</string>
+    <!-- Spoken description of an action button: %1$s is the action, %2$s the app. -->
+    <string name="system_apps_action_desc">%1$s %2$s</string>
+    <string name="system_apps_action_desc_routed">%1$s %2$s, opens an Android screen</string>
+    <string name="system_apps_uninstall_title">Uninstall %1$s?</string>
+    <string name="system_apps_uninstall_size">With its data: %1$s</string>
+    <string name="system_apps_uninstall_text">Sign-in and saved data will be removed too. You can get them back only by installing the app again.</string>
+    <string name="system_apps_cancel">Cancel</string>
+    <string name="system_apps_clear_title">Clear data of %1$s?</string>
+    <string name="system_apps_clear_text">The app will be as if it was just installed: sign-in, settings and downloads will disappear. This cannot be undone.</string>
+    <string name="system_apps_clear_desc">Clear the data of %1$s permanently</string>
+
+    <!-- Storage -->
+    <string name="system_storage_category_apps">Apps</string>
+    <string name="system_storage_category_cache">Cache</string>
+    <string name="system_storage_category_media">Media</string>
+    <string name="system_storage_category_system">System</string>
+    <string name="system_storage_category_free">Free</string>
+    <!-- %1$s is the free space, %2$s the total with its unit: "2.3 of 4.6 GB free". -->
+    <string name="system_storage_free_summary">%1$s of %2$s free</string>
+    <string name="system_storage_largest_cache">Cache of %1$s</string>
+    <string name="system_storage_largest_data">Data of %1$s</string>
+    <string name="system_storage_action_clear">Clear</string>
+    <string name="system_storage_action_open">Open</string>
+    <string name="system_storage_hint_low">Low on space: %1$s</string>
+    <string name="system_storage_hint_title">Under 500 MB it slows down</string>
+    <string name="system_storage_hint_body">When space is low, apps run slower. Better keep big files on a USB drive.</string>
+    <string name="system_storage_loading">Reading storage…</string>
+    <string name="system_storage_largest_label">Taking the most space</string>
+    <string name="system_storage_toast_cache_cleared">Cache cleared</string>
+    <string name="system_storage_toast_cache_failed">Could not clear the cache</string>
+    <string name="system_storage_pin_subtitle">to go on to formatting “%1$s”</string>
+    <string name="system_storage_memory_desc">Box storage: %1$s</string>
+    <string name="system_storage_memory_title">Box storage</string>
+    <string name="system_storage_note_counting">Counting app sizes: %1$d of %2$d. The numbers will get more exact.</string>
+    <string name="system_storage_note_sizes_unavailable">Android did not give app sizes: “Apps” and “Cache” are shown without them.</string>
+    <string name="system_storage_note_unreadable">No access to files: “Media” is not counted. The storage permission is granted in Media.</string>
+    <string name="system_storage_note_incomplete">There are very many files: “Media” is approximate.</string>
+    <string name="system_storage_note_approx">The numbers are approximate: Android 6 gives no exact breakdown by category.</string>
+    <string name="system_storage_eject">Safely remove</string>
+    <string name="system_storage_eject_desc">Safely remove %1$s</string>
+    <string name="system_storage_format">Format</string>
+    <string name="system_storage_format_desc">Format %1$s</string>
+    <!-- Spoken description of a row: name, size, action. -->
+    <string name="system_storage_largest_desc">%1$s, %2$s: %3$s</string>
+    <string name="system_storage_format_title">Format “%1$s”?</string>
+    <string name="system_storage_format_text">All photos, videos and files on the drive will be erased for good. The launcher does not format by itself: the Android storage screen opens next, where formatting is started separately.</string>
+    <string name="system_storage_cancel">Cancel</string>
+    <string name="system_storage_continue">Continue</string>
+    <string name="system_storage_continue_desc">Continue to formatting “%1$s”</string>
+</resources>

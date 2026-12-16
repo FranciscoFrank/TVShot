@@ -20,7 +20,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.tvshot.launcher.R
+import com.tvshot.launcher.core.i18n.UiText
+import com.tvshot.launcher.core.i18n.asString
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
@@ -78,7 +82,7 @@ internal fun SysDisplayScreen(
     var refresh by remember { mutableIntStateOf(0) }
     var loaded by remember { mutableStateOf(false) }
     var pending by remember { mutableStateOf<PendingMode?>(null) }
-    var error by remember { mutableStateOf<String?>(null) }
+    var error by remember { mutableStateOf<UiText?>(null) }
 
     LaunchedEffect(lifecycle, refresh) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -100,16 +104,18 @@ internal fun SysDisplayScreen(
             nav = nav,
             aside = {
                 val lines = buildList {
-                    state.current?.let { add("Режим" to it.title) }
-                    if (!state.connected) add("HDMI" to "телевізор не підключено")
-                    state.tvName?.let { add("Телевізор" to it) }
-                    DisplayLogic.maxSupported(state.supported)?.let { add("Підтримує" to "до $it") }
+                    state.current?.let { add(stringResource(R.string.system_display_info_mode) to it.title.asString()) }
+                    if (!state.connected) add("HDMI" to stringResource(R.string.system_display_info_tv_disconnected))
+                    state.tvName?.let { add(stringResource(R.string.system_display_info_tv) to it) }
+                    DisplayLogic.maxSupported(state.supported)?.let {
+                        add(stringResource(R.string.system_display_info_supports) to stringResource(R.string.system_display_info_up_to, it))
+                    }
                 }
-                if (lines.isNotEmpty()) SysInfoCard(label = "Зараз", lines = lines)
+                if (lines.isNotEmpty()) SysInfoCard(label = stringResource(R.string.system_display_info_label), lines = lines)
                 if (resolutionDirect) {
                     HintCard(
-                        title = "Безпечна зміна",
-                        paragraphs = listOf("Після нової роздільної здатності ${DisplayLogic.CONFIRM_SECONDS} с на підтвердження: інакше повернемо як було."),
+                        title = stringResource(R.string.system_display_safe_title),
+                        paragraphs = listOf(stringResource(R.string.system_display_safe_body, DisplayLogic.CONFIRM_SECONDS)),
                     )
                 }
             },
@@ -124,7 +130,7 @@ internal fun SysDisplayScreen(
                             horizontalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.m),
                             verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
                         ) {
-                            SettingsSectionLabel("Роздільна здатність і частота")
+                            SettingsSectionLabel(stringResource(R.string.system_display_res_label))
                             if (!resolutionDirect) SystemSignatureChip()
                         }
                     }
@@ -136,7 +142,7 @@ internal fun SysDisplayScreen(
                                     error = null
                                     scope.launch {
                                         val ok = withContext(Dispatchers.IO) { control.setMode(picked.id) }
-                                        if (ok) pending = PendingMode(previous, picked) else error = "Система не прийняла режим ${picked.title}."
+                                        if (ok) pending = PendingMode(previous, picked) else error = UiText.res(R.string.system_display_error_rejected, picked.title)
                                         refresh++
                                     }
                                 }
@@ -144,15 +150,15 @@ internal fun SysDisplayScreen(
                         }
                         error?.let { msg ->
                             item(key = "res-error") {
-                                TvText(msg, modifier = Modifier.padding(horizontal = 4.dp), style = TvShotTheme.typography.bodyS, color = TvShotTheme.colors.error)
+                                TvText(msg.asString(), modifier = Modifier.padding(horizontal = 4.dp), style = TvShotTheme.typography.bodyS, color = TvShotTheme.colors.error)
                             }
                         }
                     } else {
                         item(key = "res-row") {
                             SettingValueRow(
-                                title = "Роздільна здатність",
-                                value = state.current?.title ?: "—",
-                                subtitle = "змінюється в налаштуваннях Android",
+                                title = stringResource(R.string.system_display_res_title),
+                                value = state.current?.title?.asString() ?: "—",
+                                subtitle = stringResource(R.string.system_display_res_hint),
                                 onClick = open,
                                 focusRequester = first,
                             )
@@ -161,7 +167,7 @@ internal fun SysDisplayScreen(
                 }
                 state.cecEnabled?.let { cec ->
                     item(key = "cec") {
-                        val title = "Пульт ТВ керує приставкою"
+                        val title = stringResource(R.string.system_display_cec_title)
                         if (cecDirect) {
                             SettingToggleRow(
                                 title = title,
@@ -178,8 +184,8 @@ internal fun SysDisplayScreen(
                         } else {
                             SettingValueRow(
                                 title = title,
-                                value = if (cec) "увімкнено" else "вимкнено",
-                                subtitle = "HDMI-CEC, змінюється в налаштуваннях Android",
+                                value = stringResource(if (cec) R.string.system_display_cec_on else R.string.system_display_cec_off),
+                                subtitle = stringResource(R.string.system_display_cec_hint),
                                 onClick = open,
                                 focusRequester = if (state.hasModeInfo) null else first,
                             )
@@ -237,11 +243,12 @@ private fun ModeChips(
         verticalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.m),
     ) {
         modes.forEach { m ->
+            val title = m.title.asString()
             Chip(
-                text = m.title,
+                text = title,
                 selected = m.id == current?.id,
                 onClick = { onPick(m) },
-                contentDescription = "Роздільна здатність ${m.title}",
+                contentDescription = stringResource(R.string.system_display_chip_desc, title),
                 focusRequester = if (m.id == startId) first else null,
             )
         }
@@ -283,11 +290,11 @@ private fun ConfirmModeDialog(
         }
     }
     DialogPanel {
-        TvText("Залишити ${change.applied.title}?", style = t.title, maxLines = 2)
-        TvText(DisplayLogic.confirmText(left), style = t.body, color = c.textMuted)
+        TvText(stringResource(R.string.system_display_confirm_title, change.applied.title.asString()), style = t.title, maxLines = 2)
+        TvText(DisplayLogic.confirmText(left).asString(), style = t.body, color = c.textMuted)
         Row(horizontalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.m)) {
-            TvButton(text = "Залишити", onClick = { resolved = true; onKeep() }, primary = true, focusRequester = keep)
-            TvButton(text = "Повернути", onClick = { resolved = true; onRevert() })
+            TvButton(text = stringResource(R.string.system_display_confirm_keep), onClick = { resolved = true; onKeep() }, primary = true, focusRequester = keep)
+            TvButton(text = stringResource(R.string.system_display_confirm_revert), onClick = { resolved = true; onRevert() })
         }
     }
 }

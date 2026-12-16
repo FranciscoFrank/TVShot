@@ -29,7 +29,10 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.tvshot.launcher.R
+import com.tvshot.launcher.core.i18n.asString
 import com.tvshot.launcher.core.data.lock.PinCheck
 import com.tvshot.launcher.core.data.lock.PinStore
 import com.tvshot.launcher.core.design.Radii
@@ -75,16 +78,16 @@ internal fun AboutConfirmDialog(
         TvText(text, style = t.body, color = c.textMuted)
         if (details.isNotEmpty()) {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                TvText("Буде видалено", style = t.label, color = c.textMuted, uppercase = true)
+                TvText(stringResource(R.string.system_about_dialog_will_erase), style = t.label, color = c.textMuted, uppercase = true)
                 details.forEach { TvText("•  $it", style = t.bodyM) }
             }
         }
         if (error != null) TvText(error, style = t.meta, color = c.error)
         Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            TvButton("Скасувати", onClick = onDismiss, primary = true, focusRequester = cancel)
-            TvButton(confirmLabel, onClick = onConfirm, contentDescription = "$title: $confirmLabel")
+            TvButton(stringResource(R.string.system_about_cancel), onClick = onDismiss, primary = true, focusRequester = cancel)
+            TvButton(confirmLabel, onClick = onConfirm, contentDescription = stringResource(R.string.system_about_action_desc, title, confirmLabel))
         }
-        TvText("Назад: скасувати", style = t.meta, color = c.textMuted)
+        TvText(stringResource(R.string.system_about_dialog_back), style = t.meta, color = c.textMuted)
     }
 }
 
@@ -100,18 +103,18 @@ internal fun DeviceNameDialog(initial: String, onSave: (String) -> Unit, onDismi
     var value by remember { mutableStateOf(TextFieldValue(initial, TextRange(initial.length))) }
     val error = AboutLogic.nameError(value.text)
     DialogPanel {
-        TvText("Назва в мережі", style = t.headline)
-        NameField(value, { value = it }, { AboutLogic.cleanName(value.text)?.let(onSave) }, field, "Назва приставки", confirm)
-        if (error != null) TvText(error, style = t.bodyS, color = c.error)
-        else TvText("Так приставку бачать телефони й ПК. ОК на полі відкриває клавіатуру", style = t.meta, color = c.textMuted)
+        TvText(stringResource(R.string.system_about_name_title), style = t.headline)
+        NameField(value, { value = it }, { AboutLogic.cleanName(value.text)?.let(onSave) }, field, stringResource(R.string.system_about_name_field_desc), confirm)
+        if (error != null) TvText(error.asString(), style = t.bodyS, color = c.error)
+        else TvText(stringResource(R.string.system_about_name_dialog_hint), style = t.meta, color = c.textMuted)
         Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             TvButton(
-                "Зберегти",
+                stringResource(R.string.system_about_save),
                 onClick = { AboutLogic.cleanName(value.text)?.let(onSave) },
                 primary = true,
                 focusRequester = confirm,
             )
-            TvButton("Скасувати", onClick = onDismiss)
+            TvButton(stringResource(R.string.system_about_cancel), onClick = onDismiss)
         }
     }
 }
@@ -152,6 +155,7 @@ internal fun PinConfirmDialog(pinStore: PinStore, title: String, onVerified: () 
         entry = PinEntryLogic.reduce(entry, PinEvent.LockoutElapsed).state
     }
 
+    val progressDesc = stringResource(R.string.system_about_pin_progress, entry.digits.length, entry.length)
     Box(
         Modifier.onKeyEvent { e ->
             if (e.type != KeyEventType.KeyDown) return@onKeyEvent false
@@ -166,9 +170,9 @@ internal fun PinConfirmDialog(pinStore: PinStore, title: String, onVerified: () 
     ) {
         DialogPanel {
             TvText(title, style = t.headline)
-            TvText("Введіть PIN, щоб підтвердити", style = t.body, color = c.textMuted)
+            TvText(stringResource(R.string.system_about_pin_prompt), style = t.body, color = c.textMuted)
             Row(
-                Modifier.fillMaxWidth().semantics { contentDescription = "Введено ${entry.digits.length} з ${entry.length} цифр" },
+                Modifier.fillMaxWidth().semantics { contentDescription = progressDesc },
                 horizontalArrangement = Arrangement.spacedBy(18.dp, Alignment.CenterHorizontally),
             ) {
                 repeat(entry.length) { i ->
@@ -189,8 +193,8 @@ internal fun PinConfirmDialog(pinStore: PinStore, title: String, onVerified: () 
                 }
             }
             val message = when {
-                entry.phase == PinPhase.LockedOut -> "Забагато спроб. Спробуйте через ${entry.lockoutSeconds} с"
-                entry.wrongPin -> "Невірний PIN. Залишилось спроб: ${entry.remainingAttempts}"
+                entry.phase == PinPhase.LockedOut -> stringResource(R.string.system_about_pin_locked, entry.lockoutSeconds)
+                entry.wrongPin -> stringResource(R.string.system_about_pin_wrong, entry.remainingAttempts)
                 else -> null
             }
             Box(Modifier.height(28.dp).fillMaxWidth(), contentAlignment = Alignment.Center) {
@@ -219,7 +223,7 @@ internal fun PinConfirmDialog(pinStore: PinStore, title: String, onVerified: () 
                                 ) { reduce(PinEvent.Digit(digit)) }
                                 index == 9 -> PadKey(
                                     label = null,
-                                    description = "Стерти",
+                                    description = stringResource(R.string.system_about_pin_erase),
                                     modifier = Modifier.weight(1f),
                                     requester = null,
                                 ) { reduce(PinEvent.Backspace) }
@@ -230,7 +234,7 @@ internal fun PinConfirmDialog(pinStore: PinStore, title: String, onVerified: () 
                 }
             }
             }
-            TvText("Назад: скасувати", style = t.meta, color = c.textMuted)
+            TvText(stringResource(R.string.system_about_dialog_back), style = t.meta, color = c.textMuted)
         }
     }
 }

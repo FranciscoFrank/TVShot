@@ -1,5 +1,7 @@
 package com.tvshot.launcher.feature.settings.system.about
 
+import com.tvshot.launcher.R
+import com.tvshot.launcher.core.i18n.UiText
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -14,8 +16,9 @@ class AboutLogicTest {
     }
 
     @Test fun nameErrors() {
-        assertEquals("Назва не може бути порожньою", AboutLogic.nameError(" "))
-        assertEquals("Не довше 32 символів", AboutLogic.nameError("a".repeat(40)))
+        assertEquals(UiText.res(R.string.system_about_name_error_empty), AboutLogic.nameError(" "))
+        assertEquals(UiText.res(R.string.system_about_name_error_long, 32), AboutLogic.nameError("a".repeat(40)))
+        assertEquals(UiText.res(R.string.system_about_name_error_chars), AboutLogic.nameError("a\u0001b"))
         assertNull(AboutLogic.nameError("Вітальня"))
     }
 

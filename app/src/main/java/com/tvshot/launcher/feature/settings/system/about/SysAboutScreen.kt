@@ -18,9 +18,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.tvshot.launcher.BuildConfig
+import com.tvshot.launcher.R
+import com.tvshot.launcher.core.i18n.UiText
+import com.tvshot.launcher.core.i18n.asString
 import com.tvshot.launcher.core.data.AppGraph
 import com.tvshot.launcher.core.data.settings.UiMode
 import com.tvshot.launcher.core.design.SettingRow
@@ -74,7 +78,7 @@ internal fun SysAboutScreen(
     }
     var step by remember { mutableStateOf(Step.None) }
     var refresh by remember { mutableIntStateOf(0) }
-    var notice by remember { mutableStateOf<String?>(null) }
+    var notice by remember { mutableStateOf<UiText?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
     var facts by remember { mutableStateOf<DeviceFacts?>(null) }
     val pinSet by graph.pinStore.isSet.collectAsStateWithLifecycle(initialValue = false)
@@ -108,18 +112,18 @@ internal fun SysAboutScreen(
                     },
                 )
                 SysInfoCard(
-                    label = "Прошивка",
+                    label = stringResource(R.string.system_about_firmware_label),
                     lines = buildList {
-                        AboutLogic.buildDate(Build.TIME)?.let { add("Збірка від" to it) }
-                        add("Версія" to Build.DISPLAY)
-                        add("Від виробника" to "оновлень немає")
+                        AboutLogic.buildDate(Build.TIME)?.let { add(stringResource(R.string.system_about_build_date) to it) }
+                        add(stringResource(R.string.system_about_version) to Build.DISPLAY)
+                        add(stringResource(R.string.system_about_vendor) to stringResource(R.string.system_about_vendor_no_updates))
                     },
                 )
             },
         ) { first ->
             ActionRow(
-                title = "Назва в мережі",
-                subtitle = "так приставку бачать телефони й ПК",
+                title = stringResource(R.string.system_about_name_title),
+                subtitle = stringResource(R.string.system_about_name_hint),
                 modifier = Modifier,
                 requester = nameRow,
                 firstRequester = first,
@@ -134,28 +138,40 @@ internal fun SysAboutScreen(
                 },
             )
             if (rebootBlock == null) {
-                ActionButtonRow("Перезавантажити", "займає близько хвилини", "Перезавантажити", rebootRow) {
+                ActionButtonRow(
+                    stringResource(R.string.system_about_reboot_title),
+                    stringResource(R.string.system_about_reboot_hint),
+                    stringResource(R.string.system_about_reboot_title),
+                    rebootRow,
+                ) {
                     ask(Step.Reboot, rebootRow)
                 }
             } else {
                 ActionRow(
-                    title = "Перезавантажити",
+                    title = stringResource(R.string.system_about_reboot_title),
                     subtitle = PowerLogic.note(rebootBlock),
                     requester = rebootRow,
                     onClick = {},
                     trailing = { SystemSignatureChip() },
                 )
             }
-            ActionButtonRow("Скинути налаштування лаунчера", "застосунки й файли лишаються", "Скинути", launcherRow) {
+            ActionButtonRow(
+                stringResource(R.string.system_about_reset_launcher_title),
+                stringResource(R.string.system_about_reset_launcher_hint),
+                stringResource(R.string.system_about_reset_button),
+                launcherRow,
+            ) {
                 ask(Step.ResetLauncher, launcherRow)
             }
             ActionButtonRow(
-                title = "Скинути до заводських",
-                subtitle = if (pinSet) "видаляє все · потрібен PIN" else "видаляє все",
-                button = if (AboutLogic.resetRoute(factory.canPerform) == AboutLogic.ResetRoute.Direct) "Скинути все" else "Далі",
+                title = stringResource(R.string.system_about_factory_title),
+                subtitle = stringResource(if (pinSet) R.string.system_about_factory_hint_pin else R.string.system_about_factory_hint),
+                button = stringResource(
+                    if (AboutLogic.resetRoute(factory.canPerform) == AboutLogic.ResetRoute.Direct) R.string.system_about_factory_all else R.string.system_about_next,
+                ),
                 requester = factoryRow,
             ) { ask(Step.FactoryConfirm, factoryRow) }
-            notice?.let { TvText(it, style = TvShotTheme.typography.meta, color = TvShotTheme.colors.textMuted, modifier = Modifier.padding(start = 4.dp)) }
+            notice?.let { TvText(it.asString(), style = TvShotTheme.typography.meta, color = TvShotTheme.colors.textMuted, modifier = Modifier.padding(start = 4.dp)) }
         }
 
         when (step) {
@@ -164,46 +180,52 @@ internal fun SysAboutScreen(
                 initial = deviceName,
                 onSave = { name ->
                     val ok = runCatching { Settings.Global.putString(context.contentResolver, DEVICE_NAME_KEY, name) }.getOrDefault(false)
-                    notice = if (ok) null else "Не вдалося змінити назву: система відмовила"
+                    notice = if (ok) null else UiText.res(R.string.system_about_error_rename)
                     refresh++
                     step = Step.None
                 },
                 onDismiss = { step = Step.None },
             )
             Step.Reboot -> AboutConfirmDialog(
-                title = "Перезавантажити приставку?",
-                text = "Усе закриється, увімкнення триває близько хвилини.",
-                confirmLabel = "Перезавантажити",
+                title = stringResource(R.string.system_about_reboot_dialog_title),
+                text = stringResource(R.string.system_about_reboot_dialog_text),
+                confirmLabel = stringResource(R.string.system_about_reboot_title),
                 error = error,
                 onConfirm = { if (!power.reboot()) error = PowerLogic.note(com.tvshot.launcher.core.system.PowerBlock.Failed) },
                 onDismiss = { step = Step.None },
             )
             Step.ResetLauncher -> AboutConfirmDialog(
-                title = "Скинути налаштування лаунчера?",
-                text = "Повернуться типові вигляд, закріплені та приховані застосунки, місто погоди й автозапуск. Застосунки й файли лишаються, PIN теж.",
-                confirmLabel = "Скинути",
+                title = stringResource(R.string.system_about_reset_launcher_dialog_title),
+                text = stringResource(R.string.system_about_reset_launcher_dialog_text),
+                confirmLabel = stringResource(R.string.system_about_reset_button),
                 onConfirm = {
                     graph.resetLauncher()
-                    notice = "Налаштування лаунчера скинуто"
+                    notice = UiText.res(R.string.system_about_reset_launcher_done)
                     step = Step.None
                 },
                 onDismiss = { step = Step.None },
             )
             Step.FactoryConfirm -> AboutConfirmDialog(
-                title = "Скинути до заводських?",
-                text = if (AboutLogic.resetRoute(factory.canPerform) == AboutLogic.ResetRoute.Direct) {
-                    "Флешку це не зачепить."
-                } else {
-                    "Флешку це не зачепить. Далі відкриється системний екран скидання: там потрібне ще одне підтвердження."
-                },
-                details = listOf("усі застосунки й акаунти", "налаштування Android і TV-Shot", "файли в памʼяті приставки"),
-                confirmLabel = if (pinSet) "Далі: PIN" else "Скинути все",
+                title = stringResource(R.string.system_about_factory_dialog_title),
+                text = stringResource(
+                    if (AboutLogic.resetRoute(factory.canPerform) == AboutLogic.ResetRoute.Direct) {
+                        R.string.system_about_factory_dialog_text_direct
+                    } else {
+                        R.string.system_about_factory_dialog_text_via_android
+                    },
+                ),
+                details = listOf(
+                    stringResource(R.string.system_about_factory_detail_apps),
+                    stringResource(R.string.system_about_factory_detail_settings),
+                    stringResource(R.string.system_about_factory_detail_files),
+                ),
+                confirmLabel = stringResource(if (pinSet) R.string.system_about_next_pin else R.string.system_about_factory_all),
                 onConfirm = { if (pinSet) step = Step.FactoryPin else { step = Step.None; runFactoryReset(factory, openAndroidSetting) { notice = it } } },
                 onDismiss = { step = Step.None },
             )
             Step.FactoryPin -> PinConfirmDialog(
                 pinStore = graph.pinStore,
-                title = "Скинути до заводських?",
+                title = stringResource(R.string.system_about_factory_dialog_title),
                 onVerified = { step = Step.None; runFactoryReset(factory, openAndroidSetting) { notice = it } },
                 onDismiss = { step = Step.None },
             )
@@ -212,10 +234,10 @@ internal fun SysAboutScreen(
 }
 
 /** Виконує скидання після підтвердження й PIN: напряму або відкриває системний екран. */
-private fun runFactoryReset(factory: FactoryReset, open: (String) -> Unit, onNotice: (String) -> Unit) {
+private fun runFactoryReset(factory: FactoryReset, open: (String) -> Unit, onNotice: (UiText) -> Unit) {
     when (AboutLogic.resetRoute(factory.canPerform)) {
         AboutLogic.ResetRoute.Direct ->
-            if (!factory.perform()) onNotice("Не вдалося почати скидання: система відмовила")
+            if (!factory.perform()) onNotice(UiText.res(R.string.system_about_error_factory))
         AboutLogic.ResetRoute.ViaAndroidSettings -> open(FactoryReset.PRIVACY_ACTION)
     }
 }
@@ -257,7 +279,7 @@ private fun ActionButtonRow(
         TvButton(
             text = button,
             onClick = onClick,
-            contentDescription = "$title: $button",
+            contentDescription = stringResource(R.string.system_about_action_desc, title, button),
             focusRequester = requester,
         )
     }

@@ -24,7 +24,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLocale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.tvshot.launcher.R
+import com.tvshot.launcher.core.i18n.UiText
+import com.tvshot.launcher.core.i18n.asString
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
@@ -83,7 +87,7 @@ internal fun SysDateLangScreen(
     var refresh by remember { mutableIntStateOf(0) }
     var now by remember { mutableStateOf(LocalDateTime.now()) }
     var dialog by remember { mutableStateOf(Dialog.None) }
-    var failed by remember { mutableStateOf<String?>(null) }
+    var failed by remember { mutableStateOf<UiText?>(null) }
     val zoneRow = remember { FocusRequester() }
     val manualRow = remember { FocusRequester() }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
@@ -129,22 +133,22 @@ internal fun SysDateLangScreen(
                     TvText(DateLangLogic.numberDateSample(language, now), style = TvShotTheme.typography.meta)
                 }
                 HintCard(
-                    title = "Перемикання розкладки",
-                    paragraphs = listOf("На клавіатурі — Ctrl + Пробіл."),
+                    title = stringResource(R.string.system_datelang_layout_title),
+                    paragraphs = listOf(stringResource(R.string.system_datelang_layout_body)),
                 )
             },
         ) { first ->
             // Мова: сегменти, якщо дозвіл є й мова одна з двох; інакше значення й перехід.
             if (control.canSetLocale && language != null) {
                 SegmentedSettingRow(
-                    title = "Мова інтерфейсу",
-                    subtitle = "усієї системи, не лише лаунчера",
+                    title = stringResource(R.string.system_datelang_language_title),
+                    subtitle = stringResource(R.string.system_datelang_language_hint),
                     options = DateLangLogic.Language.entries.map { it.label },
                     selectedIndex = language.ordinal,
                     onSelect = { i ->
                         val picked = DateLangLogic.Language.entries[i]
                         if (picked != language) {
-                            failed = if (control.setLocale(picked.locale)) null else "Не вдалося змінити мову: система відмовила"
+                            failed = if (control.setLocale(picked.locale)) null else UiText.res(R.string.system_datelang_error_language)
                             refresh++
                         }
                     },
@@ -152,8 +156,8 @@ internal fun SysDateLangScreen(
                 )
             } else {
                 SysLinkValueRow(
-                    title = "Мова інтерфейсу",
-                    subtitle = "змінюється в налаштуваннях Android",
+                    title = stringResource(R.string.system_datelang_language_title),
+                    subtitle = stringResource(R.string.system_datelang_language_android_hint),
                     value = language?.label ?: locale.getDisplayLanguage(locale).replaceFirstChar { it.uppercase() },
                     needsSignature = !control.canSetLocale,
                     onClick = { open(LOCALE_ACTION) },
@@ -161,8 +165,8 @@ internal fun SysDateLangScreen(
                 )
             }
             SysLinkValueRow(
-                title = "Часовий пояс",
-                subtitle = if (autoZone) "зараз визначає мережа" else null,
+                title = stringResource(R.string.system_datelang_zone_title),
+                subtitle = if (autoZone) stringResource(R.string.system_datelang_zone_auto_hint) else null,
                 value = DateLangLogic.zoneLabel(zoneId, System.currentTimeMillis()),
                 needsSignature = !control.canSetTimeZone,
                 chevron = control.canSetTimeZone,
@@ -173,23 +177,23 @@ internal fun SysDateLangScreen(
             )
             if (control.canSetAutoTime) {
                 SettingToggleRow(
-                    title = "Час з мережі",
-                    subtitle = "точний час автоматично",
+                    title = stringResource(R.string.system_datelang_auto_time_title),
+                    subtitle = stringResource(R.string.system_datelang_auto_time_hint),
                     checked = autoTime,
                     onCheckedChange = { control.setAutoTime(it); refresh++ },
                 )
             } else {
                 SysLinkValueRow(
-                    title = "Час з мережі",
-                    subtitle = "точний час автоматично",
-                    value = if (autoTime) "Увімкнено" else "Вимкнено",
+                    title = stringResource(R.string.system_datelang_auto_time_title),
+                    subtitle = stringResource(R.string.system_datelang_auto_time_hint),
+                    value = stringResource(if (autoTime) R.string.system_datelang_on else R.string.system_datelang_off),
                     needsSignature = true,
                     onClick = { open(AndroidSettingsLinks.find(AndroidSettingsLinks.DATE_LANG).action) },
                 )
             }
             SysLinkValueRow(
-                title = "Дата й час вручну",
-                subtitle = if (autoTime) "вимкніть «Час з мережі», щоб змінити" else null,
+                title = stringResource(R.string.system_datelang_manual_title),
+                subtitle = if (autoTime) stringResource(R.string.system_datelang_manual_hint) else null,
                 value = DateLangLogic.manualLabel(now, dateNames),
                 needsSignature = !control.canSetTime,
                 chevron = control.canSetTime,
@@ -203,13 +207,13 @@ internal fun SysDateLangScreen(
                 focusRequester = manualRow,
             )
             SysLinkValueRow(
-                title = "Розкладки клавіатури",
+                title = stringResource(R.string.system_datelang_keyboards_title),
                 subtitle = keyboards.takeIf { it.isNotEmpty() }?.joinToString(" · "),
                 value = "",
                 needsSignature = false,
                 onClick = { open(INPUT_ACTION) },
             )
-            failed?.let { TvText(it, style = TvShotTheme.typography.meta, color = TvShotTheme.colors.error) }
+            failed?.let { TvText(it.asString(), style = TvShotTheme.typography.meta, color = TvShotTheme.colors.error) }
         }
 
         when (dialog) {
@@ -220,7 +224,7 @@ internal fun SysDateLangScreen(
                     if (autoZone && control.canSetAutoTime) {
                         runCatching { Settings.Global.putInt(context.contentResolver, AUTO_TIME_ZONE, 0) }
                     }
-                    failed = if (control.setTimeZone(id)) null else "Не вдалося змінити пояс: система відмовила"
+                    failed = if (control.setTimeZone(id)) null else UiText.res(R.string.system_datelang_error_zone)
                     refresh++
                     dialog = Dialog.None
                 },
@@ -230,7 +234,7 @@ internal fun SysDateLangScreen(
                 start = DateTimeParts.of(LocalDateTime.now()),
                 onSave = { parts ->
                     val ok = control.setTime(parts.toEpochMillis(ZoneId.of(control.timeZoneId)))
-                    failed = if (ok) null else "Не вдалося встановити час: система відмовила"
+                    failed = if (ok) null else UiText.res(R.string.system_datelang_error_time)
                     now = LocalDateTime.now()
                     refresh++
                     dialog = Dialog.None
@@ -251,7 +255,7 @@ private fun ZoneDialog(currentId: String, onPick: (String) -> Unit, onDismiss: (
     val nowMillis = remember { System.currentTimeMillis() }
     val zones = DateLangLogic.zones
     DialogPanel {
-        TvText("Часовий пояс", style = TvShotTheme.typography.headline)
+        TvText(stringResource(R.string.system_datelang_zone_title), style = TvShotTheme.typography.headline)
         Box(
             Modifier.heightIn(max = 560.dp).verticalScroll(rememberScrollState()),
         ) {
@@ -260,7 +264,7 @@ private fun ZoneDialog(currentId: String, onPick: (String) -> Unit, onDismiss: (
                     val selected = z.id == currentId || (z.id == "Europe/Kiev" && currentId == "Europe/Kyiv")
                     SelectableRow(
                         onClick = { onPick(z.id) },
-                        contentDescription = "${z.city}${if (selected) ", вибрано" else ""}",
+                        contentDescription = if (selected) stringResource(R.string.system_datelang_zone_selected, z.city) else z.city,
                         minHeight = 64,
                         focusRequester = if (selected || (i == 0 && zones.none { it.id == currentId })) first else null,
                     ) { _ ->
@@ -277,7 +281,7 @@ private fun ZoneDialog(currentId: String, onPick: (String) -> Unit, onDismiss: (
                 }
             }
         }
-        TvText("Назад: закрити", style = TvShotTheme.typography.meta, color = c.textMuted)
+        TvText(stringResource(R.string.system_datelang_zone_back), style = TvShotTheme.typography.meta, color = c.textMuted)
     }
 }
 
@@ -290,19 +294,19 @@ private fun ManualDialog(start: DateTimeParts, onSave: (DateTimeParts) -> Unit, 
     BackHandler(onBack = onDismiss)
     fun shift(next: DateTimeParts) { if (DateLangLogic.yearInRange(next)) parts = next }
     DialogPanel {
-        TvText("Дата й час вручну", style = TvShotTheme.typography.headline)
+        TvText(stringResource(R.string.system_datelang_manual_title), style = TvShotTheme.typography.headline)
         androidx.compose.foundation.layout.Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            StepperRow("Рік", "${parts.year}", { shift(parts.addYears(-1)) }, { shift(parts.addYears(1)) })
-            StepperRow("Місяць", "%02d".format(parts.month), { shift(parts.addMonths(-1)) }, { shift(parts.addMonths(1)) })
-            StepperRow("День", "%02d".format(parts.day), { shift(parts.addDays(-1)) }, { shift(parts.addDays(1)) })
-            StepperRow("Години", "%02d".format(parts.hour), { shift(parts.copy(hour = (parts.hour + 23) % 24)) }, { shift(parts.copy(hour = (parts.hour + 1) % 24)) })
-            StepperRow("Хвилини", "%02d".format(parts.minute), { shift(parts.copy(minute = (parts.minute + 59) % 60)) }, { shift(parts.copy(minute = (parts.minute + 1) % 60)) })
+            StepperRow(stringResource(R.string.system_datelang_year), "${parts.year}", { shift(parts.addYears(-1)) }, { shift(parts.addYears(1)) })
+            StepperRow(stringResource(R.string.system_datelang_month), "%02d".format(parts.month), { shift(parts.addMonths(-1)) }, { shift(parts.addMonths(1)) })
+            StepperRow(stringResource(R.string.system_datelang_day), "%02d".format(parts.day), { shift(parts.addDays(-1)) }, { shift(parts.addDays(1)) })
+            StepperRow(stringResource(R.string.system_datelang_hours), "%02d".format(parts.hour), { shift(parts.copy(hour = (parts.hour + 23) % 24)) }, { shift(parts.copy(hour = (parts.hour + 1) % 24)) })
+            StepperRow(stringResource(R.string.system_datelang_minutes), "%02d".format(parts.minute), { shift(parts.copy(minute = (parts.minute + 59) % 60)) }, { shift(parts.copy(minute = (parts.minute + 1) % 60)) })
         }
         Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            TvButton("Зберегти", onClick = { onSave(parts) }, primary = true, leadingIcon = TvIcons.Check, focusRequester = save)
-            TvButton("Скасувати", onClick = onDismiss)
+            TvButton(stringResource(R.string.system_datelang_save), onClick = { onSave(parts) }, primary = true, leadingIcon = TvIcons.Check, focusRequester = save)
+            TvButton(stringResource(R.string.system_datelang_cancel), onClick = onDismiss)
         }
-        TvText("Назад: закрити без змін", style = TvShotTheme.typography.meta, color = c.textMuted)
+        TvText(stringResource(R.string.system_datelang_manual_back), style = TvShotTheme.typography.meta, color = c.textMuted)
     }
 }
 

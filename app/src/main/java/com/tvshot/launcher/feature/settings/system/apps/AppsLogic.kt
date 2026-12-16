@@ -1,18 +1,22 @@
 package com.tvshot.launcher.feature.settings.system.apps
 
+import androidx.annotation.StringRes
 import androidx.compose.runtime.Immutable
+import com.tvshot.launcher.R
+import com.tvshot.launcher.core.i18n.UiText
 import com.tvshot.launcher.core.system.PackageSize
 import com.tvshot.launcher.core.system.StockApps
 import com.tvshot.launcher.feature.media.formatSize
+import com.tvshot.launcher.feature.settings.system.dotJoin
 import java.text.Collator
 import java.util.Locale
 
 /** Фільтр списку застосунків (чипи над списком). */
-enum class AppFilter(val label: String) {
-    All("Усі"),
-    Installed("Встановлені"),
-    System("Системні"),
-    Disabled("Вимкнені"),
+enum class AppFilter(@StringRes val label: Int) {
+    All(R.string.system_apps_filter_all),
+    Installed(R.string.system_apps_filter_installed),
+    System(R.string.system_apps_filter_system),
+    Disabled(R.string.system_apps_filter_disabled),
 }
 
 /** Пакет для сторінки «Застосунки». Стабільна модель без Drawable (іконки йдуть через `AppImageLoader`). */
@@ -33,15 +37,15 @@ data class AppRow(
 )
 
 /** Дія над застосунком у правій колонці. */
-enum class AppAction(val label: String) {
-    Open("Відкрити"),
-    Stop("Зупинити"),
-    ClearCache("Очистити кеш"),
-    ClearData("Очистити дані"),
-    Permissions("Дозволи"),
-    Disable("Вимкнути"),
-    Enable("Увімкнути"),
-    Uninstall("Видалити"),
+enum class AppAction(@StringRes val label: Int) {
+    Open(R.string.system_apps_action_open),
+    Stop(R.string.system_apps_action_stop),
+    ClearCache(R.string.system_apps_action_clear_cache),
+    ClearData(R.string.system_apps_action_clear_data),
+    Permissions(R.string.system_apps_action_permissions),
+    Disable(R.string.system_apps_action_disable),
+    Enable(R.string.system_apps_action_enable),
+    Uninstall(R.string.system_apps_action_uninstall),
 }
 
 /**
@@ -141,29 +145,31 @@ object AppsLogic {
     fun hasRoutedActions(actions: List<AppActionSpec>): Boolean = actions.any { it.direct == false }
 
     /** Стан для підзаголовка: «працює», «зупинено», «не працює» або `null`, якщо без `REAL_GET_TASKS` це невідомо. */
-    fun runState(row: AppRow, running: Boolean, canSeeAllProcesses: Boolean): String? = when {
-        !row.enabled -> "вимкнено"
-        running -> "працює"
-        row.stopped -> "зупинено"
-        canSeeAllProcesses -> "не працює"
+    fun runState(row: AppRow, running: Boolean, canSeeAllProcesses: Boolean): UiText? = when {
+        !row.enabled -> UiText.res(R.string.system_apps_state_disabled)
+        running -> UiText.res(R.string.system_apps_state_running)
+        row.stopped -> UiText.res(R.string.system_apps_state_stopped)
+        canSeeAllProcesses -> UiText.res(R.string.system_apps_state_not_running)
         else -> null
     }
 
     /** «версія 8.12 · працює». */
-    fun subtitle(row: AppRow, state: String?): String {
-        val version = row.versionName?.takeIf { it.isNotBlank() }?.let { "версія $it" }
-        return listOfNotNull(version, state).joinToString(" · ").ifEmpty { "версія невідома" }
+    fun subtitle(row: AppRow, state: UiText?): UiText {
+        val version = row.versionName?.takeIf { it.isNotBlank() }?.let { UiText.res(R.string.system_apps_version, it) }
+        val parts = listOfNotNull(version, state)
+        return if (parts.isEmpty()) UiText.res(R.string.system_apps_version_unknown) else dotJoin(parts)
     }
 
     /** Мітка біля розміру в рядку списку: «системний» чи «вимкнено» (вимкнено важливіше). */
-    fun tag(row: AppRow): String? = when {
-        !row.enabled -> "вимкнено"
-        row.isSystem -> "системний"
+    fun tag(row: AppRow): UiText? = when {
+        !row.enabled -> UiText.res(R.string.system_apps_state_disabled)
+        row.isSystem -> UiText.res(R.string.system_apps_tag_system)
         else -> null
     }
 
     /** Підпис чипа: «Усі · 13» (лічильник на кожному, щоб було видно, де що лежить). */
-    fun chipLabel(filter: AppFilter, counts: Map<AppFilter, Int>): String = "${filter.label} · ${counts[filter] ?: 0}"
+    fun chipLabel(filter: AppFilter, counts: Map<AppFilter, Int>): UiText =
+        UiText.res(R.string.system_apps_chip_label, UiText.res(filter.label), counts[filter] ?: 0)
 
     private const val PENDING = "…"
     private const val UNKNOWN = "—"
@@ -180,13 +186,13 @@ object AppsLogic {
     }
 
     /** Рядки правої колонки «Застосунок / Дані / Кеш» (ключ — значення). */
-    fun sizeLines(size: PackageSize?, failed: Boolean, apkBytes: Long): List<Pair<String, String>> {
+    fun sizeLines(size: PackageSize?, failed: Boolean, apkBytes: Long): List<Pair<UiText, String>> {
         val missing = if (failed) UNKNOWN else PENDING
         val code = size?.let { formatSize(it.codeBytes) } ?: if (failed && apkBytes > 0) "≈ ${formatSize(apkBytes)}" else missing
         return listOf(
-            "Застосунок" to code,
-            "Дані" to (size?.let { formatSize(it.dataBytes) } ?: missing),
-            "Кеш" to (size?.let { formatSize(it.cacheBytes) } ?: missing),
+            UiText.res(R.string.system_apps_size_app) to code,
+            UiText.res(R.string.system_apps_size_data) to (size?.let { formatSize(it.dataBytes) } ?: missing),
+            UiText.res(R.string.system_apps_size_cache) to (size?.let { formatSize(it.cacheBytes) } ?: missing),
         )
     }
 }

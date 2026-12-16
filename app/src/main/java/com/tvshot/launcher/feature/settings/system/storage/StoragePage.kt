@@ -33,10 +33,15 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.tvshot.launcher.R
 import com.tvshot.launcher.core.data.AppGraph
+import com.tvshot.launcher.core.i18n.UiText
+import com.tvshot.launcher.core.i18n.asString
 import com.tvshot.launcher.core.data.settings.UiMode
 import com.tvshot.launcher.core.design.HintCard
 import com.tvshot.launcher.core.design.RequestInitialFocus
@@ -151,7 +156,8 @@ internal fun StoragePage(
     }
     val ready = volumes != null && internal != null
 
-    fun toast(text: String) = Toast.makeText(appContext, text, Toast.LENGTH_SHORT).show()
+    val resources = LocalResources.current
+    fun toast(text: UiText) = Toast.makeText(appContext, text.asString(resources), Toast.LENGTH_SHORT).show()
 
     fun openSystem(usb: Boolean) = openAndroidSetting(EjectHelp.settingsAction(usb))
 
@@ -163,14 +169,14 @@ internal fun StoragePage(
         aside = {
             val free = breakdown?.freeBytes ?: Long.MAX_VALUE
             HintCard(
-                title = StorageLogic.hintTitle(free, LOW_SPACE_BYTES),
-                paragraphs = listOf("Коли місця мало, застосунки працюють повільніше. Великі файли краще тримати на флешці."),
+                title = StorageLogic.hintTitle(free, LOW_SPACE_BYTES).asString(),
+                paragraphs = listOf(stringResource(R.string.system_storage_hint_body)),
             )
         },
     ) { first ->
         LaunchedEffect(ready) { if (ready) first.requestFocusWhenReady() }
         if (!ready) {
-            TvText("Читаю пам'ять…", style = TvShotTheme.typography.body, color = TvShotTheme.colors.textMuted)
+            TvText(stringResource(R.string.system_storage_loading), style = TvShotTheme.typography.body, color = TvShotTheme.colors.textMuted)
             return@SysPageScaffold
         }
         val vols = volumes.orEmpty()
@@ -191,8 +197,8 @@ internal fun StoragePage(
                 }
             }
             if (largest.isNotEmpty()) {
-                item(key = "largest-label") { SettingsSectionLabel("Найбільше місця") }
-                items(largest, key = { "${it.kind}-${it.packageName ?: it.title}" }) { item ->
+                item(key = "largest-label") { SettingsSectionLabel(stringResource(R.string.system_storage_largest_label)) }
+                items(largest, key = { "${it.kind}-${it.packageName ?: it.title.toString()}" }) { item ->
                     LargestRow(
                         item = item,
                         onClick = {
@@ -200,7 +206,7 @@ internal fun StoragePage(
                             if (item.kind == LargestKind.Cache && control.canClearCache) {
                                 scope.launch {
                                     val ok = withContext(Dispatchers.IO) { control.clearCache(pkg) }
-                                    toast(if (ok) "Кеш очищено" else "Не вдалося очистити кеш")
+                                    toast(UiText.res(if (ok) R.string.system_storage_toast_cache_cleared else R.string.system_storage_toast_cache_failed))
                                     delay(1_500)
                                     sizeCache.refresh(pkg)
                                     tick++
@@ -245,7 +251,7 @@ internal fun StoragePage(
             )
             is StorageDialog.Pin -> PinGate(
                 graph = graph,
-                subtitle = "щоб перейти до форматування «${d.name}»",
+                subtitle = stringResource(R.string.system_storage_pin_subtitle, d.name),
                 onGranted = { dialog = null; openSystem(d.usb) },
                 onCancel = { dialog = null },
             )
@@ -283,7 +289,7 @@ private fun MemoryCard(
     // Картка лише інформаційна, але фокусована: старт не має потрапляти на «Вилучити безпечно».
     TvFocusSurface(
         onClick = {},
-        contentDescription = "Памʼять приставки: ${StorageLogic.freeSummary(b.totalBytes, b.freeBytes)}",
+        contentDescription = stringResource(R.string.system_storage_memory_desc, StorageLogic.freeSummary(b.totalBytes, b.freeBytes).asString()),
         modifier = Modifier.fillMaxWidth(),
         radius = 22.dp,
         scale = 1f,
@@ -294,8 +300,8 @@ private fun MemoryCard(
     ) { _ ->
         Column(Modifier.padding(horizontal = 26.dp, vertical = 22.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Bottom) {
-                TvText("Памʼять приставки", style = t.title)
-                TvText(StorageLogic.freeSummary(b.totalBytes, b.freeBytes), style = t.meta)
+                TvText(stringResource(R.string.system_storage_memory_title), style = t.title)
+                TvText(StorageLogic.freeSummary(b.totalBytes, b.freeBytes).asString(), style = t.meta)
             }
             Box(
                 Modifier
@@ -317,11 +323,11 @@ private fun MemoryCard(
             Row(horizontalArrangement = Arrangement.spacedBy(18.dp)) { cats.take(3).forEach { Legend(it, b, colors[it.ordinal]) } }
             Row(horizontalArrangement = Arrangement.spacedBy(18.dp)) { cats.drop(3).forEach { Legend(it, b, colors[it.ordinal]) } }
             val note = when {
-                counting -> "Рахую розмір застосунків: $done з $total. Цифри уточнюються."
-                sizesUnavailable -> "Розмір застосунків Android не віддав: «Застосунки» і «Кеш» показано без них."
-                scan != null && !scan.readable -> "Немає доступу до файлів: «Медіа» не пораховано. Дозвіл на пам'ять дається в Медіа."
-                scan != null && !scan.complete -> "Файлів дуже багато: «Медіа» показано приблизно."
-                else -> "Цифри приблизні: Android 6 не дає точної розбивки за категоріями."
+                counting -> stringResource(R.string.system_storage_note_counting, done, total)
+                sizesUnavailable -> stringResource(R.string.system_storage_note_sizes_unavailable)
+                scan != null && !scan.readable -> stringResource(R.string.system_storage_note_unreadable)
+                scan != null && !scan.complete -> stringResource(R.string.system_storage_note_incomplete)
+                else -> stringResource(R.string.system_storage_note_approx)
             }
             TvText(note, style = t.metaS, color = c.textMuted)
         }
@@ -339,7 +345,7 @@ private fun Legend(category: StorageCategory, b: StorageBreakdown, color: Color)
                 .background(color, CircleShape)
                 .then(if (category == StorageCategory.Free) Modifier.border(1.dp, c.outline, CircleShape) else Modifier),
         )
-        TvText(category.label, style = t.bodyXS, maxLines = 1)
+        TvText(stringResource(category.label), style = t.bodyXS, maxLines = 1)
         TvText(formatSize(b.bytes(category)), style = t.metaS, color = c.textMuted, maxLines = 1)
     }
 }
@@ -361,21 +367,21 @@ private fun VolumeCard(
                     TvIcon(TvIcons.Usb, TvShotTheme.colors.text, size = 26.dp)
                     TvText(name, style = t.title, maxLines = 1)
                 }
-                TvText(StorageLogic.freeSummary(volume.totalBytes, volume.freeBytes), style = t.meta)
+                TvText(StorageLogic.freeSummary(volume.totalBytes, volume.freeBytes).asString(), style = t.meta)
             }
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 AppActionButton(
-                    text = "Вилучити безпечно",
+                    text = stringResource(R.string.system_storage_eject),
                     onClick = onEject,
                     primary = true,
-                    contentDescription = "Вилучити безпечно $name",
+                    contentDescription = stringResource(R.string.system_storage_eject_desc, name),
                     focusRequester = ejectFocus,
                 )
                 AppActionButton(
-                    text = "Форматувати",
+                    text = stringResource(R.string.system_storage_format),
                     onClick = onFormat,
                     outlined = true,
-                    contentDescription = "Форматувати $name",
+                    contentDescription = stringResource(R.string.system_storage_format_desc, name),
                 )
             }
         }
@@ -387,7 +393,7 @@ private fun VolumeCard(
 private fun LargestRow(item: LargestItem, onClick: () -> Unit) {
     val t = TvShotTheme.typography
     val c = TvShotTheme.colors
-    val action = StorageLogic.actionLabel(item)
+    val action = StorageLogic.actionLabel(item)?.asString()
     if (action == null) {
         OutlinedCard(radius = 22) {
             Row(
@@ -395,7 +401,7 @@ private fun LargestRow(item: LargestItem, onClick: () -> Unit) {
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
-                TvText(item.title, style = t.body, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                TvText(item.title.asString(), style = t.body, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
                 TvText(formatSize(item.bytes), style = t.metaS)
             }
         }
@@ -403,10 +409,10 @@ private fun LargestRow(item: LargestItem, onClick: () -> Unit) {
     }
     SelectableRow(
         onClick = onClick,
-        contentDescription = "${item.title}, ${formatSize(item.bytes)}: $action",
+        contentDescription = stringResource(R.string.system_storage_largest_desc, item.title.asString(), formatSize(item.bytes), action),
         minHeight = 68,
     ) { _ ->
-        TvText(item.title, style = t.body, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        TvText(item.title.asString(), style = t.body, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(18.dp)) {
             TvText(formatSize(item.bytes), style = t.metaS)
             TvText(action, style = t.bodyStrong, color = c.textMuted)
@@ -423,16 +429,19 @@ private fun ConfirmFormatDialog(name: String, onConfirm: () -> Unit, onDismiss: 
     RequestInitialFocus(cancel)
     BackHandler(onBack = onDismiss)
     DialogPanel {
-        TvText("Форматувати «$name»?", style = t.title, maxLines = 2)
+        TvText(stringResource(R.string.system_storage_format_title, name), style = t.title, maxLines = 2)
         TvText(
-            "Усі фото, відео й файли на накопичувачі буде стерто назавжди. Лаунчер сам не форматує: " +
-                "далі відкриється екран сховища Android, де форматування запускається окремо.",
+            stringResource(R.string.system_storage_format_text),
             style = t.body,
             color = c.textMuted,
         )
         Row(horizontalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.m)) {
-            TvButton(text = "Скасувати", onClick = onDismiss, primary = true, focusRequester = cancel)
-            TvButton(text = "Продовжити", onClick = onConfirm, contentDescription = "Продовжити до форматування «$name»")
+            TvButton(text = stringResource(R.string.system_storage_cancel), onClick = onDismiss, primary = true, focusRequester = cancel)
+            TvButton(
+                text = stringResource(R.string.system_storage_continue),
+                onClick = onConfirm,
+                contentDescription = stringResource(R.string.system_storage_continue_desc, name),
+            )
         }
     }
 }

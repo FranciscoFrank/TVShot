@@ -24,6 +24,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
+import androidx.compose.ui.res.stringResource
+import com.tvshot.launcher.R
 import com.tvshot.launcher.core.design.HintCard
 import com.tvshot.launcher.core.design.SettingRow
 import com.tvshot.launcher.core.design.SettingToggleRow
@@ -32,6 +34,8 @@ import com.tvshot.launcher.core.design.TvIcon
 import com.tvshot.launcher.core.design.TvIcons
 import com.tvshot.launcher.core.design.TvShotTheme
 import com.tvshot.launcher.core.design.TvText
+import com.tvshot.launcher.core.i18n.UiText
+import com.tvshot.launcher.core.i18n.asString
 import com.tvshot.launcher.core.system.NetworkKind
 import com.tvshot.launcher.core.system.net.InterfaceDetails
 import com.tvshot.launcher.core.system.net.NetworkDetailsReader
@@ -121,41 +125,41 @@ internal fun SysNetworkScreen(
             nav = nav,
             aside = {
                 SysInfoCard(
-                    label = "Діагностика",
+                    label = stringResource(R.string.system_network_diag_label),
                     lines = listOf(
-                        "Інтернет" to when {
-                            diagRunning && !diag.checked -> "перевіряємо…"
-                            diag.internet -> "є"
-                            else -> "немає"
+                        stringResource(R.string.system_network_diag_internet) to when {
+                            diagRunning && !diag.checked -> stringResource(R.string.system_network_diag_checking)
+                            diag.internet -> stringResource(R.string.system_network_diag_online)
+                            else -> stringResource(R.string.system_network_diag_offline)
                         },
-                        "Пінг до ${NetworkLogic.PING_HOST}" to NetworkLogic.formatLatency(diag.latencyMs),
-                        "DNS" to NetworkLogic.dnsText(activeNow?.dns.orEmpty()),
+                        stringResource(R.string.system_network_diag_ping, NetworkLogic.PING_HOST) to NetworkLogic.formatLatency(diag.latencyMs).asString(),
+                        "DNS" to NetworkLogic.dnsText(activeNow?.dns.orEmpty()).asString(),
                         "MAC" to NetworkLogic.maskMac(activeNow?.mac),
                     ),
                     footer = {
                         TvButton(
-                            text = if (diagRunning) "Перевіряємо…" else "Перевірити знову",
+                            text = stringResource(if (diagRunning) R.string.system_network_diag_running else R.string.system_network_diag_again),
                             onClick = { if (!diagRunning) diagTick++ },
-                            contentDescription = "Перевірити зв'язок знову",
+                            contentDescription = stringResource(R.string.system_network_diag_again_desc),
                         )
                     },
                 )
                 HintCard(
-                    title = "Кабель надійніший",
-                    paragraphs = listOf("Wi-Fi приставки працює лише на 2,4 ГГц. Для 4K і довгих фільмів краще Ethernet."),
+                    title = stringResource(R.string.system_network_cable_title),
+                    paragraphs = listOf(stringResource(R.string.system_network_cable_body)),
                 )
             },
         ) { first ->
             SectionList {
                 item(key = "eth") {
                     SettingRow(
-                        title = NetworkLogic.ethernetTitle(eth != null),
-                        subtitle = NetworkLogic.ethernetSubtitle(eth?.ipv4?.firstOrNull(), eth?.linkSpeed),
-                        contentDescription = "Ethernet. Тип адреси, DHCP чи статичний, змінюється в налаштуваннях Android",
+                        title = NetworkLogic.ethernetTitle(eth != null).asString(),
+                        subtitle = NetworkLogic.ethernetSubtitle(eth?.ipv4?.firstOrNull(), eth?.linkSpeed).asString(),
+                        contentDescription = stringResource(R.string.system_network_ethernet_desc),
                         onClick = { openAndroidSetting(AndroidSettingsLinks.find(AndroidSettingsLinks.NETWORK).action) },
                         focusRequester = first,
                         trailing = { _ ->
-                            StaticChip("DHCP чи статичний: у налаштуваннях Android", icon = TvIcons.ArrowUpRight)
+                            StaticChip(stringResource(R.string.system_network_ethernet_chip), icon = TvIcons.ArrowUpRight)
                         },
                     )
                 }
@@ -163,7 +167,7 @@ internal fun SysNetworkScreen(
                 item(key = "wifi-toggle") {
                     SettingToggleRow(
                         title = "Wi-Fi",
-                        subtitle = "SSV6051 · лише 2,4 ГГц",
+                        subtitle = stringResource(R.string.system_network_wifi_toggle_hint),
                         checked = wifiOn,
                         onCheckedChange = { on ->
                             wifiOn = on
@@ -179,9 +183,9 @@ internal fun SysNetworkScreen(
                             Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp),
                             verticalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.s),
                         ) {
-                            TvText(NetworkLogic.wifiStatusTitle(wifiLink.ssid), style = TvShotTheme.typography.title, maxLines = 1)
+                            TvText(NetworkLogic.wifiStatusTitle(wifiLink.ssid).asString(), style = TvShotTheme.typography.title, maxLines = 1)
                             TvText(
-                                NetworkLogic.wifiStatusSubtitle(wifiLink.ipv4.firstOrNull(), wifiLink.level, wifiLink.linkSpeed),
+                                NetworkLogic.wifiStatusSubtitle(wifiLink.ipv4.firstOrNull(), wifiLink.level, wifiLink.linkSpeed).asString(),
                                 style = TvShotTheme.typography.meta,
                                 color = TvShotTheme.colors.textMuted,
                                 maxLines = 1,
@@ -192,8 +196,8 @@ internal fun SysNetworkScreen(
                 if (wifiOn && !permission) {
                     item(key = "wifi-permission") {
                         SettingRow(
-                            title = "Дозволити пошук мереж",
-                            subtitle = "Android 6 показує список Wi-Fi лише з дозволом на місцезнаходження",
+                            title = stringResource(R.string.system_network_permission_title),
+                            subtitle = stringResource(R.string.system_network_permission_hint),
                             onClick = { askLocation.launch(Manifest.permission.ACCESS_COARSE_LOCATION) },
                         )
                     }
@@ -202,7 +206,7 @@ internal fun SysNetworkScreen(
                     if (networks.isEmpty()) {
                         item(key = "wifi-empty") {
                             TvText(
-                                "Шукаємо мережі…",
+                                stringResource(R.string.system_network_scanning),
                                 modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp),
                                 style = TvShotTheme.typography.meta,
                                 color = TvShotTheme.colors.textMuted,
@@ -236,8 +240,8 @@ internal fun SysNetworkScreen(
                                 dialog = null
                                 diagTick++
                             }
-                            ConnectOutcome.Failed -> connectState = WifiConnectState.Error("Не вдалося підключитися. Перевірте пароль.")
-                            ConnectOutcome.Unavailable -> connectState = WifiConnectState.Error("Система не дала змінити мережу.")
+                            ConnectOutcome.Failed -> connectState = WifiConnectState.Error(UiText.res(R.string.system_network_error_failed))
+                            ConnectOutcome.Unavailable -> connectState = WifiConnectState.Error(UiText.res(R.string.system_network_error_unavailable))
                         }
                     }
                 },
@@ -252,8 +256,13 @@ private fun WifiRow(n: WifiNetwork, onClick: () -> Unit) {
     val c = TvShotTheme.colors
     SettingRow(
         title = n.ssid,
-        subtitle = NetworkLogic.wifiSubtitle(n),
-        contentDescription = "${n.ssid}, ${NetworkLogic.wifiSubtitle(n)}, ${NetworkLogic.signalWord(n.level)}",
+        subtitle = NetworkLogic.wifiSubtitle(n).asString(),
+        contentDescription = stringResource(
+            R.string.system_network_wifi_row_desc,
+            n.ssid,
+            NetworkLogic.wifiSubtitle(n).asString(),
+            stringResource(NetworkLogic.signalWordRes(n.level)),
+        ),
         onClick = onClick,
         trailing = { _ ->
             androidx.compose.foundation.layout.Row(

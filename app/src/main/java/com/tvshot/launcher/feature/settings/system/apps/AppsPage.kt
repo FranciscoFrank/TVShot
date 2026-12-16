@@ -34,6 +34,8 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -43,7 +45,10 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.tvshot.launcher.R
 import com.tvshot.launcher.core.data.AppGraph
+import com.tvshot.launcher.core.i18n.UiText
+import com.tvshot.launcher.core.i18n.asString
 import com.tvshot.launcher.core.design.AppPlateContent
 import com.tvshot.launcher.core.data.settings.UiMode
 import com.tvshot.launcher.core.design.Chip
@@ -162,12 +167,13 @@ internal fun AppsPage(
         running = withContext(Dispatchers.IO) { control.runningPackages() }
     }
 
-    fun toast(text: String) = Toast.makeText(appContext, text, Toast.LENGTH_SHORT).show()
+    val resources = LocalResources.current
+    fun toast(text: UiText) = Toast.makeText(appContext, text.asString(resources), Toast.LENGTH_SHORT).show()
 
-    fun runPrivileged(row: AppRow, block: () -> Boolean, done: String, refreshSize: Boolean) {
+    fun runPrivileged(row: AppRow, block: () -> Boolean, done: UiText, refreshSize: Boolean) {
         scope.launch {
             val ok = withContext(Dispatchers.IO) { block() }
-            toast(if (ok) done else "Не вдалося: ${row.label}")
+            toast(if (ok) done else UiText.res(R.string.system_apps_toast_failed, row.label))
             if (refreshSize) {
                 delay(1_500)
                 sizeCache.refresh(row.packageName)
@@ -181,10 +187,10 @@ internal fun AppsPage(
         when (action) {
             AppAction.Open -> openApp(appContext, row.packageName)
             AppAction.Stop ->
-                if (perms.forceStop) runPrivileged(row, { control.forceStop(row.packageName) }, "Зупинено: ${row.label}", false)
+                if (perms.forceStop) runPrivileged(row, { control.forceStop(row.packageName) }, UiText.res(R.string.system_apps_toast_stopped, row.label), false)
                 else openAppDetails(appContext, row.packageName)
             AppAction.ClearCache ->
-                if (perms.clearCache) runPrivileged(row, { control.clearCache(row.packageName) }, "Кеш очищено: ${row.label}", true)
+                if (perms.clearCache) runPrivileged(row, { control.clearCache(row.packageName) }, UiText.res(R.string.system_apps_toast_cache_cleared, row.label), true)
                 else openAppDetails(appContext, row.packageName)
             AppAction.ClearData ->
                 if (perms.clearData) dialog = AppsDialog.ConfirmClearData(row) else openAppDetails(appContext, row.packageName)
@@ -195,7 +201,7 @@ internal fun AppsPage(
                     runPrivileged(
                         row,
                         { stockControl.setEnabled(row.packageName, enable) },
-                        if (enable) "Увімкнено: ${row.label}" else "Вимкнено: ${row.label}",
+                        UiText.res(if (enable) R.string.system_apps_toast_enabled else R.string.system_apps_toast_disabled, row.label),
                         false,
                     )
                 } else {
@@ -234,7 +240,7 @@ internal fun AppsPage(
             val ready = all != null && visible.isNotEmpty()
             LaunchedEffect(ready) { if (ready) first.requestFocusWhenReady() }
             if (all == null) {
-                TvText("Читаю список застосунків…", style = TvShotTheme.typography.body, color = TvShotTheme.colors.textMuted)
+                TvText(stringResource(R.string.system_apps_loading), style = TvShotTheme.typography.body, color = TvShotTheme.colors.textMuted)
                 return@SysPageScaffold
             }
             SectionList(Modifier.weight(1f)) {
@@ -242,10 +248,10 @@ internal fun AppsPage(
                     Row(horizontalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.s)) {
                         AppFilter.entries.forEach { f ->
                             Chip(
-                                text = AppsLogic.chipLabel(f, counts),
+                                text = AppsLogic.chipLabel(f, counts).asString(),
                                 selected = f == filter,
                                 onClick = { filter = f },
-                                contentDescription = "Фільтр: ${f.label}, ${counts[f] ?: 0}",
+                                contentDescription = stringResource(R.string.system_apps_filter_desc, stringResource(f.label), counts[f] ?: 0),
                             )
                         }
                     }
@@ -253,7 +259,7 @@ internal fun AppsPage(
                 if (visible.isEmpty()) {
                     item(key = "empty") {
                         TvText(
-                            "У цьому списку нічого немає.",
+                            stringResource(R.string.system_apps_empty),
                             style = TvShotTheme.typography.body,
                             color = TvShotTheme.colors.textMuted,
                             modifier = Modifier.padding(TvShotTheme.spacing.m),
@@ -290,7 +296,7 @@ internal fun AppsPage(
                             dialog = AppsDialog.Pin(d.row)
                         } else {
                             dialog = null
-                            runPrivileged(d.row, { control.clearData(d.row.packageName) }, "Дані очищено: ${d.row.label}", true)
+                            runPrivileged(d.row, { control.clearData(d.row.packageName) }, UiText.res(R.string.system_apps_toast_data_cleared, d.row.label), true)
                         }
                     }
                 },
@@ -298,10 +304,10 @@ internal fun AppsPage(
             )
             is AppsDialog.Pin -> PinGate(
                 graph = graph,
-                subtitle = "щоб очистити дані «${d.row.label}»",
+                subtitle = stringResource(R.string.system_apps_pin_subtitle, d.row.label),
                 onGranted = {
                     dialog = null
-                    runPrivileged(d.row, { control.clearData(d.row.packageName) }, "Дані очищено: ${d.row.label}", true)
+                    runPrivileged(d.row, { control.clearData(d.row.packageName) }, UiText.res(R.string.system_apps_toast_data_cleared, d.row.label), true)
                 },
                 onCancel = { dialog = null },
             )
@@ -330,10 +336,14 @@ private fun AppListRow(
 ) {
     val c = TvShotTheme.colors
     val t = TvShotTheme.typography
-    val tag = AppsLogic.tag(row)
+    val tag = AppsLogic.tag(row)?.asString()
     SelectableRow(
         onClick = onClick,
-        contentDescription = "${row.label}, $sizeText" + (tag?.let { ", $it" } ?: ""),
+        contentDescription = if (tag == null) {
+            stringResource(R.string.system_apps_row_desc, row.label, sizeText)
+        } else {
+            stringResource(R.string.system_apps_row_desc_tag, row.label, sizeText, tag)
+        },
         modifier = Modifier.onFocusChanged { if (it.hasFocus) onFocused() },
         minHeight = 68,
         focusRequester = focusRequester,
@@ -404,7 +414,7 @@ private fun AppDetailsCard(
             Column(verticalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.stackGap), modifier = Modifier.weight(1f)) {
                 TvText(row.label, style = t.heading.copy(fontSize = 26.sp), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 TvText(
-                    AppsLogic.subtitle(row, AppsLogic.runState(row, running, canSeeAllProcesses)),
+                    AppsLogic.subtitle(row, AppsLogic.runState(row, running, canSeeAllProcesses)).asString(),
                     style = t.metaS,
                     color = c.textMuted,
                     maxLines = 1,
@@ -412,13 +422,13 @@ private fun AppDetailsCard(
                 )
             }
         }
-        AppsLogic.sizeLines(size, sizeFailed, row.apkBytes).forEach { (k, v) -> SysKeyValue(k, v, divider = false) }
+        AppsLogic.sizeLines(size, sizeFailed, row.apkBytes).forEach { (k, v) -> SysKeyValue(k.asString(), v, divider = false) }
         Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(top = 4.dp)) {
             actions.chunked(2).forEach { pair ->
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     pair.forEach { spec ->
                         AppActionButton(
-                            text = spec.action.label,
+                            text = stringResource(spec.action.label),
                             onClick = { onAction(spec.action) },
                             primary = spec.action == AppAction.Open,
                             modifier = Modifier.weight(1f),
@@ -433,7 +443,7 @@ private fun AppDetailsCard(
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 SystemSignatureChip()
                 TvText(
-                    "Кнопки зі «Зупинити» чи «Очистити» без системного підпису відкривають екран застосунку в Android.",
+                    stringResource(R.string.system_apps_routed_note),
                     style = t.metaS,
                     color = c.textMuted,
                 )
@@ -441,18 +451,23 @@ private fun AppDetailsCard(
         }
         if (canUninstall) {
             AppActionButton(
-                text = AppAction.Uninstall.label,
+                text = stringResource(AppAction.Uninstall.label),
                 onClick = { onAction(AppAction.Uninstall) },
                 danger = true,
                 modifier = Modifier.fillMaxWidth(),
-                contentDescription = "Видалити ${row.label}",
+                contentDescription = stringResource(R.string.system_apps_uninstall_desc, row.label),
             )
         }
     }
 }
 
+@Composable
 private fun actionDescription(spec: AppActionSpec, row: AppRow): String =
-    "${spec.action.label} ${row.label}" + if (spec.direct == false) ", відкриє екран Android" else ""
+    stringResource(
+        if (spec.direct == false) R.string.system_apps_action_desc_routed else R.string.system_apps_action_desc,
+        stringResource(spec.action.label),
+        row.label,
+    )
 
 /** Кнопка 58 dp, радіус 18 (макет SysApps); `primary` = strong, `danger` = контур `error`, `outlined` = контур `outline`. */
 @Composable
@@ -511,17 +526,21 @@ private fun ConfirmUninstallDialog(row: AppRow, sizeBytes: Long?, onConfirm: () 
     BackHandler(onBack = onDismiss)
     DialogPanel {
         Column(verticalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.stackGap)) {
-            TvText("Видалити ${row.label}?", style = t.title, maxLines = 2)
-            if (sizeBytes != null) TvText("Разом із даними: ${formatSize(sizeBytes)}", style = t.meta, color = c.textMuted)
+            TvText(stringResource(R.string.system_apps_uninstall_title, row.label), style = t.title, maxLines = 2)
+            if (sizeBytes != null) TvText(stringResource(R.string.system_apps_uninstall_size, formatSize(sizeBytes)), style = t.meta, color = c.textMuted)
         }
         TvText(
-            "Вхід до акаунта й збережені дані теж буде видалено. Повернути можна лише встановивши застосунок заново.",
+            stringResource(R.string.system_apps_uninstall_text),
             style = t.body,
             color = c.textMuted,
         )
         Row(horizontalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.m)) {
-            TvButton(text = "Скасувати", onClick = onDismiss, primary = true, focusRequester = cancel)
-            TvButton(text = "Видалити", onClick = onConfirm, contentDescription = "Видалити ${row.label}")
+            TvButton(text = stringResource(R.string.system_apps_cancel), onClick = onDismiss, primary = true, focusRequester = cancel)
+            TvButton(
+                text = stringResource(R.string.system_apps_action_uninstall),
+                onClick = onConfirm,
+                contentDescription = stringResource(R.string.system_apps_uninstall_desc, row.label),
+            )
         }
     }
 }
@@ -535,16 +554,19 @@ private fun ConfirmClearDataDialog(row: AppRow, onConfirm: () -> Unit, onDismiss
     RequestInitialFocus(cancel)
     BackHandler(onBack = onDismiss)
     DialogPanel {
-        TvText("Очистити дані ${row.label}?", style = t.title, maxLines = 2)
+        TvText(stringResource(R.string.system_apps_clear_title, row.label), style = t.title, maxLines = 2)
         TvText(
-            "Застосунок стане таким, наче його щойно встановили: вхід до акаунта, налаштування й завантажене зникнуть. " +
-                "Цю дію не можна скасувати.",
+            stringResource(R.string.system_apps_clear_text),
             style = t.body,
             color = c.textMuted,
         )
         Row(horizontalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.m)) {
-            TvButton(text = "Скасувати", onClick = onDismiss, primary = true, focusRequester = cancel)
-            TvButton(text = "Очистити дані", onClick = onConfirm, contentDescription = "Очистити дані ${row.label} назавжди")
+            TvButton(text = stringResource(R.string.system_apps_cancel), onClick = onDismiss, primary = true, focusRequester = cancel)
+            TvButton(
+                text = stringResource(R.string.system_apps_action_clear_data),
+                onClick = onConfirm,
+                contentDescription = stringResource(R.string.system_apps_clear_desc, row.label),
+            )
         }
     }
 }

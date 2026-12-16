@@ -1,5 +1,7 @@
 package com.tvshot.launcher.feature.settings.system.about
 
+import com.tvshot.launcher.R
+import com.tvshot.launcher.core.i18n.UiText
 import java.util.Calendar
 import java.util.TimeZone
 
@@ -13,10 +15,10 @@ object AboutLogic {
         return if (s.isEmpty() || s.length > NAME_MAX || s.any { it.isISOControl() }) null else s
     }
 
-    fun nameError(raw: String): String? = when {
-        raw.isBlank() -> "Назва не може бути порожньою"
-        raw.trim().length > NAME_MAX -> "Не довше $NAME_MAX символів"
-        raw.any { it.isISOControl() } -> "Недопустимі символи"
+    fun nameError(raw: String): UiText? = when {
+        raw.isBlank() -> UiText.res(R.string.system_about_name_error_empty)
+        raw.trim().length > NAME_MAX -> UiText.res(R.string.system_about_name_error_long, NAME_MAX)
+        raw.any { it.isISOControl() } -> UiText.res(R.string.system_about_name_error_chars)
         else -> null
     }
 

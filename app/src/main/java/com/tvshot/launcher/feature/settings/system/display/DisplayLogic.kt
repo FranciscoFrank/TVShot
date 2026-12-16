@@ -1,6 +1,8 @@
 package com.tvshot.launcher.feature.settings.system.display
 
 import androidx.compose.runtime.Immutable
+import com.tvshot.launcher.R
+import com.tvshot.launcher.core.i18n.UiText
 
 /** Режим виводу Amlogic (`/sys/class/display/mode`): `1080p60hz`, `720p50hz`, `4k2k30hz`… */
 @Immutable
@@ -13,10 +15,9 @@ data class DisplayMode(
 ) {
     /** `1080p`, `480i`. */
     val resolution: String get() = "$lines${if (interlaced) 'i' else 'p'}"
-    val rate: String get() = "$hz Гц"
 
     /** `1080p · 60 Гц`. */
-    val title: String get() = "$resolution · $rate"
+    val title: UiText get() = UiText.res(R.string.system_display_mode_title, resolution, hz)
 }
 
 /** Чиста логіка сторінки «Екран» (LN-23.4): розбір sysfs, без Android. */
@@ -63,7 +64,7 @@ object DisplayLogic {
     const val CONFIRM_SECONDS = 15
 
     /** Що показати в діалозі підтвердження після зміни режиму. */
-    fun confirmText(secondsLeft: Int): String = "Повернемо попередній режим через $secondsLeft с"
+    fun confirmText(secondsLeft: Int): UiText = UiText.res(R.string.system_display_confirm_text, secondsLeft)
 }
 
 /** Знімок стану екрана для сторінки. */

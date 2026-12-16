@@ -1,5 +1,7 @@
 package com.tvshot.launcher.feature.settings.system
 
+import com.tvshot.launcher.R
+import com.tvshot.launcher.core.i18n.UiText
 import com.tvshot.launcher.feature.settings.system.display.DisplayLogic
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -28,9 +30,9 @@ class DisplayLogicTest {
     fun parseMode() {
         val m = DisplayLogic.parseMode("1080p60hz\n")!!
         assertEquals("1080p", m.resolution)
-        assertEquals("1080p · 60 Гц", m.title)
+        assertEquals(UiText.res(R.string.system_display_mode_title, "1080p", 60), m.title)
         assertEquals("1080i", DisplayLogic.parseMode("1080i50hz")!!.resolution)
-        assertEquals("2160p · 30 Гц", DisplayLogic.parseMode("4k2k30hz")!!.title)
+        assertEquals(UiText.res(R.string.system_display_mode_title, "2160p", 30), DisplayLogic.parseMode("4k2k30hz")!!.title)
         assertNull(DisplayLogic.parseMode("4k2ksmpte"))
         assertNull(DisplayLogic.parseMode(""))
         assertNull(DisplayLogic.parseMode(null))

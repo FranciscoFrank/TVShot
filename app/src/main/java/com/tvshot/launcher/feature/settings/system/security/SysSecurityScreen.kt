@@ -22,7 +22,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.tvshot.launcher.R
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.tvshot.launcher.core.data.AppGraph
 import com.tvshot.launcher.core.data.settings.UiMode
@@ -85,14 +87,14 @@ internal fun SysSecurityScreen(
         nav = nav,
         aside = {
             SysInfoCard(
-                label = "Прошивка",
+                label = stringResource(R.string.system_security_firmware_label),
                 lines = listOf(
-                    "Патч безпеки" to Build.VERSION.SECURITY_PATCH.orEmpty().ifBlank { "невідомо" },
-                    "Збірка" to Build.DISPLAY,
+                    stringResource(R.string.system_security_patch) to Build.VERSION.SECURITY_PATCH.orEmpty().ifBlank { stringResource(R.string.system_security_unknown) },
+                    stringResource(R.string.system_security_build) to Build.DISPLAY,
                 ),
                 footer = {
                     TvText(
-                        "Оновлень від виробника не буде. Не встановлюйте застосунки з невідомих сайтів і не відкривайте ADB поза домом.",
+                        stringResource(R.string.system_security_no_updates),
                         style = TvShotTheme.typography.bodyS,
                         color = TvShotTheme.colors.textMuted,
                     )
@@ -102,8 +104,8 @@ internal fun SysSecurityScreen(
     ) { first ->
         if (canWriteSecure) {
             SettingToggleRow(
-                title = "Встановлення з флешки",
-                subtitle = "дозволити APK не з Google Play",
+                title = stringResource(R.string.system_security_usb_install_title),
+                subtitle = stringResource(R.string.system_security_usb_install_hint),
                 checked = installFromUsb,
                 onCheckedChange = { on ->
                     runCatching { Settings.Secure.putInt(context.contentResolver, INSTALL_NON_MARKET_APPS, if (on) 1 else 0) }
@@ -113,24 +115,24 @@ internal fun SysSecurityScreen(
             )
         } else {
             SysLinkValueRow(
-                title = "Встановлення з флешки",
-                subtitle = "дозволити APK не з Google Play",
-                value = if (installFromUsb) "Увімкнено" else "Вимкнено",
+                title = stringResource(R.string.system_security_usb_install_title),
+                subtitle = stringResource(R.string.system_security_usb_install_hint),
+                value = stringResource(if (installFromUsb) R.string.system_security_on else R.string.system_security_off),
                 needsSignature = true,
                 onClick = { openAndroidSetting(AndroidSettingsLinks.find(AndroidSettingsLinks.SECURITY).action) },
                 focusRequester = first,
             )
         }
         SettingRow(
-            title = "PIN лаунчера",
-            subtitle = if (pinSet) "режими й батьківський контроль" else "не задано: режими й батьківський контроль",
-            contentDescription = if (pinSet) "PIN лаунчера задано. Змінити" else "PIN лаунчера не задано. Задати",
+            title = stringResource(R.string.system_security_pin_title),
+            subtitle = stringResource(if (pinSet) R.string.system_security_pin_hint_set else R.string.system_security_pin_hint_unset),
+            contentDescription = stringResource(if (pinSet) R.string.system_security_pin_desc_set else R.string.system_security_pin_desc_unset),
             onClick = { nav.onSelectSection(SettingsSections.PARENTAL) },
-            trailing = { _ -> StaticChip(if (pinSet) "Змінити" else "Задати") },
+            trailing = { _ -> StaticChip(stringResource(if (pinSet) R.string.system_security_pin_change else R.string.system_security_pin_set)) },
         )
         SysLinkValueRow(
-            title = "Дозволи застосунків",
-            subtitle = "скільки застосунків мають доступ",
+            title = stringResource(R.string.system_security_permissions_title),
+            subtitle = stringResource(R.string.system_security_permissions_hint),
             value = "",
             needsSignature = false,
             onClick = { openAndroidSetting(AndroidSettingsLinks.find(AndroidSettingsLinks.APPS).action) },
@@ -139,13 +141,13 @@ internal fun SysSecurityScreen(
         if (advanced) {
             val f = facts
             SysLinkValueRow(
-                title = "Мережевий ADB",
-                subtitle = "для розробки · автовимкнення в параметрах розробника",
+                title = stringResource(R.string.system_security_adb_title),
+                subtitle = stringResource(R.string.system_security_adb_hint),
                 value = when {
                     f == null -> ""
-                    !f.adbEnabled -> "Вимкнено"
-                    f.adbTcpPort != null && f.adbTcpPort > 0 -> "Порт ${f.adbTcpPort}"
-                    else -> "Лише USB"
+                    !f.adbEnabled -> stringResource(R.string.system_security_off)
+                    f.adbTcpPort != null && f.adbTcpPort > 0 -> stringResource(R.string.system_security_adb_port, f.adbTcpPort)
+                    else -> stringResource(R.string.system_security_adb_usb_only)
                 },
                 needsSignature = false,
                 onClick = { openAndroidSetting(AndroidSettingsLinks.DEVELOPER_ACTION) },
