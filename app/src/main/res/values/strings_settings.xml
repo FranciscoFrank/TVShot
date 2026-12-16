@@ -12,7 +12,7 @@
     <string name="settings_android_apps_subtitle">Installed apps, their size and permissions.</string>
     <string name="settings_android_storage_title">Storage</string>
     <string name="settings_android_storage_subtitle">What takes up space and how to free it.</string>
-    <string name="settings_android_date_title">Date and language</string>
+    <string name="settings_android_date_title">Date &amp; language</string>
     <string name="settings_android_date_subtitle">System language, time and keyboard layouts.</string>
     <string name="settings_android_security_title">Security</string>
     <string name="settings_android_security_subtitle">Where apps can be installed from and who can do what.</string>
