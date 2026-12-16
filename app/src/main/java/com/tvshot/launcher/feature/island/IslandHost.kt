@@ -48,6 +48,10 @@ import com.tvshot.launcher.core.design.TvIcon
 import com.tvshot.launcher.core.design.TvShotTheme
 import com.tvshot.launcher.core.design.TvText
 import kotlinx.coroutines.delay
+import com.tvshot.launcher.R
+import androidx.compose.ui.res.stringResource
+import com.tvshot.launcher.core.i18n.asString
+import androidx.compose.ui.platform.LocalResources
 
 private val CapsuleWidth = 52.dp
 private val GlyphCircle = 36.dp
@@ -120,7 +124,8 @@ fun BoxScope.IslandHost(
         }
     }
 
-    val description = "Острівець: " + (segments.joinToString("; ") { it.description }.ifEmpty { "спокійно" })
+    val resources = LocalResources.current
+    val description = stringResource(R.string.island_description, segments.joinToString("; ") { it.description.asString(resources) }.ifEmpty { stringResource(R.string.island_description_calm) })
     Box(
         modifier = modifier
             .align(Alignment.CenterEnd)
@@ -220,7 +225,7 @@ private fun CapsuleItem(item: IslandItem) {
         }
         item.compactLabel?.let {
             TvText(
-                it,
+                it.asString(),
                 style = TvShotTheme.typography.metaS.copy(fontSize = 13.sp, fontWeight = FontWeight.SemiBold),
                 maxLines = 1,
             )
@@ -247,14 +252,14 @@ private fun ExpandedPill(item: IslandItem) {
         }
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             TvText(
-                item.title,
+                item.title.asString(),
                 style = t.titleS.copy(fontWeight = FontWeight.SemiBold),
                 color = colors.onFill,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
             TvText(
-                item.subtitle,
+                item.subtitle.asString(),
                 style = t.metaS.copy(fontSize = 13.sp),
                 color = colors.onFillMuted,
                 maxLines = 1,
@@ -294,14 +299,14 @@ private fun ExpandedList(items: List<IslandItem>) {
                 }
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     TvText(
-                        item.title,
+                        item.title.asString(),
                         style = t.titleS.copy(fontWeight = FontWeight.SemiBold),
                         color = c.text,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
                     TvText(
-                        item.subtitle,
+                        item.subtitle.asString(),
                         style = t.metaS.copy(fontSize = 13.sp),
                         color = c.textMuted,
                         maxLines = 1,
@@ -333,6 +338,7 @@ private fun toneColors(tone: IslandTone): ToneColors {
 fun BoxScope.IslandBadge(state: IslandUiState, modifier: Modifier = Modifier, offsetX: Int = 0, offsetY: Int = 0) {
     val alerts = IslandLogic.badgeItems(state)
     if (alerts.isEmpty()) return
+    val description = alerts.first().description.asString()
     Box(
         modifier
             .align(Alignment.CenterEnd)
@@ -342,7 +348,7 @@ fun BoxScope.IslandBadge(state: IslandUiState, modifier: Modifier = Modifier, of
                 translationY = offsetY.dp.toPx()
             }
             .semantics(mergeDescendants = true) {
-                contentDescription = alerts.first().description
+                contentDescription = description
                 liveRegion = LiveRegionMode.Polite
             },
     ) { Capsule(alerts) }

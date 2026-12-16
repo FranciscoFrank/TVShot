@@ -50,6 +50,7 @@ import com.tvshot.launcher.core.design.TvIcon
 import com.tvshot.launcher.core.design.TvIcons
 import com.tvshot.launcher.core.design.TvShotTheme
 import com.tvshot.launcher.core.design.TvText
+import com.tvshot.launcher.core.i18n.asString
 
 /** Розмір плиток головного екрана (LN-7.5 «Звичайні / Компактні»). */
 enum class TileSize { Normal, Compact }
@@ -334,7 +335,7 @@ internal fun CompactAppTile(
                     )
                 }
             }
-            if (pinned) PinnedBody(spec, focused, entry.label, visual.subtitle(), plateContent)
+            if (pinned) PinnedBody(spec, focused, entry.label, visual.subtitle()?.asString(), plateContent)
             else GridBody(spec, focused, entry.label, plateContent)
         }
     }

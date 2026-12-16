@@ -67,7 +67,7 @@ data class FtpUiState(
     val connections: List<FtpConnection>,
     val freeSpace: UiText,
     /** Помилка запуску (порт зайнятий) замість рядка стану. */
-    val error: String? = null,
+    val error: UiText? = null,
     /** Підпис під вибором папки: чому флешка недоступна чи лише для читання. */
     val rootNote: UiText? = null,
     /** FTPS увімкнено (LN-18.5). */
@@ -107,7 +107,7 @@ fun FtpSettingsScreen(
     ) { first ->
         SectionList(Modifier.weight(1f)) {
             item(key = "enabled") {
-                val status = state.error ?: ftpStatusText(state.enabled, state.autoOff, state.nowMinutes).asString()
+                val status = state.error?.asString() ?: ftpStatusText(state.enabled, state.autoOff, state.nowMinutes).asString()
                 val stateText = stringResource(if (state.enabled) R.string.settings_state_on else R.string.settings_state_off)
                 SettingRow(
                     title = stringResource(R.string.settings_section_ftp_title),

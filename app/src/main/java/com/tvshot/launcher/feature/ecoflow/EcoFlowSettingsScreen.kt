@@ -50,6 +50,10 @@ import com.tvshot.launcher.core.design.TvButton
 import com.tvshot.launcher.core.design.TvShotTheme
 import com.tvshot.launcher.core.design.TvText
 import com.tvshot.launcher.feature.input.typeTarget
+import com.tvshot.launcher.R
+import androidx.compose.ui.res.stringResource
+import com.tvshot.launcher.core.i18n.UiText
+import com.tvshot.launcher.core.i18n.asString
 
 /** Що показати на екрані станції. */
 data class EcoFlowSettingsState(
@@ -57,9 +61,9 @@ data class EcoFlowSettingsState(
     val email: String?,
     val serialNumber: String?,
     /** Рядок стану («87 % · очікування», «не відповідає», «невірний пароль»). */
-    val status: String?,
+    val status: UiText?,
     val busy: Boolean,
-    val error: String?,
+    val error: UiText?,
 )
 
 /**
@@ -94,50 +98,50 @@ fun EcoFlowSettingsScreen(
             .padding(horizontal = sp.safeHorizontal, vertical = sp.safeVertical),
         verticalArrangement = Arrangement.spacedBy(sp.xxl),
     ) {
-        ScreenHeader(title = "Зарядна станція", onBack = onBack) {
+        ScreenHeader(title = stringResource(R.string.ecoflow_title), onBack = onBack) {
             TvText(clockText, style = t.clockM)
         }
         Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(sp.xxl)) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(sp.l)) {
-                Field("E-mail акаунта EcoFlow", email, { email = it }, KeyboardType.Email, requester = first)
+                Field(stringResource(R.string.ecoflow_field_email), email, { email = it }, KeyboardType.Email, requester = first)
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(sp.m)) {
                     Field(
-                        "Пароль",
+                        stringResource(R.string.ecoflow_field_password),
                         password, { password = it }, KeyboardType.Password,
                         masked = !shown, modifier = Modifier.weight(1f),
                     )
                     Chip(
-                        text = if (shown) "сховати" else "показати",
+                        text = stringResource(if (shown) R.string.ecoflow_hide else R.string.ecoflow_show),
                         selected = shown,
                         onClick = { shown = !shown },
-                        contentDescription = if (shown) "Сховати пароль" else "Показати пароль",
+                        contentDescription = stringResource(if (shown) R.string.ecoflow_hide_description else R.string.ecoflow_show_description),
                     )
                 }
-                Field("Серійний номер станції", serial, { serial = it }, KeyboardType.Ascii, onDone = submit)
+                Field(stringResource(R.string.ecoflow_field_serial), serial, { serial = it }, KeyboardType.Ascii, onDone = submit)
                 when {
-                    state.busy -> TvText("Вхід…", style = t.bodyS, color = c.textMuted)
-                    state.error != null -> TvText(state.error, style = t.bodyS, color = c.error)
-                    state.status != null -> TvText(state.status, style = t.body)
+                    state.busy -> TvText(stringResource(R.string.ecoflow_signing_in), style = t.bodyS, color = c.textMuted)
+                    state.error != null -> TvText(state.error.asString(), style = t.bodyS, color = c.error)
+                    state.status != null -> TvText(state.status.asString(), style = t.body)
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(sp.m)) {
                     TvButton(
-                        text = if (state.email != null) "Увійти знову" else "Увійти",
+                        text = stringResource(if (state.email != null) R.string.ecoflow_sign_in_again else R.string.ecoflow_sign_in),
                         onClick = submit,
                         primary = true,
-                        contentDescription = "Увійти в акаунт EcoFlow",
+                        contentDescription = stringResource(R.string.ecoflow_sign_in_description),
                     )
                     if (state.email != null) {
-                        TvButton(text = "Від'єднати станцію", onClick = { if (!state.busy) onSignOut() })
+                        TvButton(text = stringResource(R.string.ecoflow_sign_out), onClick = { if (!state.busy) onSignOut() })
                     }
                 }
             }
             Column(Modifier.width(400.dp)) {
                 HintCard(
-                    title = "Як це працює",
+                    title = stringResource(R.string.ecoflow_hint_title),
                     paragraphs = listOf(
-                        "Той самий акаунт, що в застосунку EcoFlow на телефоні. Серійний номер — у застосунку (Пристрій › Про пристрій) або на наліпці станції.",
-                        "Заряд з'являється на острівці збоку. Коли зникає світло чи сідає батарея, острівець розгортається.",
-                        "Пароль зберігається лише на приставці, зашифрованим, і в резервну копію не потрапляє.",
+                        stringResource(R.string.ecoflow_hint_account),
+                        stringResource(R.string.ecoflow_hint_island),
+                        stringResource(R.string.ecoflow_hint_password),
                     ),
                 )
             }

@@ -1,6 +1,7 @@
 package com.tvshot.launcher.feature.island
 
 import androidx.compose.runtime.Immutable
+import com.tvshot.launcher.core.i18n.UiText
 
 /** Колірний тон плашки: сигнальний (тривога), акцентний (відбій, у майбутньому заряд) чи спокій (синій). */
 enum class IslandTone { Alert, Accent, Calm }
@@ -21,11 +22,11 @@ data class IslandItem(
     /** Більше = важливіше: у розгорнутому вигляді показується лише найважливіший. */
     val priority: Int,
     /** Підпис під значком у згорнутому вигляді («12′»), `null` = лише значок. */
-    val compactLabel: String?,
-    val title: String,
-    val subtitle: String,
+    val compactLabel: UiText?,
+    val title: UiText,
+    val subtitle: UiText,
     /** Опис для озвучення (`contentDescription`). */
-    val description: String,
+    val description: UiText,
     /** Нове значення = нова подія: плашка розгортається знову. */
     val expandToken: Int,
     /** Скільки мс плашка лишається розгорнутою після події. */

@@ -118,11 +118,11 @@ internal fun MediaModel.sourceIds(): Set<String> =
 /** Корені, які обходить галерея: усі томи й внутрішня пам'ять. */
 internal fun MediaModel.galleryRoots(): List<File> = volumes.map { it.root } + listOfNotNull(internal?.root)
 
-private fun volumeSource(v: StorageVolume, name: String) = MediaSource(
+private fun volumeSource(v: StorageVolume, name: UiText) = MediaSource(
     id = v.id,
     mono = UiText.Raw(if (v.kind == VolumeKind.Sd) "SD" else "USB"),
     usb = v.kind == VolumeKind.Usb,
-    name = UiText.Raw(name),
+    name = name,
     meta = storageMeta(v.totalBytes, v.freeBytes),
     usedFraction = usedFraction(v.totalBytes, v.freeBytes),
     removable = true,

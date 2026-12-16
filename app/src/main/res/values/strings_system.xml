@@ -2,7 +2,7 @@
 <!--
   English strings of the Android system pages in Settings (LN-37.4). Keys: system_<page>_<element>.
 -->
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Shared by the system pages -->
     <string name="system_join_2">%1$s · %2$s</string>
     <string name="system_join_3">%1$s · %2$s · %3$s</string>
@@ -163,7 +163,7 @@
 
     <!-- About -->
     <string name="system_about_name_error_empty">The name cannot be empty</string>
-    <string name="system_about_name_error_long">No longer than %1$d characters</string>
+    <string name="system_about_name_error_long" tools:ignore="PluralsCandidate">No longer than %1$d characters</string>
     <string name="system_about_name_error_chars">Invalid characters</string>
     <string name="system_about_firmware_label">Firmware</string>
     <string name="system_about_build_date">Built on</string>
@@ -205,7 +205,7 @@
     <string name="system_about_name_dialog_hint">How phones and PCs see the box. OK on the field opens the keyboard</string>
     <string name="system_about_save">Save</string>
     <string name="system_about_pin_prompt">Enter the PIN to confirm</string>
-    <string name="system_about_pin_progress">%1$d of %2$d digits entered</string>
+    <string name="system_about_pin_progress" tools:ignore="PluralsCandidate">%1$d of %2$d digits entered</string>
     <string name="system_about_pin_locked">Too many attempts. Try again in %1$d s</string>
     <string name="system_about_pin_wrong">Wrong PIN. Attempts left: %1$d</string>
     <string name="system_about_pin_erase">Delete</string>

@@ -9,6 +9,7 @@ import androidx.compose.runtime.Immutable
 import com.tvshot.launcher.core.system.NetworkKind
 import java.io.File
 import java.net.NetworkInterface
+import com.tvshot.launcher.core.i18n.UiText
 
 /** Дані одного підключення (Ethernet або Wi-Fi) для панелі «Розширеного» режиму. */
 @Immutable
@@ -22,7 +23,7 @@ data class InterfaceDetails(
     val gateway: String?,
     val dns: List<String>,
     /** Готовий рядок швидкості лінку або `null`. */
-    val linkSpeed: String?,
+    val linkSpeed: UiText?,
     val hasInternet: Boolean,
     /** Лише Wi-Fi. */
     val ssid: String? = null,

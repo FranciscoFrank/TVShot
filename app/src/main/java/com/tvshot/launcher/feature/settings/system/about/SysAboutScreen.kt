@@ -72,6 +72,7 @@ internal fun SysAboutScreen(
 ) {
     val context = LocalContext.current
     val power = graph.powerControl
+    val rebootFailed = PowerLogic.note(com.tvshot.launcher.core.system.PowerBlock.Failed).asString()
     val factory = remember(context) { FactoryReset(context) }
     val canWriteSecure = remember(context) {
         context.checkSelfPermission(android.Manifest.permission.WRITE_SECURE_SETTINGS) == android.content.pm.PackageManager.PERMISSION_GRANTED
@@ -107,7 +108,7 @@ internal fun SysAboutScreen(
                 SysInfoCard(
                     label = Build.MODEL,
                     lines = buildList {
-                        facts?.let { addAll(DeviceInfoFormat.rows(it)) }
+                        facts?.let { addAll(DeviceInfoFormat.rows(it).map { (k, v) -> k.asString() to v.asString() }) }
                         add("TV-Shot" to BuildConfig.VERSION_NAME)
                     },
                 )
@@ -149,7 +150,7 @@ internal fun SysAboutScreen(
             } else {
                 ActionRow(
                     title = stringResource(R.string.system_about_reboot_title),
-                    subtitle = PowerLogic.note(rebootBlock),
+                    subtitle = PowerLogic.note(rebootBlock).asString(),
                     requester = rebootRow,
                     onClick = {},
                     trailing = { SystemSignatureChip() },
@@ -191,7 +192,7 @@ internal fun SysAboutScreen(
                 text = stringResource(R.string.system_about_reboot_dialog_text),
                 confirmLabel = stringResource(R.string.system_about_reboot_title),
                 error = error,
-                onConfirm = { if (!power.reboot()) error = PowerLogic.note(com.tvshot.launcher.core.system.PowerBlock.Failed) },
+                onConfirm = { if (!power.reboot()) error = rebootFailed },
                 onDismiss = { step = Step.None },
             )
             Step.ResetLauncher -> AboutConfirmDialog(

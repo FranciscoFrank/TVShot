@@ -14,6 +14,7 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import com.tvshot.launcher.core.i18n.UkText
 
 private fun alertsSample() = File("src/test/resources/alerts/aiu-alerts.json").readText()
 private fun regionsAsset() = File("src/main/assets/${AlertRegionTree.ASSET}").readText()
@@ -303,18 +304,18 @@ class AlertTrackerTest {
 
 class AlertFormatTest {
     @Test fun long() {
-        assertEquals("0 хв", AlertFormat.long(0))
-        assertEquals("12 хв", AlertFormat.long(12))
-        assertEquals("1 год", AlertFormat.long(60))
-        assertEquals("3 год 5 хв", AlertFormat.long(185))
-        assertEquals("2 д", AlertFormat.long(2 * 24 * 60))
-        assertEquals("1 д 2 год", AlertFormat.long(26 * 60 + 10))
+        assertEquals("0 хв", UkText.of(AlertFormat.long(0)))
+        assertEquals("12 хв", UkText.of(AlertFormat.long(12)))
+        assertEquals("1 год", UkText.of(AlertFormat.long(60)))
+        assertEquals("3 год 5 хв", UkText.of(AlertFormat.long(185)))
+        assertEquals("2 д", UkText.of(AlertFormat.long(2 * 24 * 60)))
+        assertEquals("1 д 2 год", UkText.of(AlertFormat.long(26 * 60 + 10)))
     }
 
     @Test fun compact() {
-        assertEquals("12′", AlertFormat.compact(12))
-        assertEquals("3г", AlertFormat.compact(185))
-        assertEquals("2д", AlertFormat.compact(2 * 24 * 60 + 5))
+        assertEquals("12′", UkText.of(AlertFormat.compact(12)))
+        assertEquals("3г", UkText.of(AlertFormat.compact(185)))
+        assertEquals("2д", UkText.of(AlertFormat.compact(2 * 24 * 60 + 5)))
     }
 }
 

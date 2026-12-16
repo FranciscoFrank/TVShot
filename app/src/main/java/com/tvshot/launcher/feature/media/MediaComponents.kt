@@ -55,7 +55,6 @@ import com.tvshot.launcher.core.design.TvIcon
 import com.tvshot.launcher.core.design.TvIcons
 import com.tvshot.launcher.core.design.TvShotTheme
 import com.tvshot.launcher.core.design.TvText
-import com.tvshot.launcher.core.design.ProgressTrack
 
 /**
  * Картка накопичувача (макет Media, сайдбар): значок 52/r16, назва, `meta`, смужка заповнення.

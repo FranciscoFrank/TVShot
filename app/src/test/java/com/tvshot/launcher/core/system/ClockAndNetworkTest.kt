@@ -5,6 +5,7 @@ import java.time.LocalDateTime
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
+import com.tvshot.launcher.core.i18n.UkText
 
 class ClockAndNetworkTest {
     @Test
@@ -66,8 +67,8 @@ class ClockAndNetworkTest {
 
     @Test
     fun volumeSizeLabel() {
-        assertEquals("32 ГБ", formatVolumeSize(32_000_000_000L))
-        assertEquals("512 МБ", formatVolumeSize(512_000_000L))
+        assertEquals("32 ГБ", UkText.of(formatVolumeSize(32_000_000_000L)))
+        assertEquals("512 МБ", UkText.of(formatVolumeSize(512_000_000L)))
         assertNull(formatVolumeSize(0))
     }
 }

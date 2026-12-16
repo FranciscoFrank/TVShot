@@ -1,13 +1,14 @@
 package com.tvshot.launcher.feature.settings
 
 import com.tvshot.launcher.R
-import com.tvshot.launcher.core.design.label
+import com.tvshot.launcher.core.design.labelRes
 import com.tvshot.launcher.core.i18n.UiText
 import com.tvshot.launcher.core.design.Accent
 import com.tvshot.launcher.core.design.AnimationMode
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import com.tvshot.launcher.core.i18n.UkText
 
 class SettingsModelTest {
 
@@ -76,8 +77,8 @@ class SettingsModelTest {
 
     @Test
     fun labels_followTheEnums() {
-        assertEquals(listOf("Олива", "Мох", "Хакі"), Accent.entries.map { it.label() })
-        assertEquals(listOf("Повні", "Легкі", "Вимкнені"), AnimationMode.entries.map { it.label() })
+        assertEquals(listOf("Олива", "Мох", "Хакі"), Accent.entries.map { UkText.uk(UiText.res(it.labelRes())) })
+        assertEquals(listOf("Повні", "Легкі", "Вимкнені"), AnimationMode.entries.map { UkText.uk(UiText.res(it.labelRes())) })
         assertEquals(UiText.res(R.string.settings_animation_hint_light), AnimationMode.Light.hint())
     }
 

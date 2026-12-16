@@ -1,6 +1,8 @@
 package com.tvshot.launcher.core.system
 
 import android.content.Context
+import com.tvshot.launcher.core.i18n.UiText
+import com.tvshot.launcher.R
 import android.os.Build
 import android.os.Environment
 import android.os.StatFs
@@ -43,56 +45,56 @@ object DeviceInfoFormat {
         "0xd08" to "A72",
     )
 
-    fun cpu(platform: String?, cpuPart: String?, cores: Int?): String? {
-        val soc = platform?.lowercase(Locale.ROOT)?.let { socByPlatform[it] ?: it }
+    fun cpu(platform: String?, cpuPart: String?, cores: Int?): UiText? {
+        val soc = platform?.lowercase(Locale.ROOT)?.let { UiText.Raw(socByPlatform[it] ?: it) }
         val core = cpuPart?.lowercase(Locale.ROOT)?.let(coreByPart::get)
         val count = when {
             cores == null -> null
-            core != null -> "$cores×$core"
-            else -> "ядер: $cores"
+            core != null -> UiText.Raw("$cores×$core")
+            else -> UiText.res(R.string.core_device_cores, cores)
         }
-        return listOfNotNull(soc, count).joinToString(" · ").ifEmpty { null }
+        return listOfNotNull(soc, count).joinedDot()
     }
 
     /** `1512000` kHz → «1,5 ГГц». */
-    fun frequency(khz: Long?): String? = when {
+    fun frequency(khz: Long?): UiText? = when {
         khz == null || khz <= 0 -> null
-        khz >= 1_000_000 -> String.format(Locale.ROOT, "%.1f ГГц", khz / 1e6).replace('.', ',')
-        else -> "${khz / 1000} МГц"
+        khz >= 1_000_000 -> UiText.res(R.string.core_device_ghz, khz / 1e6)
+        else -> UiText.res(R.string.core_device_mhz, khz / 1000)
     }
 
     /** Номінал (найближчий степінь двійки в ГБ) і те, що бачить система: «1 ГБ (818 МБ)». */
-    fun memory(totalBytes: Long?): String? {
+    fun memory(totalBytes: Long?): UiText? {
         if (totalBytes == null || totalBytes <= 0) return null
         val mb = Math.round(totalBytes / (1024.0 * 1024))
         var nominalGb = 1L
         while (nominalGb * 1024 < mb) nominalGb *= 2
-        return "$nominalGb ГБ ($mb МБ)"
+        return UiText.res(R.string.core_device_memory_value, nominalGb, mb)
     }
 
     /** Розмір `/data`: «4,6 ГБ». */
-    fun storage(totalBytes: Long?): String? {
+    fun storage(totalBytes: Long?): UiText? {
         if (totalBytes == null || totalBytes <= 0) return null
         val gb = totalBytes / (1024.0 * 1024 * 1024)
-        return String.format(Locale.ROOT, "%.1f ГБ", gb).replace('.', ',')
+        return UiText.res(R.string.core_device_gb, gb)
     }
 
-    fun android(release: String, is64Bit: Boolean): String = "$release · ${if (is64Bit) 64 else 32}-біт"
+    fun android(release: String, is64Bit: Boolean): UiText = UiText.res(R.string.core_device_android_bits, release, if (is64Bit) 64 else 32)
 
-    fun adbHint(enabled: Boolean, tcpPort: Int?): String = when {
-        !enabled -> "вимкнено · змінюється в параметрах розробника"
-        tcpPort != null && tcpPort > 0 -> "порт $tcpPort · вимкни після налагодження"
-        else -> "лише USB · мережевий порт не відкрито"
+    fun adbHint(enabled: Boolean, tcpPort: Int?): UiText = when {
+        !enabled -> UiText.res(R.string.core_device_adb_off)
+        tcpPort != null && tcpPort > 0 -> UiText.res(R.string.core_device_adb_port, tcpPort)
+        else -> UiText.res(R.string.core_device_adb_usb_only)
     }
 
-    fun rows(f: DeviceFacts): List<Pair<String, String>> = buildList {
-        cpu(f.platform, f.cpuPart, f.cores)?.let { add("Процесор" to it) }
-        frequency(f.maxFreqKhz)?.let { add("Частота" to it) }
-        memory(f.memTotalBytes)?.let { add("Памʼять" to it) }
-        storage(f.dataTotalBytes)?.let { add("Сховище /data" to it) }
-        add("Android" to android(f.androidRelease, f.is64Bit))
-        f.securityPatch?.takeIf { it.isNotBlank() }?.let { add("Патч безпеки" to it) }
-        f.wifiChip?.takeIf { it.isNotBlank() }?.let { add("Wi-Fi" to it) }
+    fun rows(f: DeviceFacts): List<Pair<UiText, UiText>> = buildList {
+        cpu(f.platform, f.cpuPart, f.cores)?.let { add(UiText.res(R.string.core_device_row_cpu) to it) }
+        frequency(f.maxFreqKhz)?.let { add(UiText.res(R.string.core_device_row_frequency) to it) }
+        memory(f.memTotalBytes)?.let { add(UiText.res(R.string.core_device_row_memory) to it) }
+        storage(f.dataTotalBytes)?.let { add(UiText.res(R.string.core_device_row_storage) to it) }
+        add(UiText.Raw("Android") to android(f.androidRelease, f.is64Bit))
+        f.securityPatch?.takeIf { it.isNotBlank() }?.let { add(UiText.res(R.string.core_device_row_patch) to UiText.Raw(it)) }
+        f.wifiChip?.takeIf { it.isNotBlank() }?.let { add(UiText.Raw("Wi-Fi") to UiText.Raw(it)) }
     }
 
     /** Значення `CPU part` з `/proc/cpuinfo`. */

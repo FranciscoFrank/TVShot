@@ -64,7 +64,7 @@ import com.tvshot.launcher.core.design.scrollShade
 import com.tvshot.launcher.core.design.scrollShadeColor
 import com.tvshot.launcher.core.design.ScreenHeader
 import com.tvshot.launcher.core.design.SectionLabel
-import com.tvshot.launcher.core.design.label
+import com.tvshot.launcher.core.design.labelRes
 import com.tvshot.launcher.core.design.Accent
 import com.tvshot.launcher.core.design.Focus
 import com.tvshot.launcher.core.design.Radii
@@ -527,7 +527,7 @@ private fun AccentChip(accent: Accent, selected: Boolean, onClick: () -> Unit) {
     val swatch = accentColors(c.mode, accent).strong
     TvFocusSurface(
         onClick = onClick,
-        contentDescription = if (selected) stringResource(R.string.settings_row_selected, accent.label()) else accent.label(),
+        contentDescription = stringResource(accent.labelRes()).let { name -> if (selected) stringResource(R.string.settings_row_selected, name) else name },
         modifier = Modifier.height(48.dp),
         radius = Radii.panel,
         scale = 1f,
@@ -547,7 +547,7 @@ private fun AccentChip(accent: Accent, selected: Boolean, onClick: () -> Unit) {
         ) {
             Box(Modifier.size(28.dp).background(swatch, CircleShape))
             TvText(
-                accent.label(),
+                stringResource(accent.labelRes()),
                 style = TvShotTheme.typography.bodyS.copy(
                     fontWeight = if (selected) FontWeight.Medium else FontWeight.Normal,
                 ),

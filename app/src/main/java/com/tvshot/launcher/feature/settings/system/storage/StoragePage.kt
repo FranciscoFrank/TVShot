@@ -180,7 +180,7 @@ internal fun StoragePage(
             return@SysPageScaffold
         }
         val vols = volumes.orEmpty()
-        val names = volumeDisplayNames(vols)
+        val names = volumeDisplayNames(vols).map { it.asString() }
         SectionList(Modifier.weight(1f)) {
             item(key = "memory") {
                 breakdown?.let { MemoryCard(it, counting, done, pkgs.size, allFailed, scan, first) }

@@ -1,7 +1,7 @@
 package com.tvshot.launcher.feature.settings
 
 import com.tvshot.launcher.core.system.ClockContent
-import com.tvshot.launcher.core.design.label
+import com.tvshot.launcher.core.design.labelRes
 import com.tvshot.launcher.core.i18n.UiText
 import com.tvshot.launcher.R
 import com.tvshot.launcher.core.system.DateFormatChoice
@@ -224,7 +224,7 @@ fun fakeIdleState() = IdleUiState(
     timeout = IdleTimeout.Minutes15,
     timeoutWritable = true,
     photoSource = IdlePhotoSource.Accent,
-    collectionLabel = UiText.plural(R.plurals.settings_idle_collection_label_count, 21, Accent.Olive.label(), 21),
+    collectionLabel = UiText.plural(R.plurals.settings_idle_collection_label_count, 21, UiText.res(Accent.Olive.labelRes()), 21),
     folderLabel = "Карпати",
     clockContent = IdleClockContent.TimeAndDate,
     seconds = false,

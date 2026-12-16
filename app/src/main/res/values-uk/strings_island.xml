@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="island_description">Острівець: %1$s</string>
+    <string name="island_description_calm">спокійно</string>
+    <string name="island_alert_none_title">Тривоги немає</string>
+    <string name="island_alert_none_description">Тривоги немає, %1$s</string>
+    <string name="island_alert_active_title">Повітряна тривога</string>
+    <string name="island_alert_active_subtitle">%1$s · %2$s</string>
+    <string name="island_alert_active_description">Повітряна тривога, %1$s, %2$s</string>
+    <string name="island_alert_clear_title">Відбій тривоги</string>
+    <string name="island_alert_clear_subtitle">тривала %1$s</string>
+    <string name="island_alert_clear_description">Відбій тривоги, %1$s, тривала %2$s</string>
+    <string name="island_eco_down_title">Станція не відповідає</string>
+    <string name="island_eco_last_soc">востаннє %1$d %%</string>
+    <string name="island_eco_offline">вимкнена чи без Wi-Fi</string>
+    <string name="island_eco_down_description">Зарядна станція не відповідає</string>
+    <string name="island_eco_grid_lost">Світло зникло</string>
+    <string name="island_eco_grid_restored">Світло є</string>
+    <string name="island_eco_low">Мало заряду</string>
+    <string name="island_eco_full">Станцію заряджено</string>
+    <string name="island_eco_default">Станція</string>
+    <string name="island_eco_compact">%1$d%%</string>
+    <string name="island_eco_title_soc">%1$s · %2$d %%</string>
+    <string name="island_eco_description">Зарядна станція, %1$d відсотків, %2$s</string>
+    <string name="island_eco_charging">заряджається</string>
+    <string name="island_eco_until_full">до повної %1$s</string>
+    <string name="island_eco_watts">%1$d Вт</string>
+    <string name="island_eco_remaining">ще %1$s</string>
+    <string name="island_eco_discharging">розряджається</string>
+    <string name="island_eco_idle">очікування</string>
+</resources>

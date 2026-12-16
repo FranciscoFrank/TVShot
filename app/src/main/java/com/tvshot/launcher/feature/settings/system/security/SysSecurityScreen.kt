@@ -164,7 +164,7 @@ private fun PermissionCountsRow(counts: Map<PermissionGroup, Int>?) {
         horizontalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.m),
     ) {
         for (group in PermissionGroup.entries) {
-            CountCard(group.label, counts?.get(group)?.toString() ?: "…")
+            CountCard(stringResource(group.label), counts?.get(group)?.toString() ?: "…")
         }
     }
 }

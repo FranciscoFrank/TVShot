@@ -55,6 +55,9 @@ internal val Context.settingsDataStore by preferencesDataStore(name = "settings"
  */
 class AppGraph(context: Context) {
     private val appContext = context.applicationContext
+
+    /** Resources for resolving [com.tvshot.launcher.core.i18n.UiText] in ViewModels that still hold plain strings. */
+    val resources: android.content.res.Resources get() = appContext.resources
     val appRepository = AppRepository(appContext)
     val imageLoader = AppImageLoader(appContext)
     val deviceInfoReader = com.tvshot.launcher.core.system.DeviceInfoReader(appContext)

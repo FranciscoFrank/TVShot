@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="weather_header_settings">Налаштування</string>
+    <string name="weather_crumb_home">Головний екран ›</string>
+    <string name="weather_title">Погода</string>
+    <string name="weather_intro">Місто для віджета біля годинника. Дані: Open-Meteo, без реєстрації.</string>
+    <string name="weather_show_title">Показувати погоду</string>
+    <string name="weather_show_subtitle">біля годинника на головному екрані</string>
+    <string name="weather_city_description">%1$s, %2$s</string>
+    <string name="weather_popular">Популярні</string>
+    <string name="weather_units">Одиниці</string>
+    <string name="weather_units_description">Одиниці температури</string>
+    <string name="weather_hint_title">Пульт і пошук</string>
+    <string name="weather_hint_typing">Друкувати пультом довго, тому зверху популярні міста.</string>
+    <string name="weather_hint_letters">Достатньо 2–3 літер.</string>
+    <string name="weather_search_description">Пошук міста</string>
+    <string name="weather_search_loading">Шукаю…</string>
+    <string name="weather_search_empty">Нічого не знайдено</string>
+    <string name="weather_search_error">Не вдалося виконати пошук. Перевірте мережу.</string>
+    <string name="weather_now_label">Зараз на головному</string>
+    <string name="weather_not_loaded">Погоду ще не завантажено</string>
+    <string name="weather_now_summary">%1$s, %2$s · %3$s</string>
+    <string name="weather_updated">оновлено о %1$02d:%2$02d</string>
+</resources>

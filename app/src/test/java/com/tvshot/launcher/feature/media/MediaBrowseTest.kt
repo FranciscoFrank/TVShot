@@ -15,6 +15,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import com.tvshot.launcher.core.i18n.UkText
 
 class MediaBrowseTest {
     private val root = "/storage/ABCD"
@@ -114,10 +115,7 @@ class MediaBrowseTest {
         val ui = buildMediaUiState(
             model(MediaListing.Loaded(emptyList()), MediaFilter.Video).copy(nav = MediaNavState("usb", "$root/Фільми")),
         )
-        assertEquals(
-            listOf(UiText.Raw("USB-накопичувач"), UiText.Raw("Фільми"), UiText.res(R.string.media_filter_video)),
-            ui.breadcrumbs,
-        )
+        assertEquals(listOf("USB-накопичувач", "Фільми", "Відео"), ui.breadcrumbs.map(UkText::uk))
     }
 
     @Test fun sortCyclesThroughAllOrders() {

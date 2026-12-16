@@ -114,7 +114,7 @@ fun IdleSettingsScreen(
             item(key = "timeout") {
                 SegmentedSettingRow(
                     title = stringResource(R.string.settings_idle_timeout),
-                    options = idleTimeoutOptions,
+                    options = idleTimeoutOptions.map { stringResource(it) },
                     selectedIndex = state.timeout?.ordinal ?: -1,
                     onSelect = { actions.onTimeout(IdleTimeout.entries[it]) },
                     subtitle = stringResource(if (state.timeoutWritable) R.string.settings_idle_timeout_hint else R.string.settings_idle_timeout_system),

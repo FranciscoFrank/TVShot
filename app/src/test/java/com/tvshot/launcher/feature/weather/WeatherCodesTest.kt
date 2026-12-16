@@ -2,6 +2,7 @@ package com.tvshot.launcher.feature.weather
 
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import com.tvshot.launcher.core.i18n.UkText
 
 class WeatherCodesTest {
     @Test fun clearDayAndNight() {
@@ -61,7 +62,7 @@ class WeatherCodesTest {
     }
 
     @Test fun updatedLabel() {
-        assertEquals("оновлено о 12:40", WeatherFormat.updated(12, 40))
-        assertEquals("оновлено о 09:05", WeatherFormat.updated(9, 5))
+        assertEquals("оновлено о 12:40", UkText.of(WeatherFormat.updated(12, 40)))
+        assertEquals("оновлено о 09:05", UkText.of(WeatherFormat.updated(9, 5)))
     }
 }

@@ -1,5 +1,8 @@
 package com.tvshot.launcher.core.system.net
 
+import com.tvshot.launcher.R
+import com.tvshot.launcher.core.i18n.UiText
+
 /** Чисті функції форматування мережевих даних (без Android, тестуються на JVM). */
 
 private const val RSSI_MIN = -100
@@ -20,8 +23,8 @@ fun levelFromRssi(rssi: Int?): Int? {
 }
 
 /** `-58 dBm · 3 з 3`; без рівня лише dBm. */
-fun formatSignal(rssi: Int, level: Int?): String =
-    if (level == null) "$rssi dBm" else "$rssi dBm · $level з $WIFI_MAX_LEVEL"
+fun formatSignal(rssi: Int, level: Int?): UiText =
+    if (level == null) UiText.res(R.string.core_signal_dbm, rssi) else UiText.res(R.string.core_signal_dbm_level, rssi, level, WIFI_MAX_LEVEL)
 
 /** MAC з байтів: `AA:BB:CC:DD:EE:FF`. `null` для порожнього, нульового й «замаскованого» значення. */
 fun formatMac(bytes: ByteArray?): String? {
@@ -45,7 +48,7 @@ fun cleanSsid(raw: String?): String? {
 }
 
 /** `1000 Мбіт/с`; `null`, якщо швидкість невідома. */
-fun formatSpeed(mbps: Int?): String? = if (mbps == null || mbps <= 0) null else "$mbps Мбіт/с"
+fun formatSpeed(mbps: Int?): UiText? = if (mbps == null || mbps <= 0) null else UiText.res(R.string.core_speed_mbps, mbps)
 
 /** IPv4 і IPv6 окремо. */
 data class AddressLists(val v4: List<String>, val v6: List<String>)

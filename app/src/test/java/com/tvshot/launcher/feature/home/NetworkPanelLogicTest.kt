@@ -7,12 +7,13 @@ import com.tvshot.launcher.core.system.net.InterfaceDetails
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
+import com.tvshot.launcher.core.i18n.UkText
 
 class NetworkPanelLogicTest {
     private val eth = InterfaceDetails(
         kind = NetworkKind.Ethernet, ifaceName = "eth0",
         ipv4 = listOf("192.168.0.111"), ipv6 = emptyList(), mac = "00:11:22:33:44:55",
-        gateway = "192.168.0.1", dns = listOf("8.8.8.8", "1.1.1.1"), linkSpeed = "100 Мбіт/с", hasInternet = true,
+        gateway = "192.168.0.1", dns = listOf("8.8.8.8", "1.1.1.1"), linkSpeed = UiText.res(R.string.core_speed_mbps, 100), hasInternet = true,
     )
 
     private fun rows(d: InterfaceDetails) = networkRows(d).associate { it.label to it.values }
@@ -29,7 +30,7 @@ class NetworkPanelLogicTest {
         assertEquals(raw("192.168.0.111"), r[key("IPv4")])
         assertEquals(raw("00:11:22:33:44:55"), r[key("MAC")])
         assertEquals(raw("8.8.8.8", "1.1.1.1"), r[key("DNS")])
-        assertEquals(raw("100 Мбіт/с"), r[UiText.res(R.string.home_netpanel_row_speed)])
+        assertEquals(listOf("100 Мбіт/с"), r[UiText.res(R.string.home_netpanel_row_speed)]?.map(UkText::uk))
         assertNull(r[key("IPv6")])
         assertNull(r[key("SSID")])
     }
@@ -41,7 +42,7 @@ class NetworkPanelLogicTest {
         )
         val r = rows(w)
         assertEquals(raw("Home"), r[key("SSID")])
-        assertEquals(raw("-58 dBm · 3 з 3"), r[UiText.res(R.string.home_netpanel_row_signal)])
+        assertEquals(listOf("-58 dBm · 3 з 3"), r[UiText.res(R.string.home_netpanel_row_signal)]?.map(UkText::uk))
         assertEquals(raw("2001:db8::2"), r[key("IPv6")])
         assertEquals(raw("—"), r[key("MAC")])
         assertEquals(raw("—"), r[UiText.res(R.string.home_netpanel_row_gateway)])

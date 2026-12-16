@@ -36,14 +36,14 @@ fun networkRows(d: InterfaceDetails): List<NetworkRow> = buildList {
     add(NetworkRow(UiText.res(R.string.home_netpanel_row_internet), listOf(internet)))
     if (d.kind == NetworkKind.WiFi && d.ssid != null) add(NetworkRow(raw("SSID"), listOf(raw(d.ssid))))
     if (d.kind == NetworkKind.WiFi && d.rssi != null) {
-        add(NetworkRow(UiText.res(R.string.home_netpanel_row_signal), listOf(raw(formatSignal(d.rssi, d.level)))))
+        add(NetworkRow(UiText.res(R.string.home_netpanel_row_signal), listOf(formatSignal(d.rssi, d.level))))
     }
     add(NetworkRow(raw("IPv4"), raws(d.ipv4.ifEmpty { listOf(NONE) })))
     if (d.ipv6.isNotEmpty()) add(NetworkRow(raw("IPv6"), raws(d.ipv6)))
     add(NetworkRow(raw("MAC"), listOf(raw(d.mac ?: NONE))))
     add(NetworkRow(UiText.res(R.string.home_netpanel_row_gateway), listOf(raw(d.gateway ?: NONE))))
     add(NetworkRow(raw("DNS"), raws(d.dns.ifEmpty { listOf(NONE) })))
-    if (d.linkSpeed != null) add(NetworkRow(UiText.res(R.string.home_netpanel_row_speed), listOf(raw(d.linkSpeed))))
+    if (d.linkSpeed != null) add(NetworkRow(UiText.res(R.string.home_netpanel_row_speed), listOf(d.linkSpeed)))
 }
 
 /** Мінімальний інтервал між читаннями даних, поки панель відкрита. */

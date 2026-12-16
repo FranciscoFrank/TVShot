@@ -7,6 +7,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import com.tvshot.launcher.core.i18n.UkText
 
 class EcoFlowFormTest {
     @Test
@@ -19,8 +20,8 @@ class EcoFlowFormTest {
 
     @Test
     fun statusPrefersAuthProblemThenLink() {
-        assertEquals("EcoFlow більше не приймає пароль: увійдіть знову", statusText(StationState(problem = StationProblem.Auth)))
-        assertEquals("Станція не відповідає (вимкнена чи без Wi-Fi)", statusText(StationState(link = LinkState(down = true))))
-        assertEquals("Під'єднано, чекаю даних від станції…", statusText(StationState()))
+        assertEquals("EcoFlow більше не приймає пароль: увійдіть знову", UkText.of(statusText(StationState(problem = StationProblem.Auth))))
+        assertEquals("Станція не відповідає (вимкнена чи без Wi-Fi)", UkText.of(statusText(StationState(link = LinkState(down = true)))))
+        assertEquals("Під'єднано, чекаю даних від станції…", UkText.of(statusText(StationState())))
     }
 }

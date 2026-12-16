@@ -17,6 +17,8 @@ import com.tvshot.launcher.core.data.ecoflow.StationProblem
 import com.tvshot.launcher.core.data.ecoflow.StationState
 import com.tvshot.launcher.feature.island.EcoFlowIsland
 import kotlinx.coroutines.launch
+import com.tvshot.launcher.R
+import com.tvshot.launcher.core.i18n.UiText
 
 /** Екран станції на справжніх даних; поки він відкритий, з'єднання теж живе — видно стан. */
 @Composable
@@ -31,7 +33,7 @@ fun EcoFlowSettingsRoute(graph: AppGraph, clockText: String, onBack: () -> Unit)
     }
     val scope = rememberCoroutineScope()
     var busy by remember { mutableStateOf(false) }
-    var error by remember { mutableStateOf<String?>(null) }
+    var error by remember { mutableStateOf<UiText?>(null) }
     EcoFlowSettingsScreen(
         state = EcoFlowSettingsState(
             email = account?.email,
@@ -47,8 +49,8 @@ fun EcoFlowSettingsRoute(graph: AppGraph, clockText: String, onBack: () -> Unit)
             scope.launch {
                 error = when (val r = repo.signIn(email, password, serial)) {
                     SignInResult.Ok -> null
-                    SignInResult.BadCredentials -> "EcoFlow не прийняв e-mail чи пароль"
-                    is SignInResult.Failed -> "Не вдалося з'єднатися з EcoFlow: ${r.message}"
+                    SignInResult.BadCredentials -> UiText.res(R.string.ecoflow_error_bad_credentials)
+                    is SignInResult.Failed -> UiText.res(R.string.ecoflow_error_connect, r.message)
                 }
                 busy = false
             }
@@ -59,10 +61,10 @@ fun EcoFlowSettingsRoute(graph: AppGraph, clockText: String, onBack: () -> Unit)
 }
 
 /** Рядок стану під формою. */
-internal fun statusText(s: StationState): String = when {
-    s.problem == StationProblem.Auth -> "EcoFlow більше не приймає пароль: увійдіть знову"
-    s.link.down -> "Станція не відповідає (вимкнена чи без Wi-Fi)"
-    s.snapshot?.socPercent != null -> "Під'єднано · ${s.snapshot.socPercent} % · ${EcoFlowIsland.subtitle(s.snapshot)}"
-    s.problem == StationProblem.Network -> "Немає зв'язку з EcoFlow, пробую ще"
-    else -> "Під'єднано, чекаю даних від станції…"
+internal fun statusText(s: StationState): UiText = when {
+    s.problem == StationProblem.Auth -> UiText.res(R.string.ecoflow_status_auth)
+    s.link.down -> UiText.res(R.string.ecoflow_status_down)
+    s.snapshot?.socPercent != null -> UiText.res(R.string.ecoflow_status_connected, s.snapshot.socPercent, EcoFlowIsland.subtitle(s.snapshot))
+    s.problem == StationProblem.Network -> UiText.res(R.string.ecoflow_status_network)
+    else -> UiText.res(R.string.ecoflow_status_waiting)
 }

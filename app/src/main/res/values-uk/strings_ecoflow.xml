@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ecoflow_title">Зарядна станція</string>
+    <string name="ecoflow_field_email">E-mail акаунта EcoFlow</string>
+    <string name="ecoflow_field_password">Пароль</string>
+    <string name="ecoflow_field_serial">Серійний номер станції</string>
+    <string name="ecoflow_show">показати</string>
+    <string name="ecoflow_hide">сховати</string>
+    <string name="ecoflow_show_description">Показати пароль</string>
+    <string name="ecoflow_hide_description">Сховати пароль</string>
+    <string name="ecoflow_signing_in">Вхід…</string>
+    <string name="ecoflow_sign_in">Увійти</string>
+    <string name="ecoflow_sign_in_again">Увійти знову</string>
+    <string name="ecoflow_sign_in_description">Увійти в акаунт EcoFlow</string>
+    <string name="ecoflow_sign_out">Від\'єднати станцію</string>
+    <string name="ecoflow_hint_title">Як це працює</string>
+    <string name="ecoflow_hint_account">Той самий акаунт, що в застосунку EcoFlow на телефоні. Серійний номер — у застосунку (Пристрій › Про пристрій) або на наліпці станції.</string>
+    <string name="ecoflow_hint_island">Заряд з\'являється на острівці збоку. Коли зникає світло чи сідає батарея, острівець розгортається.</string>
+    <string name="ecoflow_hint_password">Пароль зберігається лише на приставці, зашифрованим, і в резервну копію не потрапляє.</string>
+    <string name="ecoflow_error_bad_credentials">EcoFlow не прийняв e-mail чи пароль</string>
+    <string name="ecoflow_error_connect">Не вдалося з\'єднатися з EcoFlow: %1$s</string>
+    <string name="ecoflow_status_auth">EcoFlow більше не приймає пароль: увійдіть знову</string>
+    <string name="ecoflow_status_down">Станція не відповідає (вимкнена чи без Wi-Fi)</string>
+    <string name="ecoflow_status_connected">Під\'єднано · %1$d %% · %2$s</string>
+    <string name="ecoflow_status_network">Немає зв\'язку з EcoFlow, пробую ще</string>
+    <string name="ecoflow_status_waiting">Під\'єднано, чекаю даних від станції…</string>
+</resources>

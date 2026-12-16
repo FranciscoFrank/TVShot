@@ -1,6 +1,7 @@
 package com.tvshot.launcher.core.ftp
 
 import androidx.compose.runtime.Immutable
+import com.tvshot.launcher.core.i18n.UiText
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
@@ -41,7 +42,7 @@ data class FtpRuntimeState(
     val running: Boolean = false,
     /** Коли сервер запущено (мс, wall clock); для підпису автовимкнення. */
     val startedAt: Long = 0,
-    val error: String? = null,
+    val error: UiText? = null,
     val connections: List<FtpConnectionInfo> = emptyList(),
 )
 
@@ -51,7 +52,7 @@ class FtpRuntime(private val now: () -> Long = System::currentTimeMillis) : FtpE
     val state: StateFlow<FtpRuntimeState> = _state
 
     fun started() = _state.update { FtpRuntimeState(running = true, startedAt = now()) }
-    fun failed(message: String) = _state.update { FtpRuntimeState(error = message) }
+    fun failed(message: UiText) = _state.update { FtpRuntimeState(error = message) }
     fun stopped() = _state.update { FtpRuntimeState() }
 
     override fun sessionOpened(id: Long, ip: String) =

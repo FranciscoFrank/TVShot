@@ -54,6 +54,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.tvshot.launcher.core.i18n.asString
 
 /**
  * «Звук» (LN-23.5, макет SysSound). Гучність (`STREAM_MUSIC`) змінюється напряму: звичайний
@@ -95,10 +96,10 @@ internal fun SysSoundScreen(
             SysInfoCard(
                 label = stringResource(R.string.system_sound_info_label),
                 lines = buildList {
-                    snapshot?.devices?.let { add(stringResource(R.string.system_sound_info_device) to it) }
-                    add(stringResource(R.string.system_sound_info_format) to AudioOutputLogic.modeLabel(snapshot?.mode))
-                    AudioOutputLogic.sampleRate(snapshot?.sampleRateHz)?.let { add(stringResource(R.string.system_sound_info_rate) to it) }
-                    AudioOutputLogic.capsLabel(snapshot?.caps.orEmpty())?.let { add(stringResource(R.string.system_sound_info_tv_accepts) to it) }
+                    snapshot?.devices?.let { add(stringResource(R.string.system_sound_info_device) to it.asString()) }
+                    add(stringResource(R.string.system_sound_info_format) to AudioOutputLogic.modeLabel(snapshot?.mode).asString())
+                    AudioOutputLogic.sampleRate(snapshot?.sampleRateHz)?.let { add(stringResource(R.string.system_sound_info_rate) to it.asString()) }
+                    AudioOutputLogic.capsLabel(snapshot?.caps.orEmpty())?.let { add(stringResource(R.string.system_sound_info_tv_accepts) to it.asString()) }
                 },
             )
             HintCard(
@@ -136,7 +137,7 @@ internal fun SysSoundScreen(
             }
         } else {
             val c = TvShotTheme.colors
-            val value = AudioOutputLogic.modeLabel(snapshot?.mode)
+            val value = AudioOutputLogic.modeLabel(snapshot?.mode).asString()
             SettingRow(
                 title = stringResource(R.string.system_sound_output_title),
                 subtitle = stringResource(R.string.system_sound_output_android_hint),

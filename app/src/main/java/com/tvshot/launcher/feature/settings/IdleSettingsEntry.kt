@@ -7,7 +7,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.produceState
-import com.tvshot.launcher.core.design.label
+import com.tvshot.launcher.core.design.labelRes
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import androidx.compose.runtime.SideEffect
@@ -46,6 +46,7 @@ internal fun IdleSettingsState.toUi(
     header: SettingsHeaderState,
     now: LocalDateTime,
     accent: Accent,
+    accentName: String,
     /** Скільки фото в колекції акценту; `null` = ще рахується. */
     collectionCount: Int?,
     timeout: TimeoutState = TimeoutState(),
@@ -74,10 +75,13 @@ internal fun IdleSettingsState.toUi(
     )
 
 /** «Хакі · 16 фото»; порожня колекція = фото ще не залили на приставку (LN-12.5). */
-internal fun collectionLabel(accent: Accent, count: Int?): UiText = when {
-    count == null -> UiText.Raw(accent.label())
-    count == 0 -> UiText.res(R.string.settings_idle_collection_label_empty, accent.label())
-    else -> UiText.plural(R.plurals.settings_idle_collection_label_count, count, accent.label(), count)
+internal fun collectionLabel(accent: Accent, count: Int?): UiText {
+    val name = UiText.res(accent.labelRes())
+    return when {
+        count == null -> name
+        count == 0 -> UiText.res(R.string.settings_idle_collection_label_empty, name)
+        else -> UiText.plural(R.plurals.settings_idle_collection_label_count, count, name, count)
+    }
 }
 
 /** «Заставка» на справжніх налаштуваннях: зміни одразу пишуться в DataStore, заставка їх читає. */
@@ -146,7 +150,7 @@ internal fun IdleSettingsEntry(
         val photos by produceState<List<CollectionPhoto>?>(null, accent) {
             value = withContext(Dispatchers.IO) { graph.idleCollections.photos(accent) }
         }
-        IdleCollectionScreen(stringResource(R.string.settings_collection_title, accent.label()), photos, clockText, onBack = { showCollection = false })
+        IdleCollectionScreen(stringResource(R.string.settings_collection_title, stringResource(accent.labelRes())), photos, clockText, onBack = { showCollection = false })
     } else {
         val count by produceState<Int?>(null, accent) {
             value = withContext(Dispatchers.IO) { graph.idleCollections.count(accent) }
@@ -163,7 +167,7 @@ internal fun IdleSettingsEntry(
                 UiText.Raw(IdleSceneLogic.filesLabel(IdleSceneLogic.slides(graph.mediaBrowser.list(dir)).size))
             }
         }
-        val state = saved.toUi(SettingsHeaderState(clockText), LocalDateTime.now(), accent, count, timeout, ownLabel)
+        val state = saved.toUi(SettingsHeaderState(clockText), LocalDateTime.now(), accent, stringResource(accent.labelRes()), count, timeout, ownLabel)
         IdleSettingsScreen(state, actions, focusFolderRow = wasPicking, focusCollectionRow = wasInCollection)
     }
 }

@@ -7,6 +7,7 @@ import com.tvshot.launcher.core.data.pins.PinRef
 import com.tvshot.launcher.core.system.NetworkState
 import com.tvshot.launcher.core.system.cec.Ps3Logic
 import com.tvshot.launcher.core.system.cec.Ps3Power
+import com.tvshot.launcher.core.i18n.UiText
 
 /** Плитка рядка «Головне»: застосунок або вбудована. [key] стабільний для списків і фокуса. */
 @Immutable
@@ -60,11 +61,11 @@ data class TopBarState(
 )
 
 @Immutable
-data class UsbChipState(val sizeLabel: String?)
+data class UsbChipState(val sizeLabel: UiText?)
 
 /** Індикатор PS3 у верхній панелі (LN-26.4): [on] — увімкнена, [stateText] — короткий підпис стану. */
 @Immutable
-data class Ps3ChipState(val on: Boolean, val stateText: String)
+data class Ps3ChipState(val on: Boolean, val stateText: UiText)
 
 /** Закріплені посилання → плитки лише для встановлених застосунків (чужі лишаються у сховищі). */
 fun resolveTiles(pins: List<PinRef>, apps: List<AppEntry>): List<HomeTile> {

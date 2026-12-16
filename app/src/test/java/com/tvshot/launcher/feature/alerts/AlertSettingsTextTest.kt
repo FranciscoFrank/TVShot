@@ -6,6 +6,7 @@ import com.tvshot.launcher.core.data.alerts.AlertState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
+import com.tvshot.launcher.core.i18n.UkText
 
 class AlertSettingsTextTest {
     private val volyn = AlertState(
@@ -18,15 +19,15 @@ class AlertSettingsTextTest {
 
     @Test fun selectionLabel() {
         assertNull(AlertSettingsText.selectionLabel(states, null))
-        assertEquals("Волинська область · Ковельський район", AlertSettingsText.selectionLabel(states, AlertSelection("8", "40")))
-        assertEquals("Волинська область · уся область", AlertSettingsText.selectionLabel(states, AlertSelection("8")))
-        assertEquals("м. Київ", AlertSettingsText.selectionLabel(states, AlertSelection("31")))
+        assertEquals("Волинська область · Ковельський район", UkText.of(AlertSettingsText.selectionLabel(states, AlertSelection("8", "40"))))
+        assertEquals("Волинська область · уся область", UkText.of(AlertSettingsText.selectionLabel(states, AlertSelection("8"))))
+        assertEquals("м. Київ", UkText.of(AlertSettingsText.selectionLabel(states, AlertSelection("31"))))
         assertNull(AlertSettingsText.selectionLabel(states, AlertSelection("777")))
     }
 
     @Test fun stateSubtitleOnlyForSavedStateWithDistricts() {
-        assertEquals("Луцький район", AlertSettingsText.stateSubtitle(volyn, AlertSelection("8", "39")))
-        assertEquals("уся область", AlertSettingsText.stateSubtitle(volyn, AlertSelection("8")))
+        assertEquals("Луцький район", UkText.of(AlertSettingsText.stateSubtitle(volyn, AlertSelection("8", "39"))))
+        assertEquals("уся область", UkText.of(AlertSettingsText.stateSubtitle(volyn, AlertSelection("8"))))
         assertNull(AlertSettingsText.stateSubtitle(volyn, AlertSelection("31")))
         assertNull(AlertSettingsText.stateSubtitle(kyiv, AlertSelection("31")))
     }

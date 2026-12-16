@@ -68,7 +68,7 @@ fun ClockSettingsScreen(
             item(key = "content") {
                 SegmentedSettingRow(
                     title = stringResource(R.string.settings_clock_content),
-                    options = contentOptions,
+                    options = contentOptions.map { stringResource(it) },
                     selectedIndex = state.content.ordinal,
                     onSelect = { actions.onContent(ClockContent.entries[it]) },
                     focusRequester = first,

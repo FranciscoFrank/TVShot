@@ -4,6 +4,7 @@ import com.tvshot.launcher.R
 import com.tvshot.launcher.core.i18n.UiText
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import com.tvshot.launcher.core.i18n.UkText
 
 class MediaLogicTest {
     private val gib = 1024L * 1024 * 1024

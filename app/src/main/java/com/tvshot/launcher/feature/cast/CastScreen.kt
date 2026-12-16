@@ -42,7 +42,6 @@ import com.tvshot.launcher.core.design.TvIcon
 import com.tvshot.launcher.core.design.TvIcons
 import com.tvshot.launcher.core.design.TvShotTheme
 import com.tvshot.launcher.core.design.TvText
-import com.tvshot.launcher.core.design.ScreenHeader
 
 /** Один спосіб трансляції: картка з трьома кроками (макет Cast). */
 @Immutable

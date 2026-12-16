@@ -2,6 +2,8 @@ package com.tvshot.launcher.feature.island
 
 import com.tvshot.launcher.core.data.alerts.AlertFormat
 import com.tvshot.launcher.core.data.alerts.AlertStatus
+import com.tvshot.launcher.R
+import com.tvshot.launcher.core.i18n.UiText
 
 /** Перетворює стан тривоги на елемент острівця (LN-25.2, район — LN-25.10). */
 object AlertIsland {
@@ -16,9 +18,9 @@ object AlertIsland {
         tone = IslandTone.Calm,
         priority = 0,
         compactLabel = null,
-        title = "Тривоги немає",
-        subtitle = place,
-        description = "Тривоги немає, $placeFull",
+        title = UiText.res(R.string.island_alert_none_title),
+        subtitle = UiText.Raw(place),
+        description = UiText.res(R.string.island_alert_none_description, placeFull),
         expandToken = 0,
         expandMillis = 0,
     )
@@ -37,9 +39,9 @@ object AlertIsland {
                 tone = IslandTone.Alert,
                 priority = 100,
                 compactLabel = AlertFormat.compact(status.elapsedMinutes),
-                title = "Повітряна тривога",
-                subtitle = "$place · $elapsed",
-                description = "Повітряна тривога, $placeFull, $elapsed",
+                title = UiText.res(R.string.island_alert_active_title),
+                subtitle = UiText.res(R.string.island_alert_active_subtitle, place, elapsed),
+                description = UiText.res(R.string.island_alert_active_description, placeFull, elapsed),
                 expandToken = status.episode * 2,
                 expandMillis = ALERT_EXPAND_MS,
             )
@@ -52,9 +54,9 @@ object AlertIsland {
                 tone = IslandTone.Accent,
                 priority = 90,
                 compactLabel = null,
-                title = "Відбій тривоги",
-                subtitle = "тривала $elapsed",
-                description = "Відбій тривоги, $placeFull, тривала $elapsed",
+                title = UiText.res(R.string.island_alert_clear_title),
+                subtitle = UiText.res(R.string.island_alert_clear_subtitle, elapsed),
+                description = UiText.res(R.string.island_alert_clear_description, placeFull, elapsed),
                 expandToken = status.episode * 2 + 1,
                 expandMillis = CLEAR_EXPAND_MS,
             )

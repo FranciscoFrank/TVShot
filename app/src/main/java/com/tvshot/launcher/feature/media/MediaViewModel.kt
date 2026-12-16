@@ -355,7 +355,7 @@ class MediaViewModel(
         if (busy()) return
         if (d.path != null && !m.fileOps.advanced) return
         val name = text.trim()
-        FileNames.validate(name)?.let { err -> return updateOps { it.copy(dialog = d.copy(error = UiText.Raw(err))) } }
+        FileNames.validate(name)?.let { err -> return updateOps { it.copy(dialog = d.copy(error = err)) } }
         val dir = File(m.nav.path ?: return)
         opJob = viewModelScope.launch {
             val result = runCatching {
@@ -425,9 +425,8 @@ class MediaViewModel(
         reload()
     }
 
-    /** Текст [FileOpException] дає `core/data/media` (поки українською, LN-37.5), тому `Raw`. */
     private fun messageOf(e: Throwable): UiText =
-        (e as? FileOpException)?.message?.let(UiText::Raw)
+        (e as? FileOpException)?.text
             ?: e.message?.let { UiText.res(R.string.media_error_operation_detail, it) }
             ?: UiText.res(R.string.media_error_operation)
 

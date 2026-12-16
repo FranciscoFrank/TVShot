@@ -1,7 +1,8 @@
 package com.tvshot.launcher.feature.idle
 
 import com.tvshot.launcher.core.design.Accent
-import com.tvshot.launcher.core.design.label
+import com.tvshot.launcher.core.design.labelRes
+import com.tvshot.launcher.core.i18n.UkText
 import com.tvshot.launcher.core.i18n.UiText
 import com.tvshot.launcher.R
 import com.tvshot.launcher.feature.settings.collectionLabel
@@ -43,11 +44,10 @@ class IdleCollectionsTest {
 
     @Test
     fun collectionLabelShowsCountOrMissingPhotos() {
-        assertEquals(
-            UiText.plural(R.plurals.settings_idle_collection_label_count, 16, Accent.Khaki.label(), 16),
-            collectionLabel(Accent.Khaki, 16),
-        )
-        assertEquals(UiText.res(R.string.settings_idle_collection_label_empty, Accent.Moss.label()), collectionLabel(Accent.Moss, 0))
-        assertEquals(UiText.Raw(Accent.Olive.label()), collectionLabel(Accent.Olive, null))
+        val khaki = UiText.res(Accent.Khaki.labelRes())
+        assertEquals(UiText.plural(R.plurals.settings_idle_collection_label_count, 16, khaki, 16), collectionLabel(Accent.Khaki, 16))
+        assertEquals(UiText.res(R.string.settings_idle_collection_label_empty, UiText.res(Accent.Moss.labelRes())), collectionLabel(Accent.Moss, 0))
+        assertEquals(UiText.res(Accent.Olive.labelRes()), collectionLabel(Accent.Olive, null))
+        assertEquals("Хакі · 16 фото", UkText.uk(collectionLabel(Accent.Khaki, 16)))
     }
 }

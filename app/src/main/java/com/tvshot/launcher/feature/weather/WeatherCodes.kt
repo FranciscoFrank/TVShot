@@ -1,5 +1,8 @@
 package com.tvshot.launcher.feature.weather
 
+import com.tvshot.launcher.R
+import com.tvshot.launcher.core.i18n.UiText
+
 /** Значок стану погоди (вектор — у [WeatherIcons]). */
 enum class WeatherIcon { Sun, Moon, PartlyCloudy, Cloud, Fog, Rain, Snow, Thunder }
 
@@ -51,6 +54,6 @@ object WeatherFormat {
     }
 
     /** `оновлено о 12:40`. */
-    fun updated(hour: Int, minute: Int): String =
-        java.lang.String.format(java.util.Locale.ROOT, "оновлено о %02d:%02d", hour.coerceIn(0, 23), minute.coerceIn(0, 59))
+    fun updated(hour: Int, minute: Int): UiText =
+        UiText.res(R.string.weather_updated, hour.coerceIn(0, 23), minute.coerceIn(0, 59))
 }

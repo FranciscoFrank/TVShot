@@ -29,6 +29,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.tvshot.launcher.core.i18n.asString
 
 /** Усе, що VM віддає екрану «Резервна копія» (LN-16). */
 data class BackupState(
@@ -73,7 +74,7 @@ class BackupViewModel(private val graph: AppGraph) : ViewModel() {
     val state: StateFlow<BackupState> = combine(sources, local) { src, l ->
         BackupState(
             status = if (l.status == ExportStatus.Idle && !src.hasUsb && src.tree == null) ExportStatus.NoUsb else l.status,
-            folder = src.tree?.let { treeLabel(DocumentsContract.getTreeDocumentId(it.toUri())) },
+            folder = src.tree?.let { treeLabel(DocumentsContract.getTreeDocumentId(it.toUri())).asString(graph.resources) },
             hasUsb = src.hasUsb,
             files = src.files.map { BackupFile(it.id, it.name, it.modifiedMillis, it.id == l.selectedId) },
             changes = l.changes,
@@ -133,8 +134,8 @@ class BackupViewModel(private val graph: AppGraph) : ViewModel() {
     private suspend fun runExport(tree: String?) {
         local.update { it.copy(status = ExportStatus.Exporting, pickRequested = false) }
         val status = when (val r = repo.export(tree)) {
-            is ExportResult.Saved -> ExportStatus.Done(r.where, r.name)
-            is ExportResult.Failed -> ExportStatus.Error(UiText.Raw(r.reason))
+            is ExportResult.Saved -> ExportStatus.Done(r.where.asString(graph.resources), r.name)
+            is ExportResult.Failed -> ExportStatus.Error(r.reason)
         }
         local.update { it.copy(status = status) }
         refresh.update { it + 1 }

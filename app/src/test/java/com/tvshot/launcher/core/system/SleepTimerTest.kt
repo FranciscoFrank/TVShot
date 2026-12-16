@@ -5,6 +5,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import com.tvshot.launcher.core.i18n.UkText
 
 class SleepTimerTest {
     private val min = SleepTimerLogic.MinuteMs
@@ -37,9 +38,9 @@ class SleepTimerTest {
     }
 
     @Test fun labelRoundsUpToWholeMinutes() {
-        assertEquals("ще 42 хв", SleepTimerLogic.label(42 * min))
-        assertEquals("ще 1 хв", SleepTimerLogic.label(30_000L))
-        assertEquals("менше хвилини", SleepTimerLogic.label(0L))
+        assertEquals("ще 42 хв", UkText.of(SleepTimerLogic.label(42 * min)))
+        assertEquals("ще 1 хв", UkText.of(SleepTimerLogic.label(30_000L)))
+        assertEquals("менше хвилини", UkText.of(SleepTimerLogic.label(0L)))
     }
 
     @Test fun displayRoundsUpAndNullsWithoutTimer() {

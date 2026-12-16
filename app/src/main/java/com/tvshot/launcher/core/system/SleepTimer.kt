@@ -1,6 +1,8 @@
 package com.tvshot.launcher.core.system
 
 import android.annotation.SuppressLint
+import com.tvshot.launcher.core.i18n.UiText
+import com.tvshot.launcher.R
 import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
@@ -43,9 +45,9 @@ object SleepTimerLogic {
         (remainingMs - (wholeMinutes(remainingMs) - 1) * MinuteMs).coerceAtLeast(1_000L)
 
     /** «ще 42 хв»; для нуля й менше «менше хвилини». */
-    fun label(displayMs: Long): String {
+    fun label(displayMs: Long): UiText {
         val m = wholeMinutes(displayMs)
-        return if (m <= 0L) "менше хвилини" else "ще $m хв"
+        return if (m <= 0L) UiText.res(R.string.core_sleep_less_than_minute) else UiText.res(R.string.core_sleep_minutes_left, m)
     }
 
     /**

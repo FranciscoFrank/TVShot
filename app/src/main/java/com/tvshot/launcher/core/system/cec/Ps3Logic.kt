@@ -1,5 +1,8 @@
 package com.tvshot.launcher.core.system.cec
 
+import com.tvshot.launcher.R
+import com.tvshot.launcher.core.i18n.UiText
+
 /**
  * Чиста логіка керування PS3 по CEC (LN-26.3–26.5): кадри, інтервали, рішення про показ.
  * Наша логічна адреса на шині — 4 (приставка, тип Playback), PS3 за замовчуванням — 8.
@@ -66,15 +69,15 @@ object Ps3Logic {
     fun indicatorVisible(available: Boolean, power: Ps3Power?): Boolean = available && power != null
 
     /** Підпис стану в індикаторі: `null` — нічого показувати. */
-    fun stateText(power: Ps3Power?): String? = when (power) {
-        Ps3Power.On -> "увімк."
-        Ps3Power.Standby -> "вимк."
+    fun stateText(power: Ps3Power?): UiText? = when (power) {
+        Ps3Power.On -> UiText.res(R.string.core_ps3_on)
+        Ps3Power.Standby -> UiText.res(R.string.core_ps3_off)
         else -> null
     }
 
-    fun powerOnNotice(hdmiPort: Int) = "PS3 вмикається. Перемкніть телевізор на HDMI $hdmiPort"
+    fun powerOnNotice(hdmiPort: Int): UiText = UiText.res(R.string.core_ps3_powering_on, hdmiPort)
 
-    const val POWER_OFF_NOTICE = "PS3 вимикається"
+    val POWER_OFF_NOTICE: UiText = UiText.res(R.string.core_ps3_powering_off)
 
-    const val SEND_FAILED_NOTICE = "Не вдалося надіслати команду PS3"
+    val SEND_FAILED_NOTICE: UiText = UiText.res(R.string.core_ps3_send_failed)
 }

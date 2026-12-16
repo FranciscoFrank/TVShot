@@ -27,6 +27,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
+import com.tvshot.launcher.R
 
 /** Візуал перемикача 64×36, радіус 18, ручка 28, відступ 4 (макет Settings). Не фокусується сам. */
 @Composable
@@ -66,12 +68,13 @@ fun Toggle(
     modifier: Modifier = Modifier,
     focusRequester: FocusRequester? = null,
 ) {
+    val stateText = stringResource(if (checked) R.string.core_toggle_on else R.string.core_toggle_off)
     TvFocusSurface(
         onClick = { onCheckedChange(!checked) },
         contentDescription = contentDescription,
         modifier = modifier
             .size(64.dp, 36.dp)
-            .semantics { stateDescription = if (checked) "Увімкнено" else "Вимкнено" },
+            .semantics { stateDescription = stateText },
         radius = 18.dp,
         restColor = Color.Transparent,
         restBorder = null,
@@ -200,11 +203,12 @@ fun SettingToggleRow(
     subtitle: String? = null,
     focusRequester: FocusRequester? = null,
 ) {
+    val stateText = stringResource(if (checked) R.string.core_toggle_on else R.string.core_toggle_off)
     SettingRow(
         title = title,
         subtitle = subtitle,
         onClick = { onCheckedChange(!checked) },
-        modifier = modifier.semantics { stateDescription = if (checked) "Увімкнено" else "Вимкнено" },
+        modifier = modifier.semantics { stateDescription = stateText },
         role = Role.Switch,
         focusRequester = focusRequester,
         trailing = { _ -> ToggleSwitch(checked) },

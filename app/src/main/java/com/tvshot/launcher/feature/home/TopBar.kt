@@ -165,7 +165,7 @@ internal fun TopBar(
                 StatusChip(
                     icon = TvIcons.Usb,
                     text = "USB",
-                    secondary = state.usb.sizeLabel,
+                    secondary = state.usb.sizeLabel?.asString(),
                     filled = false,
                     onClick = onUsb,
                     contentDescription = stringResource(R.string.home_top_usb_a11y),
@@ -239,17 +239,18 @@ private fun StatusChip(
 private fun Ps3Indicator(chip: Ps3ChipState, modifier: Modifier = Modifier) {
     val c = TvShotTheme.colors
     val fg = if (chip.on) c.onStrong else c.text
+    val stateText = chip.stateText.asString()
     Row(
         modifier = modifier
             .height(56.dp)
             .background(if (chip.on) c.strong else c.surfaceMuted, RoundedCornerShape(PillRadius))
             .padding(start = 16.dp, end = 22.dp)
-            .semantics(mergeDescendants = true) { contentDescription = "PS3: ${chip.stateText}" },
+            .semantics(mergeDescendants = true) { contentDescription = "PS3: $stateText" },
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         TvIcon(ShellIcons.Gamepad, fg, size = 26.dp)
         TvText("PS3", style = TvShotTheme.typography.title, color = fg, maxLines = 1)
-        TvText(chip.stateText, style = TvShotTheme.typography.meta, color = fg, maxLines = 1)
+        TvText(stateText, style = TvShotTheme.typography.meta, color = fg, maxLines = 1)
     }
 }

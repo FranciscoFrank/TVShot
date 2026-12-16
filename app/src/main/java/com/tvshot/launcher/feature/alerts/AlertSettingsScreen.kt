@@ -46,6 +46,10 @@ import com.tvshot.launcher.core.design.TvIcons
 import com.tvshot.launcher.core.design.TvShotTheme
 import com.tvshot.launcher.core.design.TvText
 import com.tvshot.launcher.core.design.requestInitialFocus
+import com.tvshot.launcher.R
+import androidx.compose.ui.res.stringResource
+import com.tvshot.launcher.core.i18n.UiText
+import com.tvshot.launcher.core.i18n.asString
 
 /** Стан екрана «Повітряна тривога». [selection] = `null` — вимкнено. */
 data class AlertSettingsState(
@@ -58,22 +62,22 @@ data class AlertSettingsState(
 
 /** Чисті підписи екрана (тестуються без Compose). */
 object AlertSettingsText {
-    const val WHOLE_STATE = "Уся область"
+    val WHOLE_STATE: UiText = UiText.res(R.string.alerts_whole_state)
 
     /** «Волинська область · Ковельський район», «Волинська область · уся область», «м. Київ». */
-    fun selectionLabel(states: List<AlertState>, selection: AlertSelection?): String? {
+    fun selectionLabel(states: List<AlertState>, selection: AlertSelection?): UiText? {
         selection ?: return null
         val state = states.firstOrNull { it.id == selection.stateId } ?: return null
-        if (state.districts.isEmpty()) return state.name
+        if (state.districts.isEmpty()) return UiText.Raw(state.name)
         val district = selection.districtId?.let { id -> state.districts.firstOrNull { it.id == id } }
-        return "${state.name} · ${district?.name ?: "уся область"}"
+        return UiText.res(R.string.alerts_selection_label, state.name, district?.name?.let { UiText.Raw(it) } ?: UiText.res(R.string.alerts_whole_area))
     }
 
     /** Підпис під вибраною областю у списку областей: район чи «уся область». */
-    fun stateSubtitle(state: AlertState, selection: AlertSelection?): String? {
+    fun stateSubtitle(state: AlertState, selection: AlertSelection?): UiText? {
         if (selection?.stateId != state.id || state.districts.isEmpty()) return null
         val district = selection.districtId?.let { id -> state.districts.firstOrNull { it.id == id } }
-        return district?.name ?: "уся область"
+        return district?.name?.let { UiText.Raw(it) } ?: UiText.res(R.string.alerts_whole_area)
     }
 }
 
@@ -112,7 +116,7 @@ fun AlertSettingsScreen(
     BackHandler(onBack = goBack)
 
     val sourceNote: @Composable ColumnScope.() -> Unit = {
-        TvText("Джерело: alerts.in.ua через ubilling.net.ua, раз на 30 с, без ключа.", style = t.metaS, color = c.onStrongMuted)
+        TvText(stringResource(R.string.alerts_source_note), style = t.metaS, color = c.onStrongMuted)
     }
 
     Column(
@@ -122,7 +126,7 @@ fun AlertSettingsScreen(
             .padding(horizontal = sp.safeHorizontal, vertical = sp.safeVertical),
         verticalArrangement = Arrangement.spacedBy(sp.xxl),
     ) {
-        ScreenHeader(title = "Налаштування", onBack = goBack) {
+        ScreenHeader(title = stringResource(R.string.alerts_header_settings), onBack = goBack) {
             TvText(clockText, style = t.clockM)
         }
         Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(sp.xxl)) {
@@ -162,13 +166,13 @@ fun AlertSettingsScreen(
             }
             Column(Modifier.width(400.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
                 HintCard(
-                    title = "Як це працює",
+                    title = stringResource(R.string.alerts_hint_title),
                     paragraphs = buildList {
-                        add("Виберіть область, потім район. «Уся область» — тривога на всю область чи в будь-якому її районі.")
-                        add("Під час тривоги збоку з'являється значок сирени з хвилинами, перші 10 секунд ще й підпис.")
-                        add("Відбій показується хвилину й зникає. Без інтернету острівець просто мовчить.")
+                        add(stringResource(R.string.alerts_hint_choose))
+                        add(stringResource(R.string.alerts_hint_siren))
+                        add(stringResource(R.string.alerts_hint_clear))
                         if (state.selection != null && state.link == AlertsLink.Failed) {
-                            add("Зараз немає зв'язку із сервісом тривог, дані оновляться самі.")
+                            add(stringResource(R.string.alerts_hint_link_failed))
                         }
                     },
                     footer = if (state.advanced) sourceNote else null,
@@ -196,23 +200,23 @@ private fun StateList(
     OptionList(startItem, start, modifier) {
         item(key = "head") {
             ListHead(
-                crumb = "Головний екран ›",
-                title = "Повітряна тривога",
-                text = "Місцевість, за якою стежить острівець збоку екрана. Він показує тривогу й відбій; коли тихо, мовчить.",
-                note = if (current != null) "Зараз: $current" else null,
+                crumb = stringResource(R.string.alerts_crumb_home),
+                title = stringResource(R.string.alerts_title),
+                text = stringResource(R.string.alerts_area_text),
+                note = if (current != null) stringResource(R.string.alerts_current, current.asString()) else null,
             )
         }
         item(key = "dot") {
             SettingToggleRow(
-                title = "Крапка, коли тихо",
-                subtitle = if (state.selection == null) "спершу виберіть область" else "маленький значок острівця у спокої",
+                title = stringResource(R.string.alerts_dot_title),
+                subtitle = stringResource(if (state.selection == null) R.string.alerts_dot_choose_first else R.string.alerts_dot_subtitle),
                 checked = state.calmDot,
                 onCheckedChange = onCalmDot,
             )
         }
         item(key = "off") {
             OptionRow(
-                title = "Не показувати",
+                title = stringResource(R.string.alerts_off),
                 subtitle = null,
                 selected = state.selection == null,
                 hasChildren = false,
@@ -224,7 +228,7 @@ private fun StateList(
             val s = states[i]
             OptionRow(
                 title = s.name,
-                subtitle = AlertSettingsText.stateSubtitle(s, state.selection),
+                subtitle = AlertSettingsText.stateSubtitle(s, state.selection)?.asString(),
                 selected = state.selection?.stateId == s.id,
                 hasChildren = s.districts.isNotEmpty(),
                 onClick = { onOpen(s) },
@@ -254,15 +258,15 @@ private fun DistrictList(
     OptionList(startItem, start, modifier) {
         item(key = "head") {
             ListHead(
-                crumb = "Повітряна тривога ›",
+                crumb = stringResource(R.string.alerts_crumb_alert),
                 title = state.name,
-                text = "Район, за яким стежить острівець. «Уся область» — тривога на всю область чи в будь-якому її районі; окремі громади не враховуються.",
+                text = stringResource(R.string.alerts_district_text),
                 note = null,
             )
         }
         item(key = "all") {
             OptionRow(
-                title = AlertSettingsText.WHOLE_STATE,
+                title = AlertSettingsText.WHOLE_STATE.asString(),
                 subtitle = null,
                 selected = savedHere && selection?.districtId == null,
                 hasChildren = false,
@@ -341,7 +345,7 @@ private fun OptionRow(
     modifier: Modifier,
 ) {
     val c = TvShotTheme.colors
-    val described = listOfNotNull(title, subtitle, if (selected) "вибрано" else null).joinToString(", ")
+    val described = listOfNotNull(title, subtitle, if (selected) stringResource(R.string.alerts_selected) else null).joinToString(", ")
     SettingRow(
         title = title,
         subtitle = subtitle,

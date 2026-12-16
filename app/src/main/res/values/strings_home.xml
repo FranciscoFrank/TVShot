@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Tiles and sections -->
     <string name="home_tile_cast_title">Casting</string>
     <string name="home_tile_media_title">Media</string>
@@ -96,7 +96,7 @@
     <string name="home_quick_memory">%1$d / %2$d MB</string>
     <string name="home_quick_bg_none">Nothing in the background</string>
     <string name="home_quick_bg_list">In the background: %1$s</string>
-    <string name="home_quick_bg_more">In the background: %1$s and %2$d more</string>
+    <string name="home_quick_bg_more" tools:ignore="PluralsCandidate">In the background: %1$s and %2$d more</string>
     <string name="home_quick_hint_close">close</string>
     <string name="home_quick_hint_select">select</string>
 
@@ -107,7 +107,7 @@
     <string name="home_power_timer_idle">The sound will mute and the box will sleep after the chosen time.</string>
     <string name="home_power_timer_no_system">Without the system build, only the sound mutes and the screensaver starts</string>
     <string name="home_power_minutes">%1$d min</string>
-    <string name="home_power_sleep_in_a11y">Sleep in %1$d minutes</string>
+    <string name="home_power_sleep_in_a11y" tools:ignore="PluralsCandidate">Sleep in %1$d minutes</string>
     <string name="home_power_timer_cancel">Cancel timer</string>
     <string name="home_power_timer_cancel_a11y">Cancel the sleep timer</string>
     <string name="home_power_back_to_power">Back: to power menu</string>

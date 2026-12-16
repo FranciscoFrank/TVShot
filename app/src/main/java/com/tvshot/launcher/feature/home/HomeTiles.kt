@@ -43,6 +43,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import com.tvshot.launcher.core.design.TvShotTheme
 import com.tvshot.launcher.core.design.TvText
 import androidx.compose.ui.focus.FocusRequester
+import com.tvshot.launcher.core.i18n.asString
 
 /** Розміри плиток за макетом Main (1 dp = 1 px макета). */
 internal object TileSpec {
@@ -128,7 +129,7 @@ internal fun AppTile(
                         AppVisualMark(visual, if (focused) c.onStrong else c.text, if (large) 36.dp else 28.dp)
                     }
                 }
-                val subtitle = if (large) visual.subtitle() else null
+                val subtitle = if (large) visual.subtitle()?.asString() else null
                 if (subtitle == null) {
                     TvText(
                         entry.label,

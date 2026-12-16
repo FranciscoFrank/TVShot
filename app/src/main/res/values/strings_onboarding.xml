@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="onboarding_step_theme">Theme and accent</string>
+    <string name="onboarding_step_city">City for weather</string>
+    <string name="onboarding_step_home">Make it the home screen</string>
+    <string name="onboarding_welcome_title">Welcome to TV-Shot</string>
+    <string name="onboarding_welcome_text">Three short steps and the box is ready. You can change everything later in settings.</string>
+    <string name="onboarding_city_title">Which city are you in?</string>
+    <string name="onboarding_city_text">For the weather on the home screen and the screensaver. You can change the city later.</string>
+    <string name="onboarding_home_title">Make TV-Shot your home</string>
+    <string name="onboarding_home_text">So the Home button on the remote always leads here, choose TV-Shot once in the system window.</string>
+    <string name="onboarding_step_counter">Step %1$d / %2$d</string>
+    <string name="onboarding_step_description">Step %1$d: %2$s</string>
+    <string name="onboarding_step_description_current">Step %1$d: %2$s, current</string>
+    <string name="onboarding_step_description_done">Step %1$d: %2$s, done</string>
+    <string name="onboarding_choose_theme">Choose a theme</string>
+    <string name="onboarding_accent">Accent</string>
+    <string name="onboarding_next">Next</string>
+    <string name="onboarding_back">Back</string>
+    <string name="onboarding_skip">Skip</string>
+    <string name="onboarding_done">Done</string>
+    <string name="onboarding_selected">selected</string>
+    <string name="onboarding_theme_description">Theme: %1$s</string>
+    <string name="onboarding_theme_description_selected">Theme: %1$s, selected</string>
+    <string name="onboarding_accent_description">Accent: %1$s</string>
+    <string name="onboarding_accent_description_selected">Accent: %1$s, selected</string>
+    <string name="onboarding_choose_city">Choose your city</string>
+    <string name="onboarding_other_city">Other city…</string>
+    <string name="onboarding_other_city_description">Choose another city</string>
+    <string name="onboarding_city_description">City: %1$s</string>
+    <string name="onboarding_city_description_selected">City: %1$s, selected</string>
+    <string name="onboarding_how_to">How to do it</string>
+    <string name="onboarding_instruction_home">Press the Home button on the remote.</string>
+    <string name="onboarding_instruction_choose">In the window, choose TV-Shot.</string>
+    <string name="onboarding_instruction_always">Tap “Always”, not “Just once”.</string>
+    <string name="onboarding_instruction_description">%1$d. %2$s</string>
+    <string name="onboarding_show_window">Show window</string>
+    <string name="onboarding_dialog_description">Example of the system window: choose TV-Shot and tap “Always”</string>
+    <string name="onboarding_dialog_title">Complete action using</string>
+    <string name="onboarding_dialog_default_option">Default screen</string>
+    <string name="onboarding_dialog_just_once">Just once</string>
+    <string name="onboarding_dialog_always">Always</string>
+    <string name="onboarding_hint_choose">choose</string>
+    <string name="onboarding_hint_select">select</string>
+    <string name="onboarding_hint_back">back</string>
+    <string name="onboarding_hint_open_picker">open the picker</string>
+</resources>

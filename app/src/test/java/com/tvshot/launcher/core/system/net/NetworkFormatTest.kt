@@ -3,6 +3,7 @@ package com.tvshot.launcher.core.system.net
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
+import com.tvshot.launcher.core.i18n.UkText
 
 class NetworkFormatTest {
     @Test
@@ -24,8 +25,8 @@ class NetworkFormatTest {
 
     @Test
     fun formatsSignal() {
-        assertEquals("-58 dBm · 3 з 3", formatSignal(-58, 3))
-        assertEquals("-58 dBm", formatSignal(-58, null))
+        assertEquals("-58 dBm · 3 з 3", UkText.of(formatSignal(-58, 3)))
+        assertEquals("-58 dBm", UkText.of(formatSignal(-58, null)))
     }
 
     @Test
@@ -62,7 +63,7 @@ class NetworkFormatTest {
 
     @Test
     fun formatsSpeed() {
-        assertEquals("100 Мбіт/с", formatSpeed(100))
+        assertEquals("100 Мбіт/с", UkText.of(formatSpeed(100)))
         assertNull(formatSpeed(-1))
         assertNull(formatSpeed(0))
         assertNull(formatSpeed(null))

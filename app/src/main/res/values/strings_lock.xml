@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <!-- App gate (schedule) -->
     <string name="lock_gate_unavailable">Unavailable right now</string>
     <string name="lock_gate_unavailable_from_time">Unavailable right now, access from %1$s</string>
@@ -30,7 +30,7 @@
     <string name="lock_pin_hint_remote_digits">you can also type with the remote\'s digits</string>
     <string name="lock_pin_key_backspace">Delete</string>
     <string name="lock_pin_key_confirm">Confirm</string>
-    <string name="lock_pin_dots_a11y">%1$d of %2$d digits entered</string>
+    <string name="lock_pin_dots_a11y" tools:ignore="PluralsCandidate">%1$d of %2$d digits entered</string>
     <string name="lock_pin_locked">Too many attempts. Try again in %1$d s</string>
     <string name="lock_pin_wrong">Wrong PIN. Attempts left: %1$d</string>
 </resources>

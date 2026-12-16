@@ -1,6 +1,8 @@
 package com.tvshot.launcher.core.data.media
 
 import java.io.File
+import com.tvshot.launcher.core.i18n.UiText
+import com.tvshot.launcher.R
 import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.io.IOException
@@ -8,7 +10,7 @@ import java.io.IOException
 /** Причина невдачі файлової операції (LN-28.4); текст для користувача лежить у [FileOpException.message]. */
 enum class FileOpError { Cancelled, NotWritable, NoSpace, Exists, InvalidName, NotFound, IntoItself, SameLocation, Io }
 
-class FileOpException(val reason: FileOpError, message: String) : IOException(message)
+class FileOpException(val reason: FileOpError, val text: UiText) : IOException(text.toString())
 
 /** Прогрес у байтах: [totalBytes] = 0 означає «невідомо» (видалення, створення). */
 class FileOpProgress(val doneBytes: Long, val totalBytes: Long, val currentName: String)
@@ -43,14 +45,14 @@ object FileNames {
     private const val MAX_LENGTH = 255
 
     /** Текст помилки для [name] або `null`, якщо назва прийнятна. Існування файлу тут не перевіряється. */
-    fun validate(name: String): String? {
+    fun validate(name: String): UiText? {
         val n = name.trim()
         return when {
-            n.isEmpty() -> "Назва не може бути порожньою"
-            '/' in n || '\u0000' in n -> "Назва не може містити «/»"
-            n == "." || n == ".." -> "Недопустима назва"
-            n.startsWith(".") -> "Назва не може починатися з крапки: файл стане прихованим"
-            n.length > MAX_LENGTH -> "Назва задовга"
+            n.isEmpty() -> UiText.res(R.string.core_fileop_name_empty)
+            '/' in n || '\u0000' in n -> UiText.res(R.string.core_fileop_name_slash)
+            n == "." || n == ".." -> UiText.res(R.string.core_fileop_name_invalid)
+            n.startsWith(".") -> UiText.res(R.string.core_fileop_name_dot)
+            n.length > MAX_LENGTH -> UiText.res(R.string.core_fileop_name_too_long)
             else -> null
         }
     }
@@ -77,12 +79,12 @@ class JavaFileOperations : FileOperations {
         requireExists(src)
         requireWritableDir(dstDir)
         if (src.isDirectory && isInside(dstDir, src)) {
-            throw FileOpException(FileOpError.IntoItself, "Папку не можна скопіювати саму в себе")
+            throw FileOpException(FileOpError.IntoItself, UiText.res(R.string.core_fileop_copy_into_itself))
         }
         val total = sizeOf(src, control)
         val free = dstDir.usableSpace
         if (free in 1 until total) {
-            throw FileOpException(FileOpError.NoSpace, "Недостатньо місця на накопичувачі")
+            throw FileOpException(FileOpError.NoSpace, UiText.res(R.string.core_fileop_no_space))
         }
         val target = File(dstDir, FileNames.unique(src.name, src.isDirectory) { File(dstDir, it).exists() })
         val state = CopyState(total, control)
@@ -99,10 +101,10 @@ class JavaFileOperations : FileOperations {
         requireExists(src)
         requireWritableDir(dstDir)
         if (src.isDirectory && isInside(dstDir, src)) {
-            throw FileOpException(FileOpError.IntoItself, "Папку не можна перенести саму в себе")
+            throw FileOpException(FileOpError.IntoItself, UiText.res(R.string.core_fileop_move_into_itself))
         }
         if (src.parentFile?.canonicalPath == dstDir.canonicalPath) {
-            throw FileOpException(FileOpError.SameLocation, "Файл уже в цій папці")
+            throw FileOpException(FileOpError.SameLocation, UiText.res(R.string.core_fileop_same_location))
         }
         val target = File(dstDir, FileNames.unique(src.name, src.isDirectory) { File(dstDir, it).exists() })
         if (src.renameTo(target)) return target
@@ -111,7 +113,7 @@ class JavaFileOperations : FileOperations {
         try {
             delete(src, control)
         } catch (e: FileOpException) {
-            throw FileOpException(e.reason, "Скопійовано, але оригінал не видалено: ${e.message}")
+            throw FileOpException(e.reason, UiText.res(R.string.core_fileop_copied_not_removed, e.text))
         }
         return copied
     }
@@ -121,14 +123,14 @@ class JavaFileOperations : FileOperations {
         val name = newName.trim()
         FileNames.validate(name)?.let { throw FileOpException(FileOpError.InvalidName, it) }
         if (name == src.name) return src
-        val parent = src.parentFile ?: throw FileOpException(FileOpError.InvalidName, "Недопустима назва")
+        val parent = src.parentFile ?: throw FileOpException(FileOpError.InvalidName, UiText.res(R.string.core_fileop_name_invalid))
         val target = File(parent, name)
         // Зміна лише регістру на файлових системах без регістру: «існує» тут це сам файл.
         if (target.exists() && !name.equals(src.name, ignoreCase = true)) {
-            throw FileOpException(FileOpError.Exists, "Файл із такою назвою вже є")
+            throw FileOpException(FileOpError.Exists, UiText.res(R.string.core_fileop_exists_file))
         }
         if (!parent.canWrite()) throw notWritable()
-        if (!src.renameTo(target)) throw FileOpException(FileOpError.Io, "Не вдалося перейменувати")
+        if (!src.renameTo(target)) throw FileOpException(FileOpError.Io, UiText.res(R.string.core_fileop_rename_failed))
         return target
     }
 
@@ -144,8 +146,8 @@ class JavaFileOperations : FileOperations {
         FileNames.validate(n)?.let { throw FileOpException(FileOpError.InvalidName, it) }
         requireWritableDir(parent)
         val dir = File(parent, n)
-        if (dir.exists()) throw FileOpException(FileOpError.Exists, "Файл чи папка з такою назвою вже є")
-        if (!dir.mkdir()) throw FileOpException(FileOpError.Io, "Не вдалося створити папку")
+        if (dir.exists()) throw FileOpException(FileOpError.Exists, UiText.res(R.string.core_fileop_exists_any))
+        if (!dir.mkdir()) throw FileOpException(FileOpError.Io, UiText.res(R.string.core_fileop_mkdir_failed))
         return dir
     }
 
@@ -156,9 +158,9 @@ class JavaFileOperations : FileOperations {
     private fun copyTree(src: File, dst: File, state: CopyState, depth: Int) {
         if (state.control.isCancelled()) throw cancelled()
         if (src.isDirectory) {
-            if (depth > MAX_DEPTH) throw FileOpException(FileOpError.Io, "Забагато вкладених папок")
-            if (!dst.mkdir()) throw FileOpException(FileOpError.Io, "Не вдалося створити папку «${dst.name}»")
-            val children = src.listFiles() ?: throw FileOpException(FileOpError.Io, "Не вдалося прочитати «${src.name}»")
+            if (depth > MAX_DEPTH) throw FileOpException(FileOpError.Io, UiText.res(R.string.core_fileop_too_deep))
+            if (!dst.mkdir()) throw FileOpException(FileOpError.Io, UiText.res(R.string.core_fileop_mkdir_failed_named, dst.name))
+            val children = src.listFiles() ?: throw FileOpException(FileOpError.Io, UiText.res(R.string.core_fileop_read_failed_named, src.name))
             for (child in children) copyTree(child, File(dst, child.name), state, depth + 1)
             dst.setLastModified(src.lastModified())
         } else {
@@ -187,11 +189,11 @@ class JavaFileOperations : FileOperations {
     private fun deleteTree(f: File, control: FileOpControl, depth: Int) {
         if (control.isCancelled()) throw cancelled()
         if (f.isDirectory) {
-            if (depth > MAX_DEPTH) throw FileOpException(FileOpError.Io, "Забагато вкладених папок")
+            if (depth > MAX_DEPTH) throw FileOpException(FileOpError.Io, UiText.res(R.string.core_fileop_too_deep))
             f.listFiles()?.forEach { deleteTree(it, control, depth + 1) }
         }
         control.onProgress(FileOpProgress(0, 0, f.name))
-        if (!f.delete() && f.exists()) throw FileOpException(FileOpError.NotWritable, "Не вдалося видалити «${f.name}»")
+        if (!f.delete() && f.exists()) throw FileOpException(FileOpError.NotWritable, UiText.res(R.string.core_fileop_delete_failed_named, f.name))
     }
 
     private fun sizeOf(f: File, control: FileOpControl, depth: Int = 0): Long {
@@ -202,29 +204,29 @@ class JavaFileOperations : FileOperations {
     }
 
     private fun requireExists(f: File) {
-        if (!f.exists()) throw FileOpException(FileOpError.NotFound, "Файл не знайдено: можливо, накопичувач відключено")
+        if (!f.exists()) throw FileOpException(FileOpError.NotFound, UiText.res(R.string.core_fileop_file_not_found))
     }
 
     private fun requireWritableDir(dir: File) {
-        if (!dir.isDirectory) throw FileOpException(FileOpError.NotFound, "Папку не знайдено")
+        if (!dir.isDirectory) throw FileOpException(FileOpError.NotFound, UiText.res(R.string.core_fileop_folder_not_found))
         if (!dir.canWrite()) throw notWritable()
     }
 
     private fun notWritable() = FileOpException(
         FileOpError.NotWritable,
-        "Сюди не можна записувати: накопичувач лише для читання або система не дає доступу",
+        UiText.res(R.string.core_fileop_not_writable),
     )
 
-    private fun cancelled() = FileOpException(FileOpError.Cancelled, "Скасовано")
+    private fun cancelled() = FileOpException(FileOpError.Cancelled, UiText.res(R.string.core_fileop_cancelled))
 
     /** Системні помилки вводу-виводу до зрозумілого тексту. */
     private fun map(e: Throwable): Throwable {
         if (e is FileOpException || e !is IOException) return e
         val text = e.message.orEmpty()
         return when {
-            "ENOSPC" in text || "No space" in text -> FileOpException(FileOpError.NoSpace, "Недостатньо місця на накопичувачі")
+            "ENOSPC" in text || "No space" in text -> FileOpException(FileOpError.NoSpace, UiText.res(R.string.core_fileop_no_space))
             "EROFS" in text || "Read-only" in text || "EACCES" in text || "EPERM" in text -> notWritable()
-            else -> FileOpException(FileOpError.Io, "Не вдалося записати файл${if (text.isEmpty()) "" else ": $text"}")
+            else -> FileOpException(FileOpError.Io, if (text.isEmpty()) UiText.res(R.string.core_fileop_write_failed) else UiText.res(R.string.core_fileop_write_failed_detail, text))
         }
     }
 

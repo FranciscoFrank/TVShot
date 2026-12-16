@@ -154,7 +154,7 @@ internal fun SysNetworkScreen(
                 item(key = "eth") {
                     SettingRow(
                         title = NetworkLogic.ethernetTitle(eth != null).asString(),
-                        subtitle = NetworkLogic.ethernetSubtitle(eth?.ipv4?.firstOrNull(), eth?.linkSpeed).asString(),
+                        subtitle = NetworkLogic.ethernetSubtitle(eth?.ipv4?.firstOrNull(), eth?.linkSpeed?.asString()).asString(),
                         contentDescription = stringResource(R.string.system_network_ethernet_desc),
                         onClick = { openAndroidSetting(AndroidSettingsLinks.find(AndroidSettingsLinks.NETWORK).action) },
                         focusRequester = first,
@@ -185,7 +185,7 @@ internal fun SysNetworkScreen(
                         ) {
                             TvText(NetworkLogic.wifiStatusTitle(wifiLink.ssid).asString(), style = TvShotTheme.typography.title, maxLines = 1)
                             TvText(
-                                NetworkLogic.wifiStatusSubtitle(wifiLink.ipv4.firstOrNull(), wifiLink.level, wifiLink.linkSpeed).asString(),
+                                NetworkLogic.wifiStatusSubtitle(wifiLink.ipv4.firstOrNull(), wifiLink.level, wifiLink.linkSpeed?.asString()).asString(),
                                 style = TvShotTheme.typography.meta,
                                 color = TvShotTheme.colors.textMuted,
                                 maxLines = 1,

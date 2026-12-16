@@ -3,6 +3,7 @@ package com.tvshot.launcher.core.system
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
+import com.tvshot.launcher.core.i18n.UkText
 
 class AudioOutputLogicTest {
     @Test fun modeParsing() {
@@ -17,12 +18,12 @@ class AudioOutputLogicTest {
         val text = "CodingType MaxChannels SamplingFreq SampleSize\nPCM, 2 ch, 32/44.1/48 kHz,  16/20/24 bit\n"
         val caps = AudioOutputLogic.parseCaps(text)
         assertEquals(listOf(AudioCap("PCM", 2)), caps)
-        assertEquals("PCM 2.0", AudioOutputLogic.capsLabel(caps))
+        assertEquals("PCM 2.0", UkText.of(AudioOutputLogic.capsLabel(caps)))
     }
 
     @Test fun capsMultiple() {
         val caps = AudioOutputLogic.parseCaps("Dolby Digital, 6 ch, 48 kHz\nPCM, 8 ch, 48 kHz")
-        assertEquals("Dolby Digital 5.1 · PCM 7.1", AudioOutputLogic.capsLabel(caps))
+        assertEquals("Dolby Digital 5.1 · PCM 7.1", UkText.of(AudioOutputLogic.capsLabel(caps)))
     }
 
     @Test fun capsEmpty() {
@@ -45,8 +46,8 @@ class AudioOutputLogicTest {
     }
 
     @Test fun sampleRate() {
-        assertEquals("48 кГц", AudioOutputLogic.sampleRate(48000))
-        assertEquals("44,1 кГц", AudioOutputLogic.sampleRate(44100))
+        assertEquals("48 кГц", UkText.of(AudioOutputLogic.sampleRate(48000)))
+        assertEquals("44,1 кГц", UkText.of(AudioOutputLogic.sampleRate(44100)))
         assertNull(AudioOutputLogic.sampleRate(0))
         assertNull(AudioOutputLogic.sampleRate(null))
     }

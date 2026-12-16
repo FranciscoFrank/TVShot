@@ -167,7 +167,7 @@ fun HomeSettingsScreen(state: HomeSettingsUiState, actions: HomeSettingsActions,
                     SegmentedSettingRow(
                         title = stringResource(R.string.settings_home_delay),
                         subtitle = stringResource(R.string.settings_home_delay_hint),
-                        options = delayLabels,
+                        options = delayLabels.map { stringResource(it) },
                         selectedIndex = state.autostart.delay.ordinal,
                         onSelect = { actions.onDelay(AutostartDelay.values()[it]) },
                     )

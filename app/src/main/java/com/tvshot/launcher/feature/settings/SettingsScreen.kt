@@ -23,7 +23,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.tvshot.launcher.core.design.SectionLabel
 import com.tvshot.launcher.core.data.apps.AppIconStyle
-import com.tvshot.launcher.core.design.label
+import com.tvshot.launcher.core.design.labelRes
 import androidx.compose.ui.res.stringResource
 import com.tvshot.launcher.R
 import com.tvshot.launcher.core.i18n.asString
@@ -44,7 +44,7 @@ fun SettingsScreen(
     modifier: Modifier = Modifier,
 ) {
     val technical = ModeVisibility.showTechnicalCards(LocalUiMode.current)
-    val animationOptions = AnimationMode.entries.map { it.label() }
+    val animationOptions = AnimationMode.entries.map { stringResource(it.labelRes()) }
     val themeOptions = ThemeChoice.entries.map { stringResource(it.label) }
     val tileOptions = TileSize.entries.map { stringResource(it.label) }
     val iconStyleOptions = AppIconStyle.entries.map { it.label().asString() }

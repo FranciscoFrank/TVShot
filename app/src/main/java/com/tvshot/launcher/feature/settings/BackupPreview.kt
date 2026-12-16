@@ -1,7 +1,7 @@
 package com.tvshot.launcher.feature.settings
 
 import com.tvshot.launcher.core.data.backup.BackupDocument
-import com.tvshot.launcher.core.design.label
+import com.tvshot.launcher.core.design.labelRes
 import com.tvshot.launcher.core.design.AnimationMode
 import com.tvshot.launcher.core.design.Accent
 import androidx.annotation.StringRes
@@ -15,8 +15,8 @@ object BackupPreview {
         "Dark" to UiText.res(R.string.settings_theme_dark),
         "Auto" to UiText.res(R.string.settings_theme_auto),
     )
-    private val accents = Accent.entries.associate { it.name to UiText.Raw(it.label()) }
-    private val animations = AnimationMode.entries.associate { it.name to UiText.Raw(it.label()) }
+    private val accents = Accent.entries.associate { it.name to UiText.res(it.labelRes()) }
+    private val animations = AnimationMode.entries.associate { it.name to UiText.res(it.labelRes()) }
 
     private fun text(@StringRes id: Int) = UiText.res(id)
 

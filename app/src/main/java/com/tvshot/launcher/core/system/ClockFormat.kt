@@ -1,6 +1,8 @@
 package com.tvshot.launcher.core.system
 
 import com.tvshot.launcher.core.i18n.DateNames
+import com.tvshot.launcher.R
+import androidx.annotation.StringRes
 import java.time.LocalDate
 import java.time.LocalDateTime
 
@@ -13,10 +15,10 @@ data class ClockText(
 )
 
 /** Що показує годинник (головний екран і налаштування). */
-enum class ClockContent(val label: String) {
-    TimeAndDate("Час і дата"),
-    TimeOnly("Лише час"),
-    DateOnly("Лише дата"),
+enum class ClockContent(@StringRes val label: Int) {
+    TimeAndDate(R.string.core_clock_content_time_date),
+    TimeOnly(R.string.core_clock_content_time_only),
+    DateOnly(R.string.core_clock_content_date_only),
 }
 
 /** Вигляд дати; підпис у налаштуваннях — зразок цієї дати мовою інтерфейсу ([ClockFormat.sample]). */

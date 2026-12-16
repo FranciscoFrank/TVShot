@@ -170,7 +170,7 @@ fun MediaScreen(
     }
     if (ejectOpen && ejectTarget != null) {
         EjectDialog(
-            sourceName = ejectTarget.name,
+            sourceName = ejectTarget.name.asString(),
             onOpenSettings = {
                 ejectOpen = false
                 actions.onOpenSystemStorage(EjectHelp.settingsAction(ejectTarget.usb))

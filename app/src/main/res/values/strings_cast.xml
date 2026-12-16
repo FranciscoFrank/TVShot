@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Casting screen (instructions) -->
     <string name="cast_screen_title">Casting</string>
     <string name="cast_banner_label">Box name on the network</string>
@@ -57,7 +57,7 @@
     <string name="cast_connecting">connecting…</string>
     <string name="cast_connecting_step_rtsp">RTSP handshake</string>
     <string name="cast_connecting_step_first_frame">First frame</string>
-    <string name="cast_connecting_hint_cancel">cancel</string>
+    <string name="cast_connecting_hint_cancel" tools:ignore="ButtonCase">cancel</string>
     <string name="cast_lost_reason_link_lost">The 2.4 GHz signal is weak or the cast was stopped on the phone</string>
     <string name="cast_lost_reason_timeout">The device didn\'t respond in 20 seconds. Try again</string>
     <string name="cast_lost_reason_failed">Couldn\'t negotiate with the device. Try again</string>
@@ -66,7 +66,7 @@
     <string name="cast_lost_title_not_connected">%1$s didn\'t connect</string>
     <string name="cast_lost_wait_again">Wait again</string>
     <string name="cast_lost_go_home">Go to Home</string>
-    <string name="cast_lost_auto_return">No action in %1$d seconds: back to waiting</string>
+    <string name="cast_lost_auto_return" tools:ignore="PluralsCandidate">No action in %1$d seconds: back to waiting</string>
 
     <!-- Miracast: rename and trusted dialogs -->
     <string name="cast_rename_title">Name for phones</string>
@@ -79,7 +79,7 @@
         <item quantity="one">%d byte left</item>
         <item quantity="other">%d bytes left</item>
     </plurals>
-    <string name="cast_rename_bytes_note">Cyrillic letters take 2 bytes each, up to %1$d bytes in total.</string>
+    <string name="cast_rename_bytes_note" tools:ignore="PluralsCandidate">Cyrillic letters take 2 bytes each, up to %1$d bytes in total.</string>
     <string name="cast_rename_save">Save</string>
     <string name="cast_rename_cancel">Cancel</string>
     <string name="cast_trusted_title">Trusted devices</string>

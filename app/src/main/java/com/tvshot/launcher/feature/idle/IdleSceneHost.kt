@@ -31,7 +31,7 @@ import com.tvshot.launcher.core.design.AnimationMode
 import com.tvshot.launcher.core.design.LocalAnimationMode
 import com.tvshot.launcher.core.design.ThemeMode
 import com.tvshot.launcher.core.design.TvShotTheme
-import com.tvshot.launcher.core.design.label
+import com.tvshot.launcher.core.design.labelRes
 import com.tvshot.launcher.core.design.tvShotColors
 import com.tvshot.launcher.core.i18n.rememberDateNames
 import com.tvshot.launcher.feature.player.MiniPlayerState
@@ -45,6 +45,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
+import androidx.compose.ui.platform.LocalContext
 
 /**
  * Заставка на справжніх даних: одна сцена для `Screen.Idle` у лаунчері й для `DreamService`.
@@ -66,6 +67,7 @@ fun IdleSceneHost(graph: AppGraph, onDismiss: () -> Unit, modifier: Modifier = M
 
     val slideshow = remember { IdleSlideshow(graph.mediaBrowser) }
     val accent = TvShotTheme.colors.accent
+    val appContext = LocalContext.current.applicationContext
     val source = settings.photoSource
     val fromAccent = source == IdlePhotoSource.Accent
     val usbFolder = settings.photoFolder.takeIf { source == IdlePhotoSource.Usb }
@@ -94,7 +96,7 @@ fun IdleSceneHost(graph: AppGraph, onDismiss: () -> Unit, modifier: Modifier = M
             IdlePhotoSource.Own -> withContext(Dispatchers.IO) { OwnScreensaver.ensure()?.path }
             IdlePhotoSource.Scenes -> null
         } ?: return@LaunchedEffect
-        val sourceLabel = IdleOverlayText.sourceLabel(source, accent.label(), folder)
+        val sourceLabel = IdleOverlayText.sourceLabel(source, appContext.getString(accent.labelRes()), folder)
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
             slideshow.run(
                 folder,

@@ -1,5 +1,9 @@
 package com.tvshot.launcher.core.data.apps
 
+import androidx.annotation.StringRes
+import com.tvshot.launcher.R
+import com.tvshot.launcher.core.i18n.UiText
+
 /** Стиль іконок застосунків (LN-30): оригінальні з PackageManager або власні в стилі TV-Shot. */
 enum class AppIconStyle { Original, TvShot }
 
@@ -7,26 +11,26 @@ enum class AppIconStyle { Original, TvShot }
  * Узагальнена категорія застосунку, якій відповідає власний значок (без логотипів брендів).
  * [subtitle] — підпис під назвою на великій плитці, як у вбудованих («ТАВР Медіа · онлайн»).
  */
-enum class AppGlyph(val subtitle: String) {
-    Settings("налаштування Android"),
-    ScreenMirror("дзеркало екрана"),
-    VideoStream("відео онлайн"),
-    Browser("браузер"),
-    Music("музика"),
-    VideoPlayer("відеоплеєр"),
-    Files("файли"),
-    Gallery("фото"),
-    Clock("годинник"),
-    Store("застосунки"),
-    Messenger("повідомлення"),
-    Tv("телебачення"),
-    Terminal("термінал"),
+enum class AppGlyph(@StringRes val subtitle: Int) {
+    Settings(R.string.core_glyph_settings),
+    ScreenMirror(R.string.core_glyph_screen_mirror),
+    VideoStream(R.string.core_glyph_video_stream),
+    Browser(R.string.core_glyph_browser),
+    Music(R.string.core_glyph_music),
+    VideoPlayer(R.string.core_glyph_video_player),
+    Files(R.string.core_glyph_files),
+    Gallery(R.string.core_glyph_gallery),
+    Clock(R.string.core_glyph_clock),
+    Store(R.string.core_glyph_store),
+    Messenger(R.string.core_glyph_messenger),
+    Tv(R.string.core_glyph_tv),
+    Terminal(R.string.core_glyph_terminal),
 }
 
 /** Підпис великої плитки для власного вигляду; `null` для оригінальної іконки чи банера. */
-fun AppVisual.subtitle(): String? = when (this) {
-    is AppVisual.Glyph -> glyph.subtitle
-    is AppVisual.Monogram -> "застосунок"
+fun AppVisual.subtitle(): UiText? = when (this) {
+    is AppVisual.Glyph -> UiText.res(glyph.subtitle)
+    is AppVisual.Monogram -> UiText.res(R.string.core_glyph_app)
     AppVisual.Original -> null
 }
 

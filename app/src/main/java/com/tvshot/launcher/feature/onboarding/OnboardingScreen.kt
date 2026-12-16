@@ -39,7 +39,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tvshot.launcher.core.design.SectionLabel
-import com.tvshot.launcher.core.design.label
+import com.tvshot.launcher.core.design.labelRes
 import com.tvshot.launcher.core.design.KeyHintRow
 import com.tvshot.launcher.core.design.HintSuppress
 import com.tvshot.launcher.core.design.KeyHint
@@ -58,8 +58,10 @@ import com.tvshot.launcher.core.design.TvShotTheme
 import com.tvshot.launcher.core.design.TvText
 import com.tvshot.launcher.core.design.accentColors
 import com.tvshot.launcher.core.design.tvShotColors
+import com.tvshot.launcher.R
+import androidx.compose.ui.res.stringResource
 
-private val StepLabels = listOf("Тема й акцент", "Місто для погоди", "Зробити головним екраном")
+private val StepLabels = listOf(R.string.onboarding_step_theme, R.string.onboarding_step_city, R.string.onboarding_step_home)
 private val Accents = Accent.values().toList()
 
 /**
@@ -104,22 +106,22 @@ private fun Intro(step: OnboardingStep, modifier: Modifier = Modifier) {
     val paragraph = remember(t) { t.bodyL }
     val stepLabel = remember(t) { t.label.copy(letterSpacing = 2.sp) }
     val (title, text) = when (step) {
-        OnboardingStep.Theme -> "Вітаємо в TV-Shot" to
-            "Три короткі кроки — і приставка готова. Усе можна змінити пізніше в налаштуваннях."
-        OnboardingStep.City -> "Яке у вас місто?" to
-            "Для погоди на головному екрані й заставці. Місто можна змінити пізніше."
-        OnboardingStep.Home -> "Зробіть TV-Shot головним" to
-            "Щоб кнопка Home на пульті завжди вела сюди, один раз оберіть TV-Shot у системному вікні."
+        OnboardingStep.Theme -> stringResource(R.string.onboarding_welcome_title) to
+            stringResource(R.string.onboarding_welcome_text)
+        OnboardingStep.City -> stringResource(R.string.onboarding_city_title) to
+            stringResource(R.string.onboarding_city_text)
+        OnboardingStep.Home -> stringResource(R.string.onboarding_home_title) to
+            stringResource(R.string.onboarding_home_text)
     }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(34.dp)) {
         TvText(
-            "Крок ${step.number} / ${OnboardingStep.COUNT}",
+            stringResource(R.string.onboarding_step_counter, step.number, OnboardingStep.COUNT),
             style = stepLabel, color = c.textMuted, uppercase = true,
         )
         TvText(title, style = h1)
         TvText(text, style = paragraph, color = c.textMuted)
         Column(Modifier.padding(top = 10.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
-            StepLabels.forEachIndexed { i, label -> StepRow(i + 1, label, step.number) }
+            StepLabels.forEachIndexed { i, label -> StepRow(i + 1, stringResource(label), step.number) }
         }
     }
 }
@@ -130,9 +132,14 @@ private fun StepRow(number: Int, label: String, current: Int) {
     val t = TvShotTheme.typography
     val done = number < current
     val active = number == current
+    val description = stringResource(
+        if (active) R.string.onboarding_step_description_current else if (done) R.string.onboarding_step_description_done else R.string.onboarding_step_description,
+        number,
+        label,
+    )
     Row(
         modifier = Modifier.semantics(mergeDescendants = true) {
-            contentDescription = "Крок $number: $label" + if (active) ", поточний" else if (done) ", готово" else ""
+            contentDescription = description
         },
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp),
@@ -172,7 +179,7 @@ private fun ThemeStep(state: OnboardingUiState, actions: OnboardingActions) {
     val first = remember { FocusRequester() }
     val accentFirst = remember { FocusRequester() }
     LaunchedEffect(Unit) { first.requestInitialFocus() }
-    SectionTitle("Оберіть тему")
+    SectionTitle(stringResource(R.string.onboarding_choose_theme))
     Row(
         Modifier.fillMaxWidth().focusGroup().focusRestorer(first),
         horizontalArrangement = Arrangement.spacedBy(28.dp),
@@ -190,7 +197,7 @@ private fun ThemeStep(state: OnboardingUiState, actions: OnboardingActions) {
         }
     }
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(18.dp)) {
-        TvText("Акцент", color = TvShotTheme.colors.textMuted)
+        TvText(stringResource(R.string.onboarding_accent), color = TvShotTheme.colors.textMuted)
         Row(
             Modifier.focusGroup().focusRestorer(accentFirst),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -207,8 +214,8 @@ private fun ThemeStep(state: OnboardingUiState, actions: OnboardingActions) {
             }
         }
     }
-    WizardFooter(hints = ThemeHints) {
-        TvButton("Далі", actions.onNext, primary = true)
+    WizardFooter(hints = themeHints()) {
+        TvButton(stringResource(R.string.onboarding_next), actions.onNext, primary = true)
     }
 }
 
@@ -223,10 +230,10 @@ private fun ThemeCard(
 ) {
     val c = TvShotTheme.colors
     val t = TvShotTheme.typography
-    val name = mode.label()
+    val name = stringResource(mode.labelRes())
     TvFocusSurface(
         onClick = onClick,
-        contentDescription = "Тема: $name" + if (selected) ", вибрано" else "",
+        contentDescription = stringResource(if (selected) R.string.onboarding_theme_description_selected else R.string.onboarding_theme_description, name),
         modifier = modifier,
         radius = Radii.tileLarge,
         scale = Focus.MEDIA_CARD_SCALE,
@@ -246,7 +253,7 @@ private fun ThemeCard(
                 if (selected) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         TvIcon(TvIcons.Check, fg, size = 18.dp)
-                        TvText("вибрано", style = t.metaS, color = fg, maxLines = 1)
+                        TvText(stringResource(R.string.onboarding_selected), style = t.metaS, color = fg, maxLines = 1)
                     }
                 }
             }
@@ -306,10 +313,10 @@ private fun AccentChip(
     val c = TvShotTheme.colors
     val t = TvShotTheme.typography
     val swatch = remember(theme, accent) { accentColors(theme, accent).strong }
-    val name =  accent.label()
+    val name = stringResource(accent.labelRes())
     TvFocusSurface(
         onClick = onClick,
-        contentDescription = "Акцент: $name" + if (selected) ", вибрано" else "",
+        contentDescription = stringResource(if (selected) R.string.onboarding_accent_description_selected else R.string.onboarding_accent_description, name),
         modifier = Modifier.height(52.dp),
         radius = PillRadius,
         ringGap = 4.dp,
@@ -347,7 +354,7 @@ private fun CityStep(state: OnboardingUiState, actions: OnboardingActions) {
     // `null` у кінці = плитка «Інше місто…».
     val rows = remember(state.cities) { (state.cities + listOf<String?>(null)).chunked(3) }
     val initial = state.selectedCity?.takeIf { it in state.cities } ?: state.cities.firstOrNull()
-    SectionTitle("Оберіть місто")
+    SectionTitle(stringResource(R.string.onboarding_choose_city))
     Column(
         Modifier.fillMaxWidth().focusGroup().focusRestorer(first),
         verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -367,10 +374,10 @@ private fun CityStep(state: OnboardingUiState, actions: OnboardingActions) {
             }
         }
     }
-    WizardFooter(hints = CityHints) {
-        TvButton("Назад", actions.onBack)
-        TvButton("Пропустити", actions.onNext)
-        TvButton("Далі", actions.onNext, primary = true)
+    WizardFooter(hints = cityHints()) {
+        TvButton(stringResource(R.string.onboarding_back), actions.onBack)
+        TvButton(stringResource(R.string.onboarding_skip), actions.onNext)
+        TvButton(stringResource(R.string.onboarding_next), actions.onNext, primary = true)
     }
 }
 
@@ -384,10 +391,15 @@ private fun CityTile(
 ) {
     val c = TvShotTheme.colors
     val t = TvShotTheme.typography
-    val label = city ?: "Інше місто…"
+    val label = city ?: stringResource(R.string.onboarding_other_city)
+    val description = when {
+        city == null -> stringResource(R.string.onboarding_other_city_description)
+        selected -> stringResource(R.string.onboarding_city_description_selected, city)
+        else -> stringResource(R.string.onboarding_city_description, city)
+    }
     TvFocusSurface(
         onClick = onClick,
-        contentDescription = if (city == null) "Обрати інше місто" else "Місто: $city" + if (selected) ", вибрано" else "",
+        contentDescription = description,
         modifier = modifier.height(72.dp),
         radius = Radii.tileSmall,
         restColor = when {
@@ -421,17 +433,17 @@ private fun CityTile(
 private fun HomeStep(actions: OnboardingActions) {
     val done = remember { FocusRequester() }
     LaunchedEffect(Unit) { done.requestInitialFocus() }
-    SectionTitle("Як це зробити")
+    SectionTitle(stringResource(R.string.onboarding_how_to))
     Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
-        InstructionRow(1, "Натисніть кнопку Home на пульті.")
-        InstructionRow(2, "У вікні оберіть TV-Shot.")
-        InstructionRow(3, "Натисніть «Завжди», а не «Лише зараз».")
+        InstructionRow(1, stringResource(R.string.onboarding_instruction_home))
+        InstructionRow(2, stringResource(R.string.onboarding_instruction_choose))
+        InstructionRow(3, stringResource(R.string.onboarding_instruction_always))
     }
     SystemDialogMock()
-    WizardFooter(hints = HomeHints) {
-        TvButton("Назад", actions.onBack)
-        TvButton("Показати вікно", actions.onOpenHomePicker)
-        TvButton("Готово", actions.onFinish, primary = true, focusRequester = done)
+    WizardFooter(hints = homeHints()) {
+        TvButton(stringResource(R.string.onboarding_back), actions.onBack)
+        TvButton(stringResource(R.string.onboarding_show_window), actions.onOpenHomePicker)
+        TvButton(stringResource(R.string.onboarding_done), actions.onFinish, primary = true, focusRequester = done)
     }
 }
 
@@ -439,8 +451,9 @@ private fun HomeStep(actions: OnboardingActions) {
 private fun InstructionRow(number: Int, text: String) {
     val c = TvShotTheme.colors
     val t = TvShotTheme.typography
+    val description = stringResource(R.string.onboarding_instruction_description, number, text)
     Row(
-        modifier = Modifier.semantics(mergeDescendants = true) { contentDescription = "$number. $text" },
+        modifier = Modifier.semantics(mergeDescendants = true) { contentDescription = description },
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
@@ -457,23 +470,24 @@ private fun SystemDialogMock() {
     val c = TvShotTheme.colors
     val t = TvShotTheme.typography
     val shape = RoundedCornerShape(Radii.tileLarge)
+    val description = stringResource(R.string.onboarding_dialog_description)
     Column(
         modifier = Modifier
             .width(560.dp)
             .background(c.surface, shape)
             .border(2.dp, c.outline, shape)
             .clearAndSetSemantics {
-                contentDescription = "Приклад системного вікна: оберіть TV-Shot і натисніть «Завжди»"
+                contentDescription = description
             }
             .padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        SectionLabel("Завершити дію за допомогою", color = c.textMuted)
+        SectionLabel(stringResource(R.string.onboarding_dialog_title), color = c.textMuted)
         MockOption("TV-Shot", selected = true)
-        MockOption("Стандартний екран", selected = false)
+        MockOption(stringResource(R.string.onboarding_dialog_default_option), selected = false)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp, Alignment.End)) {
-            MockButton("Лише зараз", primary = false)
-            MockButton("Завжди", primary = true)
+            MockButton(stringResource(R.string.onboarding_dialog_just_once), primary = false)
+            MockButton(stringResource(R.string.onboarding_dialog_always), primary = true)
         }
     }
 }
@@ -521,9 +535,18 @@ private fun SectionTitle(text: String) {
     TvText(text, style = TvShotTheme.typography.titleL, maxLines = 1)
 }
 
-private val ThemeHints = listOf(KeyHint("◀ ▶", "вибрати"), KeyHint("OK", "обрати"))
-private val CityHints = listOf(KeyHint("▲ ▼ ◀ ▶", "вибрати"), KeyHint("OK", "обрати"), KeyHint("BACK", "назад"))
-private val HomeHints = listOf(KeyHint("HOME", "відкрити вибір"), KeyHint("BACK", "назад"))
+@Composable
+private fun themeHints() = listOf(KeyHint("◀ ▶", stringResource(R.string.onboarding_hint_choose)), KeyHint("OK", stringResource(R.string.onboarding_hint_select)))
+
+@Composable
+private fun cityHints() = listOf(
+    KeyHint("▲ ▼ ◀ ▶", stringResource(R.string.onboarding_hint_choose)),
+    KeyHint("OK", stringResource(R.string.onboarding_hint_select)),
+    KeyHint("BACK", stringResource(R.string.onboarding_hint_back)),
+)
+
+@Composable
+private fun homeHints() = listOf(KeyHint("HOME", stringResource(R.string.onboarding_hint_open_picker)), KeyHint("BACK", stringResource(R.string.onboarding_hint_back)))
 
 /** Підказки кнопок ліворуч і кнопки кроку праворуч (макет: «◀ ▶ вибрати», «Далі»). */
 @Composable

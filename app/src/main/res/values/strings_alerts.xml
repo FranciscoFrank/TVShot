@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="alerts_header_settings">Settings</string>
+    <string name="alerts_crumb_home">Home screen ›</string>
+    <string name="alerts_crumb_alert">Air raid alert ›</string>
+    <string name="alerts_title">Air raid alert</string>
+    <string name="alerts_area_text">The area the side island watches. It shows alerts and all clear; when it\'s quiet, it stays silent.</string>
+    <string name="alerts_district_text">The district the island watches. “Whole region” means an alert for the whole region or any of its districts; individual communities are not counted.</string>
+    <string name="alerts_current">Now: %1$s</string>
+    <string name="alerts_dot_title">Dot when quiet</string>
+    <string name="alerts_dot_choose_first">choose a region first</string>
+    <string name="alerts_dot_subtitle">a small island icon while it\'s calm</string>
+    <string name="alerts_off">Don\'t show</string>
+    <string name="alerts_selected">selected</string>
+    <string name="alerts_whole_state">Whole region</string>
+    <string name="alerts_whole_area">whole region</string>
+    <string name="alerts_selection_label">%1$s · %2$s</string>
+    <string name="alerts_source_note">Source: alerts.in.ua via ubilling.net.ua, every 30 s, no key.</string>
+    <string name="alerts_hint_title">How it works</string>
+    <string name="alerts_hint_choose">Choose a region, then a district. “Whole region” means an alert for the whole region or any of its districts.</string>
+    <string name="alerts_hint_siren">During an alert a siren icon with minutes appears at the side, with a label for the first 10 seconds.</string>
+    <string name="alerts_hint_clear">The all clear shows for a minute and disappears. Without internet the island simply stays silent.</string>
+    <string name="alerts_hint_link_failed">No connection to the alert service right now, the data will update by itself.</string>
+</resources>

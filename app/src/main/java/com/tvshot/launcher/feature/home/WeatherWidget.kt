@@ -25,6 +25,7 @@ import com.tvshot.launcher.feature.weather.WeatherFormat
 import com.tvshot.launcher.feature.weather.WeatherIcons
 import com.tvshot.launcher.feature.weather.WeatherNow
 import com.tvshot.launcher.feature.weather.fakeWeatherNow
+import com.tvshot.launcher.core.i18n.asString
 
 /**
  * Віджет погоди біля годинника (LN-6.3): значок стану + температура. Не фокусується (як рядок
@@ -36,7 +37,7 @@ fun WeatherWidget(now: WeatherNow, fahrenheit: Boolean, modifier: Modifier = Mod
     val c = TvShotTheme.colors
     val t = TvShotTheme.typography
     val temp = WeatherFormat.temperature(now.tempC, fahrenheit)
-    val updated = WeatherFormat.updated(now.updatedHour, now.updatedMinute)
+    val updated = WeatherFormat.updated(now.updatedHour, now.updatedMinute).asString()
     val description = if (now.stale) {
         stringResource(R.string.home_weather_a11y_stale, now.city, temp, now.condition.label, updated)
     } else {

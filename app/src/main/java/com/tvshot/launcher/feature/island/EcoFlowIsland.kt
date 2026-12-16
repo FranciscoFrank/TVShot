@@ -5,6 +5,9 @@ import com.tvshot.launcher.core.data.ecoflow.ChargeState
 import com.tvshot.launcher.core.data.ecoflow.PowerSnapshot
 import com.tvshot.launcher.core.data.ecoflow.StationNotice
 import com.tvshot.launcher.core.data.ecoflow.StationState
+import com.tvshot.launcher.R
+import com.tvshot.launcher.core.i18n.UiText
+import com.tvshot.launcher.core.system.joinedDot
 
 /**
  * Станція EcoFlow на острівці (LN-25.3.3). У капсулі — значок і відсоток заряду; на подію
@@ -23,10 +26,10 @@ object EcoFlowIsland {
         if (state.link.down) {
             return IslandItem(
                 id = ID, glyph = IslandGlyph.Battery, tone = IslandTone.Alert, priority = 95,
-                compactLabel = "?",
-                title = "Станція не відповідає",
-                subtitle = state.link.lastSoc?.let { "востаннє $it %" } ?: "вимкнена чи без Wi-Fi",
-                description = "Зарядна станція не відповідає",
+                compactLabel = UiText.Raw("?"),
+                title = UiText.res(R.string.island_eco_down_title),
+                subtitle = state.link.lastSoc?.let { UiText.res(R.string.island_eco_last_soc, it) } ?: UiText.res(R.string.island_eco_offline),
+                description = UiText.res(R.string.island_eco_down_description),
                 expandToken = notice?.seq ?: 0, expandMillis = NOTICE_EXPAND_MS,
             )
         }
@@ -34,11 +37,11 @@ object EcoFlowIsland {
         val low = soc <= LOW_PERCENT && !snap.isCharging
         val gridLost = snap.gridConnected == false && notice?.kind == StationNotice.Kind.GridLost
         val title = when {
-            notice?.kind == StationNotice.Kind.GridLost && snap.gridConnected == false -> "Світло зникло"
-            notice?.kind == StationNotice.Kind.GridRestored && snap.gridConnected == true -> "Світло є"
-            low -> "Мало заряду"
-            notice?.kind == StationNotice.Kind.BatteryFull -> "Станцію заряджено"
-            else -> "Станція"
+            notice?.kind == StationNotice.Kind.GridLost && snap.gridConnected == false -> UiText.res(R.string.island_eco_grid_lost)
+            notice?.kind == StationNotice.Kind.GridRestored && snap.gridConnected == true -> UiText.res(R.string.island_eco_grid_restored)
+            low -> UiText.res(R.string.island_eco_low)
+            notice?.kind == StationNotice.Kind.BatteryFull -> UiText.res(R.string.island_eco_full)
+            else -> UiText.res(R.string.island_eco_default)
         }
         return IslandItem(
             id = ID,
@@ -49,10 +52,10 @@ object EcoFlowIsland {
             },
             tone = if (low || gridLost) IslandTone.Alert else IslandTone.Accent,
             priority = if (low || gridLost) 95 else 40,
-            compactLabel = "$soc%",
-            title = "$title · $soc %",
+            compactLabel = UiText.res(R.string.island_eco_compact, soc),
+            title = UiText.res(R.string.island_eco_title_soc, title, soc),
             subtitle = subtitle(snap),
-            description = "Зарядна станція, $soc відсотків, ${subtitle(snap)}",
+            description = UiText.res(R.string.island_eco_description, soc, subtitle(snap)),
             expandToken = notice?.seq ?: 0,
             expandMillis = if (notice?.kind == StationNotice.Kind.GridLost || notice?.kind == StationNotice.Kind.GridRestored) {
                 GRID_EXPAND_MS
@@ -63,18 +66,18 @@ object EcoFlowIsland {
     }
 
     /** «заряджається · до повної 1 год 20 хв», «120 Вт · ще 5 год», «очікування». */
-    fun subtitle(s: PowerSnapshot): String {
+    fun subtitle(s: PowerSnapshot): UiText {
         val outW = s.totalOutW ?: listOfNotNull(s.acOutW, s.dcOutW).takeIf { it.isNotEmpty() }?.sum()
         return when {
             s.isCharging -> listOfNotNull(
-                "заряджається",
-                s.chargeRemainMin?.takeIf { it > 0 }?.let { "до повної ${AlertFormat.long(it.toLong())}" },
-            ).joinToString(" · ")
+                UiText.res(R.string.island_eco_charging),
+                s.chargeRemainMin?.takeIf { it > 0 }?.let { UiText.res(R.string.island_eco_until_full, AlertFormat.long(it.toLong())) },
+            ).joinedDot()!!
             s.chargeState == ChargeState.DISCHARGING || (outW ?: 0) > 0 -> listOfNotNull(
-                outW?.let { "$it Вт" },
-                s.dischargeRemainMin?.takeIf { it > 0 }?.let { "ще ${AlertFormat.long(it.toLong())}" },
-            ).joinToString(" · ").ifEmpty { "розряджається" }
-            else -> "очікування"
+                outW?.let { UiText.res(R.string.island_eco_watts, it) },
+                s.dischargeRemainMin?.takeIf { it > 0 }?.let { UiText.res(R.string.island_eco_remaining, AlertFormat.long(it.toLong())) },
+            ).joinedDot() ?: UiText.res(R.string.island_eco_discharging)
+            else -> UiText.res(R.string.island_eco_idle)
         }
     }
 }

@@ -1,6 +1,8 @@
 package com.tvshot.launcher.core.system
 
 import android.content.BroadcastReceiver
+import com.tvshot.launcher.core.i18n.UiText
+import com.tvshot.launcher.R
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
@@ -19,10 +21,10 @@ import kotlinx.coroutines.launch
 data class UsbVolume(val totalBytes: Long)
 
 /** Розмір для чипа: «32 ГБ» (десяткові одиниці, як на накопичувачах); `null` якщо невідомо. */
-fun formatVolumeSize(totalBytes: Long): String? = when {
+fun formatVolumeSize(totalBytes: Long): UiText? = when {
     totalBytes <= 0 -> null
-    totalBytes >= 1_000_000_000L -> "${Math.round(totalBytes / 1e9)} ГБ"
-    else -> "${Math.round(totalBytes / 1e6)} МБ"
+    totalBytes >= 1_000_000_000L -> UiText.res(R.string.core_size_gb, Math.round(totalBytes / 1e9))
+    else -> UiText.res(R.string.core_size_mb, Math.round(totalBytes / 1e6))
 }
 
 /**

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ecoflow_title">Power station</string>
+    <string name="ecoflow_field_email">EcoFlow account e-mail</string>
+    <string name="ecoflow_field_password">Password</string>
+    <string name="ecoflow_field_serial">Station serial number</string>
+    <string name="ecoflow_show">show</string>
+    <string name="ecoflow_hide">hide</string>
+    <string name="ecoflow_show_description">Show password</string>
+    <string name="ecoflow_hide_description">Hide password</string>
+    <string name="ecoflow_signing_in">Signing in…</string>
+    <string name="ecoflow_sign_in">Sign in</string>
+    <string name="ecoflow_sign_in_again">Sign in again</string>
+    <string name="ecoflow_sign_in_description">Sign in to the EcoFlow account</string>
+    <string name="ecoflow_sign_out">Disconnect station</string>
+    <string name="ecoflow_hint_title">How it works</string>
+    <string name="ecoflow_hint_account">The same account as in the EcoFlow app on your phone. The serial number is in the app (Device › About device) or on the station\'s label.</string>
+    <string name="ecoflow_hint_island">The charge level appears on the island at the side. When the power goes out or the battery runs low, the island expands.</string>
+    <string name="ecoflow_hint_password">The password is stored only on the box, encrypted, and is not included in the backup.</string>
+    <string name="ecoflow_error_bad_credentials">EcoFlow rejected the e-mail or password</string>
+    <string name="ecoflow_error_connect">Couldn\'t connect to EcoFlow: %1$s</string>
+    <string name="ecoflow_status_auth">EcoFlow no longer accepts the password: sign in again</string>
+    <string name="ecoflow_status_down">Station not responding (off or no Wi-Fi)</string>
+    <string name="ecoflow_status_connected">Connected · %1$d %% · %2$s</string>
+    <string name="ecoflow_status_network">No connection to EcoFlow, retrying</string>
+    <string name="ecoflow_status_waiting">Connected, waiting for data from the station…</string>
+</resources>
