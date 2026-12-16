@@ -1,8 +1,11 @@
 package com.tvshot.launcher.feature.settings
 
+import androidx.annotation.StringRes
 import androidx.compose.runtime.Immutable
+import com.tvshot.launcher.R
 import com.tvshot.launcher.core.data.apps.AppIconStyle
 import com.tvshot.launcher.core.design.AnimationMode
+import com.tvshot.launcher.core.i18n.UiText
 
 /**
  * Розділ лаунчера в сайдбарі. Щоб додати розділ (Резервна копія, Батьківський контроль,
@@ -12,9 +15,9 @@ import com.tvshot.launcher.core.design.AnimationMode
 @Immutable
 class SettingsSection(
     val id: String,
-    val title: String,
+    val title: UiText,
     /** Підзаголовок над вмістом розділу. */
-    val subtitle: String,
+    val subtitle: UiText,
 )
 
 object SettingsSections {
@@ -33,25 +36,19 @@ object SettingsSections {
 
     /** Порядок і назви взято з макета Settings. */
     val launcher: List<SettingsSection> = listOf(
-        SettingsSection(
-            APPEARANCE,
-            "Вигляд і анімації",
-            "Як виглядає і поводиться лаунчер. Системні параметри — у блоці Android зліва.",
-        ),
-        SettingsSection(HOME, "Головний екран", "Закріплені застосунки, сітка і порядок."),
-        SettingsSection(
-            CLOCK,
-            "Годинник і заставка",
-            "Що показувати на головному екрані та під час бездіяльності.",
-        ),
-
-        SettingsSection(ISLAND, "Острівець", "Плашка збоку головного екрана: тривоги, зарядна станція."),
-        SettingsSection(MEDIA, "Медіа і плеєр", "Папки, підписи й поведінка плеєра."),
-        SettingsSection(PARENTAL, "Батьківський контроль", "Режими та PIN-код."),
-        SettingsSection(BACKUP, "Резервна копія", "Збереження й відновлення налаштувань."),
-        SettingsSection(FTP, "FTP-сервер", "Файли приставки з компʼютера в домашній мережі — у «Розширеному» режимі."),
-        SettingsSection(STOCK, "Стокові застосунки", "Системні застосунки приставки, які TV-Shot замінює: вимкнути чи повернути."),
+        section(APPEARANCE, R.string.settings_section_appearance_title, R.string.settings_section_appearance_subtitle),
+        section(HOME, R.string.settings_section_home_title, R.string.settings_section_home_subtitle),
+        section(CLOCK, R.string.settings_section_clock_title, R.string.settings_section_clock_subtitle),
+        section(ISLAND, R.string.settings_section_island_title, R.string.settings_section_island_subtitle),
+        section(MEDIA, R.string.settings_section_media_title, R.string.settings_section_media_subtitle),
+        section(PARENTAL, R.string.settings_section_parental_title, R.string.settings_section_parental_subtitle),
+        section(BACKUP, R.string.settings_section_backup_title, R.string.settings_section_backup_subtitle),
+        section(FTP, R.string.settings_section_ftp_title, R.string.settings_section_ftp_subtitle),
+        section(STOCK, R.string.settings_section_stock_title, R.string.settings_section_stock_subtitle),
     )
+
+    private fun section(id: String, @StringRes title: Int, @StringRes subtitle: Int) =
+        SettingsSection(id, UiText.res(title), UiText.res(subtitle))
 
     /** Розділ сайдбара для сторінки налаштувань. */
     fun idOf(page: com.tvshot.launcher.core.nav.SettingsPage): String = when (page) {

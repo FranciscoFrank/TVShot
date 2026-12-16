@@ -1,6 +1,8 @@
 package com.tvshot.launcher.feature.settings
 
+import com.tvshot.launcher.R
 import com.tvshot.launcher.core.design.label
+import com.tvshot.launcher.core.i18n.UiText
 import com.tvshot.launcher.core.design.Accent
 import com.tvshot.launcher.core.design.AnimationMode
 import org.junit.Assert.assertEquals
@@ -13,12 +15,18 @@ class SettingsModelTest {
     fun sections_followMockupOrder() {
         assertEquals(
             listOf(
-                "Вигляд і анімації", "Головний екран", "Годинник і заставка", "Острівець",
-                "Медіа і плеєр", "Батьківський контроль", "Резервна копія", "FTP-сервер",
-                "Стокові застосунки",
+                SettingsSections.APPEARANCE, SettingsSections.HOME, SettingsSections.CLOCK, SettingsSections.ISLAND,
+                SettingsSections.MEDIA, SettingsSections.PARENTAL, SettingsSections.BACKUP, SettingsSections.FTP,
+                SettingsSections.STOCK,
             ),
-            SettingsSections.launcher.map { it.title },
+            SettingsSections.launcher.map { it.id },
         )
+    }
+
+    @Test
+    fun sections_takeTextFromResources() {
+        assertEquals(UiText.Res(R.string.settings_section_media_title), SettingsSections.find(SettingsSections.MEDIA).title)
+        assertTrue(SettingsSections.launcher.all { it.title is UiText.Res && it.subtitle is UiText.Res })
     }
 
     @Test
@@ -36,7 +44,7 @@ class SettingsModelTest {
 
     @Test
     fun addingSection_isOneEntry() {
-        val extra = SettingsSection("extra", "FTP", "Доступ до файлів")
+        val extra = SettingsSection("extra", UiText.Raw("FTP"), UiText.Raw("Доступ до файлів"))
         val all = SettingsSections.launcher + extra
         assertEquals("extra", SettingsSections.find("extra", all).id)
         assertEquals(all.size - 1, SettingsSections.indexOf("extra", all))

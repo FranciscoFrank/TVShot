@@ -1,6 +1,10 @@
 package com.tvshot.launcher.feature.settings
 
+import androidx.compose.ui.res.stringResource
+import com.tvshot.launcher.R
 import com.tvshot.launcher.core.design.EdgeFocusScroll
+import com.tvshot.launcher.core.i18n.UiText
+import com.tvshot.launcher.core.i18n.asString
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.relocation.BringIntoViewRequester
@@ -118,7 +122,7 @@ internal fun SettingsScaffold(
     val visible = remember(sections, mode) { ModeVisibility.sections(mode, sections) }
     val androidItem = selectedAndroidId?.let { id -> androidItems.firstOrNull { it.id == id } }
     val section = if (androidItem != null) {
-        SettingsSection(androidItem.id, androidItem.title, androidItem.subtitle)
+        SettingsSection(androidItem.id, UiText.Raw(androidItem.title), UiText.Raw(androidItem.subtitle))
     } else {
         SettingsSections.find(selectedSectionId, visible)
     }
@@ -139,7 +143,7 @@ internal fun SettingsScaffold(
             .padding(horizontal = sp.safeHorizontal, vertical = sp.safeVertical),
         verticalArrangement = Arrangement.spacedBy(ColumnGap),
     ) {
-        ScreenHeader(title = "Налаштування", onBack = nav.onBack, backIcon = SettingsIcons.ChevronLeft) {
+        ScreenHeader(title = stringResource(R.string.settings_title), onBack = nav.onBack, backIcon = SettingsIcons.ChevronLeft) {
             TvText(header.clockText, style = TvShotTheme.typography.clockM, maxLines = 1)
         }
         CompositionLocalProvider(LocalSettingsSidebarFocus provides selectedItem) {
@@ -196,8 +200,8 @@ private fun SectionHeader(section: SettingsSection) {
         modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = 4.dp, bottom = TvShotTheme.spacing.l),
         verticalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.m),
     ) {
-        TvText(section.title, style = TvShotTheme.typography.headline)
-        TvText(section.subtitle, style = TvShotTheme.typography.bodyS, color = TvShotTheme.colors.textMuted)
+        TvText(section.title.asString(), style = TvShotTheme.typography.headline)
+        TvText(section.subtitle.asString(), style = TvShotTheme.typography.bodyS, color = TvShotTheme.colors.textMuted)
     }
 }
 
@@ -240,7 +244,7 @@ private fun SettingsSidebar(
             verticalArrangement = Arrangement.spacedBy(gap),
         ) {
             TvText(
-                "Лаунчер",
+                stringResource(R.string.settings_sidebar_launcher),
                 modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = TvShotTheme.spacing.m),
                 style = TvShotTheme.typography.label,
                 color = TvShotTheme.colors.textMuted,
@@ -249,7 +253,7 @@ private fun SettingsSidebar(
             for (s in sections) {
                 val selected = s.id == selectedId
                 SidebarItem(
-                    title = s.title,
+                    title = s.title.asString(),
                     selected = selected,
                     onClick = { nav.onSelectSection(s.id) },
                     focusRequester = if (selected) selectedItem else null,
@@ -275,7 +279,7 @@ private fun SidebarItem(
     val c = TvShotTheme.colors
     TvFocusSurface(
         onClick = onClick,
-        contentDescription = if (selected) "$title, вибрано" else title,
+        contentDescription = if (selected) stringResource(R.string.settings_item_selected, title) else title,
         modifier = modifier.fillMaxWidth().height(height),
         radius = 18.dp,
         scale = 1f,
@@ -327,8 +331,8 @@ private fun AndroidBlock(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            SectionLabel("Android", color = c.text)
-            TvText("системні", style = t.metaS, color = c.textMuted)
+            SectionLabel(stringResource(R.string.settings_sidebar_android), color = c.text)
+            TvText(stringResource(R.string.settings_sidebar_android_hint), style = t.metaS, color = c.textMuted)
         }
         Column(verticalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.s)) {
             for (pair in items.chunked(2)) {
@@ -349,7 +353,7 @@ private fun AndroidBlock(
         }
         TvFocusSurface(
             onClick = onAll,
-            contentDescription = "Усі налаштування Android",
+            contentDescription = stringResource(R.string.settings_all_android),
             modifier = Modifier.fillMaxWidth().height(46.dp),
             radius = Radii.chip,
             scale = 1f,
@@ -364,7 +368,7 @@ private fun AndroidBlock(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(TvShotTheme.spacing.stackGap),
             ) {
-                TvText("Усі налаштування Android", style = t.titleS, color = fg, maxLines = 1)
+                TvText(stringResource(R.string.settings_all_android), style = t.titleS, color = fg, maxLines = 1)
                 TvIcon(TvIcons.ArrowUpRight, fg, size = 18.dp)
             }
         }
@@ -382,7 +386,7 @@ private fun AndroidChip(
     val c = TvShotTheme.colors
     TvFocusSurface(
         onClick = onClick,
-        contentDescription = if (selected) "$title, вибрано" else "$title, налаштування Android",
+        contentDescription = stringResource(if (selected) R.string.settings_item_selected else R.string.settings_item_android, title),
         modifier = modifier.height(46.dp),
         radius = Radii.chip,
         scale = 1f,
